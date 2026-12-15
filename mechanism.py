@@ -11,6 +11,9 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "output"
 CFG = json.loads((ROOT / "design.json").read_text(), object_hook=lambda entries: SimpleNamespace(**entries))
 lens, back, mount, rf, drive = CFG.taking, CFG.back, CFG.mount, CFG.finder, CFG.drive
+fits = CFG.fits
+running_bore = drive.shaft + (fits.running_min+fits.running_max)/2
+fixed_bore = drive.shaft + fits.fixed_clearance
 lomo = CFG.lomo
 lomo_seat = back.film_depth+lomo.film_shift
 head_shift = complex(back.left_edge+96,lomo_seat-lomo.depth-rf.rear)
@@ -197,12 +200,21 @@ def verify():
              [(ext, np.degrees(motion(ext).theta), motion(ext).pitch.real, motion(ext).pitch.imag,
                motion(ext).contact.real, motion(ext).contact.imag)
               for ext in cam_stations()])
-    eye_err = arcmin / (2 * mag * state.slope)
+    eye_err = fits.observer_arcmin*arcmin / (2 * mag * state.slope)
     tab_inertia = drive.tab_width * mount.plate**3 / 12
     deflection = max(state.force) * 55**3 / (3 * drive.steel_modulus * tab_inertia)
-    errors = {"eye_1_arcmin": eye_err, "loaded_register": .040, "pickup_including_bending": .025,
-              "profile_and_roller_normal_6um": .006/sensitivity, "mirror_zero_and_play_0.4_arcmin": .4*arcmin/state.slope,
-              "lens_curve_fit": .020, "polygon": max(fitted)}
+    assert 0 < fits.running_min <= fits.running_max
+    assert .002 <= fits.bearing_id-fits.pin_nominal <= .006
+    assert .005 <= fits.pin_seat-fits.pin_nominal <= .011
+    assert .03 <= fits.end_float <= .05
+    pivot_motion = (1+abs(state.velocity))*fits.running_max/2
+    spindle_motion = fits.running_max/2
+    roller_budget = fits.cam_error+fits.follower_error
+    errors = {"eye":eye_err, "loaded_register":fits.loaded_register_error,
+              "pickup_including_bending":fits.input_error, "profile_and_roller_normal":roller_budget/sensitivity,
+              "rocker_axis":pivot_motion/sensitivity, "mirror_axis":spindle_motion/sensitivity,
+              "mirror_zero_and_play":fits.mirror_arcmin*arcmin/state.slope,
+              "lens_curve_fit":fits.lens_fit_error, "polygon":max(fitted)}
     budget = sum(errors.values())
     worst_blur = 0
     for sign in [-1,1]:
@@ -211,7 +223,7 @@ def verify():
         miss = grid + shift - ideal_increment
         blur = np.abs(miss) * lens.pupil_f4_diameter / (lens.pupil_at_infinity + ideal_increment)
         worst_blur = max(worst_blur, max(blur))
-    assert worst_blur < lens.blur_limit and deflection < .025
+    assert worst_blur < lens.blur_limit and deflection < fits.input_error
     csv_file("baseline.csv", "base_mm effective_mm eye_1arcmin_inf_mm eye_1arcmin_near_mm near_mirror_deg",
              [(base,base*mag,arcmin*lens.f**2/(base*mag),
                arcmin*((lens.f**2+travel*(lens.front_H_at_infinity+lens.f-mirror_film_y+travel))**2+
@@ -243,6 +255,9 @@ def verify():
         "max_inverted_cam_error_mm": max(fitted), "eye_error_inf_mm": eye_err[0],
         "worst_allocations_mm": {key:np.max(value) for key,value in errors.items()},
         "worst_sum_at_same_position_mm": max(budget),
+        "rocker_running_nominal_mm":running_bore, "fixed_joint_nominal_mm":fixed_bore,
+        "combined_normal_budget_mm":max(pivot_motion+spindle_motion+roller_budget),
+        "old_rocker_free_radial_equivalent_mm":max(.015*(1+abs(state.velocity))/sensitivity),
         "predicted_f4_defocus_mm_if_allocations_met": worst_blur,
         "f16_margins_mm": clearances, "rear_radial_gap_mm": (bore-lens.rear_cell_diameter)/2
     }

@@ -17,7 +17,7 @@ from holder import toyo_holder, slide_view, slide_check
 from graflok import graflok, graflok_bounds
 from body import COLORS, BUY, CUT, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites
 from finder import linkage, optics, platforms, finder_blank, plate_y, main_front, main_radius
-from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance
+from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance, fixed_bore
 from mechanism import head_shift, lomo, lomo_seat, field_at, direct_path, folded_path, eye_plane
 
 
@@ -148,7 +148,7 @@ def drawing():
     doc = ezdxf.new("R2010",units=ezdxf.units.MM)
     space = doc.modelspace()
     space.add_lwpolyline([(point.real,point.imag) for point in outline()],close=True)
-    space.add_circle((0,0),drive.shaft/2)
+    space.add_circle((0,0),fixed_bore/2)
     space.add_circle((-5,10),.65)
     doc.saveas(OUT/"cam_1to1.dxf")
 

@@ -14,6 +14,7 @@ from body import block, fork_blank, pin, sleeve
 from mechanism import OUT, drive, mount, rf, pivot, mirror, head_shift, cam_stations, motion, outline
 from printcheck import inspect
 from straps import preform
+from mechanism import fits, running_bore, fixed_bore
 
 ORDER = OUT/"order"
 BLANKS = ORDER/"01_blanks"
@@ -122,7 +123,7 @@ def smooth_cam():
     for start,end in zip(limits[1:-1],limits[2:]):
         segments.append(cq.Edge.makeSpline([vector(value) for value in points[start:end+1]]))
     wire = cq.Wire.assembleEdges(segments)
-    sector = cq.Solid.extrudeLinear(wire,[],(0,0,2.8)).cut(pin(0,-1,4,drive.shaft/2),pin(-5+10j,-1,4,.65))
+    sector = cq.Solid.extrudeLinear(wire,[],(0,0,2.8)).cut(pin(0,-1,4,fixed_bore/2),pin(-5+10j,-1,4,.65))
     grid = np.linspace(stations[0],stations[-1],4001)
     curve = flank._geomAdaptor()
     error = max((curve.Value(float(station)).Distance(vector(target).toPnt()))
@@ -163,10 +164,10 @@ def quote():
     profiles = {
         "C_main_gasket":("Y",.5,rf.gasket_free),"C_aux_shim_low":("X",.25,rf.aux_gap),
         "C_bezel":("Y",.2,rf.retainer_thickness),"C_window_surround":("Y",.6,1.2),
-        "C_eye_surround":("Y",.6,1.2),"C_rocker":("Z",1.25,2.5,{4.03:3.5,2:1.5}),
+        "C_eye_surround":("Y",.6,1.2),"C_rocker":("Z",1.25,2.5,{running_bore:3.5,fits.pin_seat:1.5}),
         "B_pressure_frame":("Y",1.5,3),"L_keeper_-1":("Y",.75,1.5),"L_keeper_1":("Y",.75,1.5),
         "A_pushrod":("X",5.65,drive.tab_width),
-        "C_flush_service_cover":("Z",1.5,2,{7:6.5,4.05:3.5,2:1.5,1:.9})}
+        "C_flush_service_cover":("Z",1.5,2,{7+fits.fixed_clearance:6.5,fixed_bore:3.5,2+fits.fixed_clearance:1.5,1:.9})}
     for name,spec in profiles.items():
         blanks[name] = blank_section(parts[name],*spec)
     rows = []
