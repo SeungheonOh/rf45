@@ -13,7 +13,7 @@ from OCP.BRepGProp import BRepGProp
 from OCP.GProp import GProp_GProps
 
 from audit import audit, compare_source
-from body import COLORS, BUY, lightbox, bracket, front, grip, handgrip, instant_back, block
+from body import COLORS, BUY, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites
 from finder import linkage, optics, platforms
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance
 from mechanism import head_shift, lomo, lomo_seat, field_at, direct_path, folded_path, eye_plane
@@ -227,6 +227,12 @@ def checks(first,instant):
                     for side in ["upper","lower"])
     assert min(slide_gap,instant_gap,strap_gap)>0
     wood = first["D_cylindrical_grip"][0]
+    bearing = neck_y+mount.strap+mount.flange_thickness+grip.arm_thickness
+    for xpos,zpos in bolt_sites():
+        strap = first["D_upper_arm" if zpos>0 else "D_lower_arm"][0]
+        pad = axial(xpos,zpos,bearing-.03,bearing,mount.head_OD/2)
+        pad = pad.cut(axial(xpos,zpos,bearing-1,bearing+1,mount.clearance_hole/2))
+        assert abs(pad.cut(strap).Volume())<1e-6
     for side in ["upper","lower"]:
         arm = first["D_"+side+"_arm"][0]
         assert arm.distance(wood)<1e-5 and arm.distance(first["A_M65_flange"][0])<1e-5
@@ -243,7 +249,7 @@ def checks(first,instant):
     assert min(sweep.normal.imag * -1)>0 and max(sweep.phi)<math.pi/2
     assert np.allclose(sweep.pickup.imag+drive.roller,drive.input_y+drive.roller+sweep.ext)
     return {"receivers":receivers,"grip_to_Toyo_slide_plane_mm":slide_gap,"grip_to_Lomo_envelope_mm":instant_gap,
-            "twist_to_short_box_mm":strap_gap,
+            "twist_to_short_box_mm":strap_gap,"full_flange_head_seats":4,
             "pivot_spacer_min_clearance_mm":spacer_gap,"near_stop_clearance_mm":stop_gap[1400],
             "park_rod_face_y_mm":sweep.pickup.imag[-1]+drive.roller+head_shift.imag,
             "screw_head_to_helicoid_radial_mm":head_gap,"input_roller_slot_margin_mm":pickup_gap}

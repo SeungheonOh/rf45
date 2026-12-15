@@ -30,7 +30,8 @@
   },
   "grip": {
     "center_x": 111.0, "center_y": 32.0, "diameter": 36.0, "length": 108.0,
-    "arm_thickness": 1.5, "strap_width": 14.0, "twist_start": 40.0, "root_height": 33.5
+    "arm_thickness": 1.5, "strap_width": 14.0, "twist_start": 40.0, "root_height": 29.0,
+    "upper_blend": 32.0, "lower_blend": 5.0, "land_clearance": 0.35, "edge_break": 0.12
   },
   "finder": {
     "base": 150.0, "mirror_y": 0.0, "axis_z": 90.5, "rear": -15.0, "front": 20.0,

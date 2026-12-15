@@ -325,6 +325,32 @@ def quarter_twist(start,end):
     return cq.Solid.makeLoft(sections)
 
 
+def strap_root(outside):
+    inside = mount.base_land_OD/2+grip.land_clearance
+    rim = mount.flange_OD/2
+    start = grip.twist_start
+    upper = grip.root_height+grip.strap_width/2
+    lower = grip.root_height-grip.strap_width/2
+
+    def join(radius,level,blend):
+        height = level+blend
+        reach = math.sqrt((radius+blend)**2-height**2)
+        assert reach < start
+        return (reach*radius/(radius+blend),height*radius/(radius+blend)),(reach,level)
+
+    top_arc,top_line = join(rim,upper,grip.upper_blend)
+    bottom_arc,bottom_line = join(inside,lower,grip.lower_blend)
+    inner = inside/math.sqrt(2)
+    outer = rim/math.sqrt(2)
+    contour = (cq.Workplane("XZ",origin=(0,outside,0))
+               .moveTo(-inner,inner).threePointArc((-outer,inner),(-outer,outer))
+               .threePointArc((0,rim),top_arc).tangentArcPoint(top_line,relative=False)
+               .lineTo(start,upper).lineTo(start,lower).lineTo(*bottom_line)
+               .tangentArcPoint(bottom_arc,relative=False)
+               .threePointArc((0,inside),(-inner,inner)).close())
+    return contour.extrude(grip.arm_thickness).val()
+
+
 def handgrip(add):
     center = complex(grip.center_x,grip.center_y)
     half = grip.length/2
@@ -332,19 +358,11 @@ def handgrip(add):
     width = grip.strap_width/2
     front = flange_y+mount.flange_thickness
     outside = front+grip.arm_thickness
-    inner = 35.7/math.sqrt(2)
-    outer = 45/math.sqrt(2)
     root = grip.twist_start
     height = grip.root_height
     start = cq.Vector(root,(front+outside)/2,height)
     end = cq.Vector(center.real-radius-1,center.imag+4,half+grip.arm_thickness/2)
-    support = (cq.Workplane("XZ",origin=(0,outside,0))
-               .moveTo(-inner,inner).threePointArc((-outer,inner),(-outer,outer))
-               .threePointArc((0,45),(23,math.sqrt(45**2-23**2)))
-               .bezier([(30,34.5),(32,height+width),(root,height+width)],includeCurrent=True)
-               .lineTo(root,height-width)
-               .bezier([(33,height-width),(31,19.4),(inner,inner)],includeCurrent=True)
-               .threePointArc((0,35.7),(-inner,inner)).close().extrude(grip.arm_thickness).val())
+    support = strap_root(outside)
     terminal = (cq.Workplane("XY",origin=(0,0,half))
                 .moveTo(end.x,end.y-width)
                 .bezier([(end.x+7,end.y-width),(center.real-7,center.imag-width),
@@ -355,6 +373,8 @@ def handgrip(add):
                 .close().extrude(grip.arm_thickness).val())
     arm = support.fuse(quarter_twist(start,end),terminal).clean()
     assert arm.BoundingBox().xmax>center.real+width-.01
+    borders = [edge for edge in arm.Edges() if edge.Length()>grip.strap_width+1]
+    arm = arm.chamfer(grip.edge_break,None,borders)
     arm = bolts(arm,front-1,outside+1,mount.clearance_hole)
     surface = half+grip.arm_thickness
     arm = arm.cut(pin(center,half-1,surface+1,3.3))
