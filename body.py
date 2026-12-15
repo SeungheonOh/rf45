@@ -68,6 +68,16 @@ def rounded(shape, direction, radius):
     return cq.Workplane(obj=shape).edges(direction).fillet(radius).val()
 
 
+def bevel(shape, direction, depth):
+    return cq.Workplane(obj=shape).edges(direction).chamfer(depth).val()
+
+
+def slotted_head(radius,height,length,width,depth):
+    head = bevel(pin(0,0,height,radius),">Z",min(.35,height*.22))
+    pocket = cq.Workplane("XY",origin=(0,0,height-depth)).slot2D(length,width).extrude(depth+1).val()
+    return head.cut(pocket)
+
+
 def vertical_holes(shape, centers, bottom, top, radius):
     return shape.cut(*[pin(center,bottom,top,radius) for center in centers])
 
@@ -142,11 +152,13 @@ def lightbox(add):
     body = body.fuse(guides.cut(channel)).clean()
     frame = rounded(block(-69,65,frame_rear,frame_face,-67.7,67.7),"|Y",4)
     window = rounded(block(-55,53,frame_rear-1,frame_face+1,-47,47),"|Y",7)
-    frame = frame.cut(window)
+    frame = bevel(frame.cut(window),"<Y",.55)
     for side in [-1,1]:
         edge = side*60-2
         pull = rounded(block(edge-3.2,edge+3.2,frame_rear-6.5,frame_rear,-30,30),"|Y",3)
         pull = rounded(pull,"<Y",1.5)
+        for station in [-3,0,3]:
+            pull = pull.cut(cross(frame_rear-6.7,station,edge-4,edge+4,.62))
         frame = frame.fuse(pull)
     outer = (back.spring_mean+back.spring_wire)/2
     inner = outer-back.spring_wire
@@ -157,9 +169,8 @@ def lightbox(add):
             body = body.cut(axial(xpos,zpos,shoulder-1,shoulder+6,2.1))
             frame = frame.cut(axial(xpos,zpos,frame_rear-1,frame_face+1,1.7))
             stud = axial(xpos,zpos,head,shoulder,1.5).fuse(axial(xpos,zpos,shoulder,shoulder+5,1.25))
-            cap = rounded(axial(xpos,zpos,head-2.2,head,3.05),"<Y",.65)
-            socket = cq.Workplane("XZ",origin=(xpos,head-1,zpos)).polygon(6,2.9).extrude(1.5).val()
-            add("B_guide_"+suffix,stud.fuse(cap.cut(socket)),BUY,"hardware")
+            cap = slotted_head(3.05,2.2,4.7,.75,.85).rotate((0,0,0),(1,0,0),90)
+            add("B_guide_"+suffix,stud.fuse(cap.translate((xpos,head,zpos))),BUY,"metal")
             coil = axial(xpos,zpos,head,frame_rear,outer).cut(axial(xpos,zpos,head-1,frame_rear+1,inner))
             add("B_spring_"+suffix,coil,BUY,"spring")
             pad_low,pad_high = sorted((side*51,side*58))
@@ -193,7 +204,7 @@ def instant_back(add):
         foot = block(-38,38,shoulder,lomo_seat,*foot_z)
         body = body.fuse(foot)
         lip_z = sorted([side*(edge-lomo.slot_depth+.7),side*67.5])
-        keeper = rounded(block(-37,37,shoulder-1.5,shoulder,*lip_z),"|Y",1.75)
+        keeper = bevel(rounded(block(-37,37,shoulder-1.5,shoulder,*lip_z),"|Y",1.75),"<Y",.24)
         for xpos in [-30,30]:
             body = body.cut(axial(xpos,64.3*side,shoulder-1,shoulder+5.5,2.1))
             keeper = keeper.cut(axial(xpos,64.3*side,shoulder-2,shoulder+1,1.7))
@@ -219,18 +230,19 @@ def front(add, ext):
     cavity = axial(0,0,front+1,front+mount.collapsed+1,mount.moving_OD/2+.25)
     add("A_fixed_helicoid",base.fuse(barrel).cut(cavity).clean(),BUY,"lens")
     seat = front+grip.arm_thickness
+    cap = slotted_head(mount.head_OD/2,mount.head_height,5.5,.85,.5).rotate((0,0,0),(1,0,0),-90)
     for index,(xpos,zpos) in enumerate(bolt_sites()):
-        screw = axial(xpos,zpos,seat-mount.bolt_length,seat,2).fuse(axial(xpos,zpos,seat,seat+mount.head_height,mount.head_OD/2))
-        add("A_bolt_%d"%index,screw,BUY,"hardware")
+        screw = axial(xpos,zpos,seat-mount.bolt_length,seat,2).fuse(cap.translate((xpos,seat,zpos)))
+        add("A_bolt_%d"%index,screw,BUY,"metal")
     add("A_translating_sleeve",sleeve(plate-16,plate,mount.moving_OD/2,mount.moving_ID/2),BUY,"sleeve")
     add("A_rear_cell",axial(0,0,face-lens.rear_projection,face-6,lens.rear_cell_diameter/2),BUY,"lens")
     add("A_shutter_stem",axial(0,0,face-6,face,16.25),BUY,"metal")
     add("A_shutter",axial(0,0,face,face+21,32),BUY,"sleeve")
     end = face+lens.front_projection
-    front_cell = axial(0,0,face+21,end,lens.front_diameter/2)
+    front_cell = bevel(axial(0,0,face+21,end,lens.front_diameter/2),"not |Y",.6)
     front_cell = front_cell.cut(axial(0,0,end-4,end+1,27),axial(0,0,end-1.5,end+1,33),
                                 sleeve(end-10,end-8.5,lens.front_diameter/2+1,34))
-    add("A_front_cell",front_cell,BUY,"lens")
+    add("A_front_cell",bevel(front_cell,">Y",.2),BUY,"lens")
     add("A_front_glass",axial(0,0,end-4,end-2.5,26.9),BUY,"coating")
     add("A_filter_rim",sleeve(end-1.5,end-.5,32.7,31.9),BUY,"trim")
     center = drive.tab_x+head_shift.real
@@ -251,7 +263,7 @@ def front(add, ext):
         runner = runner.cut(axial(center,station,plate-drive.pickup_root-1,plate+1,.825))
         head = cq.Solid.makeCone(1,2,1,(center,face-1.05,station),(0,1,0))
         screw = head.fuse(axial(center,station,face-6,face-1.05,.825))
-        slot = block(center-1.5,center+1.5,face-.55,face+1,station-.24,station+.24)
+        slot = cq.Workplane("XZ",origin=(center,face+.1,station)).slot2D(3,.48).extrude(.65).val()
         add("A_pickup_screw_%d"%station,screw.cut(slot),BUY,"metal")
     add("A_pickup_lensboard",board.clean(),METAL,"sleeve")
     add("A_pushrod",runner.clean(),METAL,"metal")
@@ -378,13 +390,16 @@ def handgrip(add):
     arm = bolts(arm,front-1,outside+1,mount.clearance_hole)
     surface = half+grip.arm_thickness
     arm = arm.cut(pin(center,half-1,surface+1,3.3))
-    wood = rounded(pin(center,-half,half,radius),"not |Z",2.3)
-    bolt = pin(center,surface-14,surface,3).fuse(rounded(pin(center,surface,surface+3.2,5.3),">Z",1))
-    socket = cq.Workplane("XY",origin=(center.real,center.imag,surface+3.2)).polygon(6,4.62).extrude(-2).val()
-    bolt = bolt.cut(socket)
+    wood = rounded(pin(center,-half,half,radius),"not |Z",3.5)
+    cap = slotted_head(5.3,3.2,8,1.2,1.3).translate((center.real,center.imag,surface))
+    bolt = pin(center,surface-14,surface,3).fuse(cap)
     insert = ring(center,half-14,half,4.5,3)
     for name,sign in [("upper",1),("lower",-1)]:
-        for label,part,kind,color in [("arm",arm,METAL,"saddle"),("screw",bolt,BUY,"hardware"),
+        for inset in [6,8.2]:
+            station = sign*(half-inset)
+            groove = cq.Solid.makeTorus(radius+.12,.55,(center.real,center.imag,station))
+            wood = wood.cut(groove)
+        for label,part,kind,color in [("arm",arm,METAL,"saddle"),("screw",bolt,BUY,"metal"),
                                       ("insert",insert,BUY,"metal")]:
             add("D_"+name+"_"+label,part if sign==1 else part.mirror("XY"),kind,color)
         wood = wood.cut(pin(center,*sorted([sign*(half-15),sign*(half+1)]),4.5))
