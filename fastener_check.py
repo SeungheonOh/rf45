@@ -1,0 +1,132 @@
+"""Check stock head envelopes and axial approach corridors using reimported STEP."""
+import csv
+from dataclasses import dataclass
+
+import cadquery as cq
+
+from audit import read_parts, OUT
+
+
+@dataclass(frozen=True)
+class Joint:
+    prefix: str
+    count: int
+    axis: str
+    head: float
+    rise: float
+    length: float
+    stack: float
+    depth: float
+    stage: str
+    inset: float = 0
+    pilot: str = ""
+
+
+joints = [
+    Joint("C_bridge_screw",4,"-z",3.8,0,12,9,2,"bare cassette",.05),
+    Joint("C_cover_screw",8,"-z",3.8,0,6,2,5.5,"before fork",.05,"C_shell_lower"),
+    Joint("C_clamp_screw",6,"-z",3.8,0,25,20,6,"before fork",.05,"C_shell_upper"),
+    Joint("C_fork_screw",4,"-z",4.7,0,6,1.5,5,"before chamber",.05),
+    Joint("C_bezel_screw",4,"+y",3.8,0,6,1.5,5,"before chamber",.10),
+    Joint("A_bolt",4,"+y",8,.9,8,5,3.4,"before helicoid"),
+    Joint("A_pickup_screw",2,"+y",3.8,0,6,2,5.8,"front",.10,"A_pushrod"),
+    Joint("D_upper_screw",1,"+z",10.5,3.3,12,1.5,13,"grip"),
+    Joint("D_lower_screw",1,"-z",10.5,3.3,12,1.5,13,"grip"),
+    Joint("B_guide",4,"-y",5,2,17.8,14,5,"Toyo"),
+    Joint("L_lip_screw",4,"-y",5.7,1.65,6,1.5,5,"Instax"),
+]
+
+
+def in_stage(name,stage):
+    if stage=="Instax":
+        return not name.startswith("B_")
+    if stage=="Toyo":
+        return not name.startswith("L_")
+    if stage=="bare cassette":
+        return name.startswith(("C_flush","C_bridge","C_park","C_spindle","C_fulcrum"))
+    if stage=="before fork":
+        return name.startswith("C_") and not name.startswith(("C_saddle","C_fork_screw"))
+    if stage=="before chamber":
+        return name.startswith("C_")
+    if stage=="before helicoid":
+        return not name.startswith("A_") or name.startswith(("A_M65_flange","A_bolt"))
+    return True
+
+
+def seat(name):
+    if name.startswith("C_clamp_screw") and name.endswith(("_0","_1")):
+        return "C_shell_lower"
+    if name.startswith(("C_cover","C_bridge","C_clamp")):
+        return "C_flush_service_cover"
+    if name.startswith("C_fork"):
+        return "C_saddle"
+    if name.startswith("C_bezel"):
+        return "C_bezel"
+    if name.startswith("A_pickup"):
+        return "A_pickup_lensboard"
+    if name.startswith("A_bolt"):
+        return "D_upper_arm" if name.endswith(("_0","_1")) else "D_lower_arm"
+    if name.startswith("D_"):
+        return name.replace("_screw","_arm")
+    if name.startswith("B_"):
+        return name.replace("guide","spring")
+    return "L_keeper_"+name.split("_")[3]
+
+
+def check(joint,name,parts,boxes):
+    sign,axis = joint.axis
+    direction = cq.Vector(0,axis=="y",axis=="z")*(1 if sign=="+" else -1)
+    bounds = boxes[name]
+    width = bounds.xlen
+    length = getattr(bounds,axis+"len")-joint.rise
+    extra = 2 if joint.prefix=="C_fork_screw" and int(name.split("_")[-1])>=2 else 0
+    assert abs(width-joint.head)<1e-5 and abs(length-joint.length-extra)<1e-5,name
+    face = bounds.center+direction*(length/2-joint.rise/2+joint.inset)
+    approach = cq.Solid.makeCylinder(width/2,40,face+direction*.001,direction)
+    approach_bounds = approach.BoundingBox().wrapped
+    for key,solid in parts.items():
+        if key==name or not in_stage(key,joint.stage):
+            continue
+        if boxes[key].wrapped.IsOut(approach_bounds):
+            continue
+        assert abs(approach.intersect(solid).Volume())<1e-5,(name,key)
+    contact = seat(name)
+    assert parts[name].distance(parts[contact])<1e-5,(name,contact)
+    stack = joint.stack+extra
+    reach = length+joint.inset-stack
+    spare = joint.depth-reach
+    if joint.pilot:
+        entry = face-direction*(stack+.005)
+        def cylinder(radius):
+            return cq.Solid.makeCylinder(radius,reach-.01,entry,-direction)
+        land = cylinder(1.35).cut(cylinder(.83))
+        missing = land.cut(parts[joint.pilot]).Volume()
+        assert missing<1e-5,(name,joint.pilot,missing)
+    if joint.prefix=="C_bridge_screw":
+        assert .5<=-spare<=1.35
+    else:
+        assert spare>=.20-1e-6,(name,spare)
+    return [name,joint.stage,joint.axis,*[round(value,3) for value in
+            (width,joint.rise,joint.inset,length,stack,reach,spare)]]
+
+
+def main():
+    parts = read_parts("camera_infinity.step") | read_parts("lomo_lightbox.step")
+    boxes = {key:shape.BoundingBox() for key,shape in parts.items()}
+    rows = []
+    for joint in joints:
+        matches = sorted(name for name in parts if name.startswith(joint.prefix))
+        assert len(matches)==joint.count,joint.prefix
+        for name in matches:
+            rows.append(check(joint,name,parts,boxes))
+    assert not {name for name in parts if "_screw" in name and not name.startswith(("B_Toyo","L_Graflok"))}-{row[0] for row in rows}
+    with (OUT/"order"/"screw_stacks.csv").open("w",newline="") as stream:
+        writer = csv.writer(stream,lineterminator="\n")
+        writer.writerow(["part","install_stage","access_from","head_OD","external_height","inset",
+                         "nominal_length","stack","penetration","depth_left_negative_is_through"])
+        writer.writerows(rows)
+    print(f"{len(rows)} fitted heads: STEP widths, lengths, seat contacts, 40 mm axial approaches and tapped pilot lands checked")
+
+
+if __name__=="__main__":
+    main()
