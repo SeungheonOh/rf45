@@ -1,4 +1,4 @@
-"""Uncoated parts and matched shop work, 15 December 2026; not a live repricer."""
+"""Uncoated loose parts and stock RF hardware, 15 December 2026; not a live repricer."""
 import argparse
 import csv
 from dataclasses import dataclass
@@ -17,7 +17,8 @@ SOURCES = {
     "JLCCNC": "https://jlccnc.com/cnc-machining-quote",
     "JLC sheet": "https://jlccnc.com/sheet-metal-quote",
     "SendCutSend": "https://app.sendcutsend.com/customer",
-    "ServoCity": "https://www.servocity.com/4mm-shaft-stainless-steel-100mm-length/",
+    "MISUMI": "https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-15",
+    "Avid MR74": "https://www.avidrc.com/product/p/367/4x7x2-Open",
     "Avid RC": "https://www.avidrc.com/product/p/669/2x5x2-Open",
     "Bell Forest": "https://www.bellforestproducts.com/wood-dowels/selected/walnut-17719/",
     "Bend table": "https://jlccnc.com/help/article/sheet-metal-fabrication-guidelines",
@@ -55,13 +56,13 @@ class Line:
 
 INSTANT = [
     Line("Shared", "C_shell_upper", "MJF PA12-HP, natural gray", "30.15", "JLC3DP", "newupperPA12"),
-    Line("Shared", "C_shell_lower", "MJF PA12-HP, natural gray", "24.02", "JLC3DP", "newlowerPA12"),
+    Line("Shared", "C_shell_lower", "MJF PA12-HP, prior pocket", "24.02", "JLC3DP", "newlowerPA12"),
     Line("Shared", "C_saddle", '304 flat, 0.060" before forming', "13.92", "SendCutSend", "saddle"),
     Line("Shared", "C_rocker", '6061 flat, 0.100" pilot blank', "2.74", "SendCutSend", "rockerstock"),
     Line("Shared", "A_pickup_lensboard", "Q235, threads on; PDF attached", "35.05", "JLCCNC", "threadprice"),
     Line("Shared", "A_pushrod", "6061, no M2 taps", "21.02", "JLCCNC", "pickup"),
-    Line("Shared", "C_yaw_carrier", "6061, no lock thread", "19.79", "JLCCNC", "fityaw"),
-    Line("Shared", "C_flush_service_cover", "6061, matched work extra", "14.78", "JLCCNC", "fitcover"),
+    Line("Shared", "C_yaw_carrier", "6061, prior bore, no lock tap", "19.79", "JLCCNC", "fityaw"),
+    Line("Shared", "C_flush_service_cover", "6061, prior bearing seats", "14.78", "JLCCNC", "fitcover"),
     Line("Shared", "C_bezel", "H59, 1.5 mm faceplate", "16.54", "JLCCNC", "brassplate"),
     Line("Shared", "C_eye_surround", "H59, 1.2 mm", "16.85", "JLCCNC", "brasseye"),
     Line("Shared", "C_window_surround", "H59, 1.2 mm", "15.00", "JLCCNC", "brasswindow"),
@@ -74,20 +75,21 @@ INSTANT = [
     Line("Lomo", "L_keeper_±1", "304, pair of 1.5 mm keepers", "2.56", "JLC sheet", "keeperjl", 2),
 ]
 RETAIL = [
-    Line("Shared", "Mirror + rocker shafts", "Ground 4 x 100 mm stock", "2.79", "ServoCity"),
+    Line("Shared", "Mirror shaft", "MSHHM4-15, 4 h7 x 15", "2.54", "MISUMI"),
+    Line("Shared", "Axis bearings", "MR74 open, 4 x 7 x 2; screen", "4.00", "Avid MR74", quantity=4),
     Line("Shared", "Rollers", "MR52 open, 2 x 5 x 2; screen pair", "2.00", "Avid RC", quantity=2),
     Line("Shared", "D_cylindrical_grip", 'Walnut blank, 1.5" diameter', "10.48", "Bell Forest"),
 ]
 ALLOWANCES = [
     Line("Shared", "Flange hardware", "Four M4 x 8, special low heads; fit unconfirmed", "15:45"),
     Line("Shared", "Head, pickup and grip", "M1.6 to M6 screws, fork, brass and wood inserts", "28:65"),
-    Line("Shared", "Pivot hardware", "Two sleeves, pins, spacers, stop, shim stock", "12:35"),
+    Line("Shared", "Other stock pins", "2 x MSHHM2-6, 2-8, 4-10; est. $2-4 each", "8:16", quantity=4),
     Line("Shared", "Cut spacers + supplies", "PET, foam, flock, adhesive and retaining compound", "22:55"),
     Line("Shared", "Mirror return spring", "One wound sample plus preload/rate check", "75:220"),
     Line("Shared", "Turn walnut grip", "Bore and groove; 0.5-1 h at $75-100/h", "37.50:100"),
     Line("Shared", "Fork preparation", "Shop countersinks on flat; 0.25-0.5 h at $75-100/h", "18.75:50"),
     Line("Shared", "Board check and taps", "Gauge fit, M2 and yaw tap; 0.5-1 h at $75-100/h", "37.50:100"),
-    Line("Shared", "Rocker and head fits", "Pin/journal sets, jig, ream, verify; 2-4 h at $95-150/h", "190:600"),
+    Line("Shared", "Loose-part bores", "H7 holes and centres; est. 1-2 h at $95-150/h", "95:300"),
     Line("Shared", "Cam finish + trace", "Fit measured geometry and inspect; 2-4 h at $100-150/h", "200:600"),
     Line("Each", "Box hardware", "Four short inserts and opaque front/rear seals", "8:20"),
     Line("Each", "Box register and seats", "Shop fits lands and pilots; 0.5-1.25 h at $75-100/h", "37.50:125"),
@@ -191,7 +193,7 @@ def report(captures):
         label(574, 33, f"{DATE}     /     USD     /     {document.getPageNumber():02}", 9, MUTED, True, True)
         if title:
             label(38, 78, title, 26, INK, True)
-        label(38, 841, "Raw blanks + fitted shop work    /    USD before freight and tax    /    No order placed. Confirm tolerances before release.",
+        label(38, 841, "Loose parts + stock hardware    /    USD before freight and tax    /    No order placed. Confirm tolerances before release.",
               9, MUTED)
 
     def note(top, title, lines):
@@ -205,7 +207,7 @@ def report(captures):
             label(left, top, key, 10, GOLD, True, url=SOURCES[key])
             left += 20+stringWidth(key, "Helvetica-Bold", 10)
 
-    heading("Uncoated parts + fitted mechanism")
+    heading("Loose parts + stock RF hardware")
     label(38, 102, "Same optical head, lens pickup, support and grip. The two-back option includes a second chamber.", 10, MUTED)
     for index, name in enumerate(["camera", "lomo_rear"]):
         document.drawImage(str(OUT / (name+".png")), 38+index*272, HEIGHT-312,
@@ -226,10 +228,10 @@ def report(captures):
         label(404, top, interval(ALLOWANCES, build), 9.5, MUTED, right=True)
         label(565, top, interval(LINES, build), 10.5, INK, True, True)
     note(512, "What the prices cover", [
-        "Instant = one set of uploaded parts at the displayed configuration, not a binding quote or shop approval.",
-        "Retail = stock candidates. Allowances = unquoted hardware, functional machining, matching and inspection.",
+        "Instant lines are historical benchmarks. Requote changed shell, cover and bore geometry before buying.",
+        "Retail = stock candidates. Allowances = unquoted hardware, machining and inspection. No shop RF assembly.",
         "Includes one shared mechanism. Existing optics (including mirror), helicoid, flange and backs are excluded.",
-        "Owner bends and assembles. No cosmetic work, tooling, rework, freight, tax or duties. See p.4 for alternatives.",
+        "Owner bends and assembles. No spare lots, cosmetic work, tooling, rework, freight, tax or duties.",
     ])
     note(613, "If ordering only the PA12 housings", [
         "    /    ".join(f"{build}   {dollars(total(prints, build))}" for build in BUILDS),
@@ -268,8 +270,8 @@ def report(captures):
     note(690, "Order by process, not by filename alone", [
         "The fork returned $7.43 formed, but the published outside bend for 1.5 mm is 2.75 mm, not 14 mm.",
         "Use the flat price plus shop-prepared countersinks. The owner forms the fork around R12.5 inside tooling.",
-        "The cam is stock only. Order the precision set from a shop as one job; the CNC line prices are benchmarks.",
-        "Do not buy full-size bores and expect to ream them smaller. The fit shop must leave appropriate stock.",
+        "The cam price covers blank stock only. Ask for H7 holes on individual parts, no fitting or pin grinding.",
+        "Order one finished part OR a rough blank plus finishing. Remove overlapping charges in a final quote.",
     ])
     links(792, ["Bend table", "CNC limits"])
     document.showPage()
@@ -299,10 +301,10 @@ def report(captures):
     note(615, "Hardware is fit-dependent", [
         "Use order/hardware.csv for counts. NBK SECS-M4-8 illustrates the risk: its 8 mm head exceeds the assumed",
         "7.5 mm seat envelope. Confirm full bearing and head clearance before committing the straps or inserts.",
-        "The retail bearings are screening candidates, not rated for this error budget. Cut both pivots from one shaft.",
-        "Select under load and measure the return spring through the sweep before ordering final cam work.",
+        "Five dowels + six bearings: $16.54-24.54 including four estimated pins. No cutting or hand sizing.",
+        "Dry-fit before bonding. Avid bearings are screening candidates; validate loaded runout and spring return.",
     ])
-    links(700, ["NBK", "Avid RC", "ServoCity", "Bell Forest"])
+    links(700, ["NBK", "Avid RC", "Avid MR74", "MISUMI", "Bell Forest"])
     note(736, "Release sequence", [
         "Verify the physical optics and loaded registers. Fit the actual helicoid, back and hardware on coupons first.",
         "Measure rocker centres to the ±0.01 mm requirement. Refit the cam to the measured arm and roller geometry.",
