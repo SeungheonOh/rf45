@@ -1,5 +1,6 @@
 import math
 import cadquery as cq
+import fasteners as stock
 from body import PRINT, BUY, METAL, CUT, block, pin, ring, axial, cross, rounded, wall_sites, vertical_holes, bevel
 from mechanism import (drive, rf, pivot, mirror, motion, outline, eye_plane, aux_start, cube_x, cube_y, cube_z, park_pin)
 from mechanism import fits, fixed_bore, cam_hook, setup_hole
@@ -53,6 +54,10 @@ def platforms(add):
     for center in fasteners+clamps[2:]:
         access = access.cut(cq.Solid.makeCone(2.1,1.1,1,(center.real,center.imag,70.5)))
     add("C_flush_service_cover",access.cut(pin(park_pin(),69,74,fits.pin_seat/2)),METAL,"body")
+    for label,sites,length,stack in [("cover",fasteners,6,2),("clamp",clamps,25,20)]:
+        for index,site in enumerate(sites):
+            screw = stock.countersunk(2,length,2.1,stack)
+            add(f"C_{label}_screw_{index}",screw.translate((site.real,site.imag,70.5)),BUY,"hardware")
     dowel(add,"C_park_stop",park_pin())
     for label,center in [("pivot",pivot),("mirror",mirror)]:
         for side,start in [("foot",foot_z),("upper",upper_z)]:
@@ -61,46 +66,42 @@ def platforms(add):
     for index,site in enumerate(wall_sites()):
         base = 70.5 if site.real < -47 else 72.5
         insert = ring(site,base,base+5,2,1.25)
-        screw = cq.Solid.makeCone(2.5,1.25,1.25,(site.real,site.imag,69.05))
-        screw = screw.fuse(pin(site,70.3,base+4.5,1.25))
-        slot = cq.Workplane("XY",origin=(site.real,site.imag,69)).slot2D(3.6,.6).extrude(.75).val()
+        screw = stock.countersunk(2.5,6 if site.real < -47 else 8,2.55)
         add(f"C_fork_insert_{index}",insert,BUY,"brass")
-        add(f"C_fork_screw_{index}",screw.cut(slot),BUY,"metal")
+        add(f"C_fork_screw_{index}",screw.translate((site.real,site.imag,69)),BUY,"metal")
 
 
-def rocker(free):
-    start = -drive.input_arm
-    rise = trim.finger_preload if free else 0
-    half = trim.finger_thickness/2
-    root = start+trim.finger_reach
-    left_end,right_end = start-trim.finger_boss,start+trim.finger_boss
+def eccentric():
+    disc = pin(0,73.2,75.6,trim.eccentric_shank/2).fuse(pin(0,75.6,78.1,3.2))
+    return disc.cut(pin(trim.eccentricity,73,79,fits.pin_seat/2),block(-4,4,-.4,.4,77.3,79))
+
+
+def rocker():
+    start = -drive.input_arm-trim.eccentricity
     lead = math.radians(drive.output_lead_deg)
     nose = drive.output_arm*complex(math.cos(lead),math.sin(lead))
-    beam_arm = (cq.Workplane("XY",origin=(0,0,73.1)).moveTo(left_end,5.2).lineTo(-50.4,5.2)
-                .bezier([(-49.1,5.2),(-48.9,3.15),(-47.7,3.15)],includeCurrent=True)
+    beam_arm = (cq.Workplane("XY",origin=(0,0,73.1)).moveTo(start,5)
+                .bezier([(start+4,5),(-55,3.15),(-52,3.15)],includeCurrent=True)
                 .lineTo(-40,3.15)
                 .bezier([(-24,3.15),(-15,1.6),(-6,4)],includeCurrent=True)
                 .bezier([(-1,5.4),(4,5),(nose.real,nose.imag+3.45)],includeCurrent=True)
                 .threePointArc((nose.real+3.45,nose.imag),(nose.real,nose.imag-3.45))
                 .bezier([(6,nose.imag-3.45),(4,-4.6),(0,-4.6)],includeCurrent=True)
                 .bezier([(-10,-4.6),(-20,-.65),(-40,-1.6)],includeCurrent=True)
-                .lineTo(root,-1.6).lineTo(root,rise-half).lineTo(right_end,rise-half)
-                .lineTo(right_end,rise-trim.finger_face).lineTo(left_end,rise-trim.finger_face)
-                .lineTo(left_end,rise+trim.finger_face).lineTo(right_end,rise+trim.finger_face)
-                .lineTo(right_end,rise+half).lineTo(root,rise+half).lineTo(root,3)
-                .lineTo(left_end,3).close().extrude(2.5).val())
-    corners = [edge for edge in beam_arm.Edges() if edge.BoundingBox().zlen>2.49 and
-               any(abs(edge.Center().x-position)<1e-5 for position in (root,left_end,right_end))]
-    beam_arm = beam_arm.fillet(trim.blend,corners)
-    beam_arm = vertical_holes(beam_arm,[start+1j*rise,nose],72,76,fits.pin_seat/2)
-    return beam_arm.cut(pin(0,72,76,fixed_bore/2),axial(start,74.35,2.5,6,.8))
+                .bezier([(-51,-2.1),(-55,-5),(start,-5)],includeCurrent=True)
+                .threePointArc((start-5,0),(start,5)).close().extrude(2.5).val())
+    return beam_arm.cut(pin(start,72,76,trim.eccentric_seat/2),pin(nose,72,76,fits.pin_seat/2),
+                        pin(0,72,76,fixed_bore/2),axial(start,74.35,1.5,6,.8))
 
 
 def linkage(add, ext):
     state = motion(ext)
-    add("C_rocker",swivel(rocker(False),pivot,state.phi),METAL,"arm")
-    trim_screw = axial(-drive.input_arm,74.35,trim.finger_face,trim.finger_face+3,.8)
-    key = cq.Workplane("XZ",origin=(-drive.input_arm,trim.finger_face+3.1,74.35)).polygon(6,1.4/math.sqrt(3))
+    add("C_rocker",swivel(rocker(),pivot,state.phi),METAL,"arm")
+    start = -drive.input_arm-trim.eccentricity
+    add("C_input_eccentric",swivel(eccentric().translate((start,0,0)),pivot,state.phi),METAL,"sleeve")
+    contact = trim.eccentric_shank/2
+    trim_screw = axial(start,74.35,contact,contact+3,.8)
+    key = cq.Workplane("XZ",origin=(start,contact+3.1,74.35)).polygon(6,1.4/math.sqrt(3))
     add("C_input_H",swivel(trim_screw.cut(key.extrude(.8).val()),pivot,state.phi),BUY,"brass")
     for label,center,low in [("input",state.pickup,70.75),("output",state.roller,76.25)]:
         add("C_"+label+"_roller",ring(center,low,low+2,drive.roller,fits.bearing_id/2),BUY,"metal")
@@ -146,10 +147,8 @@ def faceplate(add):
         foot = plate_y-rf.insert_length
         insert = axial(xpos,zpos,foot,plate_y,rf.insert_OD/2).cut(axial(xpos,zpos,foot-1,plate_y+1,1))
         add(f"C_bezel_insert_{index}",insert,BUY,"brass")
-        head = cq.Solid.makeCone(1,2,1,(xpos,rf.front-1.05,zpos),(0,1,0))
-        screw = head.fuse(axial(xpos,zpos,rf.front-6,rf.front-1.05,1))
-        slot = cq.Workplane("XZ",origin=(xpos,rf.front+.1,zpos)).slot2D(3,.5).extrude(.65).val()
-        add(f"C_bezel_screw_{index}",screw.cut(slot),BUY,"sleeve")
+        screw = stock.along_y(stock.countersunk(2,6,2.15),xpos,rf.front,zpos,-1)
+        add(f"C_bezel_screw_{index}",screw,BUY,"sleeve")
     add("C_bezel",plate,METAL,"brass")
     seal = axial(left,axis,main_front,plate_y,rf.gasket_OD/2)
     seal = seal.cut(axial(left,axis,main_front-1,plate_y+1,rf.gasket_ID/2))
@@ -192,6 +191,8 @@ def housing():
     body = body.cut(block(drive.tab_x-6,drive.tab_x+6,17,rf.front+1,69,73.35))
     body = body.cut(block(-21.8,-19.2,17,rf.front+1,72,74.35),
                     axial(-20.5,74.35,17,rf.front+1,1.30))
+    center = pivot-(drive.input_arm+trim.eccentricity)*complex(math.cos(motion(0).phi),math.sin(motion(0).phi))
+    body = body.cut(pin(center,78.5,axis,2.7))
     for xmin,xmax in [(-51,-19),(-16,20),(23,53)]:
         near_edge = max(9,pivot.imag+3.5+fits.pocket_relief+1.8) if xmin<pivot.real<xmax else 9
         radius = min(3,(rf.front-2-near_edge)/2-.1)

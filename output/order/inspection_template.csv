@@ -6,9 +6,9 @@ grip_sheet,,1.45,1.56,Measure actual cut stock
 front_rotation_or_drift,,0,0.005,Trace pickup face wander referred to Y; must translate without clocking
 pickup_error,,0,0.025,"Combined tip bending, play, runout and input drift under load both ways"
 M65_board_face_parallelism,,0,0.01,Check shutter seating land relative to helicoid seating land
-flange_bolt_head_OD,,0,7.5,Check full footprint after forming
-flange_bolt_head_height,,0,1.1,Check drive style and ring access
-M4_engagement,,3,3.4499999999999997,Check shortest effective thread AND longest screw for bottoming
+flange_bolt_head_OD,,0,8.0,Check full footprint after forming
+flange_bolt_head_height,,0,0.9,Check drive style and ring access
+M4_penetration,,2.8,3.2,"Stack subtracted from actual length; verify usable engagement, pullout and bottom gap by test"
 input_pin_OD,,1.99,2,"MSHHM2-6 h7; inspect on parallel land, not chamfer"
 input_pin_length,,5.9,6.1,MSHHM2-6 as purchased; no cutting or filing
 input_pin_placement,,0.05,0.15,Lower end above service cover underside
@@ -24,13 +24,13 @@ fulcrum_placement,,0.4,0.5,Lower end above service cover underside
 spindle_OD,,3.988,4,"MSHHM4-15 h7; inspect on parallel land, not chamfer"
 spindle_length,,14.8,15.2,MSHHM4-15 as purchased; no cutting or filing
 spindle_placement,,14.6,14.7,Upper end above service cover underside
-input_seat_gap,,0.002,0.02,2 H7 rocker hole minus stock pin OD; fixed joint
+input_seat_gap,,0.002,0.02,2 H7 seat (input bush or output rocker) minus stock pin OD; fixed joint
 input_race_gap,,0.001,0.01,"MR52 ID minus pin OD; slip only, retain inner race"
 input_pin_location,,0,0.01,Maximum abs XY error at loaded roller plane from rocker datum jig
 input_pin_squareness,,0,0.003,Axis offset across seated roller height after cure
 input_axial_overlap,,1.9,2.05,Measure usable contact band on mating surface at both ends
 input_roller_face_gap,,0.3,0.4,Roller to rocker face; no end rubbing
-output_seat_gap,,0.002,0.02,2 H7 rocker hole minus stock pin OD; fixed joint
+output_seat_gap,,0.002,0.02,2 H7 seat (input bush or output rocker) minus stock pin OD; fixed joint
 output_race_gap,,0.001,0.01,"MR52 ID minus pin OD; slip only, retain inner race"
 output_pin_location,,0,0.01,Maximum abs XY error at loaded roller plane from rocker datum jig
 output_pin_squareness,,0,0.003,Axis offset across seated roller height after cure
@@ -61,13 +61,22 @@ mirror_axis_excursion,,0,0.002,Radial shift at contact from calibrated reference
 bridge_height,,6.95,7.05,Gap from top of cover to underside of bridge over four spacers
 spacer_spread,,0,0.02,Tallest less shortest at final torque; no rocking
 bridge_screw_projection,,0.5,1.35,Past bridge; check shell clearance and full tap engagement
-countersink_proud,,0,0,Largest positive projection of four heads below cover; enter zero if all flush or recessed
+countersink_proud,,0,0,Largest positive projection of all countersunk heads; enter zero if all flush or recessed
 spring_tail_engagement,,1,2,Minimum engagement of both bent tails at all angles
 spring_coil_clearance,,0.015,0.5,Smallest interturn or face clearance under working load
 lock_screw_recess,,0.5,1.5,Measure after tightening from front; verify no creep at infinity
 spindle_projection,,0.1,0.6,Shaft below cover; check clearance with actual back installed
 rocker_lower_clearance,,0.2,0.55,Rocker underside to pivot foot MR74; no rub over travel
 carrier_bridge_clearance,,1.1,1.3,Mirror carrier underside to top of bridge
+vertical_wall,,1.48,1.52,Minimum thickness across the full 24 mm wall excluding lands and fillets
+V_advance,,0.007,0.023,From dry touch in mm; check loaded return and mirror flatness
+eccentric_od,,4.992,4.996,Measure smooth shank; no adhesive here
+eccentric_clearance,,0.004,0.02,Rocker 5 H7 minus shank diameter; verify rotation before locking
+eccentric_offset,,0.095,0.105,Radial distance from shank centre to input pin bore
+H_angle_deg,,0,20.0,"Absolute setting from neutral, offset toward pivot at zero"
+H_drift,,0,0.005,"Input travel equivalent after locking, cycling and reinstalling lid; included in pickup_error"
+V_tap_offset,,0,0.02,Absolute lateral displacement of vertical trim screw axis from centre
+trim_disc_clearance,,0.1,0.35,Minimum mirror lower edge to hub over used trim and travel
 park_margin,,0.18,0.36,At 14 mm before rod removal; check hard stop also catches after removal
 mirror_play_arcmin,,0,0.4,"Mirror yaw zero plus residual wobble, arcmin, not reflected-ray angle"
 loaded_lens_curve_error,,0,0.02,"Hold-out best focus against actual calibration, equivalent extension"

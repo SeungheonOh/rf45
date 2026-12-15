@@ -27,6 +27,12 @@ def center(parts, name):
     return xy(parts[name].Center())
 
 
+def bush_axis(parts):
+    cap = parts["C_input_eccentric"]
+    rim = max((edge for edge in cap.Edges() if edge.geomType()=="CIRCLE"),key=lambda edge:edge.radius())
+    return xy(rim.arcCenter())
+
+
 def insertion_check(parts):
     drive = [name for name in parts if name in pins or name.startswith(
         ("C_rocker","C_pivot_","C_mirror_","C_input_","C_output_","C_profile","C_torsion","C_flush_service",
@@ -34,7 +40,7 @@ def insertion_check(parts):
     shell = parts["C_shell_lower"]
     floor = shell.BoundingBox().zmin
     offsets = [16,14,11,9,8,7,6,5,4,3,2,1.5,1,.5,.25,0]
-    assert len(drive)==25 and max(parts[name].BoundingBox().zmax for name in drive) < floor+offsets[0]
+    assert len(drive)==26 and max(parts[name].BoundingBox().zmax for name in drive) < floor+offsets[0]
     for offset in offsets:
         for name in drive:
             solid = parts[name].translate((0,0,-offset))
@@ -69,12 +75,16 @@ def cassette_access(parts,theta):
         tool = cq.Solid.makeCylinder(.50,34,start,direction)
         for key in ("C_shell_lower","C_rocker","C_input_H","A_pushrod","C_flush_service_cover","C_saddle"):
             assert abs(tool.intersect(parts[key]).Volume())<1e-6,("H",key)
+        axis = bush_axis(parts)
+        slot = cq.Solid.makeCylinder(2.15,20,(axis.real,axis.imag,78.15))
+        assert abs(slot.intersect(parts["C_shell_lower"]).Volume())<1e-6
         site = shaft+complex(*json.loads((ROOT/"design.json").read_text())["cassette"]["setup"])
         temporary = cq.Solid.makeCylinder(1,8,(site.real,site.imag,69))
         for key in ("C_flush_service_cover","C_profile_cam","C_torsion_return","C_rocker"):
             assert abs(temporary.intersect(parts[key]).Volume())<1e-6,key
     return {"front_hex_key_clear_diameter":1.0,"yaw_lift_checked_mm":9,"setup_pin_checked":not theta,
-            "lid_off_V_driver_clear_diameter":1.0,"H_key_at_infinity":not theta}
+            "lid_off_V_driver_clear_diameter":1.0,"H_key_at_infinity":not theta,
+            "H_blade_clear_diameter_at_infinity":4.30 if not theta else None}
 
 
 def drive_gaps(parts):
@@ -108,17 +118,25 @@ def drive_gaps(parts):
     for side in ("input","output"):
         pin = f"C_{side}_pin"
         roller = f"C_{side}_roller"
-        fit(side+"_rocker_bond","C_rocker",pin)
+        seat = "C_input_eccentric" if side=="input" else "C_rocker"
+        fit(side+"_pin_bond",seat,pin)
         fit(side+"_race_bond",roller,pin,.001,.010)
         land(pin,roller,1.80)
-        land(pin,"C_rocker",2.35)
+        land(pin,seat,2.35)
         assert base(pin)<base(roller) and top(pin)>top(roller)
         clearance = base("C_rocker")-top(roller) if side=="input" else base(roller)-top("C_rocker")
         target = .35 if side=="input" else .65
         record(side+"_face",clearance,target-.05,target+.05)
         surface = "A_pushrod" if side=="input" else "C_profile_cam"
         record(side+"_overlap",min(top(surface),top(roller))-max(base(surface),base(roller)),1.90,2.05)
-    for screw,part in (("C_yaw_V","C_yaw_carrier"),("C_input_H","C_rocker")):
+    direction = center(parts,"C_fulcrum")-center(parts,"C_input_pin")
+    axis = bush_axis(parts)
+    offset = (center(parts,"C_input_pin")-axis)*np.conjugate(direction)/abs(direction)
+    record("eccentric_offset_toward_pivot",offset.real,.095,.105)
+    record("eccentric_off_neutral",abs(offset.imag),0,.00001)
+    gap = min(circles("C_rocker",axis))-min(circles("C_input_eccentric",axis))
+    record("eccentric_diametral_gap",gap,.004,.020)
+    for screw,part in (("C_yaw_V","C_yaw_carrier"),("C_input_H","C_input_eccentric")):
         record(screw+"_contact",parts[screw].distance(parts[part]),0,.00001)
     for label,shaft in (("pivot","C_fulcrum"),("mirror","C_spindle")):
         for level in ("foot","upper"):
