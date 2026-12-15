@@ -24,7 +24,7 @@ def pin_card():
         page.drawString(left,high,content)
     label(32,509,"TOYO   /   65      +      STOCK PIVOTS",13,DIM)
     label(32,469,"Pin placement   /   underside of cover = 0",25)
-    label(32,442,"In mm, schematic sections. Each column shows a separate axis. Bronze = moving member. Blue = bearing. Grey = cover.",12)
+    label(32,442,"In mm, schematic sections. Each column is a separate axis. Bronze = moving member. Blue = bearing. Grey = cover and bridge.",12)
     scale = 15
     def level(height):
         return 138+height*scale
@@ -53,8 +53,11 @@ def pin_card():
             bearing(.25 if index==0 else 5.75,2.5)
         if index in (2,3):
             band(3.5,4.7,0,2,"#8997A0")
-            bearing(.25 if index==2 else 0,3.5)
-            bearing(8.3 if index==2 else 9.6,3.5)
+            band(3.1,3.5,0,.30,"#8997A0")
+            band(3.54,4.7,9,11,"#8997A0")
+            band(3.1,3.54,10.6,11,"#8997A0")
+            bearing(.30,3.5)
+            bearing(8.50,3.5)
         if index==3:
             band(radius,4.5,5.4,8.2,"#D2954C")
             band(radius,4.5,12.2,15,"#D2954C")
@@ -67,7 +70,24 @@ def pin_card():
         label(middle-71,103,f"{end} +{spec.datum_z-70.5:.2f} ±0.05",12,ACCENT)
         label(middle-71,83,["MR52 underneath","MR52 above","Turns with arm","Turns with cam","Fixed in cover"][index],11)
     label(32,48,"MR52: inner ring fixed to pin; outer rolls freely.  MR74: inner turns with shaft; outer fixed in support.  Do not glue rolling surfaces.",12)
-    label(32,25,"Set roller gaps 0.35 / 0.65. Recess rocker foot bearing 0.25 above fork. Allow 0.10-0.60 projection below cover at mirror only.",11,DIM)
+    label(32,25,"Set roller gaps 0.35 / 0.65. Both lower bearing faces at +0.30; both upper at +8.50. Mirror shaft projects 0.10-0.60 below cover.",11,DIM)
+    page.showPage()
+    label(32,510,"TOYO   /   65      +      REMOVABLE DRIVE",13,DIM)
+    label(32,474,"Build on the cover, outside the finder",23)
+    page.drawImage(str(OUT/"cassette.png"),18,80,width=555,height=380,preserveAspectRatio=True)
+    for index,(title,first,second) in enumerate([
+        ("01   Dry-fit","Four 7 mm spacers. Check the shoulders","touch outer rings only. No force."),
+        ("02   Set fixed heights","Use feeler strips and page 1. Keep","retaining compound off open tracks."),
+        ("03   Load spring","Lower tail in cover, upper in cam.","Hold with a spare Ø2 pin from below."),
+        ("04   Close bridge","Four M2 x 12 screws enter from below.","Check free rotation before final cure."),
+        ("05   Test and mount","Control arm before pulling setup pin.","Slide cassette in, mirror hub last."),
+        ("06   Set infinity","0.7 hex through front RF window.","Lock yaw. Check approach both ways.")]):
+        high = 424-index*64
+        label(590,high,title,14,ACCENT)
+        label(590,high-19,first,11)
+        label(590,high-34,second,11)
+    label(32,49,"Exploded for identification, not a disassembly sequence. Upper bearings stay with metal bridge, never bonded into nylon.",11,DIM)
+    label(32,27,"For service remove fork and shell lid, loosen yaw lock and lift mirror carrier first. Keep bridge screws installed.",11,DIM)
     page.showPage()
     page.save()
 
@@ -84,7 +104,7 @@ def drawings():
 
     def header(number,name,detail):
         text(36,571,"TOYO  /  65      +      FINISHING RFQ",12,DIM,True)
-        text(764,571,f"0{number}   /   06",12,DIM,True)
+        text(764,571,f"0{number}   /   07",12,DIM,True)
         text(36,528,name,26,INK,True)
         text(36,503,detail,13,DIM)
         text(36,26,"mm    /    NTS    /    One per camera. Inspection targets, not achieved tolerances. Hold production for measurements.",11,ACCENT,True)
@@ -140,15 +160,16 @@ def drawings():
     page.drawPath(path)
     mark(point,0,"A   Ø4 H7",-17-76j)
     mark(point,-5+10j,"B   Ø1.30",36+105j)
+    mark(point,-10+11j,"C   Ø2.20",-90-110j)
     text(49,89,"Orange = inspection flank, not the entire perimeter.",12,ACCENT,True)
     notes([
         ("01   /   Rough separately",["37 × 26 × 3 rectangular stock. Ø3.40 starter only.",
         "Alternatively omit starter; locate in one setup.",
         "Do not order the rectangular DXF as a finished cam."]),
         ("02   /   Finish from A",["A at (0, 0); second hole B at (-5, +10), ±0.05.",
-        "B is the spring anchor, NOT a precision index.",
+        "C (-10,+11) ±0.03, temporary setup pin only.",
         "A: Ø4.000-4.012 through. No custom shaft or fitting.",
-        "Fixture coaxially and inspect AFTER locking. Set zero."]),
+        "B takes the upper spring tail. Deburr both holes."]),
         ("03   /   Selective profile inspection",["Use the STEP spline, not a faceted STL. Reference the",
         "actual bore; permit one rotation about A, no scaling.",
         "Report normal deviation ±0.003 target over the flank.",
@@ -260,22 +281,22 @@ def drawings():
             "End chamfers C0.30 max; do not locate off pin tips."]),
         ("03   /   Both shafts turn",[
             "4 x open MR74 (4 x 7 x 2). MSHHM4-10 locked in arm, bottom",
-            "+0.25 ±0.05; MSHHM4-15 locked to cam, top +14.65 ±0.05.",
+            "+0.45 ±0.05; MSHHM4-15 locked to cam, top +14.65 ±0.05.",
             "The mirror shaft projects 0.10-0.60 below cover, outside fork.",
             "Select slip fit: race ID minus shaft 0.001-0.012. Lock inner races.",
             "Cam, arm and yaw hub Ø4 H7. Fixed gaps 0.002-0.020."]),
         ("04   /   Outer rings stationary",[
-            "Cover: two Ø7.000-7.015 bores. Select OD gap 0.002-0.023.",
-            "MR74 bottom faces: arm +0.25 and +8.30, mirror 0 and +9.60.",
-            "Align upper outer rings on actual shafts in clearance pockets.",
-            "Use PA12-compatible bedding only at OD; no squeeze or wick.",
-            "Keep off rotating rings. Prove free travel after cure."]),
+            "Both lower MR74 bottom faces +0.30; both upper +8.50.",
+            "Cover and bridge have opposed lips (see p.7). 0.10 reserve",
+            "at upper side. Centre the bridge on shafts before cure.",
+            "Retain outer rings to metal only. No adhesive in nylon pockets.",
+            "Do not preload the bearings. Prove free travel after cure."]),
         ("05   /   Axial and spring checks",[
             "No journal spacers or thrust washers. Limit total axial play to",
             "0.05 per axis; no clamping across races. Rate 15 N mm/rad,",
             "preload 14 N mm close. Check spring legs throughout sweep.",
             "Minimum return 0.03 N, maximum input 0.35 N. Reject rubbing.",
-            "Set yaw at infinity with M1.6 screw, then verify travel."]),
+            "Lock yaw with M1.6 x 5 flat point, front access, 0.7 hex."]),
         ("06   /   Owner acceptance",[
             "Use actual centres and loaded radii before final cam order.",
             "Check loaded axis excursion <=0.002 each at contact plane.",
@@ -321,6 +342,34 @@ def drawings():
             "and intermediate distances. Verify with exposed film at f/4.",
             "Limit 0.050 additional on-axis defocus diameter. Check corner",
             "illumination separately stopped down and test light tightness."])])
+    page.showPage()
+    header(7,"Bearing bridge   /   cover and locks","View from above. Finder XY; datum S = mirror shaft (75, 0). Plate thickness 2.00 ±0.02 each. No pin machining or assembly.")
+    point = profile(FINISH/"C_bearing_bridge.step",.8,6.5,(-146,272))
+    mark(point,42+7j,"P",0+68j)
+    mark(point,75,"S",0-90j)
+    text(37,433,"Bridge      /      304 stainless",14,INK,True)
+    text(37,136,"Posts relative to S    /    M2 x 0.4 through",13,INK,True)
+    text(37,115,"(-36, 14.8)      (-20, 4.5)      (-10, -6)      (+7, 6.8)",11,DIM)
+    text(37,87,"Cylindrical thread envelopes are NOT tap drill sizes.",11,ACCENT,True)
+    notes([
+        ("01   /   Opposed seats at S and P",[
+            "P = (-33, +7) from S. Cover centres ±0.01 per axis.",
+            "Both plates: Ø6.20 through, seat corner R0.08 max.",
+            "Cover: Ø7 H7 from TOP, leave 0.30 ±0.02 bottom lip.",
+            "Bridge: Ø7.08 ±0.01 from BELOW, leave 0.40 ±0.02."]),
+        ("02   /   Clamp on four equal spacers",[
+            "Bridge posts: ±0.03. Cover Ø2.24; countersink 90°",
+            "from bottom to fit actual M2 x 12 heads flush.",
+            "Seat flatness 0.02. Confirm 7 mm spacer spread <=0.02.",
+            "Keep 0.04-0.16 upper axial relief. No thrust squeeze."]),
+        ("03   /   Holes through cover, relative to S",[
+            "Spring Ø1.30 at (-3,-7.5) ±0.05. Setup Ø2.20 at",
+            "(-10,+11) ±0.03, used only while winding at infinity.",
+            "Check Ø2 H7 parking stop before retaining."]),
+        ("04   /   Carrier tapped from front at infinity",[
+            "Local direction (+1,+1,0) from shaft toward rim.",
+            "M1.6 x 0.35 through radial wall 1.50 above hub base.",
+            "5 long flat point; deburr into Ø4 H7. No projection."])])
     page.showPage()
     page.save()
 

@@ -57,7 +57,7 @@ def limits(system):
     add("bridge_height",6.95,7.05,"Gap from top of cover to underside of bridge over four spacers")
     maximum("spacer_spread",.02,"Tallest less shortest at final torque; no rocking")
     add("bridge_screw_projection",.5,1.35,"Past bridge; check shell clearance and full tap engagement")
-    maximum("countersink_proud",0,"All four heads flush or subflush before attaching fork")
+    maximum("countersink_proud",0,"Largest positive projection of four heads below cover; enter zero if all flush or recessed")
     add("spring_tail_engagement",1,2,"Minimum engagement of both bent tails at all angles")
     add("spring_coil_clearance",.015,.5,"Smallest interturn or face clearance under working load")
     add("lock_screw_recess",.5,1.5,"Measure after tightening from front; verify no creep at infinity")

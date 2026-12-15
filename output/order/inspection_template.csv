@@ -20,7 +20,7 @@ park_stop_length,,7.8,8.2,MSHHM2-8 as purchased; no cutting or filing
 park_stop_placement,,-0.0,0.1,Lower end above service cover underside
 fulcrum_OD,,3.988,4,"MSHHM4-10 h7; inspect on parallel land, not chamfer"
 fulcrum_length,,9.8,10.2,MSHHM4-10 as purchased; no cutting or filing
-fulcrum_placement,,0.2,0.3,Lower end above service cover underside
+fulcrum_placement,,0.4,0.5,Lower end above service cover underside
 spindle_OD,,3.988,4,"MSHHM4-15 h7; inspect on parallel land, not chamfer"
 spindle_length,,14.8,15.2,MSHHM4-15 as purchased; no cutting or filing
 spindle_placement,,14.6,14.7,Upper end above service cover underside
@@ -45,17 +45,29 @@ yaw_hub_seat_gap,,0.002,0.02,"H7 hole minus dowel OD; retain without slip, yaw s
 rocker_foot_race_gap,,0.001,0.012,"MR74 bore minus same stock shaft OD; hand slip, no forcing"
 rocker_upper_race_gap,,0.001,0.012,"MR74 bore minus same stock shaft OD; hand slip, no forcing"
 rocker_foot_seat_gap,,0.002,0.023,7 H7 cover seat minus MR74 OD; fixed outer ring
+rocker_upper_seat_gap,,0.06,0.11,"Metal bridge counterbore minus MR74 OD, not nylon"
+rocker_upper_axial_relief,,0.04,0.16,Upper outer ring face to lip after tightening; no axial clamp
+rocker_foot_recess,,0.28,0.32,Lower shoulder above cover underside; contact outer ring only
 rocker_axial_play,,0,0.05,"Total loaded axial change; no binding, preload or end rubbing"
 rocker_axis_excursion,,0,0.002,Radial shift at contact from calibrated reference under loaded reversal
 mirror_foot_race_gap,,0.001,0.012,"MR74 bore minus same stock shaft OD; hand slip, no forcing"
 mirror_upper_race_gap,,0.001,0.012,"MR74 bore minus same stock shaft OD; hand slip, no forcing"
 mirror_foot_seat_gap,,0.002,0.023,7 H7 cover seat minus MR74 OD; fixed outer ring
+mirror_upper_seat_gap,,0.06,0.11,"Metal bridge counterbore minus MR74 OD, not nylon"
+mirror_upper_axial_relief,,0.04,0.16,Upper outer ring face to lip after tightening; no axial clamp
+mirror_foot_recess,,0.28,0.32,Lower shoulder above cover underside; contact outer ring only
 mirror_axial_play,,0,0.05,"Total loaded axial change; no binding, preload or end rubbing"
 mirror_axis_excursion,,0,0.002,Radial shift at contact from calibrated reference under loaded reversal
-rocker_foot_recess,,0.2,0.3,Lower MR74 face above cover underside; must clear fork
+bridge_height,,6.95,7.05,Gap from top of cover to underside of bridge over four spacers
+spacer_spread,,0,0.02,Tallest less shortest at final torque; no rocking
+bridge_screw_projection,,0.5,1.35,Past bridge; check shell clearance and full tap engagement
+countersink_proud,,0,0,Largest positive projection of four heads below cover; enter zero if all flush or recessed
+spring_tail_engagement,,1,2,Minimum engagement of both bent tails at all angles
+spring_coil_clearance,,0.015,0.5,Smallest interturn or face clearance under working load
+lock_screw_recess,,0.5,1.5,Measure after tightening from front; verify no creep at infinity
 spindle_projection,,0.1,0.6,Shaft below cover; check clearance with actual back installed
 rocker_lower_clearance,,0.2,0.55,Rocker underside to pivot foot MR74; no rub over travel
-carrier_upper_clearance,,0.4,0.85,Mirror carrier underside to upper MR74
+carrier_bridge_clearance,,1.1,1.3,Mirror carrier underside to top of bridge
 park_margin,,0.18,0.36,At 14 mm before rod removal; check hard stop also catches after removal
 mirror_play_arcmin,,0,0.4,"Mirror yaw zero plus residual wobble, arcmin, not reflected-ray angle"
 loaded_lens_curve_error,,0,0.02,"Hold-out best focus against actual calibration, equivalent extension"

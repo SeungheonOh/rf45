@@ -21,12 +21,17 @@ common,2,fork screw left,M2.5 x 6 countersunk 90 degrees,Use under large lens; v
 common,2,fork screw right,M2.5 x 8 countersunk 90 degrees,Through service cover; check flush exit and blind clearance
 common,1,mirror shaft,MISUMI MSHHM4-15 4 h7 x 15,Rotates with cam and mirror in two MR74; https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-15
 common,1,rocker pivot,MISUMI MSHHM4-10 4 h7 x 10,Rotates with rocker in two MR74; https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-10
-common,4,axis bearing,MR74 open 4 x 7 x 2,Two per axis; screen for slip fit and loaded play; https://www.avidrc.com/product/p/367/4x7x2-Open
+common,4,axis bearing,MR74 open 4 x 7 x 2,Two per axis; confirm Ø6.20 housing shoulder compatibility before machining; screen for slip fit and loaded play; candidate https://www.avidrc.com/product/p/367/4x7x2-Open
 common,2,follower bearing,MR52 open 2 x 5 x 2,One per tip; screen for loaded runout; https://www.avidrc.com/product/p/669/2x5x2-Open
 common,2,follower axle,MISUMI MSHHM2-6 2 h7 x 6,One per tip; retain rocker and inner race only; https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-6
 common,1,park stop,MISUMI MSHHM2-8 2 h7 x 8,Fixed in cover; https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-8
-common,1,yaw lock,M1.6 radial set screw roughly 6 long,Shop selects to contact shaft without projecting beyond hub; lock after clocking
-common,1,return spring,wire 0.62 mean diameter 7.6 active turns 4,Custom torsion; CCW from above; specify 14 N mm close preload and 15 N mm per rad; verify leg paths
+common,4,bridge spacer,Aluminium tube 2.1 ID 4 OD x 7,Stock nominal; select equal lengths within 0.02; https://www.ebay.com/itm/298254226428
+common,4,bridge screw,M2 x 0.4 x 12 DIN 965 Phillips 90 deg,Insert from underside of cover; tap only bridge; https://www.mfsupply.com/M2_0_4X12_DIN965_PHIL_FLAT_MS_STAINLESS_p/mpfm2x12ssd965.htm
+common,1,yaw lock,Bossard BN 617 1080741 DIN 913 M1.6 x 0.35 x 5,Flat point 0.7 hex from front RF window; https://www.tme.eu/Document/3fdc67b896f26b2370c41fed36ef1927/1081438.pdf
+common,1,return spring,wire 0.62 installed mean diameter 7.6 near 4 body turns,Custom torsion with axial tails; require CCW torque from above at cam 14 N mm close and 16.26 at infinity; see stock_drive.md
+tool,1,temporary spring lock,MISUMI MSHHM2-8 2 h7 x 8,Extra dry stock dowel for bench only; withdraw before operating or mounting fork
+tool,1,yaw driver,0.7 hex straight end,Needs bare reach through front aperture; no ball tip
+tool,1,RF retention compound,LOCTITE 641 candidate,Metal joints only; qualify cure on actual alloys; keep off open tracks and setup pin
 Toyo,1,double dark slide holder,Toyo-View 4 x 5,Reference only; measure both loaded faces rib and tab
 Toyo,4,guide shoulder screw,OD3 x 14 shoulder with M2.5 x 5 tip,Confirm usable stroke and spring seats before ordering
 Toyo,4,guide insert,M2.5 pilot OD4.2 x 6,Match insert to rail and pilot
