@@ -122,8 +122,8 @@ def export_parts(parts):
     pieces.mkdir(exist_ok=True)
     with (OUT/"parts.csv").open("w",newline="") as stream:
         sheet = csv.writer(stream,lineterminator="\n")
-        sheet.writerow(["name","role","width_mm","depth_mm","height_mm","solid_cm3","mesh_triangles"])
-        for name,(shape,kind,_) in sorted(parts.items()):
+        sheet.writerow(["name","role","width_mm","depth_mm","height_mm","solid_cm3","mesh_triangles","finish"])
+        for name,(shape,kind,color) in sorted(parts.items()):
             count = 0
             volume = solid_volume(shape)
             if kind not in (BUY,CUT):
@@ -139,7 +139,7 @@ def export_parts(parts):
                 count = len(mesh.faces)
             box = shape.BoundingBox()
             sheet.writerow([name,kind,round(box.xlen,3),round(box.ylen,3),round(box.zlen,3),
-                            round(volume/1000,4),count])
+                            round(volume/1000,4),count,color])
 
 
 def drawing():

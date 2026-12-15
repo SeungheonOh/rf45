@@ -8,7 +8,8 @@ from holder import slide_view
 from mechanism import OUT
 
 
-def render(parts, target, direction, look, span, size):
+def stage(parts,size,film=False):
+    actors = {}
     display = vtk.vtkRenderer()
     display.SetBackground(.94,.95,.96)
     display.SetBackground2(1,1,1)
@@ -17,15 +18,15 @@ def render(parts, target, direction, look, span, size):
     display.SetUseSSAO(True)
     display.SetSSAORadius(6)
     display.SetSSAOBias(.45)
-    display.SetSSAOKernelSize(128)
+    display.SetSSAOKernelSize(24 if film else 128)
     display.SetSSAOBlur(True)
     window = vtk.vtkRenderWindow()
     window.SetOffScreenRendering(True)
     window.SetSize(*size)
-    window.SetMultiSamples(4)
+    window.SetMultiSamples(0 if film else 4)
     window.AddRenderer(display)
     for name,(shape,_,color) in parts.items():
-        mesh = shape.toVtkPolyData(.003,.08,True)
+        mesh = shape.toVtkPolyData(.025,.16,True) if film else shape.toVtkPolyData(.003,.08,True)
         mesh.SetLines(vtk.vtkCellArray())
         mesh.SetVerts(vtk.vtkCellArray())
         mapper = vtk.vtkPolyDataMapper()
@@ -48,11 +49,16 @@ def render(parts, target, direction, look, span, size):
         if color=="glass":
             style.SetOpacity(.82)
         display.AddActor(actor)
+        actors[name] = actor
     lights = vtk.vtkLightKit()
     lights.SetKeyLightAzimuth(40)
     lights.SetKeyLightElevation(47)
     lights.SetKeyLightIntensity(.92)
     lights.AddLightsToRenderer(display)
+    return actors,display,window
+
+
+def aim(display,direction,look,span):
     camera = display.GetActiveCamera()
     camera.SetFocalPoint(*look)
     camera.SetPosition(*(np.array(look)+400*np.array(direction)))
@@ -60,14 +66,22 @@ def render(parts, target, direction, look, span, size):
     camera.ParallelProjectionOn()
     camera.SetParallelScale(span/2)
     display.ResetCameraClippingRange()
+
+
+def capture_frame(window,size):
     window.Render()
     capture = vtk.vtkWindowToImageFilter()
     capture.SetInput(window)
     capture.ReadFrontBufferOff()
     capture.Update()
     rgb = vtk_to_numpy(capture.GetOutput().GetPointData().GetScalars())
-    frame = Image.fromarray(rgb.reshape(size[1],size[0],3)[::-1])
-    frame.save(OUT/target)
+    return Image.fromarray(rgb.reshape(size[1],size[0],3)[::-1])
+
+
+def render(parts, target, direction, look, span, size):
+    actors,display,window = stage(parts,size)
+    aim(display,direction,look,span)
+    capture_frame(window,size).save(OUT/target)
     window.Finalize()
 
 
