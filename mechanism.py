@@ -75,22 +75,23 @@ def extension(distance):
     return brentq(lambda ext: subject(ext) - distance, 1e-9, travel + 1e-7)
 
 
-def motion(ext):
+def motion(ext, geometry=drive):
     delta = lens.front_H_at_infinity + lens.f - mirror_film_y
     denom = lens.f**2 + ext * (delta + ext)
     theta = 0.5 * np.arctan2(rf.base * ext, denom)
     slope = 0.5 * rf.base * (lens.f**2 - ext**2) / (denom**2 + (rf.base * ext)**2)
-    phi = np.arcsin((pivot.imag - drive.input_y - ext) / drive.input_arm)
+    origin = complex(geometry.pivot_x, geometry.pivot_y)
+    phi = np.arcsin((origin.imag - geometry.input_y - ext) / geometry.input_arm)
     axis = np.exp(1j * phi)
-    pickup = pivot - drive.input_arm * axis
-    output_axis = axis*np.exp(1j*np.radians(drive.output_lead_deg))
-    roller = pivot + drive.output_arm * output_axis
-    velocity = -1j * drive.output_arm * output_axis / (drive.input_arm * np.cos(phi))
+    pickup = origin - geometry.input_arm * axis
+    output_axis = axis*np.exp(1j*np.radians(geometry.output_lead_deg))
+    roller = origin + geometry.output_arm * output_axis
+    velocity = -1j * geometry.output_arm * output_axis / (geometry.input_arm * np.cos(phi))
     lever = roller - mirror
     tangent = velocity - 1j * slope * lever
     normal = -1j * tangent / np.abs(tangent)
     pitch = lever * np.exp(-1j * theta)
-    contact = (lever - drive.roller * normal) * np.exp(-1j * theta)
+    contact = (lever - geometry.roller * normal) * np.exp(-1j * theta)
     arm = -np.imag(np.conj(normal) * lever)
     pressure = np.arccos(np.clip(np.real(normal * np.conj(velocity)) / np.abs(velocity), -1, 1))
     close_angle = .5 * np.arctan2(rf.base * travel, lens.f**2 + travel * (delta + travel))
@@ -114,8 +115,8 @@ def cam_stations():
     return np.concatenate([*samples,[limits[-1]]])
 
 
-def outline():
-    profile = motion(cam_stations()).contact
+def outline(solution=motion):
+    profile = solution(cam_stations()).contact
     boss = 5.6*np.exp(1j*np.radians(np.linspace(192,393,94)))
     crown = -24.7+17.85j
     toe = (profile[-1]-profile[-2])/abs(profile[-1]-profile[-2])

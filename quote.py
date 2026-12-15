@@ -110,9 +110,9 @@ def sheet(name,shape):
     return str(path.relative_to(ORDER))
 
 
-def smooth_cam():
+def smooth_cam(solution=motion, bore=fixed_bore):
     stations = cam_stations()
-    traced = outline()
+    traced = outline(solution)
     count = len(stations)
     points = np.r_[traced,traced[0]]
     limits = [0,count-1,count-1+64,count-1+64+93,count-1+64+93+72,len(traced)]
@@ -123,11 +123,11 @@ def smooth_cam():
     for start,end in zip(limits[1:-1],limits[2:]):
         segments.append(cq.Edge.makeSpline([vector(value) for value in points[start:end+1]]))
     wire = cq.Wire.assembleEdges(segments)
-    sector = cq.Solid.extrudeLinear(wire,[],(0,0,2.8)).cut(pin(0,-1,4,fixed_bore/2),pin(-5+10j,-1,4,.65))
+    sector = cq.Solid.extrudeLinear(wire,[],(0,0,2.8)).cut(pin(0,-1,4,bore/2),pin(-5+10j,-1,4,.65))
     grid = np.linspace(stations[0],stations[-1],4001)
     curve = flank._geomAdaptor()
     error = max((curve.Value(float(station)).Distance(vector(target).toPnt()))
-                for station,target in zip(grid,motion(grid).contact))
+                for station,target in zip(grid,solution(grid).contact))
     assert error<.0001,error
     return sector,error
 
