@@ -108,7 +108,7 @@ def export_parts(parts):
     pieces = OUT/"stl"
     pieces.mkdir(exist_ok=True)
     with (OUT/"parts.csv").open("w",newline="") as stream:
-        sheet = csv.writer(stream)
+        sheet = csv.writer(stream,lineterminator="\n")
         sheet.writerow(["name","role","width_mm","depth_mm","height_mm","solid_cm3","mesh_triangles"])
         for name,(shape,kind,_) in sorted(parts.items()):
             count = 0

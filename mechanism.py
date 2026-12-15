@@ -138,7 +138,7 @@ def ray_radius(plane, ext, stop=16):
 
 def csv_file(name, header, values):
     with (OUT / name).open("w", newline="") as stream:
-        table = csv.writer(stream)
+        table = csv.writer(stream,lineterminator="\n")
         table.writerow(header.split())
         for row in values:
             table.writerow([round(float(value), 9) for value in row])

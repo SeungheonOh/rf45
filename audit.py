@@ -233,7 +233,7 @@ def audit(prefix=""):
         "monotonic":True
     }
     with (OUT/(prefix+"forward_audit.csv")).open("w",newline="") as stream:
-        table = csv.writer(stream)
+        table = csv.writer(stream,lineterminator="\n")
         table.writerow("stroke_mm target_from_film_mm cam_deg required_deg error_arcsec extension_error_mm".split())
         table.writerows(np.round(values,10))
     (OUT/(prefix+"forward_audit.json")).write_text(json.dumps(report,indent=2)+"\n")
