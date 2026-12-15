@@ -100,7 +100,7 @@
     },
     "seat_radius_mm": 23.025000000005,
     "seat_land_from_splitter_face_mm": 1.0000000000080433,
-    "sphere_and_cone_max_datum_difference_mm": 8.060330181081099e-12,
+    "sphere_and_cone_max_datum_difference_mm": 8.060219158778636e-12,
     "main_lens": "Not present in source. Housing datums only; no measured glass gap."
   }
 }
