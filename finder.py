@@ -11,10 +11,9 @@ main_front = beam+rf.main_front
 main_radius = rf.main_OD/2+rf.main_radial_clearance
 eye_rim = eye_plane-rf.eye_thickness+rf.eye_sag
 aux_end = aux_start+rf.aux_thickness
-bay = [-27.5+6.5j,21+6.5j,21+13j,29+13j,30+6.5j,53+6.5j,61-10j,
-       85-10j,85+12j,71+31.5j,-27.5+31.5j]
-fasteners = [-43+4j,-32+11j,-32+28j,16+3j,50-8j,78+28j,88+9j,88-10j]
-clamps = [left-13-11j,left+13-11j,-37-11j,24-11j,58-11j,90+1j]
+bay = [-27.5-8j,3-8j,32-1j,53-1j,61-10j,85-10j,85+12j,70+18.4j,-27.5+18.4j]
+fasteners = [-43+6j,-32-3j,-32+16j,10-10j,47-8j,83+16j,88+9j,88-10j]
+clamps = [left-13-10.5j,left+13-10.5j,-37-10.5j,24-10.5j,58-10.5j,90+1j]
 
 
 def swivel(shape, center, radians):
@@ -27,12 +26,12 @@ def planar(points, low, high):
 
 
 def skin(bottom,top,extra=0):
-    return rounded(block(-47-extra,92+extra,-14.9-extra,32+extra,bottom,top),"|Z",3+extra)
+    return rounded(block(-47-extra,92+extra,rf.rear+1.4-extra,rf.front-1.25+extra,bottom,top),"|Z",3+extra)
 
 
 def platforms(add):
     access = skin(70.5,72.5)
-    opening = block(drive.tab_x-6,drive.tab_x+6,8,43,69,74)
+    opening = block(drive.tab_x-6,drive.tab_x+6,drive.input_y-4,rf.front+1,69,74)
     access = access.cut(opening,pin(mirror,69,74,3.5),pin(pivot,69,74,2.025),pin(mirror+9j,69,74,.5))
     access = vertical_holes(access,fasteners,69,74,1.12)
     access = vertical_holes(access,wall_sites(),69,74,1.35)
@@ -113,14 +112,14 @@ def pcx():
 
 
 def housing():
-    body = rounded(block(-96,96,-16.5,33.5,70.5,110.5),"|Z",4)
+    body = rounded(block(-96,96,rf.rear,rf.front,70.5,110.5),"|Z",4)
     body = rounded(body,"#Z",1.25)
     body = body.cut(skin(69,72.5,.12),planar(bay,72,79),pin(pivot,78,80.3,2.025),pin(mirror,77,83,3.5))
-    body = body.cut(block(drive.tab_x-6,drive.tab_x+6,30,36,69,73.35))
+    body = body.cut(block(drive.tab_x-6,drive.tab_x+6,17,rf.front+1,69,73.35))
     for xmin,xmax in [(-51,-19),(-16,20),(23,53)]:
-        body = body.cut(rounded(block(xmin,xmax,9,31,81.5,108),"|Z",3))
+        body = body.cut(rounded(block(xmin,xmax,9,rf.front-2,81.5,108),"|Z",3))
     for xmin,xmax in [(-51,-41),(-33,20),(28,54)]:
-        body = body.cut(rounded(block(xmin,xmax,-14,-9,81.5,108),"|Z",2))
+        body = body.cut(rounded(block(xmin,xmax,rf.rear+1.8,-9,81.5,108),"|Z",1.8))
     body = vertical_holes(body,wall_sites(),72,77,1.025)
     body = vertical_holes(body,fasteners,72,78,.825)
     body = vertical_holes(body,clamps,64,axis,1.15)
@@ -133,8 +132,8 @@ def housing():
                     axial(left,axis,eye_rim-.2,eye_plane,rf.eye_OD/2+.2))
     throat = block(left-7.75,left+7.75,beam+cube_y/2,beam+rf.main_seat_land+.1,axis-6.5,axis+6.5)
     body = body.cut(throat,main_profile(True),axial(left,axis,main_front,main_front+1.4,main_radius),
-                    cq.Solid.makeCone(15.5,18,33.5-main_front-1.4,(left,main_front+1.4,axis),(0,1,0)),
-                    axial(left,axis,32.95,34,18.9))
+                    cq.Solid.makeCone(15.5,18,rf.front-main_front-1.4,(left,main_front+1.4,axis),(0,1,0)),
+                    axial(left,axis,rf.front-.55,rf.front+1,18.9))
     body = body.cut(cross(beam,axis,left+7,aux_end,rf.aux_OD/2+.2),
                     cross(beam,axis,aux_end-.1,left+29,6),cross(beam,axis,left+29,right-10,6.5))
     opening = rounded(block(right-19,right+11,10,43,axis-7,axis+7),"|Y",2.5)
@@ -148,7 +147,7 @@ def optics(add):
     add("C_L6008_blank",main_profile(False),BUY,"glass")
     add("C_L11191_blank",pcx(),BUY,"glass")
     add("C_NMN_blank",cross(beam,axis,aux_start,aux_end,rf.aux_OD/2),BUY,"glass")
-    bezel = axial(left,axis,32.95,33.4,18.85).cut(axial(left,axis,32,34,18.35))
+    bezel = axial(left,axis,rf.front-.55,rf.front-.1,18.85).cut(axial(left,axis,rf.front-1,rf.front+1,18.35))
     add("C_bezel",bezel,METAL,"trim")
     body = housing()
     for label,low,high in [("lower",65,axis),("upper",axis,112)]:

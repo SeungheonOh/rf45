@@ -13,7 +13,7 @@ CFG = json.loads((ROOT / "design.json").read_text(), object_hook=lambda entries:
 lens, back, mount, rf, drive = CFG.taking, CFG.back, CFG.mount, CFG.finder, CFG.drive
 lomo = CFG.lomo
 lomo_seat = back.film_depth+lomo.film_shift
-head_shift = complex(back.left_edge+96,lomo_seat-lomo.depth+16.5)
+head_shift = complex(back.left_edge+96,lomo_seat-lomo.depth-rf.rear)
 mirror_film_y = rf.mirror_y+head_shift.imag
 travel = lens.travel
 mirror = complex(rf.base / 2, rf.mirror_y)
@@ -107,14 +107,14 @@ def sweep_curve(start,handle,control,end,segments):
 def outline():
     profile = motion(np.linspace(-drive.overrun, travel + drive.overrun, 241)).contact
     boss = 5.6*np.exp(1j*np.radians(np.linspace(192,393,94)))
-    crown = -23.5+30.85j
+    crown = -24.7+17.85j
     toe = (profile[-1]-profile[-2])/abs(profile[-1]-profile[-2])
     heel = (profile[1]-profile[0])/abs(profile[1]-profile[0])
     return np.concatenate((profile,
-        sweep_curve(profile[-1],profile[-1]+7*toe+.22j,boss[0]*(1-1.9j),boss[0],64),
+        sweep_curve(profile[-1],profile[-1]+7*toe+.12j,boss[0]*(1-1.5j),boss[0],64),
         boss[1:],
-        sweep_curve(boss[-1],boss[-1]*(1+2.35j),-9+30.85j,crown,72),
-        sweep_curve(crown,-26.3+30.85j,profile[0]-1.55*heel,profile[0],48)[:-1]))
+        sweep_curve(boss[-1],boss[-1]*(1+1.65j),-9+17.85j,crown,72),
+        sweep_curve(crown,-28.5+17.85j,profile[0]-1.6*heel,profile[0],48)[:-1]))
 
 
 def park_pin():
@@ -221,7 +221,7 @@ def verify():
     full_angle = field_at(rf.mirror_y+cube_y/2,main_clear)
     result = {
         "near_target_from_film_mm": subject(travel), "near_mirror_deg": np.degrees(state.theta[-1]),
-        "optical_status":"Reference mechanics only; midpoint principal planes and catalogue powers do not predict afocal viewing. Bench test required.",
+        "optical_status":"Owner reports sharp physical optics. STEP positions preserved; midpoint thin-lens proxies are not a measurement of this stack.",
         "afocal_reduced_spacing_mm":rf.positive+rf.negative,"afocal_gain":ideal_mag,
         "direct_proxy":direct_path,"folded_proxy":folded_path,
         "budget_assumed_gain":mag,"effective_base_for_budget_mm": mag*rf.base,

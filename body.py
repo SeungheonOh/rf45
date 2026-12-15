@@ -61,7 +61,7 @@ def bolts(shape, low, high, diameter):
 
 
 def wall_sites():
-    return [-40-6j,23-6j,-32+20j,25+10j]
+    return [-42-4j,-33+9j,18-8j,29-7j]
 
 
 def rounded(shape, direction, radius):
@@ -246,7 +246,7 @@ def bracket(add):
     metal = metal.cut(axial(0,0,neck_y-1,flange_y+1,33.25))
     metal = bolts(metal,neck_y-1,flange_y+1,mount.clearance_hole)
     center_x = drive.tab_x+head_shift.real
-    slot = block(center_x-6,center_x+6,head_shift.imag+6,flange_y+1,65.5,80)
+    slot = block(center_x-6,center_x+6,head_shift.imag+drive.input_y-5,flange_y+1,65.5,80)
     slot = rounded(slot,"|Z and <Y",3)
     holes = [site+head_shift for site in wall_sites()]
     metal = vertical_holes(metal.cut(slot),holes,68,74,1.35)

@@ -199,8 +199,8 @@ def optical_paths(parts):
         patch = cq.Solid.makeCylinder(radius,48,(mirror.real,mirror.imag,axis),(-math.sin(angle),math.cos(angle),0))
         assert body.intersect(patch).Volume()<1e-6
     field = min(field_at(station,aperture) for station,aperture in
-                [(-16.5,8.75),(eye_plane,7.25),(8,7.25),(rf.main_seat_land,6.5),
-                 (rf.main_front+1.4,15.5),(33.5,18)])
+                [(rf.rear,8.75),(eye_plane,7.25),(8,7.25),(rf.main_seat_land,6.5),
+                 (rf.main_front+1.4,15.5),(rf.front,18)])
     return {"clear_shell_probe_diameter_mm":2*radius,"proxy_full_pupil_field_at_stops_deg":field}
 
 
