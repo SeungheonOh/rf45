@@ -26,6 +26,49 @@ def center(parts, name):
     return xy(parts[name].Center())
 
 
+def glass_gaps(parts,settings):
+    cube = parts["C_cube"]
+    eye_gap = cube.distance(parts["C_L11191_blank"])
+    aux_gap = cube.distance(parts["C_NMN_blank"])
+    assert abs(eye_gap-settings["eye_gap"])<1e-6 and abs(aux_gap-settings["aux_gap"])<1e-6
+    assert abs(parts["C_aux_shim_low"].BoundingBox().xlen-aux_gap)<1e-6
+    assert cube.distance(parts["C_aux_shim_low"])<1e-6
+    assert parts["C_NMN_blank"].distance(parts["C_aux_shim_low"])<1e-6
+    return {"eye_gap_mm":round(eye_gap,6),"aux_gap_mm":round(aux_gap,6),
+            "main_proxy_only_min_distance_mm":round(cube.distance(parts["C_L6008_blank"]),6)}
+
+
+def compare_source(shapes):
+    parts = read_parts("finder.step")
+    origin = parts["C_cube"].Center()
+    source = [shape.translate(-shapes[2].Center()).rotate((0,0,0),(1,1,1),120).translate(origin)
+              for shape in shapes]
+    deviations = {}
+    for reference,name in zip(source,["C_NMN_blank","C_L11191_blank","C_cube"]):
+        fitted = parts[name]
+        deviations[name] = reference.cut(fitted).Volume()+fitted.cut(reference).Volume()
+        assert abs(deviations[name])<1e-5
+    local = parts["C_shell_lower"]
+    def seat(shape):
+        faces = shape.Faces()
+        sphere = max((face for face in faces if face.geomType()=="SPHERE"),key=lambda face:face.Area())
+        cone = min((face for face in faces if face.geomType()=="CONE"),
+                   key=lambda face:(face.Center()-sphere.Center()).Length)
+        surface = sphere._geomAdaptor().Sphere()
+        return np.array([surface.Radius(),*surface.Location().Coord(),sphere.BoundingBox().ymax,
+                         cone.BoundingBox().ymin,cone.BoundingBox().ymax,cone.BoundingBox().xlen/2])
+    seat_error = max(abs(seat(source[3])-seat(local)))
+    assert seat_error<1e-5
+    return {"mapping":"centre on splitter; source X,Y,Z become camera Y,Z,X",
+            "original_eye_gap_mm":source[1].distance(source[2]),
+            "original_aux_gap_mm":source[0].distance(source[2]),
+            "reimported_finder":glass_gaps(parts,json.loads((ROOT/"design.json").read_text())["finder"]),
+            "glass_boolean_symmetric_difference_mm3":deviations,
+            "seat_radius_mm":seat(local)[0],"seat_land_from_splitter_face_mm":seat(local)[4]-origin.y-8,
+            "sphere_and_cone_max_datum_difference_mm":seat_error,
+            "main_lens":"Not present in source. Housing datums only; no measured glass gap."}
+
+
 def front_normal(parts):
     spindle = center(parts,"C_spindle")
     glass = parts["C_first_surface"]
@@ -177,6 +220,8 @@ def audit(prefix=""):
     assert max(abs(values[:,5]))<.001 and max(abs(values[:,4]))<1
     report = {
         "register_check_mm":stack(far,near,settings,bool(prefix)),
+        "optical_mount_infinity":glass_gaps(far,settings["finder"]),
+        "optical_mount_near":glass_gaps(near,settings["finder"]),
         "samples":len(results),"rod_stroke_mm":stroke,"measured_arms_mm":[abs(follower),abs(arm)],
         "base_mm":abs(shaft-splitter),"near_mirror_change_deg":np.degrees(sweep),
         "max_mirror_error_arcsec":max(abs(values[:,4])),

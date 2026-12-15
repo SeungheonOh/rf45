@@ -10,7 +10,7 @@ import ezdxf
 import numpy as np
 import trimesh
 
-from audit import audit
+from audit import audit, compare_source
 from body import COLORS, BUY, lightbox, bracket, front, grip, handgrip, instant_back
 from finder import linkage, optics, platforms
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance
@@ -29,6 +29,7 @@ def inspect_source(path):
             volume = shape.intersect(shapes[other]).Volume()
             if volume > 1e-5:
                 data["interferences"].append({"pair":[other,index],"volume_mm3":volume})
+    data["comparison"] = compare_source(shapes)
     (OUT/"source_audit.json").write_text(json.dumps(data,indent=2)+"\n")
 
 
@@ -256,8 +257,6 @@ def main():
     parser.add_argument("--source",type=Path)
     args = parser.parse_args()
     verify()
-    if args.source:
-        inspect_source(args.source)
     first = scene(0)
     instant = scene(0,instant=True)
     alternative = {key:part for key,part in instant.items() if key.startswith("L_")}
@@ -289,6 +288,8 @@ def main():
     assembly(first,"lightbox","B")
     assembly(first,"front","A")
     print("STEP reimports passed",flush=True)
+    if args.source:
+        inspect_source(args.source)
     export_parts(first|alternative)
     drawing()
     audit()
