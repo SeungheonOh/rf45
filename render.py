@@ -13,6 +13,11 @@ def render(parts, target, direction, look, span, size):
     display.SetBackground2(1,1,1)
     display.GradientBackgroundOn()
     display.SetUseFXAA(True)
+    display.SetUseSSAO(True)
+    display.SetSSAORadius(6)
+    display.SetSSAOBias(.45)
+    display.SetSSAOKernelSize(128)
+    display.SetSSAOBlur(True)
     window = vtk.vtkRenderWindow()
     window.SetOffScreenRendering(True)
     window.SetSize(*size)
@@ -20,6 +25,8 @@ def render(parts, target, direction, look, span, size):
     window.AddRenderer(display)
     for name,(shape,_,color) in parts.items():
         mesh = shape.toVtkPolyData(.003,.08,True)
+        mesh.SetLines(vtk.vtkCellArray())
+        mesh.SetVerts(vtk.vtkCellArray())
         mapper = vtk.vtkPolyDataMapper()
         mapper.SetInputData(mesh)
         mapper.ScalarVisibilityOff()
@@ -28,10 +35,15 @@ def render(parts, target, direction, look, span, size):
         style = actor.GetProperty()
         rgb = COLORS[color][1:]
         style.SetColor(*(int(rgb[index:index+2],16)/255 for index in [0,2,4]))
-        style.SetAmbient(.23)
-        style.SetDiffuse(.82)
-        style.SetSpecular(.38 if color in ("metal","saddle","cam","arm","ferrule") else .14)
-        style.SetSpecularPower(24)
+        metal = color in ("saddle","metal","arm","cam","hardware","trim")
+        style.SetInterpolationToPhong()
+        style.SetAmbient(.17)
+        style.SetDiffuse(.86)
+        style.SetSpecular(.42 if metal else .12)
+        style.SetSpecularPower(34 if metal else 23)
+        if color in ("coating","glass"):
+            style.SetSpecular(.5)
+            style.SetSpecularPower(60)
         if color=="glass":
             style.SetOpacity(.82)
         display.AddActor(actor)
@@ -64,7 +76,8 @@ def main():
     render(parts,"camera.png",(.64,1,.4),(24,29,34),243,(1900,1500))
     render(parts,"rear.png",(1,-1.42,.58),(16,37,22),243,(1700,1250))
     core = {key:value for key,value in parts.items() if key.startswith(("C_","A_pickup","A_pushrod")) and
-            not key.startswith(("C_flush","C_saddle","C_shell","C_main_shim","C_eye_shim","C_aux_shim"))}
+            not key.startswith(("C_flush","C_saddle","C_shell","C_main_shim","C_eye_shim","C_aux_shim",
+                                "C_window_surround","C_eye_surround"))}
     render(core,"linkage.png",(-.25,1,1.12),(13,24,33),205,(1700,1500))
     drive = {key:value for key,value in parts.items() if key.startswith(("A_pushrod","C_profile",
              "C_spindle","C_input","C_output","C_rocker","C_park","C_fulcrum","C_pivot"))}
@@ -78,7 +91,8 @@ def main():
     opened = {key:value for key,value in loading_pose(parts).items() if key.startswith("B_")}
     render(opened,"toyo_loading.png",(.37,-1,.38),(53,14,0),220,(2000,1280))
     mounts = {name:part for name,part in parts.items() if name.startswith(("D_","C_saddle","A_bolt","A_M65"))}
-    render(mounts,"mounts.png",(.65,1,.57),(38,44,6),190,(1700,1350))
+    render(mounts,"mounts.png",(.65,1,.57),(38,44,22),204,(1700,1350))
+    render(parts,"strap_detail.png",(.32,1,.28),(35,51.8,32),58,(1420,940))
     render({"C_saddle":parts["C_saddle"]},"saddle.png",(-.8,1,.58),(0,22,18),165,(1200,1200))
     render(instant,"lomo.png",(-1,-.46,.24),(9,27,20),231,(1570,1320))
     render(instant,"lomo_side.png",(-1,0,0),(0,43,21),210,(1050,1400))

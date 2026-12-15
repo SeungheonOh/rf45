@@ -58,6 +58,8 @@ def draw_section():
     clip.rect(36,52,530,462)
     page.clipPath(clip,stroke=0)
     section("C_shell_upper","#DFE7EF","#65839A")
+    section("C_eye_surround","#465F74","#32485B")
+    section("C_bezel","#BA7939","#BA7939")
     section("C_L6008_blank","#FFE8C6","#BA7939")
     for name in ["C_NMN_blank","C_L11191_blank","C_cube"]:
         section(name,"#ADE1E3","#34757D")
