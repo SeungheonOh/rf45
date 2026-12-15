@@ -16,7 +16,8 @@
     "flange_OD": 90.0, "bolt_PCD": 78.5, "clock_deg": 45.0,
     "clearance_hole": 4.5, "insert_pilot": 5.6, "insert_depth": 4.6,
     "throat": 65.4, "flange_ID": 63.8, "fixed_ID": 59.0, "fixed_OD": 76.0,
-    "moving_ID": 56.8, "moving_OD": 58.8, "copal_bore": 34.8
+    "moving_ID": 56.8, "moving_OD": 58.8, "copal_bore": 34.8,
+    "base_land_OD": 70.0, "base_land_height": 3.0, "head_OD": 7.5, "head_height": 2.4
   },
   "finder": {
     "base": 150.0, "mirror_y": 8.0, "axis_z": 123.0, "eye_y": -12.5,
