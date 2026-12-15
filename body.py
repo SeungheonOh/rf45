@@ -364,21 +364,32 @@ def bracket(add):
     add("C_saddle",metal.clean(),METAL,"saddle")
 
 
+def grip_path():
+    plane = flange_y+mount.flange_thickness+grip.arm_thickness/2
+    start = cq.Vector(grip.twist_start,plane,grip.root_height)
+    end = cq.Vector(grip.center_x-grip.diameter/2-1,grip.center_y+4,(grip.length+grip.arm_thickness)/2)
+    return start,end
+
+
+def twist_section(start,end,along):
+    blend = along**2*(3-2*along)
+    setback = along**3*(4-3*along)
+    center = cq.Vector(start.x+(end.x-start.x)*along,start.y+(end.y-start.y)*setback,
+                       start.z+(end.z-start.z)*blend)
+    slope = 6*along*(1-along)
+    tangent = cq.Vector(end.x-start.x,(end.y-start.y)*12*along**2*(1-along),
+                        (end.z-start.z)*slope).normalized()
+    angle = math.pi*blend/2
+    edge = cq.Vector(0,-math.sin(angle),math.cos(angle))
+    normal = edge.cross(tangent).normalized()
+    return center,tangent,tangent.cross(normal),normal
+
+
 def quarter_twist(start,end):
     sections = []
     for index in range(17):
-        along = index/16
-        blend = along**2*(3-2*along)
-        setback = along**3*(4-3*along)
-        center = cq.Vector(start.x+(end.x-start.x)*along,start.y+(end.y-start.y)*setback,
-                           start.z+(end.z-start.z)*blend)
-        slope = 6*along*(1-along)
-        tangent = cq.Vector(end.x-start.x,(end.y-start.y)*12*along**2*(1-along),
-                            (end.z-start.z)*slope).normalized()
-        angle = math.pi*blend/2
-        edge = cq.Vector(0,-math.sin(angle),math.cos(angle))
-        normal = edge.cross(tangent).normalized()
-        width = tangent.cross(normal)*(.5*grip.strap_width)
+        center,tangent,across,normal = twist_section(start,end,index/16)
+        width = across*(.5*grip.strap_width)
         gauge = normal*(.5*grip.arm_thickness)
         corners = [center-width-gauge,center-width+gauge,center+width+gauge,center+width-gauge]
         sections.append(cq.Wire.makePolygon(corners,close=True))
@@ -419,10 +430,7 @@ def handgrip(add):
     front = flange_y+mount.flange_thickness
     outside = front+grip.arm_thickness
     plane = (0,(front+outside)/2,0)
-    root = grip.twist_start
-    height = grip.root_height
-    start = cq.Vector(root,(front+outside)/2,height)
-    end = cq.Vector(center.real-radius-1,center.imag+4,half+grip.arm_thickness/2)
+    start,end = grip_path()
     support = strap_root(outside)
     terminal = (cq.Workplane("XY",origin=(0,0,half))
                 .moveTo(end.x,end.y-width)

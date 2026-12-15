@@ -13,6 +13,7 @@ from build import solid_volume
 from body import block, fork_blank, pin, sleeve
 from mechanism import OUT, drive, mount, rf, pivot, mirror, head_shift, cam_stations, motion, outline
 from printcheck import inspect
+from straps import preform
 
 ORDER = OUT/"order"
 BLANKS = ORDER/"01_blanks"
@@ -38,8 +39,8 @@ routes = {
     "C_saddle":("304 stainless","Form 1.5 flat after bend coupon; countersink from underside"),
     "C_yaw_carrier":("6061-T6","Mill; fit spindle; tap M1.6 radially; clock at infinity"),
     "D_cylindrical_grip":("wood","Turn; drill insert ends to hardware"),
-    "D_upper_arm":("304 stainless","Compound twist over jig; drill after forming; no laser-only quote"),
-    "D_lower_arm":("304 stainless","Opposite hand; compound twist over jig; drill after forming"),
+    "D_upper_arm":("304 stainless","Laser only 1.50 annealed; holes included. Hand form to upper fixture stations"),
+    "D_lower_arm":("304 stainless","Same blank flipped over; two total. Hand form opposite to upper"),
     "L_keeper_-1":("304 stainless","Flat cut 1.5; deburr film side; confirm slot profile"),
     "L_keeper_1":("304 stainless","Same as other keeper; order two total")
 }
@@ -150,13 +151,14 @@ def quote():
     parts = {key:localize(key,assembled[key]) for key in roles}
     parts["C_profile_cam"],error = smooth_cam()
     fork,allowance = fork_blank()
+    strap,development = preform()
     assert len(fork.Solids())==1
     shaft_stock = block(-30,7,-7,19,0,3).cut(pin(0,-1,4,1.7))
     assert abs(parts["C_profile_cam"].cut(shaft_stock).Volume())<1e-6
     board = parts["A_pickup_lensboard"]
     rear = board.BoundingBox().ymin
     stock = sleeve(rear,rear+mount.skirt_height,32.6,31.5).translate((0,0,35))
-    blanks = {"C_saddle":fork,"C_profile_cam":shaft_stock,
+    blanks = {"C_saddle":fork,"C_profile_cam":shaft_stock,"D_upper_arm":strap,"D_lower_arm":strap.mirror("XZ"),
               "A_pickup_lensboard":board.fuse(stock).clean()}
     profiles = {
         "C_main_gasket":("Y",.5,rf.gasket_free),"C_aux_shim_low":("X",.25,rf.aux_gap),
@@ -192,7 +194,7 @@ def quote():
         writer.writerows(rows)
     report = {"individual_finished_parts":len(parts),"blank_steps":len(blanks),"flat_dxfs":len(blanks)-1,
               "fork_bend_allowance_mm":allowance,"fork_k_factor":mount.bend_k,"smooth_cam_max_sample_error_mm":error,
-              "cam_profile_stations":4001}
+              "cam_profile_stations":4001,"grip":development}
     (ORDER/"audit.json").write_text(json.dumps(report,indent=2)+"\n")
     print(report)
     inspect()
