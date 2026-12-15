@@ -138,7 +138,7 @@ def shot(actors,display,index,phase,ext):
                 visible = False
         elif index==7:
             visible = not name.startswith("B_")
-        actor.SetVisibility(visible)
+        actor.SetVisibility(bool(visible))
         if visible:
             actor.SetOrigin(*origin)
             actor.SetScale(1,scale,1)
