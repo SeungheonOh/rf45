@@ -175,7 +175,8 @@ def housing():
                     pin(mirror,77,83,3.5+fits.pocket_relief))
     body = body.cut(block(drive.tab_x-6,drive.tab_x+6,17,rf.front+1,69,73.35))
     for xmin,xmax in [(-51,-19),(-16,20),(23,53)]:
-        body = body.cut(rounded(block(xmin,xmax,9,rf.front-2,81.5,108),"|Z",3))
+        near_edge = max(9,pivot.imag+2+fits.pocket_relief+1.8) if xmin<pivot.real<xmax else 9
+        body = body.cut(rounded(block(xmin,xmax,near_edge,rf.front-2,81.5,108),"|Z",3))
     for xmin,xmax in [(-51,-41),(-33,20),(28,54)]:
         body = body.cut(rounded(block(xmin,xmax,rf.rear+1.8,-9,81.5,108),"|Z",1.8))
     for site in wall_sites():
