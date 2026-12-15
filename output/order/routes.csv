@@ -10,14 +10,15 @@ C_bearing_bridge,common,1,304 stainless,01_blanks/C_bearing_bridge_stock.step,02
 C_bezel,common,1,brass,01_blanks/C_bezel_stock.step,02_cut_mm/C_bezel_stock.dxf,03_finished_geometry/C_bezel.step,Flat cut 1.5; 4 face countersinks to suit actual M2 heads
 C_eye_surround,common,1,brass,01_blanks/C_eye_surround_stock.step,02_cut_mm/C_eye_surround_stock.dxf,03_finished_geometry/C_eye_surround.step,Flat cut 1.2; break edges
 C_flush_service_cover,common,1,6061-T6,01_blanks/C_flush_service_cover_stock.step,02_cut_mm/C_flush_service_cover_stock.dxf,03_finished_geometry/C_flush_service_cover.step,2 plate; countersink from bottom; 7 H7 counterbores from top leaving 0.30 lips
+C_input_eccentric,common,1,7075-T651,,,03_finished_geometry/C_input_eccentric.step,Turn shank and flange together; offset 2 H7 pin seat; top screwdriver slot per p.8. Do not bond OD
 C_main_gasket,common,1,black soft foam,01_blanks/C_main_gasket_stock.step,02_cut_mm/C_main_gasket_stock.dxf,03_finished_geometry/C_main_gasket.step,Cut 2.00 free; STEP shows seated thickness; check edge pressure
 C_profile_cam,common,1,6061-T6,01_blanks/C_profile_cam_stock.step,02_cut_mm/C_profile_cam_stock.dxf,03_finished_geometry/C_profile_cam.step,Rough 3 plate; finish to 2.8; use smooth master and critical drawing
-C_rocker,common,1,6061-T6,01_blanks/C_rocker_stock.step,02_cut_mm/C_rocker_stock.dxf,03_finished_geometry/C_rocker.step,Flat 2.5; finish 4 H7 and two 2 H7 holes together; no pins or assembly
+C_rocker,common,1,7075-T651,01_blanks/C_rocker_stock.step,02_cut_mm/C_rocker_stock.dxf,03_finished_geometry/C_rocker.step,"Finish 5 H7 for eccentric, 4 and 2 H7 for pins; transverse M1.6 H lock per pp.2 and 8"
 C_saddle,common,1,304 stainless,01_blanks/C_saddle_stock.step,02_cut_mm/C_saddle_stock.dxf,03_finished_geometry/C_saddle.step,Form 1.5 flat after bend coupon; countersink from underside
 C_shell_lower,common,1,PA12,,,04_PA12/C_shell_lower.step,"Order STL only once; STEP alternate. Finish all register, bearing and optical fits."
 C_shell_upper,common,1,PA12,,,04_PA12/C_shell_upper.step,"Order STL only once; STEP alternate. Finish all register, bearing and optical fits."
 C_window_surround,common,1,brass,01_blanks/C_window_surround_stock.step,02_cut_mm/C_window_surround_stock.dxf,03_finished_geometry/C_window_surround.step,Flat cut 1.2; break edges
-C_yaw_carrier,common,1,6061-T6,,,03_finished_geometry/C_yaw_carrier.step,4 H7; M1.6 x 0.35 radial tap from +X +Y diagonal at z1.50; STEP thread proxy only
+C_yaw_carrier,common,1,7075-T651,,,03_finished_geometry/C_yaw_carrier.step,Free state; full-width wall and two lands; 4 H7; radial lock and V taps M1.6 x 0.35 per p.8
 D_cylindrical_grip,common,1,wood,,,03_finished_geometry/D_cylindrical_grip.step,Turn; drill insert ends to hardware
 D_lower_arm,common,1,304 stainless,01_blanks/D_lower_arm_stock.step,02_cut_mm/D_lower_arm_stock.dxf,03_finished_geometry/D_lower_arm.step,Same blank flipped over; two total. Hand form opposite to upper
 D_upper_arm,common,1,304 stainless,01_blanks/D_upper_arm_stock.step,02_cut_mm/D_upper_arm_stock.dxf,03_finished_geometry/D_upper_arm.step,Laser only 1.50 annealed; holes included. Hand form to upper fixture stations

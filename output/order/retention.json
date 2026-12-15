@@ -1,7 +1,7 @@
 {
   "scope": "Static service-load screen, not a strength rating or proof of cured retention.",
   "positions_including_park": 1436,
-  "bridge_screw_nominal_projection_mm": 1.0,
+  "bridge_screw_nominal_projection_mm": 1.0500000000000007,
   "lower_outer_ring_shoulder_radial_mm": 0.3999999999999999,
   "upper_outer_ring_od_engagement_mm": 1.5,
   "upper_shoulder_reserve_mm": 0.1,
