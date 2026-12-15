@@ -7,11 +7,69 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
 
 from mechanism import OUT, drive, mount, cam_stations, motion
+from pins import pins
 from quote import ORDER, FINISH, BLANKS
 
 INK = "#183448"
 DIM = "#466476"
 ACCENT = "#B64D21"
+
+
+def pin_card():
+    page = Canvas(str(ORDER/"pin_card.pdf"),pagesize=(900,550),invariant=True)
+    page.setTitle("Toyo 65 / Stock pivot assembly")
+    def label(left,high,content,size=11,color=INK):
+        page.setFillColor(HexColor(color))
+        page.setFont("Helvetica-Bold" if size>=13 else "Helvetica",size)
+        page.drawString(left,high,content)
+    label(32,509,"TOYO   /   65      +      STOCK PIVOTS",13,DIM)
+    label(32,469,"Pin placement   /   underside of cover = 0",25)
+    label(32,442,"In mm, schematic sections. Each column shows a separate axis. Bronze = moving member. Blue = bearing. Grey = cover.",12)
+    scale = 15
+    def level(height):
+        return 138+height*scale
+    page.setStrokeColor(HexColor("#DFE7EB"))
+    for height in range(0,17,2):
+        page.line(28,level(height),868,level(height))
+        label(9,level(height)-4,str(height),9,DIM)
+    for index,(key,title) in enumerate([("C_input_pin","Input"),("C_output_pin","Output"),
+                                         ("C_fulcrum","Rocker"),("C_spindle","Mirror"),("C_park_stop","Stop")]):
+        spec = pins[key]
+        middle = 114+index*168
+        radius = spec.diameter/2
+        def band(inner,outer,low,high,colour):
+            page.setFillColor(HexColor(colour))
+            for start in (-outer,inner):
+                page.rect(middle+start*scale,level(low),(outer-inner)*scale,(high-low)*scale,fill=1,stroke=0)
+        def bearing(start,outer):
+            band(radius,radius+.33,start,start+2,"#235774")
+            band(radius+.40,outer-.40,start+.2,start+1.8,"#A0C2CF")
+            band(outer-.33,outer,start,start+2,"#235774")
+        label(middle-71,404,title,15)
+        label(middle-71,387,spec.sku,11,DIM)
+        if index in (0,1,2):
+            band(radius,4.15,2.6,5.1,"#D2954C")
+        if index in (0,1):
+            bearing(.25 if index==0 else 5.75,2.5)
+        if index in (2,3):
+            band(3.5,4.7,0,2,"#8997A0")
+            bearing(.25 if index==2 else 0,3.5)
+            bearing(8.3 if index==2 else 9.6,3.5)
+        if index==3:
+            band(radius,4.5,5.4,8.2,"#D2954C")
+            band(radius,4.5,12.2,15,"#D2954C")
+            band(3.25,4.3,2.3,5.1,"#D4B875")
+        if index==4:
+            band(radius,4.7,0,2,"#8997A0")
+        bottom,top = spec.ends()
+        band(0,radius,bottom-70.5,top-70.5,INK)
+        end = "Top" if spec.from_top else "Bottom"
+        label(middle-71,103,f"{end} +{spec.datum_z-70.5:.2f} ±0.05",12,ACCENT)
+        label(middle-71,83,["MR52 underneath","MR52 above","Turns with arm","Turns with cam","Fixed in cover"][index],11)
+    label(32,48,"MR52: inner ring fixed to pin; outer rolls freely.  MR74: inner turns with shaft; outer fixed in support.  Do not glue rolling surfaces.",12)
+    label(32,25,"Set roller gaps 0.35 / 0.65. Recess rocker foot bearing 0.25 above fork. Allow 0.10-0.60 projection below cover at mirror only.",11,DIM)
+    page.showPage()
+    page.save()
 
 
 def drawings():
@@ -269,6 +327,7 @@ def drawings():
 
 if __name__=="__main__":
     drawings()
+    pin_card()
     with ZipFile(OUT/"Quote_pack.zip","w",ZIP_DEFLATED) as pack:
         for path in sorted(ORDER.rglob("*")):
             if path.is_file() and not path.name.startswith("."):
