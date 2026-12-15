@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 
 from mechanism import OUT, lens, fits, mount, back, lomo, motion, travel, neck_y
+from pins import pins
 
 
 def limits(system):
@@ -23,11 +24,17 @@ def limits(system):
     maximum("flange_bolt_head_OD",mount.head_OD,"Check full footprint after forming")
     maximum("flange_bolt_head_height",mount.head_height,"Check drive style and ring access")
     add("M4_engagement",3,mount.insert_depth-.1,"Check shortest effective thread AND longest screw for bottoming")
+    for name,stock in pins.items():
+        key = name.removeprefix("C_")
+        add(key+"_OD",stock.min_od,stock.diameter,stock.sku+" h7; inspect on parallel land, not chamfer")
+        add(key+"_length",stock.length-stock.length_tol,stock.length+stock.length_tol,
+            stock.sku+" as purchased; no cutting or filing")
+        datum = stock.datum_z-70.5
+        add(key+"_placement",round(datum-.05,3),round(datum+.05,3),
+            ("Upper" if stock.from_top else "Lower")+" end above service cover underside")
     for key in ("input","output"):
-        add(key+"_pin_OD",1.990,2.000,"Ground to selected bearing; measure smallest and largest sections")
-        add(key+"_pin_length",4.98 if key=="input" else 5.43,5.02 if key=="input" else 5.47,"Square ends, remove burrs")
-        add(key+"_seat_gap",.005,.011,"Rocker seat ID minus matched pin OD before retention")
-        add(key+"_race_gap",.002,.006,"Inner-race ID minus matched pin OD before retention")
+        add(key+"_seat_gap",.002,.020,"2 H7 rocker hole minus stock pin OD; fixed joint")
+        add(key+"_race_gap",.001,.010,"MR52 ID minus pin OD; slip only, retain inner race")
         maximum(key+"_pin_location",.010,"Maximum abs XY error at loaded roller plane from rocker datum jig")
         maximum(key+"_pin_squareness",.003,"Axis offset across seated roller height after cure")
         add(key+"_axial_overlap",1.90,2.05,"Measure usable contact band on mating surface at both ends")
@@ -36,13 +43,18 @@ def limits(system):
     maximum("output_roller_residual",fits.follower_error,
             "Effective loaded radius, play and pin creep combined after refit; includes runout")
     maximum("cam_flank",fits.cam_error,"Max normal error to refitted curve, registered to mounted shaft; both band edges")
-    for key in ("rocker","foot_bush","upper_bush"):
-        add(key+"_running_gap",fits.running_min,fits.running_max,"Installed bore minus its actual shaft; diametral, check extremes")
-    for key in ("pivot","foot_bush","cam","park_pin","yaw_hub"):
-        add(key+"_bond_gap",.005,.011,"Metal fixed joint: ID minus OD before retention; no slip after cure")
+    for key in ("rocker","cam","park_stop","yaw_hub"):
+        add(key+"_seat_gap",.002,.020,"H7 hole minus dowel OD; retain without slip, yaw screw after alignment")
     for key in ("rocker","mirror"):
-        add(key+"_axial_play",.03,.05,"After selected thrust stack, full travel, no rubbing")
-        maximum(key+"_axis_excursion",fits.running_max/2,"Max radial change from fitted reference under loaded reversal")
+        for end in ("foot","upper"):
+            add(key+"_"+end+"_race_gap",.001,.012,"MR74 bore minus same stock shaft OD; hand slip, no forcing")
+        add(key+"_foot_seat_gap",.002,.023,"7 H7 cover seat minus MR74 OD; fixed outer ring")
+        maximum(key+"_axial_play",.05,"Total loaded axial change; no binding, preload or end rubbing")
+        maximum(key+"_axis_excursion",fits.axis_excursion,"Radial shift at contact from calibrated reference under loaded reversal")
+    add("rocker_foot_recess",.20,.30,"Lower MR74 face above cover underside; must clear fork")
+    add("spindle_projection",.10,.60,"Shaft below cover; check clearance with actual back installed")
+    add("rocker_lower_clearance",.20,.55,"Rocker underside to pivot foot MR74; no rub over travel")
+    add("carrier_upper_clearance",.40,.85,"Mirror carrier underside to upper MR74")
     add("park_margin",.18,.36,"At 14 mm before rod removal; check hard stop also catches after removal")
     maximum("mirror_play_arcmin",fits.mirror_arcmin,"Mirror yaw zero plus residual wobble, arcmin, not reflected-ray angle")
     maximum("loaded_lens_curve_error",fits.lens_fit_error,"Hold-out best focus against actual calibration, equivalent extension")
@@ -62,7 +74,7 @@ def limits(system):
         state = motion(step)
         angle = math.degrees(state.theta)
         allowed = math.degrees(fits.input_error*state.slope+fits.mirror_arcmin*math.pi/10800+
-                               (fits.cam_error+fits.follower_error+fits.running_max*(1+abs(state.velocity)/2))/state.arm)
+                               (fits.cam_error+fits.follower_error+fits.axis_excursion*(2+abs(state.velocity)))/state.arm)
         for direction in ("out","in"):
             add(f"mirror_{step:02d}_{direction}_deg",angle-allowed,angle+allowed,
                 f"Mirror degrees relative to one fixed zero, not ray; {step} mm extension")

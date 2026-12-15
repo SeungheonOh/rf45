@@ -6,14 +6,14 @@ import math
 
 import numpy as np
 from scipy.optimize import brentq
+from pins import pins
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "output"
 CFG = json.loads((ROOT / "design.json").read_text(), object_hook=lambda entries: SimpleNamespace(**entries))
 lens, back, mount, rf, drive = CFG.taking, CFG.back, CFG.mount, CFG.finder, CFG.drive
 fits = CFG.fits
-running_bore = drive.shaft + (fits.running_min+fits.running_max)/2
-fixed_bore = drive.shaft + fits.fixed_clearance
+fixed_bore = fits.shaft_seat
 lomo = CFG.lomo
 lomo_seat = back.film_depth+lomo.film_shift
 head_shift = complex(back.left_edge+96,lomo_seat-lomo.depth-rf.rear)
@@ -131,7 +131,8 @@ def outline(solution=motion):
 def park_pin():
     state = motion(travel+drive.park_extra)
     xpos = -4.
-    ypos = pivot.imag + (xpos-pivot.real)*np.tan(state.phi) + (3.15+1)/np.cos(state.phi)
+    radius = pins["C_park_stop"].reference_od/2
+    ypos = pivot.imag + (xpos-pivot.real)*np.tan(state.phi) + (3.15+radius)/np.cos(state.phi)
     return complex(xpos,ypos)
 
 
@@ -204,12 +205,11 @@ def verify():
     eye_err = fits.observer_arcmin*arcmin / (2 * mag * state.slope)
     tab_inertia = drive.tab_width * mount.plate**3 / 12
     deflection = max(state.force) * 55**3 / (3 * drive.steel_modulus * tab_inertia)
-    assert 0 < fits.running_min <= fits.running_max
-    assert .002 <= fits.bearing_id-fits.pin_nominal <= .006
-    assert .005 <= fits.pin_seat-fits.pin_nominal <= .011
-    assert .03 <= fits.end_float <= .05
-    pivot_motion = (1+abs(state.velocity))*fits.running_max/2
-    spindle_motion = fits.running_max/2
+    assert 0 < fits.axis_excursion <= .002
+    assert fits.bearing_id == drive.roller_pin == pins["C_input_pin"].diameter == 2
+    assert drive.shaft == pins["C_spindle"].diameter == 4 and drive.roller == 2.5
+    pivot_motion = (1+abs(state.velocity))*fits.axis_excursion
+    spindle_motion = fits.axis_excursion
     roller_budget = fits.cam_error+fits.follower_error
     errors = {"eye":eye_err, "loaded_register":fits.loaded_register_error,
               "pickup_including_bending":fits.input_error, "profile_and_roller_normal":roller_budget/sensitivity,
@@ -256,7 +256,7 @@ def verify():
         "max_inverted_cam_error_mm": max(fitted), "eye_error_inf_mm": eye_err[0],
         "worst_allocations_mm": {key:np.max(value) for key,value in errors.items()},
         "worst_sum_at_same_position_mm": max(budget),
-        "rocker_running_nominal_mm":running_bore, "fixed_joint_nominal_mm":fixed_bore,
+        "loaded_axis_excursion_required_mm":fits.axis_excursion, "shaft_seat_reference_mm":fixed_bore,
         "combined_normal_budget_mm":max(pivot_motion+spindle_motion+roller_budget),
         "old_rocker_free_radial_equivalent_mm":max(.015*(1+abs(state.velocity))/sensitivity),
         "predicted_f4_defocus_mm_if_allocations_met": worst_blur,

@@ -98,7 +98,7 @@ def main():
                                 "C_window_surround","C_eye_surround"))}
     render(core,"linkage.png",(-.25,1,1.12),(13,24,33),205,(1700,1500))
     drive = {key:value for key,value in parts.items() if key.startswith(("A_pushrod","C_profile",
-             "C_spindle","C_input","C_output","C_rocker","C_park","C_fulcrum","C_pivot"))}
+             "C_spindle","C_input","C_output","C_rocker","C_park","C_fulcrum","C_pivot","C_mirror"))}
     render(drive,"drive.png",(.03,-.6,2.5),(41,24,75),109,(1600,1050))
     render({key:value for key,value in parts.items() if key.startswith(("A_pushrod","A_pickup","C_input","C_rocker"))},
            "pickup.png",(-1,.44,.33),(0,34,28),147,(1500,1400))

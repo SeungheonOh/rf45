@@ -80,7 +80,7 @@ def drawings():
     page.setStrokeColor(HexColor(ACCENT))
     page.setLineWidth(3.5)
     page.drawPath(path)
-    mark(point,0,"A   Ø4.008 ref.",-17-76j)
+    mark(point,0,"A   Ø4 H7",-17-76j)
     mark(point,-5+10j,"B   Ø1.30",36+105j)
     text(49,89,"Orange = inspection flank, not the entire perimeter.",12,ACCENT,True)
     notes([
@@ -89,7 +89,7 @@ def drawings():
         "Do not order the rectangular DXF as a finished cam."]),
         ("02   /   Finish from A",["A at (0, 0); second hole B at (-5, +10), ±0.05.",
         "B is the spring anchor, NOT a precision index.",
-        "Fit A to ground spindle: 0.005-0.011 diametral bond gap.",
+        "A: Ø4.000-4.012 through. No custom shaft or fitting.",
         "Fixture coaxially and inspect AFTER locking. Set zero."]),
         ("03   /   Selective profile inspection",["Use the STEP spline, not a faceted STL. Reference the",
         "actual bore; permit one rotation about A, no scaling.",
@@ -103,9 +103,9 @@ def drawings():
     header(2,"Rocker   /   input and output centres","C_rocker.step     /     6061-T6     /     2.50 ±0.03 plate     /     blank has reduced pilot holes")
     point = profile(FINISH/"C_rocker.step",1.25,5.25,(369,270))
     output = drive.output_arm*complex(math.cos(math.radians(drive.output_lead_deg)),math.sin(math.radians(drive.output_lead_deg)))
-    mark(point,-drive.input_arm,"B   Ø2.004 ref.",12+71j)
-    mark(point,0,"A   Ø4.0035 ref.",-87-68j)
-    mark(point,output,"C   Ø2.004 ref.",-28+106j)
+    mark(point,-drive.input_arm,"B   Ø2 H7",12+71j)
+    mark(point,0,"A   Ø4 H7",-87-68j)
+    mark(point,output,"C   Ø2 H7",-28+106j)
     text(45,142,"B to A    60.000",13,INK,True)
     text(45,117,"A to C      9.250    /    19° from +X",13,INK,True)
     text(45,91,"Top view. A to B defines the negative X direction.",11,DIM)
@@ -117,12 +117,12 @@ def drawings():
         "Request ±0.01 per coordinate; measure actual geometry",
         "before cutting the cam. Refit the profile to measured",
         "arm lengths and lead. This is not a backlash allowance."]),
-        ("03   /   Buy pins and rollers first",["Match A to its ground pivot: 0.003-0.004 running gap.",
-        "Fixed B/C pins. Lock inner races; only outer races turn.",
-        "Reference sizes only. Measured fits on p.5 govern.",
-        "Measure reversal under load, not just nominal diameters."]),
-        ("04   /   Assembly",["Line-ream the Ø7 bearing seats and finish the fulcrum",
-        "from the same fixture. Select shims for end play.",
+        ("03   /   Supply loose parts only",["A: Ø4.000-4.012; B and C: Ø2.000-2.010 through.",
+        "All three pins fixed in arm. A turns in two MR74s.",
+        "B and C: only the MR52 outer rings roll. See p.5.",
+        "Owner installs catalog hardware. No shop assembly."]),
+        ("04   /   Service cover and checks",["Two Ø7 H7 seats, spacing (+33,-7) ±0.01 per axis",
+        "from pivot to mirror. Ø2 H7 stop. Deburr both faces.",
         "Combined input drift and lost motion: 0.025 maximum.",
         "Check at infinity, mid travel and 14 mm extension."])])
     page.showPage()
@@ -186,44 +186,44 @@ def drawings():
             for offset,line in enumerate(lines):
                 assert page.stringWidth(line,"Helvetica",11)<400,line
                 text(xpos,ypos-22-17*offset,line,11,DIM)
-    header(5,"Drive   /   matched shop assembly","All fits diametral in mm, stabilized at 20 °C. Numbers on STEP are references. Return measured mating sizes.")
+    header(5,"Drive   /   stock pins and bearings","Supply loose parts only. All fits diametral, mm at 20 °C. Heights from underside of cover. Owner dry-fits before retention.")
     columns([
         ("01   /   Follower pins and inner races",[
-            "Two Ø2 x Ø5 x 2 rolling bearings. Measure IDs before pins.",
-            "Ground stainless pins Ø1.996 ref.; ID minus pin = 0.002-0.006.",
-            "Rocker seat minus same pin = 0.005-0.011. Fixture and retain",
-            "the pin in the arm and the inner ring only. Mask rolling elements.",
-            "Check cure, bond strength and free outer rotation; no adhesive wick."]),
+            "2 x MISUMI MSHHM2-6, Ø2 h7 x 6; 2 x open MR52 (2 x 5 x 2).",
+            "Fixed hole minus pin 0.002-0.020; race minus pin 0.001-0.010.",
+            "Dry-fit spare combinations. No force, sanding or custom pins.",
+            "Retain the pin in the arm and the inner ring only. Protect races.",
+            "Check free outer rotation and retention after cure."]),
         ("02   /   Axial layout from underside of cover",[
-            "Rocker faces +2.60 and +5.10. Roller centre heights +1.25",
-            "and +6.75. Input pin spans +0.10 to +5.10; output +2.60",
-            "to +8.05. Pin lengths 5.00 and 5.45 ±0.02. Face clearance",
-            "0.35 / 0.65 ±0.05. Hold pin squareness within 0.003 over 2.",
-            "Proof-test retention. No lock or spacer may rub a rolling ring."]),
-        ("03   /   Running fits",[
-            "Separate Ø4 shafts: fixed rocker pin 9.80; spindle 14.80 long.",
-            "Finish installed Ø7 OD bushes and rocker bore to measured",
-            "shaft +0.003 to +0.004. Select by gauging, not nominal reaming.",
-            "Match the two spindle bores in line. Verify loaded axis change",
-            "at the contact plane <=0.002 from fitted datum through reversal."]),
-        ("04   /   Fixed fits and upper support",[
-            "ID minus OD = 0.005-0.011 at cover pivot, foot bush, stop,",
-            "cam and carrier. Locate cover in final clamped condition.",
-            "Fixture the upper bush and fixed pivot tip in oversize nylon",
-            "pockets with qualified bedding. Keep out of running surfaces.",
-            "Finish after cure. Match-mark and never mix covers or shells."]),
-        ("05   /   Control thrust and spring return",[
-            "Rocker thrust spacers 0.60 / 3.36. Mirror thrust rings 0.28",
-            "below upper bush, 0.18 above. Select each stack for total",
-            "axial float 0.03-0.05, not zero. Rate 15 N mm/rad, preload",
-            "14 N mm close. Verify the actual wire legs clear at both ends.",
-            "Check minimum return 0.03 N, maximum input 0.35 N."]),
-        ("06   /   Acceptance after fitting",[
-            "Refit the working curve to measured axes, pin centres and loaded",
-            "radii. Trace installed cam. Use inspection_template.csv and",
-            "verify all stations from both directions under gravity reversal.",
-            "Guard-band for instrument uncertainty. Reject binding or creep.",
-            "No default CNC, laser or PA12 tolerances on these interfaces."])])
+            "Arm +2.60 to +5.10. Rollers centred +1.25 / +6.75.",
+            "Input pin bottom +0.10; output pin top +8.30 (both ±0.05).",
+            "Roller face gaps 0.35 / 0.65 ±0.05. Check 0.003 square over 2.",
+            "Fixed stop MSHHM2-8, bottom +0.05 ±0.05 in Ø2 H7 cover hole.",
+            "End chamfers C0.30 max; do not locate off pin tips."]),
+        ("03   /   Both shafts turn",[
+            "4 x open MR74 (4 x 7 x 2). MSHHM4-10 locked in arm, bottom",
+            "+0.25 ±0.05; MSHHM4-15 locked to cam, top +14.65 ±0.05.",
+            "The mirror shaft projects 0.10-0.60 below cover, outside fork.",
+            "Select slip fit: race ID minus shaft 0.001-0.012. Lock inner races.",
+            "Cam, arm and yaw hub Ø4 H7. Fixed gaps 0.002-0.020."]),
+        ("04   /   Outer rings stationary",[
+            "Cover: two Ø7.000-7.015 bores. Select OD gap 0.002-0.023.",
+            "MR74 bottom faces: arm +0.25 and +8.30, mirror 0 and +9.60.",
+            "Align upper outer rings on actual shafts in clearance pockets.",
+            "Use PA12-compatible bedding only at OD; no squeeze or wick.",
+            "Keep off rotating rings. Prove free travel after cure."]),
+        ("05   /   Axial and spring checks",[
+            "No journal spacers or thrust washers. Limit total axial play to",
+            "0.05 per axis; no clamping across races. Rate 15 N mm/rad,",
+            "preload 14 N mm close. Check spring legs throughout sweep.",
+            "Minimum return 0.03 N, maximum input 0.35 N. Reject rubbing.",
+            "Set yaw at infinity with M1.6 screw, then verify travel."]),
+        ("06   /   Owner acceptance",[
+            "Use actual centres and loaded radii before final cam order.",
+            "Check loaded axis excursion <=0.002 each at contact plane.",
+            "Check output roller residual <=0.003, including play and runout.",
+            "Catalog dimensions do not guarantee either. Test forward and",
+            "reverse; see inspection_template.csv and stock_drive.md."])])
     page.showPage()
     header(6,"Register   /   check the actual hardware","Datum = emulsion centre. Nikon SW 65/4 on Copal 0. Use one front assembly, never stack both adapters.")
     columns([

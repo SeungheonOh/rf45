@@ -1,4 +1,4 @@
-"""Shop-only cam refit after measuring the fixed metal centres and selected rolling surfaces."""
+"""Cam refit after measuring the fixed metal centres and selected rolling surfaces."""
 import argparse
 import csv
 from functools import partial
@@ -11,6 +11,7 @@ import numpy as np
 from audit import first_contact
 from mechanism import drive, mirror, pivot, motion, outline, travel, cam_stations
 from quote import ORDER, BLANKS, smooth_cam
+from pins import pins
 
 
 def reference():
@@ -18,7 +19,8 @@ def reference():
     return {"pivot_x_from_spindle":pivot.real-mirror.real,"pivot_y_from_spindle":pivot.imag-mirror.imag,
             "tip_y_from_spindle_inf":drive.input_y+drive.roller-mirror.imag,
             "pivot_to_input":drive.input_arm,"output_x":output.real,"output_y":output.imag,
-            "input_radius_loaded":drive.roller,"output_radius_loaded":drive.roller,"spindle_od":drive.shaft}
+            "input_radius_loaded":drive.roller,"output_radius_loaded":drive.roller,
+            "spindle_od":pins["C_spindle"].reference_od}
 
 
 def refit(measured, target):
@@ -26,8 +28,8 @@ def refit(measured, target):
     for key,value in nominal.items():
         if not np.isfinite(measured[key]) or abs(measured[key]-value)>.05:
             raise ValueError(f"Review full layout, not just cam: {key}")
-    if abs(measured["spindle_od"]-drive.shaft)>.005:
-        raise ValueError("Review both spindle bearings")
+    if not pins["C_spindle"].min_od<=measured["spindle_od"]<=pins["C_spindle"].diameter:
+        raise ValueError("Spindle outside 4 h7")
     output = complex(measured["output_x"],measured["output_y"])
     geom = SimpleNamespace(pivot_x=mirror.real+measured["pivot_x_from_spindle"],
                            pivot_y=mirror.imag+measured["pivot_y_from_spindle"],
@@ -35,7 +37,7 @@ def refit(measured, target):
                            input_arm=measured["pivot_to_input"],output_arm=abs(output),
                            output_lead_deg=np.degrees(np.angle(output)),roller=measured["output_radius_loaded"])
     solution = partial(motion,geometry=geom)
-    cam,error = smooth_cam(solution,measured["spindle_od"]+.008)
+    cam,error = smooth_cam(solution)
     stock = cq.importers.importStep(str(BLANKS/"C_profile_cam_stock.step")).val()
     assert cam.isValid() and len(cam.Solids())==1 and cam.cut(stock).Volume()<1e-6
     boundary = outline(solution)

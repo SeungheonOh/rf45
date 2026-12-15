@@ -62,9 +62,9 @@
     "mirror_width": 26.0, "mirror_height": 10.0, "mirror_thickness": 1.5
   },
   "fits": {
-    "running_min": 0.003, "running_max": 0.004,
-    "pin_nominal": 1.996, "pin_seat": 2.004, "bearing_id": 2.000,
-    "fixed_clearance": 0.008, "end_float": 0.04, "pocket_relief": 0.40,
+    "axis_excursion": 0.002,
+    "pin_seat": 2.005, "bearing_id": 2.000,
+    "shaft_seat": 4.006, "bearing_seat": 7.0075, "pocket_relief": 0.40,
     "cam_error": 0.003, "follower_error": 0.003, "input_error": 0.025,
     "loaded_register_error": 0.04, "lens_fit_error": 0.020, "mirror_arcmin": 0.40,
     "observer_arcmin": 1.0

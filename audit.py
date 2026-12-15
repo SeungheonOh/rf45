@@ -8,6 +8,7 @@ import cadquery as cq
 import ezdxf
 import numpy as np
 from scipy.spatial import cKDTree
+from pins import pins
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "output"
@@ -40,30 +41,51 @@ def drive_gaps(parts):
     def record(key,value,low,high):
         assert low-1e-6<=value<=high+1e-6,(key,value)
         gaps[key] = round(value,6)
-    def fit(key,housing,pin,low=.005,high=.011):
+    def fit(key,housing,pin,low=.002,high=.020):
         axis = center(parts,pin)
         record(key,min(circles(housing,axis))-max(circles(pin,axis)),low,high)
+    def land(name,mate,minimum):
+        start,end = pins[name].full_land()
+        engagement = min(end,top(mate))-max(start,base(mate))
+        record(name+"_"+mate+"_land_min",engagement,minimum,height(mate))
+    for name,stock in pins.items():
+        low,high = stock.ends()
+        assert abs(low-base(name))<1e-6 and abs(high-top(name))<1e-6
+        diameters = circles(name,center(parts,name))
+        assert abs(max(diameters)-stock.reference_od)<1e-6
+        assert abs(max(diameters)-min(diameters)-.6)<1e-6
+        record(name+"_stock_length",height(name),stock.length,stock.length)
     for side in ("input","output"):
         pin = f"C_{side}_pin"
         roller = f"C_{side}_roller"
         fit(side+"_rocker_bond","C_rocker",pin)
-        fit(side+"_race_bond",roller,pin,.002,.006)
+        fit(side+"_race_bond",roller,pin,.001,.010)
+        land(pin,roller,1.80)
+        land(pin,"C_rocker",2.35)
         assert base(pin)<base(roller) and top(pin)>top(roller)
         clearance = base("C_rocker")-top(roller) if side=="input" else base(roller)-top("C_rocker")
         target = .35 if side=="input" else .65
         record(side+"_face",clearance,target-.05,target+.05)
         surface = "A_pushrod" if side=="input" else "C_profile_cam"
         record(side+"_overlap",min(top(surface),top(roller))-max(base(surface),base(roller)),1.90,2.05)
-    fit("rocker_running","C_rocker","C_fulcrum",.003,.004)
-    for name in ("C_bush_upper","C_bush_foot"):
-        fit(name+"_running",name,"C_spindle",.003,.004)
+    for label,shaft in (("pivot","C_fulcrum"),("mirror","C_spindle")):
+        for level in ("foot","upper"):
+            name = f"C_{label}_{level}_MR74"
+            assert abs(height(name)-2)<1e-6 and circles(name,center(parts,shaft))==[4,7]
+            fit(name+"_inner",name,shaft,.001,.012)
+            land(shaft,name,1.40)
+            if level=="foot":
+                fit(name+"_outer","C_flush_service_cover",name,.002,.023)
+    fit("rocker_fixed","C_rocker","C_fulcrum")
+    land("C_fulcrum","C_rocker",2.5)
     for name in ("C_profile_cam","C_yaw_carrier"):
         fit(name+"_fixed",name,"C_spindle")
-    for name in ("C_park_stop","C_fulcrum","C_bush_foot"):
-        fit(name+"_fixed","C_flush_service_cover",name)
-    record("rocker_end_float",base("C_pivot_upper_spacer")-top("C_pivot_lower_spacer")-height("C_rocker"),.03,.05)
-    record("mirror_end_float",base("C_yaw_carrier")-top("C_profile_cam")-height("C_bush_upper")
-           -height("C_bush_cam_thrust")-height("C_bush_yaw_thrust"),.03,.05)
+        land("C_spindle",name,2.1)
+    fit("park_fixed","C_flush_service_cover","C_park_stop")
+    land("C_park_stop","C_flush_service_cover",1.6)
+    record("rocker_face_to_lower_bearing",base("C_rocker")-top("C_pivot_foot_MR74"),.30,.40)
+    record("carrier_face_to_upper_bearing",base("C_yaw_carrier")-top("C_mirror_upper_MR74"),.55,.65)
+    record("shaft_tip_below_cover",base("C_flush_service_cover")-base("C_spindle"),.10,.60)
     return gaps
 
 

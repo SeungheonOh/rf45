@@ -104,7 +104,7 @@ def shot(actors,display,index,phase,ext):
         elif index in [3,4]:
             moving = group(name)
             visible = moving in ("rocker","mirror") or name.startswith(("C_spindle","C_park","C_fulcrum",
-                      "C_pivot","C_bush","C_torsion","A_pushrod"))
+                      "C_pivot","C_mirror","C_torsion","A_pushrod"))
             if index==3:
                 visible |= name.startswith(("A_","C_cube","C_NMN","C_L11191","C_L6008"))
             if moving=="linear":

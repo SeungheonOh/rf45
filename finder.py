@@ -2,7 +2,8 @@ import math
 import cadquery as cq
 from body import PRINT, BUY, METAL, CUT, block, pin, ring, axial, cross, rounded, wall_sites, vertical_holes, bevel
 from mechanism import (drive, rf, pivot, mirror, motion, outline, eye_plane, aux_start, cube_x, cube_y, cube_z, park_pin)
-from mechanism import fits, running_bore, fixed_bore
+from mechanism import fits, fixed_bore
+from pins import pins
 
 axis = rf.axis_z
 left = -mirror.real
@@ -33,25 +34,28 @@ def skin(bottom,top,extra=0):
     return rounded(block(-47-extra,90.7+extra,rf.rear+1.4-extra,rf.front-1.25+extra,bottom,top),"|Z",3+extra)
 
 
+def dowel(add, name, center):
+    spec = pins[name]
+    shape = pin(center,*spec.ends(),spec.reference_od/2)
+    add(name,bevel(shape,"%Circle",.30),BUY,"hardware")
+
+
 def platforms(add):
     access = skin(70.5,72.5)
     opening = block(drive.tab_x-6,drive.tab_x+6,drive.input_y-4,rf.front+1,69,74)
-    access = access.cut(opening,pin(mirror,69,74,(7+fits.fixed_clearance)/2),
-                        pin(pivot,69,74,fixed_bore/2),pin(mirror+9j,69,74,.5))
+    access = access.cut(opening,pin(mirror,69,74,fits.bearing_seat/2),
+                        pin(pivot,69,74,fits.bearing_seat/2),pin(mirror+9j,69,74,.5))
     access = vertical_holes(access,fasteners,69,74,1.12)
     access = vertical_holes(access,wall_sites(),69,74,1.35)
     access = vertical_holes(access,clamps,69,74,1.15)
     for center in fasteners+clamps[2:]:
         access = access.cut(cq.Solid.makeCone(2.1,1.1,1,(center.real,center.imag,70.5)))
-    add("C_flush_service_cover",access.cut(pin(park_pin(),69,74,(2+fits.fixed_clearance)/2)),METAL,"body")
-    add("C_park_stop",pin(park_pin(),70.5,78,1),BUY,"hardware")
-    for label,low,high in [("foot",70.5,72.5),("upper",79,82.5)]:
-        add("C_bush_"+label,ring(mirror,low,high,3.5,running_bore/2),BUY,"hardware")
-    add("C_bush_cam_thrust",ring(mirror,78.7,79-fits.end_float/2,3.25,2.05),BUY,"hardware")
-    add("C_bush_yaw_thrust",ring(mirror,82.5+fits.end_float/2,82.7,3.25,2.05),BUY,"hardware")
-    add("C_fulcrum",pin(pivot,70.5,80.3,drive.shaft/2),BUY,"metal")
-    add("C_pivot_lower_spacer",ring(pivot,72.5,73.1,3.4,2.05),BUY,"metal")
-    add("C_pivot_upper_spacer",ring(pivot,75.6+fits.end_float,79,2.8,2.05),BUY,"metal")
+    add("C_flush_service_cover",access.cut(pin(park_pin(),69,74,fits.pin_seat/2)),METAL,"body")
+    dowel(add,"C_park_stop",park_pin())
+    for label,center,low,high in [("pivot",pivot,70.75,78.8),("mirror",mirror,70.5,80.1)]:
+        for side,start in [("foot",low),("upper",high)]:
+            add(f"C_{label}_{side}_MR74",ring(center,start,start+2,3.5,drive.shaft/2),BUY,"hardware")
+    dowel(add,"C_fulcrum",pivot)
     for index,site in enumerate(wall_sites()):
         base = 70.5 if site.real < -47 else 72.5
         insert = ring(site,base,base+5,2,1.25)
@@ -77,15 +81,14 @@ def linkage(add, ext):
                 .bezier([(-10,-4.6),(-20,-.65),(-40,-1.6)],includeCurrent=True)
                 .bezier([(-51,-2.1),(-55,-3.6),(start,-3.6)],includeCurrent=True)
                 .threePointArc((start-3.6,0),(start,3.6)).close().extrude(2.5).val())
-    beam_arm = vertical_holes(beam_arm,[start,nose],72,76,fits.pin_seat/2).cut(pin(0,72,76,running_bore/2))
+    beam_arm = vertical_holes(beam_arm,[start,nose],72,76,fits.pin_seat/2).cut(pin(0,72,76,fixed_bore/2))
     add("C_rocker",swivel(beam_arm,pivot,state.phi),METAL,"arm")
-    for label,center,low,bottom,upper in [
-            ("input",state.pickup,70.75,70.6,75.6),("output",state.roller,76.25,73.1,78.55)]:
+    for label,center,low in [("input",state.pickup,70.75),("output",state.roller,76.25)]:
         add("C_"+label+"_roller",ring(center,low,low+2,drive.roller,fits.bearing_id/2),BUY,"metal")
-        add("C_"+label+"_pin",pin(center,bottom,upper,fits.pin_nominal/2),BUY,"hardware")
+        dowel(add,"C_"+label+"_pin",center)
     cam = planar(outline(),75.9,78.7).cut(pin(0,75,79,fixed_bore/2),pin(-5+10j,75,79,.65))
     add("C_profile_cam",swivel(cam,mirror,state.theta),METAL,"cam")
-    add("C_spindle",pin(mirror,70.5,85.3,drive.shaft/2),BUY,"hardware")
+    dowel(add,"C_spindle",mirror)
     add("C_torsion_envelope",ring(mirror,72.8,75.6,4.3,3.25),BUY,"spring")
     yaw = math.pi/4 + state.theta
     thick = rf.mirror_thickness
@@ -171,12 +174,13 @@ def finder_blank():
 
 def housing():
     body = finder_blank()
-    body = body.cut(skin(69,72.5,.12),planar(bay,72,79),pin(pivot,78,80.8,2+fits.pocket_relief),
+    body = body.cut(skin(69,72.5,.12),planar(bay,72,79),pin(pivot,78,81.5,3.5+fits.pocket_relief),
                     pin(mirror,77,83,3.5+fits.pocket_relief))
     body = body.cut(block(drive.tab_x-6,drive.tab_x+6,17,rf.front+1,69,73.35))
     for xmin,xmax in [(-51,-19),(-16,20),(23,53)]:
-        near_edge = max(9,pivot.imag+2+fits.pocket_relief+1.8) if xmin<pivot.real<xmax else 9
-        body = body.cut(rounded(block(xmin,xmax,near_edge,rf.front-2,81.5,108),"|Z",3))
+        near_edge = max(9,pivot.imag+3.5+fits.pocket_relief+1.8) if xmin<pivot.real<xmax else 9
+        radius = min(3,(rf.front-2-near_edge)/2-.1)
+        body = body.cut(rounded(block(xmin,xmax,near_edge,rf.front-2,81.5,108),"|Z",radius))
     for xmin,xmax in [(-51,-41),(-33,20),(28,54)]:
         body = body.cut(rounded(block(xmin,xmax,rf.rear+1.8,-9,81.5,108),"|Z",1.8))
     for site in wall_sites():

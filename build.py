@@ -15,10 +15,11 @@ from OCP.GProp import GProp_GProps
 from audit import audit, compare_source
 from holder import toyo_holder, slide_view, slide_check
 from graflok import graflok, graflok_bounds
-from body import COLORS, BUY, CUT, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites
+from body import COLORS, BUY, CUT, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites, pin
 from finder import linkage, optics, platforms, finder_blank, plate_y, main_front, main_radius
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance, fixed_bore
 from mechanism import CFG, head_shift, lomo, lomo_seat, field_at, direct_path, folded_path, eye_plane
+from pins import pins
 
 
 def inspect_source(path):
@@ -94,6 +95,32 @@ def overlap_check(parts, ext, extra_only=False):
             checks += 1
             assert abs(volume)<.00001, (ext,name,other,volume)
     return checks
+
+
+def check_pin_lengths(parts, moving=False):
+    margins = {}
+    for name,stock in pins.items():
+        if moving and name not in ("C_input_pin","C_output_pin"):
+            continue
+        center = parts[name][0].Center()
+        guard = pin(complex(center.x,center.y),*stock.envelope(),stock.diameter/2)
+        envelope = guard.BoundingBox()
+        for other in ("C_flush_service_cover","C_shell_lower","C_saddle","C_first_surface",
+                      "B_dark_chamber","L_short_chamber","L_Graflok_case","A_pushrod"):
+            if other not in parts:
+                continue
+            surface = parts[other][0]
+            bounds = surface.BoundingBox()
+            if any(getattr(bounds,axis+"min") > getattr(envelope,axis+"max")+1 or
+                   getattr(bounds,axis+"max") < getattr(envelope,axis+"min")-1 for axis in "xyz"):
+                continue
+            if other=="C_flush_service_cover" and name in ("C_fulcrum","C_spindle","C_park_stop"):
+                continue
+            gap = surface.distance(guard)
+            assert gap > .099,(name,other,gap)
+            if gap < 1:
+                margins[name+" / "+other] = round(gap,5)
+    return margins
 
 
 def assembly(parts,name,include="ABCDL"):
@@ -256,15 +283,15 @@ def checks(first,instant):
     assert pickup_gap>.5
     sweep = motion(np.linspace(0,travel+drive.park_extra,1436))
     contour = outline()
-    spacer_gap = min(clearance((pivot-mirror)*np.exp(-1j*angle),contour)+drive.roller-2.8 for angle in sweep.theta)
-    stop_gap = np.imag((park_pin()-pivot)*np.exp(-1j*sweep.phi))-4.15
-    assert min(stop_gap)>-1e-8 and abs(stop_gap[-1])<1e-8 and spacer_gap>.25
+    bearing_gap = min(clearance((pivot-mirror)*np.exp(-1j*angle),contour)+drive.roller-3.5 for angle in sweep.theta)
+    stop_gap = np.imag((park_pin()-pivot)*np.exp(-1j*sweep.phi))-3.15-pins["C_park_stop"].reference_od/2
+    assert min(stop_gap)>-1e-8 and abs(stop_gap[-1])<1e-8 and bearing_gap>.25
     assert min(sweep.normal.imag * -1)>0 and max(sweep.phi)<math.pi/2
     assert np.allclose(sweep.pickup.imag+drive.roller,drive.input_y+drive.roller+sweep.ext)
     return {"receivers":receivers,"grip_axis_y_mm":grip_axis,
             "grip_to_Toyo_slide_plane_mm":slide_gap,"grip_to_Lomo_envelope_mm":instant_gap,
             "twist_to_short_box_mm":strap_gap,"full_flange_head_seats":4,
-            "pivot_spacer_min_clearance_mm":spacer_gap,"near_stop_clearance_mm":stop_gap[1400],
+            "pivot_bearing_min_plan_clearance_mm":bearing_gap,"near_stop_clearance_mm":stop_gap[1400],
             "park_rod_face_y_mm":sweep.pickup.imag[-1]+drive.roller+head_shift.imag,
             "screw_head_to_helicoid_radial_mm":head_gap,"input_roller_slot_margin_mm":pickup_gap}
 
@@ -387,8 +414,11 @@ def main():
     result.update(optical_paths(first))
     count = 0
     instant_checks = 0
+    margins = check_pin_lengths(instant)
     for ext in np.linspace(0,travel,15):
         current = scene(ext,first) if ext else first
+        for key,gap in check_pin_lengths(current,ext!=0).items():
+            margins[key] = min(gap,margins.get(key,gap))
         assert current["A_pushrod"][0].distance(current["C_input_roller"][0])<1e-6
         count += overlap_check(current,ext)
         alternate = {key:value for key,value in current.items() if not key.startswith("B_")} | alternative
@@ -396,6 +426,8 @@ def main():
         print(f"Solid interference check: {ext:.3f} mm clear",flush=True)
     parked = scene(travel+drive.park_extra,first)
     parked = {name:part for name,part in parked.items() if not name.startswith("A_")}
+    check_pin_lengths(parked,True)
+    result["pin_length_envelope_gaps_under_1_mm"] = margins
     result["parked_without_front_checks"] = overlap_check(parked,travel+drive.park_extra)
     result["park_position_clear"] = True
     result.update({"positions":15,"BRep_common_operations":count,"solid_count_per_assembly":len(first)})

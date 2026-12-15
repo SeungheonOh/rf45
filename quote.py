@@ -14,7 +14,7 @@ from body import block, fork_blank, pin, sleeve
 from mechanism import OUT, drive, mount, rf, pivot, mirror, head_shift, cam_stations, motion, outline
 from printcheck import inspect
 from straps import preform
-from mechanism import fits, running_bore, fixed_bore
+from mechanism import fits, fixed_bore
 
 ORDER = OUT/"order"
 BLANKS = ORDER/"01_blanks"
@@ -36,7 +36,7 @@ routes = {
     "C_window_surround":("brass","Flat cut 1.2; break edges"),
     "C_flush_service_cover":("6061-T6","Flat cut 2; countersink and finish bearing bores in jig"),
     "C_profile_cam":("6061-T6","Rough 3 plate; finish to 2.8; use smooth master and critical drawing"),
-    "C_rocker":("6061-T6","Flat 2.5; finish pivot and both pins in one setup"),
+    "C_rocker":("6061-T6","Flat 2.5; finish 4 H7 and two 2 H7 holes together; no pins or assembly"),
     "C_saddle":("304 stainless","Form 1.5 flat after bend coupon; countersink from underside"),
     "C_yaw_carrier":("6061-T6","Mill; fit spindle; tap M1.6 radially; clock at infinity"),
     "D_cylindrical_grip":("wood","Turn; drill insert ends to hardware"),
@@ -164,10 +164,10 @@ def quote():
     profiles = {
         "C_main_gasket":("Y",.5,rf.gasket_free),"C_aux_shim_low":("X",.25,rf.aux_gap),
         "C_bezel":("Y",.2,rf.retainer_thickness),"C_window_surround":("Y",.6,1.2),
-        "C_eye_surround":("Y",.6,1.2),"C_rocker":("Z",1.25,2.5,{running_bore:3.5,fits.pin_seat:1.5}),
+        "C_eye_surround":("Y",.6,1.2),"C_rocker":("Z",1.25,2.5,{fixed_bore:3.5,fits.pin_seat:1.5}),
         "B_pressure_frame":("Y",1.5,3),"L_keeper_-1":("Y",.75,1.5),"L_keeper_1":("Y",.75,1.5),
         "A_pushrod":("X",5.65,drive.tab_width),
-        "C_flush_service_cover":("Z",1.5,2,{7+fits.fixed_clearance:6.5,fixed_bore:3.5,2+fits.fixed_clearance:1.5,1:.9})}
+        "C_flush_service_cover":("Z",1.5,2,{fits.bearing_seat:6.5,fits.pin_seat:1.5,1:.9})}
     for name,spec in profiles.items():
         blanks[name] = blank_section(parts[name],*spec)
     rows = []
