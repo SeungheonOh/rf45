@@ -35,7 +35,7 @@ def render(parts, target, direction, look, span, size):
         style = actor.GetProperty()
         rgb = COLORS[color][1:]
         style.SetColor(*(int(rgb[index:index+2],16)/255 for index in [0,2,4]))
-        metal = color in ("saddle","metal","arm","cam","hardware","trim")
+        metal = color in ("saddle","metal","arm","cam","hardware","trim","brass")
         style.SetInterpolationToPhong()
         style.SetAmbient(.17)
         style.SetDiffuse(.86)
@@ -74,6 +74,7 @@ def main():
     parts = scene(0)
     instant = scene(0,instant=True)
     render(parts,"camera.png",(.64,1,.4),(24,29,34),243,(1900,1500))
+    render(parts,"shoulder.png",(.64,1,.4),(83,0,63),43,(1260,870))
     render(parts,"rear.png",(1,-1.42,.58),(16,37,22),243,(1700,1250))
     core = {key:value for key,value in parts.items() if key.startswith(("C_","A_pickup","A_pushrod")) and
             not key.startswith(("C_flush","C_saddle","C_shell","C_main_shim","C_eye_shim","C_aux_shim",
@@ -85,7 +86,7 @@ def main():
     render({key:value for key,value in parts.items() if key.startswith(("A_pushrod","A_pickup","C_input","C_rocker"))},
            "pickup.png",(-1,.44,.33),(0,34,28),147,(1500,1400))
     render({key:value for key,value in parts.items() if key.startswith("C_") and
-            key!="C_saddle"},"optical.png",(.18,1,.16),(13,0,90.5),74,(2200,740))
+            key!="C_saddle"},"optical.png",(.21,1,.29),(13,-7,91),80,(2200,810))
     open_view = {key:value for key,value in parts.items() if key.startswith(("B_dark","A_","C_saddle"))}
     render(open_view,"register.png",(.74,-1,.52),(0,32,6),230,(1600,1450))
     opened = {key:value for key,value in loading_pose(parts).items() if key.startswith("B_")}
