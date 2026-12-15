@@ -2,6 +2,7 @@
 import math
 
 import cadquery as cq
+import fasteners
 import numpy as np
 from scipy.optimize import brentq
 
@@ -47,11 +48,8 @@ def supports(add):
     add("C_bearing_bridge",plate,METAL,"metal")
     for index,point in enumerate(posts):
         add(f"C_bridge_spacer_{index}",ring(point,72.5,deck,2,1.05),BUY,"brass")
-        head = cq.Solid.makeCone(1.9,1,.9,(point.real,point.imag,70.5))
-        screw = head.fuse(pin(point,71.4,70.5+cassette.bolt,1))
-        slot = block(-1.05,1.05,-.22,.22,70.4,71.12)
-        cross = slot.fuse(slot.rotate((0,0,0),(0,0,1),90)).translate((point.real,point.imag,0))
-        add(f"C_bridge_screw_{index}",screw.cut(cross),BUY,"hardware")
+        screw = fasteners.countersunk(2,cassette.bolt,2.1)
+        add(f"C_bridge_screw_{index}",screw.translate((point.real,point.imag,70.5)),BUY,"hardware")
 
 
 def lock_screw():
@@ -139,7 +137,7 @@ def retention_screen():
     arm_shear = shear(pin_load*drive.output_arm,spindle,2.5)
     pin_bending = 32*pin_load*1.65/(math.pi*output**3)
     pin_bond = shear(pin_load*drive.roller,output,1.8)
-    post_gap = cassette.bolt-2-cassette.spacer-cassette.bridge
+    post_gap = cassette.bolt+.05-2-cassette.spacer-cassette.bridge
     assert .5<=post_gap<=1.35 and foot_z+2<73.1 and upper_z>78.7
     assert abs(setup_hole-cam_hook)>3
     return {

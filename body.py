@@ -1,5 +1,6 @@
 import math
 import cadquery as cq
+import fasteners
 from nikkor import nikkor
 from OCP.Geom import Geom_BSplineSurface
 from OCP.gp import gp_Pnt
@@ -75,6 +76,9 @@ def rounded(shape, direction, radius):
 
 def bevel(shape, direction, depth):
     return cq.Workplane(obj=shape).edges(direction).chamfer(depth).val()
+
+
+
 
 
 def slotted_head(radius,height,length,width,depth):
@@ -160,11 +164,20 @@ def chamber(depth,receiver):
     body = body.cut(aperture, block(receiver.rib_x-receiver.groove_width/2,receiver.rib_x+receiver.groove_width/2,
                                      depth-1,depth+receiver.groove_depth,-rail,rail))
     seal = block(-65.5,65.5,depth-1,depth+1.1,-53,53).cut(block(-63,63,depth-2,depth+2,-50.5,50.5))
-    body = body.cut(seal, sleeve(neck_y-.8,neck_y+1,35.3,33.9))
+    body = body.cut(seal, sleeve(neck_y-.48,neck_y+1,34.1,33.25))
+    body = bolts(body,neck_y-1,neck_y+1,8.1)
     return bolts(body,neck_y-mount.insert_depth,neck_y+1,mount.insert_pilot)
 
 
+def chamber_inserts(add,prefix):
+    for index,(xpos,zpos) in enumerate(bolt_sites()):
+        barrel = axial(xpos,zpos,neck_y-3,neck_y-1,mount.insert_pilot/2)
+        lip = axial(xpos,zpos,neck_y-1,neck_y,3.95)
+        add(f"{prefix}_flange_insert_{index}",barrel.fuse(lip).cut(axial(xpos,zpos,neck_y-4,neck_y+1,2)),BUY,"brass")
+
+
 def lightbox(add):
+    chamber_inserts(add,"B")
     depth = back.film_depth
     rear = depth - back.holder_thickness
     rail = back.rail_gap/2
@@ -200,11 +213,11 @@ def lightbox(add):
         for side in [-1,1]:
             suffix = "%d_%d"%(xpos,side)
             zpos = side*(rail+68)/2
-            body = body.cut(axial(xpos,zpos,shoulder-1,shoulder+6,2.1))
+            body = body.cut(axial(xpos,zpos,shoulder-1,shoulder+5.25,1.7))
             frame = frame.cut(axial(xpos,zpos,frame_rear-1,frame_face+1,1.7))
-            stud = axial(xpos,zpos,head,shoulder,1.5).fuse(axial(xpos,zpos,shoulder,shoulder+5,1.25))
-            cap = slotted_head(3.05,2.2,4.7,.75,.85).rotate((0,0,0),(1,0,0),90)
-            add("B_guide_"+suffix,stud.fuse(cap.translate((xpos,head,zpos))),BUY,"metal")
+            insert = axial(xpos,zpos,shoulder,shoulder+5,1.6).cut(axial(xpos,zpos,shoulder-1,shoulder+6,1))
+            add("B_rail_insert_"+suffix,insert,BUY,"brass")
+            add("B_guide_"+suffix,fasteners.along_y(fasteners.guide(),xpos,head,zpos),BUY,"metal")
             coil = axial(xpos,zpos,head,frame_rear,outer).cut(axial(xpos,zpos,head-1,frame_rear+1,inner))
             add("B_spring_"+suffix,coil,BUY,"spring")
             pad_low,pad_high = sorted((side*51,side*58))
@@ -214,6 +227,7 @@ def lightbox(add):
 
 
 def instant_back(add):
+    chamber_inserts(add,"L")
     body = chamber(lomo_seat,lomo)
     shoulder = lomo_seat-lomo.slot_setback
     for side in [-1,1]:
@@ -227,6 +241,9 @@ def instant_back(add):
         for xpos in [-30,30]:
             body = body.cut(axial(xpos,64.3*side,shoulder-1,shoulder+5.5,2.1))
             keeper = keeper.cut(axial(xpos,64.3*side,shoulder-2,shoulder+1,1.7))
+            insert = axial(xpos,64.3*side,shoulder,shoulder+5,2).cut(axial(xpos,64.3*side,shoulder-1,shoulder+6,1.5))
+            add(f"L_lip_insert_{side}_{xpos}",insert,BUY,"brass")
+            add(f"L_lip_screw_{side}_{xpos}",fasteners.along_y(fasteners.button(3,6),xpos,shoulder-1.5,64.3*side),BUY,"metal")
         add("L_keeper_%d"%side,keeper,METAL,"saddle")
     add("L_short_chamber",body.clean(),PRINT,"ivory")
 
@@ -248,10 +265,8 @@ def front(add, ext, adapter=None):
     cavity = axial(0,0,front+1,front+mount.collapsed+1,mount.moving_OD/2+.25)
     add("A_fixed_helicoid",base.fuse(barrel).cut(cavity).clean(),BUY,"lens")
     seat = front+grip.arm_thickness
-    cap = slotted_head(mount.head_OD/2,mount.head_height,5.5,.85,.5).rotate((0,0,0),(1,0,0),-90)
     for index,(xpos,zpos) in enumerate(bolt_sites()):
-        screw = axial(xpos,zpos,seat-mount.bolt_length,seat,2).fuse(cap.translate((xpos,seat,zpos)))
-        add("A_bolt_%d"%index,screw,BUY,"metal")
+        add("A_bolt_%d"%index,fasteners.along_y(fasteners.flange(),xpos,seat,zpos,-1),BUY,"metal")
     add("A_translating_sleeve",sleeve(plate-16,plate,mount.moving_OD/2,mount.moving_ID/2),BUY,"sleeve")
     if adapter is not None:
         web = sleeve(face-adapter.web,face,adapter.outside/2,adapter.bore/2)
@@ -276,10 +291,8 @@ def front(add, ext, adapter=None):
         recess = cq.Solid.makeCone(1.1,2.15,1.05,(center,face-1.05,station),(0,1,0))
         board = board.cut(bore,recess)
         runner = runner.cut(axial(center,station,plate-drive.pickup_root-1,plate+1,.825))
-        head = cq.Solid.makeCone(1,2,1,(center,face-1.05,station),(0,1,0))
-        screw = head.fuse(axial(center,station,face-6,face-1.05,.825))
-        slot = cq.Workplane("XZ",origin=(center,face+.1,station)).slot2D(3,.48).extrude(.65).val()
-        add("A_pickup_screw_%d"%station,screw.cut(slot),BUY,"metal")
+        screw = fasteners.countersunk(2,6,2.15,mount.plate)
+        add("A_pickup_screw_%d"%station,fasteners.along_y(screw,center,face,station,-1),BUY,"metal")
     add("A_pickup_lensboard",board.clean(),METAL,"sleeve")
     add("A_pushrod",runner.clean(),METAL,"metal")
 
@@ -440,15 +453,13 @@ def handgrip(add):
                 .close().extrude(grip.arm_thickness).val())
     arm = support.fuse(quarter_twist(start,end),terminal).clean()
     assert arm.BoundingBox().xmax>center.real+width-.01
-    borders = [edge for edge in arm.Edges() if edge.Length()>grip.strap_width+1]
-    arm = arm.chamfer(grip.edge_break,None,borders)
+
     arm = bolts(arm,front-1,outside+1,mount.clearance_hole)
     surface = half+grip.arm_thickness
     arm = arm.cut(pin(center,half-1,surface+1,3.3))
     wood = rounded(pin(center,-half,half,radius),"not |Z",3.5)
-    cap = slotted_head(5.3,3.2,8,1.2,1.3).translate((center.real,center.imag,surface))
-    bolt = pin(center,surface-14,surface,3).fuse(cap)
-    insert = ring(center,half-14,half,4.5,3)
+    bolt = fasteners.button(6,12).mirror("XY").translate((center.real,center.imag,surface))
+    insert = ring(center,half-13,half,4.5,3)
     for name,sign in [("upper",1),("lower",-1)]:
         for inset in [6,8.2]:
             station = sign*(half-inset)
