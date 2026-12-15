@@ -29,10 +29,10 @@
     "mirror_width": 26.0, "mirror_height": 10.0, "mirror_thickness": 1.5
   },
   "drive": {
-    "pivot_x": 39.0, "pivot_y": 32.0, "input_y": 18.0,
+    "pivot_x": 39.0, "pivot_y": 29.0, "input_y": 18.0,
     "input_arm": 58.0, "output_arm": 10.0, "roller": 2.5,
     "roller_pin": 2.0, "shaft": 4.0, "overrun": 0.6,
-    "preload_Nmm": 14.0, "rate_Nmm_per_rad": 15.0, "friction_Nmm": 1.0,
+    "preload_Nmm": 14.0, "rate_Nmm_per_rad": 15.0, "friction_Nmm": 1.0, "park_extra": 0.35,
     "tab_x": -18.0, "tab_width": 14.0, "steel_modulus": 195000.0,
     "spring_wire": 0.62, "spring_mean": 7.6, "spring_turns": 4,
     "bridge_mass_kg": 0.3, "bridge_cg_offset": 46.0

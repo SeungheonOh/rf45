@@ -50,12 +50,13 @@ def motion(ext):
     velocity = -1j * drive.output_arm * axis / (drive.input_arm * np.cos(phi))
     lever = roller - mirror
     tangent = velocity - 1j * slope * lever
-    normal = 1j * tangent / np.abs(tangent)
+    normal = -1j * tangent / np.abs(tangent)
     pitch = lever * np.exp(-1j * theta)
     contact = (lever - drive.roller * normal) * np.exp(-1j * theta)
-    arm = np.imag(np.conj(normal) * lever)
-    pressure = np.arccos(np.clip(np.real(-normal * np.conj(velocity)) / np.abs(velocity), -1, 1))
-    torque = drive.preload_Nmm + drive.rate_Nmm_per_rad * theta
+    arm = -np.imag(np.conj(normal) * lever)
+    pressure = np.arccos(np.clip(np.real(normal * np.conj(velocity)) / np.abs(velocity), -1, 1))
+    close_angle = .5 * np.arctan2(rf.base * travel, lens.f**2 + travel * (delta + travel))
+    torque = drive.preload_Nmm + drive.rate_Nmm_per_rad * (close_angle - theta)
     load = (torque + drive.friction_Nmm) / arm
     force = (torque + drive.friction_Nmm) * slope
     return SimpleNamespace(**locals())
@@ -63,7 +64,14 @@ def motion(ext):
 
 def outline():
     profile = motion(np.linspace(-drive.overrun, travel + drive.overrun, 241)).contact
-    return np.concatenate((profile, [-16+31j, 6+5j, 6-6j, -6-6j, -24+25j]))
+    return np.concatenate((profile, [-17+35.9j, -6+5j, -6-6j, 6-6j, 6+5j, -10+39.2j, -26.5+39.2j]))
+
+
+def park_pin():
+    state = motion(travel+drive.park_extra)
+    xpos = -4.
+    ypos = pivot.imag + (xpos-pivot.real)*np.tan(state.phi) + (3.15+1)/np.cos(state.phi)
+    return complex(xpos,ypos)
 
 
 def clearance(roller, outline_points):
@@ -112,7 +120,9 @@ def verify():
         ideal = state.theta[index]
         actual = brentq(lambda angle: clearance(lever * np.exp(-1j * angle), points), ideal-.0005, ideal+.0005)
         fitted.append(abs(actual - ideal) / state.slope[index])
-    assert radius > drive.roller and min(state.arm) > 0 and min(state.slope) > 0
+    assert max(curvature)*drive.roller < 1 and min(state.arm) > 0 and min(state.slope) > 0
+    assert 0 < drive.park_extra < drive.overrun
+    assert max(abs(clearance(center,points)) for center in extended.pitch) < .00025
     assert max(abs(residual)) < .00025 and max(fitted) < .001
     assert np.max(np.degrees(state.pressure)) < 30
     assert np.max(abs(state.pickup.real - drive.tab_x)) < drive.tab_width / 2 - 1
@@ -167,6 +177,7 @@ def verify():
         "effective_base_mm": mag*rf.base, "main_y": main_y, "aux_x": aux_x,
         "cube_full_pupil_paraxial_field_estimate_deg": full_angle,
         "pressure_max_deg": np.degrees(max(state.pressure)), "min_pitch_curvature_radius_mm": radius,
+        "concave_min_radius_mm":radius+drive.roller, "park_pin_xy":[park_pin().real,park_pin().imag],
         "min_torque_arm_mm": min(state.arm), "max_normal_load_N": max(state.load),
         "min_return_force_N": min((state.torque-drive.friction_Nmm)*state.slope),
         "max_pickup_force_N": max(state.force), "plate_bend_55mm_mm": deflection,
