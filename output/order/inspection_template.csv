@@ -1,0 +1,89 @@
+check,measured,min,max,procedure_mm_unless_marked
+flange_face_to_shutter_infinity,,1,50,Body-facing flange surface to Copal shoulder; complete seated stack
+flange_face_to_shutter_near,,1,70,Same datum; fully extended
+compressed_fork,,1.45,1.56,Measure loaded thickness at lands; grip arms outside optical stack
+grip_sheet,,1.45,1.56,Measure actual cut stock
+front_rotation_or_drift,,0,0.005,Trace pickup face wander referred to Y; must translate without clocking
+pickup_error,,0,0.025,"Combined tip bending, play, runout and input drift under load both ways"
+M65_board_face_parallelism,,0,0.01,Check shutter seating land relative to helicoid seating land
+flange_bolt_head_OD,,0,7.5,Check full footprint after forming
+flange_bolt_head_height,,0,1.1,Check drive style and ring access
+M4_engagement,,3,3.4499999999999997,Check shortest effective thread AND longest screw for bottoming
+input_pin_OD,,1.99,2.0,Ground to selected bearing; measure smallest and largest sections
+input_pin_length,,4.98,5.02,"Square ends, remove burrs"
+input_seat_gap,,0.005,0.011,Rocker seat ID minus matched pin OD before retention
+input_race_gap,,0.002,0.006,Inner-race ID minus matched pin OD before retention
+input_pin_location,,0,0.01,Maximum abs XY error at loaded roller plane from rocker datum jig
+input_pin_squareness,,0,0.003,Axis offset across seated roller height after cure
+input_axial_overlap,,1.9,2.05,Measure usable contact band on mating surface at both ends
+input_roller_face_gap,,0.3,0.4,Roller to rocker face; no end rubbing
+output_pin_OD,,1.99,2.0,Ground to selected bearing; measure smallest and largest sections
+output_pin_length,,5.43,5.47,"Square ends, remove burrs"
+output_seat_gap,,0.005,0.011,Rocker seat ID minus matched pin OD before retention
+output_race_gap,,0.002,0.006,Inner-race ID minus matched pin OD before retention
+output_pin_location,,0,0.01,Maximum abs XY error at loaded roller plane from rocker datum jig
+output_pin_squareness,,0,0.003,Axis offset across seated roller height after cure
+output_axial_overlap,,1.9,2.05,Measure usable contact band on mating surface at both ends
+output_roller_face_gap,,0.6,0.7,Roller to rocker face; no end rubbing
+output_roller_residual,,0,0.003,"Effective loaded radius, play and pin creep combined after refit; includes runout"
+cam_flank,,0,0.003,"Max normal error to refitted curve, registered to mounted shaft; both band edges"
+rocker_running_gap,,0.003,0.004,"Installed bore minus its actual shaft; diametral, check extremes"
+foot_bush_running_gap,,0.003,0.004,"Installed bore minus its actual shaft; diametral, check extremes"
+upper_bush_running_gap,,0.003,0.004,"Installed bore minus its actual shaft; diametral, check extremes"
+pivot_bond_gap,,0.005,0.011,Metal fixed joint: ID minus OD before retention; no slip after cure
+foot_bush_bond_gap,,0.005,0.011,Metal fixed joint: ID minus OD before retention; no slip after cure
+cam_bond_gap,,0.005,0.011,Metal fixed joint: ID minus OD before retention; no slip after cure
+park_pin_bond_gap,,0.005,0.011,Metal fixed joint: ID minus OD before retention; no slip after cure
+yaw_hub_bond_gap,,0.005,0.011,Metal fixed joint: ID minus OD before retention; no slip after cure
+rocker_axial_play,,0.03,0.05,"After selected thrust stack, full travel, no rubbing"
+rocker_axis_excursion,,0,0.002,Max radial change from fitted reference under loaded reversal
+mirror_axial_play,,0.03,0.05,"After selected thrust stack, full travel, no rubbing"
+mirror_axis_excursion,,0,0.002,Max radial change from fitted reference under loaded reversal
+park_margin,,0.18,0.36,At 14 mm before rod removal; check hard stop also catches after removal
+mirror_play_arcmin,,0,0.4,"Mirror yaw zero plus residual wobble, arcmin, not reflected-ray angle"
+loaded_lens_curve_error,,0,0.02,"Hold-out best focus against actual calibration, equivalent extension"
+return_min_N,,0.03,0.5,"Minimum force along rod on return, N; all orientations and full stroke"
+drive_max_N,,0,0.35,"Peak along rod, N; verify real spring and both legs"
+main_passage_clearance,,0.1,0.3,Measured radial clearance of front-loaded lens; verify gasket contact on rim
+cube_to_PCX_gap_error,,0,0.03,Absolute deviation from 0.25 measured at flat
+cube_to_aux_gap_error,,0,0.03,Absolute deviation from 0.50 measured at edge spacer
+Toyo_seated_depth,,1,40,Loaded film to holder seating face; for Lomo INCLUDE the spacer equivalent once
+Toyo_body_depth,,10,60,"Finished shoulder spacing, excluding fork"
+Toyo_infinity_loaded_error,,0,0.04,"Max absolute axial error at centre and four corners, all re-seats, grip loaded"
+Toyo_near_loaded_error,,0,0.04,"Max absolute axial error at centre and four corners, all re-seats, grip loaded"
+Toyo_f4_blur,,0,0.05,Worst additional on-axis blur over full bidirectional range on film
+Lomo_seated_depth,,1,40,Loaded film to holder seating face; for Lomo INCLUDE the spacer equivalent once
+Lomo_body_depth,,10,60,"Finished shoulder spacing, excluding fork"
+Lomo_infinity_loaded_error,,0,0.04,"Max absolute axial error at centre and four corners, all re-seats, grip loaded"
+Lomo_near_loaded_error,,0,0.04,"Max absolute axial error at centre and four corners, all re-seats, grip loaded"
+Lomo_f4_blur,,0,0.05,Worst additional on-axis blur over full bidirectional range on film
+mirror_00_out_deg,,-0.1038118566358944,0.1038118566358944,"Mirror degrees relative to one fixed zero, not ray; 0 mm extension"
+mirror_00_in_deg,,-0.1038118566358944,0.1038118566358944,"Mirror degrees relative to one fixed zero, not ray; 0 mm extension"
+mirror_01_out_deg,,0.8813907208830737,1.0741025867000986,"Mirror degrees relative to one fixed zero, not ray; 1 mm extension"
+mirror_01_in_deg,,0.8813907208830737,1.0741025867000986,"Mirror degrees relative to one fixed zero, not ray; 1 mm extension"
+mirror_02_out_deg,,1.791200067431814,1.9699069324182361,"Mirror degrees relative to one fixed zero, not ray; 2 mm extension"
+mirror_02_in_deg,,1.791200067431814,1.9699069324182361,"Mirror degrees relative to one fixed zero, not ray; 2 mm extension"
+mirror_03_out_deg,,2.631163762416256,2.7967901938269066,"Mirror degrees relative to one fixed zero, not ray; 3 mm extension"
+mirror_03_in_deg,,2.631163762416256,2.7967901938269066,"Mirror degrees relative to one fixed zero, not ray; 3 mm extension"
+mirror_04_out_deg,,3.406672463656009,3.5601381849552025,"Mirror degrees relative to one fixed zero, not ray; 4 mm extension"
+mirror_04_in_deg,,3.406672463656009,3.5601381849552025,"Mirror degrees relative to one fixed zero, not ray; 4 mm extension"
+mirror_05_out_deg,,4.122865372308588,4.265071607667085,"Mirror degrees relative to one fixed zero, not ray; 5 mm extension"
+mirror_05_in_deg,,4.122865372308588,4.265071607667085,"Mirror degrees relative to one fixed zero, not ray; 5 mm extension"
+mirror_06_out_deg,,4.784573691347963,4.916396662302069,"Mirror degrees relative to one fixed zero, not ray; 6 mm extension"
+mirror_06_in_deg,,4.784573691347963,4.916396662302069,"Mirror degrees relative to one fixed zero, not ray; 6 mm extension"
+mirror_07_out_deg,,5.396291761307852,5.518581927073134,"Mirror degrees relative to one fixed zero, not ray; 7 mm extension"
+mirror_07_in_deg,,5.396291761307852,5.518581927073134,"Mirror degrees relative to one fixed zero, not ray; 7 mm extension"
+mirror_08_out_deg,,5.962167660045431,6.075753628312155,"Mirror degrees relative to one fixed zero, not ray; 8 mm extension"
+mirror_08_in_deg,,5.962167660045431,6.075753628312155,"Mirror degrees relative to one fixed zero, not ray; 8 mm extension"
+mirror_09_out_deg,,6.4860069888432035,6.591703271569842,"Mirror degrees relative to one fixed zero, not ray; 9 mm extension"
+mirror_09_in_deg,,6.4860069888432035,6.591703271569842,"Mirror degrees relative to one fixed zero, not ray; 9 mm extension"
+mirror_10_out_deg,,6.971285234607277,7.069903105063797,"Mirror degrees relative to one fixed zero, not ray; 10 mm extension"
+mirror_10_in_deg,,6.971285234607277,7.069903105063797,"Mirror degrees relative to one fixed zero, not ray; 10 mm extension"
+mirror_11_out_deg,,7.421165493002001,7.5135260195563065,"Mirror degrees relative to one fixed zero, not ray; 11 mm extension"
+mirror_11_in_deg,,7.421165493002001,7.5135260195563065,"Mirror degrees relative to one fixed zero, not ray; 11 mm extension"
+mirror_12_out_deg,,7.838519490954322,7.92546728207228,"Mirror degrees relative to one fixed zero, not ray; 12 mm extension"
+mirror_12_in_deg,,7.838519490954322,7.92546728207228,"Mirror degrees relative to one fixed zero, not ray; 12 mm extension"
+mirror_13_out_deg,,8.225950760739567,8.308366047068029,"Mirror degrees relative to one fixed zero, not ray; 13 mm extension"
+mirror_13_in_deg,,8.225950760739567,8.308366047068029,"Mirror degrees relative to one fixed zero, not ray; 13 mm extension"
+mirror_14_out_deg,,8.585819394797493,8.664625082829001,"Mirror degrees relative to one fixed zero, not ray; 14 mm extension"
+mirror_14_in_deg,,8.585819394797493,8.664625082829001,"Mirror degrees relative to one fixed zero, not ray; 14 mm extension"
