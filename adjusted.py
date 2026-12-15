@@ -29,6 +29,7 @@ def reflection(horizontal,advance,position,base):
 
 def evaluate():
     parts = read_parts("camera_infinity.step")
+    loads = json.loads((OUT/"validation.json").read_text())
     pivot = center(parts,"C_fulcrum")
     spindle = center(parts,"C_spindle")
     base = spindle.real-center(parts,"C_cube").real
@@ -63,6 +64,12 @@ def evaluate():
                 follower = pivot+direction*output
                 angles = np.array([first_contact(point-spindle,rim,radius) for point in follower])
                 gain = np.gradient(angles,grid)
+                torque = drive.preload_Nmm+drive.rate_Nmm_per_rad*(ideal.theta[-1]-angles)
+                drag = drive.friction_Nmm+loads["cam_gravity_bound_Nmm"]
+                rocker_load = loads["rocker_gravity_bound_Nmm"]/(pivot.real-pickup.real)
+                push = (torque+drag)*gain+rocker_load
+                returned = (torque-drag)*gain-rocker_load
+                assert max(push)<.35 and min(returned)>.03
                 park_gap = min((stop/direction).imag-3.15-stop_radius)
                 side_gap = min(min(pickup.real-rod.xmin),min(rod.xmax-pickup.real))
                 assert min(gain)>0 and park_gap>.18 and side_gap>1
@@ -77,6 +84,7 @@ def evaluate():
                         assert worst<lens.blur_limit
                     rows.append(dict(mode=mode,diameter_gap_mm=gap,cap_deg=setting,V_from_touch_mm=advance,
                                      pickup_shift_mm=offset,unmatched_mm=offset-datum,coarse_yaw_arcmin=-angles[0]/arcmin,
+                                     max_push_N=max(push),min_return_N=min(returned),
                                      min_gain_deg_per_mm=np.degrees(min(gain)),max_gain_deg_per_mm=np.degrees(max(gain)),
                                      max_gain_error_percent=max(abs(gain/ideal.slope-1))*100,
                                      near_angle_deg=np.degrees(actual[-1]),near_error_mm=error[-1],
@@ -97,6 +105,9 @@ def main():
                              for key,value in row.items()})
     report = {"source":"camera_infinity.step, shared mechanism. Check both endpoint audits for identity.",
               "scope":"Sampled rigid cam and 3D reflected ray. Uses nominal beam response and f/4 allocations. Not evidence of physical accuracy.",
+              "loads":"Actual cam gain and spring phase; nominal friction and gravity bounds from validation.json.",
+              "peak_push_N":max(row["max_push_N"] for row in rows),
+              "minimum_return_N":min(row["min_return_N"] for row in rows),
               "stations_per_case":len(state.ext),"all_monotonic":True,
               "ideal_gain_deg_per_mm_infinity_near":list(np.degrees(state.slope[[0,-1]]))}
     for mode in ("matched_pickup","pickup_residual","yaw_only"):

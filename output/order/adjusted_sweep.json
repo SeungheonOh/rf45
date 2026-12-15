@@ -1,6 +1,9 @@
 {
   "source": "camera_infinity.step, shared mechanism. Check both endpoint audits for identity.",
   "scope": "Sampled rigid cam and 3D reflected ray. Uses nominal beam response and f/4 allocations. Not evidence of physical accuracy.",
+  "loads": "Actual cam gain and spring phase; nominal friction and gravity bounds from validation.json.",
+  "peak_push_N": 0.3355291786071579,
+  "minimum_return_N": 0.05436402007555366,
   "stations_per_case": 1401,
   "all_monotonic": true,
   "ideal_gain_deg_per_mm_infinity_near": [
