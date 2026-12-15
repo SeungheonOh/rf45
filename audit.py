@@ -149,6 +149,8 @@ def stack(far,near,settings,instant):
     assert abs(near_flange-film-lens["register"]-lens["travel"])<.001
     finder = settings["finder"]
     assert abs(head.ylen-(finder["front"]-finder["rear"]))<.001
+    lower = bounds("C_shell_lower")
+    assert abs(head.xlen-192)<.001 and abs(head.zmax-lower.zmin-40)<.001
     if instant:
         assert abs(head.ymin-rear_face)<.001 and head.ymax<receiver.ymax
     nominal = settings["mount"]
@@ -163,7 +165,8 @@ def stack(far,near,settings,instant):
         "camera_overall_depth_infinity":front_face-min(rear_face,head.ymin),
         "camera_overall_depth_near":near["A_front_cell"].BoundingBox().ymax-min(rear_face,head.ymin),
         "body_left":box.xmin,"finder_left":head.xmin,"finder_front":head.ymax,"finder_rear":head.ymin,
-        "finder_depth":head.ylen,"back_front_minus_finder_front":seat_y-head.ymax,
+        "finder_width":head.xlen,"finder_depth":head.ylen,"finder_height":head.zmax-lower.zmin,
+        "back_front_minus_finder_front":seat_y-head.ymax,
         "back_front":seat_y,"back_rear":rear_face,
         "rod_face_infinity":bounds("A_pushrod").ymin,"rod_face_near":near["A_pushrod"].BoundingBox().ymin
     }.items()}

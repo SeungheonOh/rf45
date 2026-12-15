@@ -14,7 +14,7 @@ from OCP.GProp import GProp_GProps
 
 from audit import audit, compare_source
 from body import COLORS, BUY, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites
-from finder import linkage, optics, platforms
+from finder import linkage, optics, platforms, finder_blank
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance
 from mechanism import head_shift, lomo, lomo_seat, field_at, direct_path, folded_path, eye_plane
 
@@ -259,6 +259,9 @@ def checks(first,instant):
 def optical_paths(parts):
     axis = rf.axis_z
     obstructions = ["C_shell_lower","C_shell_upper","C_window_surround","C_eye_surround","C_bezel"]
+    envelope = finder_blank().translate((head_shift.real,head_shift.imag,0))
+    for key in [*obstructions[2:],"C_flush_service_cover"]:
+        assert abs(parts[key][0].cut(envelope).Volume())<1e-6,key
     body = cq.Compound.makeCompound([parts[name][0] for name in obstructions])
     body = body.translate((-head_shift.real,-head_shift.imag,0))
     radius = max(direct_path["gain"],folded_path["gain"])*rf.pupil_diameter/2
@@ -272,8 +275,9 @@ def optical_paths(parts):
         assert body.intersect(patch).Volume()<1e-6
     field = min(field_at(station,aperture) for station,aperture in
                 [(rf.rear,8.75),(eye_plane,7.25),(8,7.25),(rf.main_seat_land,6.5),
-                 (rf.main_front+1.4,15.5),(rf.front,18)])
-    return {"clear_shell_probe_diameter_mm":2*radius,"proxy_full_pupil_field_at_stops_deg":field}
+                 (rf.main_front+1.4,15.5),(rf.front-.48,17.4),(rf.front-.1,17.75)])
+    return {"surrounds_and_cover_within_blank":True,
+            "clear_shell_probe_diameter_mm":2*radius,"proxy_full_pupil_field_at_stops_deg":field}
 
 
 def load_screen(parts):

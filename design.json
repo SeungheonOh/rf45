@@ -36,6 +36,7 @@
   },
   "finder": {
     "base": 150.0, "mirror_y": 0.0, "axis_z": 90.5, "rear": -15.0, "front": 20.0,
+    "crown_radius": 11.0, "heel_radius": 3.0, "edge_radius": 1.05, "window_radius": 5.0,
     "negative": -28.0, "positive": 59.0, "splitter_index": 1.52,
     "splitter_xyz": [15.5,16.0,15.0], "main_OD": 37.0,
     "eye_gap": 0.25, "aux_gap": 0.50, "eye_sag": 1.2,

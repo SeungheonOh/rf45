@@ -16,7 +16,7 @@ COLORS = {"body":"#486683", "ivory":"#F1E3C7", "rail":"#68808C", "metal":"#ABB9C
           "pickup":"#C48149", "cam":"#BC703C", "arm":"#E6B772", "sleeve":"#596C76",
           "lens":"#303E49", "glass":"#4F9DA9", "film":"#697988", "hardware":"#8093A4",
           "seal":"#273439", "trim":"#E4B260", "mirror":"#95E1EE", "spring":"#CA904B",
-          "coating":"#174153", "saddle":"#C2CFD6", "handle":"#845034", "ferrule":"#AE7744"}
+          "coating":"#174153", "saddle":"#C2CFD6", "handle":"#845034", "brass":"#D6AD6A"}
 
 
 def block(xmin, xmax, ymin, ymax, zmin, zmax):

@@ -113,24 +113,32 @@ def pcx():
 
 def patch_window(low,high,offset=0):
     return rounded(block(right-19-offset,right+11+offset,low,high,
-                         axis-7-offset,axis+7+offset),"|Y",2.5+offset)
+                         axis-7-offset,axis+7+offset),"|Y",rf.window_radius+offset)
 
 
 def surrounds(add):
     patch = patch_window(rf.front-1.5,rf.front-.15,2.15)
     patch = patch.cut(patch_window(rf.front-2,rf.front+1,.15))
-    patch = bevel(patch,">Y",.38)
-    add("C_window_surround",patch,METAL,"lens")
+    reveal = patch_window(rf.front-.58,rf.front+1,.9)
+    patch = bevel(patch.cut(reveal),">Y",.18)
+    add("C_window_surround",patch,METAL,"brass")
     ocular = axial(left,axis,rf.rear+.15,rf.rear+1.35,12.3)
     ocular = ocular.cut(axial(left,axis,rf.rear-1,rf.rear+2,8.9))
-    ocular = rounded(ocular,"<Y",.6)
-    groove = cq.Solid.makeTorus(10.65,.32,(left,rf.rear+.12,axis),(0,1,0))
-    add("C_eye_surround",ocular.cut(groove),METAL,"lens")
+    ocular = rounded(ocular,"<Y",.55)
+    groove = cq.Solid.makeTorus(11.05,.28,(left,rf.rear+.12,axis),(0,1,0))
+    recess = axial(left,axis,rf.rear-1,rf.rear+.52,10)
+    add("C_eye_surround",ocular.cut(groove,recess),METAL,"brass")
+
+
+def finder_blank():
+    case = block(-96,96,rf.rear,rf.front,70.5,110.5)
+    case = rounded(case,"|Y and >Z",rf.crown_radius)
+    case = rounded(case,"|Y and <Z",rf.heel_radius)
+    return rounded(case,">Y or <Y",rf.edge_radius)
 
 
 def housing():
-    body = rounded(block(-96,96,rf.rear,rf.front,70.5,110.5),"|Z",4)
-    body = rounded(body,"#Z",1.25)
+    body = finder_blank()
     body = body.cut(skin(69,72.5,.12),planar(bay,72,79),pin(pivot,78,80.3,2.025),pin(mirror,77,83,3.5))
     body = body.cut(block(drive.tab_x-6,drive.tab_x+6,17,rf.front+1,69,73.35))
     for xmin,xmax in [(-51,-19),(-16,20),(23,53)]:
@@ -150,7 +158,7 @@ def housing():
     throat = block(left-7.75,left+7.75,beam+cube_y/2,beam+rf.main_seat_land+.1,axis-6.5,axis+6.5)
     body = body.cut(throat,main_profile(True),axial(left,axis,main_front,main_front+1.4,main_radius),
                     cq.Solid.makeCone(15.5,18,rf.front-main_front-1.4,(left,main_front+1.4,axis),(0,1,0)),
-                    axial(left,axis,rf.front-.55,rf.front+1,18.9))
+                    axial(left,axis,rf.front-.95,rf.front+1,18.9))
     body = body.cut(cross(beam,axis,left+7,aux_end,rf.aux_OD/2+.2),
                     cross(beam,axis,aux_end-.1,left+29,6),cross(beam,axis,left+29,right-10,6.5))
     body = body.cut(block(right-13.5,right+13.5,beam-13.25,beam+13,82.5,axis+7.5),
@@ -165,8 +173,11 @@ def optics(add):
     add("C_L6008_blank",main_profile(False),BUY,"glass")
     add("C_L11191_blank",pcx(),BUY,"glass")
     add("C_NMN_blank",cross(beam,axis,aux_start,aux_end,rf.aux_OD/2),BUY,"glass")
-    bezel = axial(left,axis,rf.front-.55,rf.front-.1,18.85).cut(axial(left,axis,rf.front-1,rf.front+1,18.35))
-    add("C_bezel",bevel(bezel,">Y",.09),METAL,"trim")
+    bezel = (cq.Workplane("XY",origin=(left,rf.front,axis)).moveTo(17.4,-.9)
+             .lineTo(18.85,-.9).lineTo(18.85,-.3).lineTo(18.65,-.1)
+             .lineTo(17.95,-.1).lineTo(17.75,-.3).lineTo(17.75,-.48)
+             .lineTo(17.4,-.48).close().revolve(360,(0,0),(0,1)).val())
+    add("C_bezel",bezel,METAL,"brass")
     surrounds(add)
     body = housing()
     for label,low,high in [("lower",65,axis),("upper",axis,112)]:
