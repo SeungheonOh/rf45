@@ -1,8 +1,8 @@
 system,qty,part,nominal_spec_mm,procurement_and_check
-common,1,taking lens and shutter,Nikkor-SW 65 f/4 on Copal 0 assumed,Verify actual cells shutter retaining ring aperture and controls
+common,1,taking lens and shutter,Nikkor-SW 65 f/4 on Copal 0,"Ø70 front; Ø54 rear; 67 long; M32.5 x 0.5; gauge actual collar and retainer"
 common,1,focusing unit,M65 x 1 translating 17 to 31,Only non-rotating pickup compatible; check thread hand clocking and stops
 common,1,flange,OD90 ID63.8 t2 4 holes on PCD78.5,Measure actual pattern before drilling
-common,4,flange screw,M4 x 8 ultra-low head OD7.5 by 1.1 max,Measured bearing and head essential; check strength access and thread engagement
+common,4,flange screw,M4 x 8 nominal ultra-low head OD7.5 by 1.1 max,Shop selects delivered screw length for 3.00 to 3.45 effective engagement after measuring both sheets and actual flange; require full bearing and proof test
 per chamber,4,short threaded insert,M4 pilot OD5.6 x 3.55 deep,Source to suit first; validate engagement and proof-load coupon; retune printed pilot if needed
 common,2,pickup screw,M2 x 6 flat head 90 degrees,Tap pickup not board; check thread depth
 common,2,grip screw,M6 x 14 head OD10.6 x 3.2,Confirm length and tool clearance on actual hardware
@@ -19,17 +19,19 @@ common,8,service cover screw,M2 x 6 countersunk 90 degrees,Fit flush under fork 
 common,4,fork insert,M2.5 OD4 x 5 bonded,Match bore OD4.2 x 5.3 to measured insert
 common,2,fork screw left,M2.5 x 6 countersunk 90 degrees,Use under large lens; verify head OD5 and seating depth
 common,2,fork screw right,M2.5 x 8 countersunk 90 degrees,Through service cover; check flush exit and blind clearance
-common,1,ground mirror shaft,OD4 x 14.8,Cut precision rod; square ends
-common,1,ground rocker pivot,OD4 x 9.8,Cut precision rod and verify retention
+common,1,ground mirror shaft,OD4 x 14.8,Shop matched and supplied; installed running gaps 0.003 to 0.004 diametral
+common,1,ground rocker pivot,OD4 x 9.8,Retain in metal cover; fit rocker ID to measured shaft plus 0.003 to 0.004
 common,1,lower sleeve bearing,OD7 ID4 x 2,Source stock sleeve and face to length if needed
 common,1,upper sleeve bearing,OD7 ID4 x 3.5,Line-finish after seating
 common,1,lower rocker spacer,ID4.1 OD6.8 x 0.6,Select shim stack
-common,1,upper rocker spacer,ID4.1 OD5.6 x 3.4,Keep OD within envelope
-common,2,follower,OD5 ID2 width 2,Measure effective rolling radius runout and play under preload; check sourcing before cutting cam
-common,1,input pivot pin,OD2 x 5,Retain in rocker not roller
-common,1,output pivot pin,OD2 x 5.45,Retain in rocker not roller
+common,1,upper rocker spacer,ID4.1 OD5.6 x 3.36,Select both spacers for 0.03 to 0.05 total measured end float
+common,1,cam thrust ring,ID4.1 OD6.5 x 0.28,Shop selects below upper sleeve
+common,1,yaw thrust ring,ID4.1 OD6.5 x 0.18,Shop selects above upper sleeve for 0.03 to 0.05 total measured end float
+common,2,follower,OD5 ID2 width 2,Outer races roll; independently retain inner races; measure loaded runout and reject excess radial play
+common,1,input pivot pin,OD1.996 ref x 5.00 +/-0.02,Match to measured inner race and rocker per critical_fits.pdf p5; shop retains both joints
+common,1,output pivot pin,OD1.996 ref x 5.45 +/-0.02,Match to measured inner race and rocker per critical_fits.pdf p5; shop retains both joints
 common,1,park stop,OD2 x 7.5,Set in cover and verify actual stop
-common,1,yaw lock,M1.6 radial set screw roughly 5 long,Trim to hub and confirm clearance through sweep
+common,1,yaw lock,M1.6 radial set screw roughly 6 long,Shop selects to contact shaft without projecting beyond hub; lock after clocking
 common,1,return spring,wire 0.62 mean diameter 7.6 active turns 4,Custom torsion; CCW from above; specify 14 N mm close preload and 15 N mm per rad; verify leg paths
 Toyo,1,double dark slide holder,Toyo-View 4 x 5,Reference only; measure both loaded faces rib and tab
 Toyo,4,guide shoulder screw,OD3 x 14 shoulder with M2.5 x 5 tip,Confirm usable stroke and spring seats before ordering
