@@ -1,0 +1,28 @@
+{
+  "source": "camera_infinity.step, shared mechanism. Check both endpoint audits for identity.",
+  "scope": "Sampled rigid cam and 3D reflected ray. Uses nominal beam response and f/4 allocations. Not evidence of physical accuracy.",
+  "stations_per_case": 1401,
+  "all_monotonic": true,
+  "ideal_gain_deg_per_mm_infinity_near": [
+    1.0170848434274968,
+    0.34525140412993793
+  ],
+  "matched_pickup": {
+    "cases": 90,
+    "over_budget": 0,
+    "min_park_gap_mm": 0.27245492010234895,
+    "max_abs_error_mm": 0.0021377321119970816,
+    "conditional_f4_mm": 0.04622993905484265,
+    "max_gain_error_percent": 0.2268964179037658,
+    "vertical_change_arcmin": 0.3399140991628449
+  },
+  "yaw_only": {
+    "cases": 90,
+    "over_budget": 54,
+    "min_park_gap_mm": 0.23863157813491598,
+    "max_abs_error_mm": 0.08786873151946928,
+    "conditional_f4_mm": 0.06318447792708863,
+    "max_gain_error_percent": 0.5220352278382467,
+    "vertical_change_arcmin": 0.3406393293913266
+  }
+}

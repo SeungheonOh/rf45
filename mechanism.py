@@ -168,6 +168,28 @@ def track(ext):
             state.arm, state.load, state.force]
 
 
+def error_terms(state,polygon):
+    sensitivity = state.slope*state.arm
+    return {"eye":fits.observer_arcmin*arcmin/(2*mag*state.slope),
+            "loaded_register":fits.loaded_register_error,
+            "pickup_including_bending":fits.input_error,
+            "profile_and_roller_normal":(fits.cam_error+fits.follower_error)/sensitivity,
+            "rocker_axis":(1+abs(state.velocity))*fits.axis_excursion/sensitivity,
+            "mirror_axis":fits.axis_excursion/sensitivity,
+            "mirror_zero_and_play":fits.mirror_arcmin*arcmin/state.slope,
+            "lens_curve_fit":fits.lens_fit_error,"polygon":polygon}
+
+
+def worst_defocus(grid,budget):
+    worst = 0.
+    for shift in (-budget,budget):
+        ideal_increment = lens.f**2 * grid / (lens.f**2-grid*shift)
+        miss = grid+shift-ideal_increment
+        blur = abs(miss)*lens.pupil_f4_diameter/(lens.pupil_at_infinity+ideal_increment)
+        worst = max(worst,max(blur))
+    return worst
+
+
 def verify():
     OUT.mkdir(exist_ok=True)
     grid = np.linspace(0, travel, 1401)
@@ -205,28 +227,15 @@ def verify():
              [(ext, np.degrees(motion(ext).theta), motion(ext).pitch.real, motion(ext).pitch.imag,
                motion(ext).contact.real, motion(ext).contact.imag)
               for ext in cam_stations()])
-    eye_err = fits.observer_arcmin*arcmin / (2 * mag * state.slope)
+    errors = error_terms(state,max(fitted))
+    budget = sum(errors.values())
+    worst_blur = worst_defocus(grid,budget)
     tab_inertia = drive.tab_width * mount.plate**3 / 12
     deflection = max(state.force) * 55**3 / (3 * drive.steel_modulus * tab_inertia)
     assert 0 < fits.axis_excursion <= .002
     assert fits.bearing_id == drive.roller_pin == pins["C_input_pin"].diameter == 2
     assert drive.shaft == pins["C_spindle"].diameter == 4 and drive.roller == 2.5
-    pivot_motion = (1+abs(state.velocity))*fits.axis_excursion
-    spindle_motion = fits.axis_excursion
-    roller_budget = fits.cam_error+fits.follower_error
-    errors = {"eye":eye_err, "loaded_register":fits.loaded_register_error,
-              "pickup_including_bending":fits.input_error, "profile_and_roller_normal":roller_budget/sensitivity,
-              "rocker_axis":pivot_motion/sensitivity, "mirror_axis":spindle_motion/sensitivity,
-              "mirror_zero_and_play":fits.mirror_arcmin*arcmin/state.slope,
-              "lens_curve_fit":fits.lens_fit_error, "polygon":max(fitted)}
-    budget = sum(errors.values())
-    worst_blur = 0
-    for sign in [-1,1]:
-        shift = sign * budget
-        ideal_increment = lens.f**2 * grid / (lens.f**2 - grid * shift)
-        miss = grid + shift - ideal_increment
-        blur = np.abs(miss) * lens.pupil_f4_diameter / (lens.pupil_at_infinity + ideal_increment)
-        worst_blur = max(worst_blur, max(blur))
+    eye_err = errors["eye"]
     assert worst_blur < lens.blur_limit and deflection < fits.input_error
     csv_file("baseline.csv", "base_mm effective_mm eye_1arcmin_inf_mm eye_1arcmin_near_mm near_mirror_deg",
              [(base,base*mag,arcmin*lens.f**2/(base*mag),
@@ -260,7 +269,7 @@ def verify():
         "worst_allocations_mm": {key:np.max(value) for key,value in errors.items()},
         "worst_sum_at_same_position_mm": max(budget),
         "loaded_axis_excursion_required_mm":fits.axis_excursion, "shaft_seat_reference_mm":fixed_bore,
-        "combined_normal_budget_mm":max(pivot_motion+spindle_motion+roller_budget),
+        "combined_normal_budget_mm":max((2+abs(state.velocity))*fits.axis_excursion+fits.cam_error+fits.follower_error),
         "old_rocker_free_radial_equivalent_mm":max(.015*(1+abs(state.velocity))/sensitivity),
         "predicted_f4_defocus_mm_if_allocations_met": worst_blur,
         "f16_margins_mm": clearances, "rear_radial_gap_mm": (bore-lens.rear_cell_diameter)/2
