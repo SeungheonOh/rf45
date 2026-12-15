@@ -21,9 +21,9 @@ plate_y = rf.front-rf.retainer_thickness
 retainer_sites = [(left+side*rf.retainer_pitch/2,axis+level*rf.retainer_pitch/2)
                   for side in [-1,1] for level in [-1,1]]
 bay = [-27.5-8j,3-8j,32-1j,53-1j,61-10j,85-10j,85+12j,70+18.4j,-27.5+18.4j]
-cover_right = 92.85
+cover_right = 91.80
 fasteners = [-43+6j,-32-3j,-32+16j,10-10j,47-8j,83.5+16.2j,89+9j,89-10j]
-clamps = [left-13-10.2j,left+13-10.2j,-37-10.5j,24-10.5j,58-10.5j,90.2+15.8j]
+clamps = [left-13-10.2j,left+13-10.2j,-37-10.5j,24-10.5j,58-10.5j,89.30+15.25j]
 
 
 def swivel(shape, center, radians):
@@ -222,7 +222,10 @@ def housing():
         body = body.cut(heat.pilot(heat.kit.M2,(xpos,plate_y,zpos),heat.front))
     body = body.cut(cross(beam,axis,left+7,aux_end,rf.aux_OD/2+.2),
                     cross(beam,axis,aux_end-.1,left+29,6),cross(beam,axis,left+29,right-10,6.5))
-    body = body.cut(block(right-13.5,right+13.5,beam-13.25,beam+13,81.3,axis+10.5),
+    mirror_space = block(right-13.5,right+13.5,beam-13.25,beam+13,81.3,axis+10.5)
+    corner = max((edge for edge in mirror_space.Edges() if edge.BoundingBox().zlen>1),
+                 key=lambda edge:edge.Center().x+edge.Center().y)
+    body = body.cut(mirror_space.fillet(2.5,[corner]),
                     patch_window(10,rf.front+1),patch_window(rf.front-1.55,rf.front+1,2.3),
                     axial(left,axis,rf.rear-1,rf.rear+1.4,12.45))
     return body.clean()
