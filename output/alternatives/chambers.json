@@ -1,0 +1,46 @@
+{
+  "B_dark_chamber": {
+    "rays": 60000,
+    "opposed_hits_under_1mm": 0,
+    "shell_count": 1,
+    "smallest_flag_xyz_mm": null,
+    "smallest_flag_mm": null,
+    "original_cm3": 347.0416399165255,
+    "alternate_cm3": 194.38345393626253,
+    "savings_percent": 43.98843493737008,
+    "pocket_to_outer_skin_mm": 3.5267094517245723,
+    "bounds_mm": [
+      166.0,
+      56.18000030517578,
+      135.99999989999614
+    ],
+    "pocket_y_mm": [
+      9.42,
+      42.55
+    ],
+    "front_insert_floor_mm": 2.2,
+    "rear_rib_floor_mm": 2.3999999999999995
+  },
+  "L_short_chamber": {
+    "rays": 60000,
+    "opposed_hits_under_1mm": 0,
+    "shell_count": 1,
+    "smallest_flag_xyz_mm": null,
+    "smallest_flag_mm": null,
+    "original_cm3": 219.6224615866875,
+    "alternate_cm3": 150.16879978893007,
+    "savings_percent": 31.624115901434457,
+    "pocket_to_outer_skin_mm": 3.921493751547941,
+    "bounds_mm": [
+      166.0,
+      32.079999923706055,
+      135.9999999
+    ],
+    "pocket_y_mm": [
+      28.82,
+      42.55
+    ],
+    "front_insert_floor_mm": 2.2,
+    "rear_rib_floor_mm": 2.3999999999999995
+  }
+}

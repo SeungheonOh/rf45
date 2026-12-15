@@ -93,10 +93,11 @@ def array(kind,values):
     return result
 
 
-def shoulder_outline():
-    width = -back.left_edge
-    height = 68
-    radius = back.corner_radius
+def shoulder_outline(inset=0):
+    width = -back.left_edge-inset
+    height = 68-inset
+    radius = back.corner_radius-inset
+    assert radius>0
     corner = complex(width-radius,height-radius)
     diagonal = radius/math.sqrt(2)
     tangent = radius*math.tan(math.pi/8)
@@ -120,12 +121,12 @@ def taper_stations():
     return knots,[(station,value/blend[-1]) for station,value in zip(fraction,blend)]
 
 
-def bell(depth):
-    outline = shoulder_outline()
+def bell(depth,inset=0):
+    outline = shoulder_outline(inset)
     count = len(outline)
     knots,stations = taper_stations()
     poles = TColgp_Array2OfPnt(1,count,1,len(stations))
-    radius = 46.5*3/(2+math.cos(math.tau/count))
+    radius = (46.5-inset)*3/(2+math.cos(math.tau/count))
     for index,rear in enumerate(outline):
         front = radius*complex(math.sin(index*math.tau/count),-math.cos(index*math.tau/count))
         for row,(fraction,blend) in enumerate(stations,1):

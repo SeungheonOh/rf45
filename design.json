@@ -17,6 +17,9 @@
     "frame_lift": 3.25, "spring_length": 9.5, "spring_free": 12.5,
     "spring_mean": 4.4, "spring_wire": 0.5, "spring_turns": 7, "spring_shear": 76000.0
   },
+  "relief": {
+    "side_inset": 3.2, "axial_inset": 3.2, "rear_web": 4.6, "front_web": 5.75
+  },
   "lomo": {
     "film_shift": 19.4, "depth": 50.0, "width": 186.0, "height": 120.0,
     "frame_width": 99.0, "frame_height": 62.0, "outer_center_x": 0.0,
