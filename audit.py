@@ -80,9 +80,45 @@ def first_contact(lever, rim, radius):
     return min(angles[angles>=np.radians(-1)])
 
 
-def audit():
-    far = read_parts("camera_infinity.step")
-    near = read_parts("camera_near.step")
+def stack(far,near,settings,instant):
+    def bounds(name):
+        return far[name].BoundingBox()
+    receiver = bounds("L_Graflok_envelope" if instant else "B_Toyo_envelope")
+    box = bounds("L_short_chamber" if instant else "B_dark_chamber")
+    head = bounds("C_shell_upper")
+    lens = settings["taking"]
+    seat = settings["back"]["film_depth"]+(settings["lomo"]["film_shift"] if instant else 0)
+    film = receiver.ymax-seat
+    flange = bounds("A_shutter").ymin
+    near_flange = near["A_shutter"].BoundingBox().ymin
+    register = flange-film
+    front_face = bounds("A_front_cell").ymax
+    rear_face = receiver.ymin
+    assert abs(head.xmin-box.xmin)<.001
+    assert abs(film)<.001 and abs(register-lens["register"])<.001
+    assert abs(near_flange-film-lens["register"]-lens["travel"])<.001
+    if instant:
+        assert abs(head.ymin-rear_face)<.001 and abs(head.ymax-receiver.ymax)<.001
+    nominal = settings["mount"]
+    summed = seat+box.ymax-receiver.ymax+nominal["strap"]+nominal["flange_thickness"]+nominal["collapsed"]+nominal["plate"]
+    assert abs(summed-register)<.001
+    return {name:round(number,5) for name,number in {
+        "emulsion_to_seat":seat,"box_seat_to_front":box.ymax-receiver.ymax,
+        "back_plus_box":box.ymax-rear_face,"rear_to_infinity_shutter_flange":flange-rear_face,
+        "shutter_to_emulsion_infinity":register,"shutter_to_emulsion_near":near_flange-film,
+        "back_rear_to_lens_front_infinity":front_face-rear_face,
+        "back_rear_to_lens_front_near":near["A_front_cell"].BoundingBox().ymax-rear_face,
+        "camera_overall_depth_infinity":front_face-min(rear_face,head.ymin),
+        "camera_overall_depth_near":near["A_front_cell"].BoundingBox().ymax-min(rear_face,head.ymin),
+        "body_left":box.xmin,"finder_left":head.xmin,"finder_front":head.ymax,"finder_rear":head.ymin,
+        "back_front":receiver.ymax,"back_rear":receiver.ymin,
+        "rod_face_infinity":bounds("A_pushrod").ymin,"rod_face_near":near["A_pushrod"].BoundingBox().ymin
+    }.items()}
+
+
+def audit(prefix=""):
+    far = read_parts(prefix+"camera_infinity.step")
+    near = read_parts(prefix+"camera_near.step")
     settings = json.loads((ROOT/"design.json").read_text())
     taking = settings["taking"]
     focal = taking["f"]
@@ -140,6 +176,7 @@ def audit():
     assert np.all(np.diff(values[:,2])>0)
     assert max(abs(values[:,5]))<.001 and max(abs(values[:,4]))<1
     report = {
+        "register_check_mm":stack(far,near,settings,bool(prefix)),
         "samples":len(results),"rod_stroke_mm":stroke,"measured_arms_mm":[abs(follower),abs(arm)],
         "base_mm":abs(shaft-splitter),"near_mirror_change_deg":np.degrees(sweep),
         "max_mirror_error_arcsec":max(abs(values[:,4])),
@@ -147,13 +184,14 @@ def audit():
         "dxf_step_boundary_error_mm":drawing_error,"near_cam_clocking_error_mm":clock_error,
         "monotonic":True
     }
-    with (OUT/"forward_audit.csv").open("w",newline="") as stream:
+    with (OUT/(prefix+"forward_audit.csv")).open("w",newline="") as stream:
         table = csv.writer(stream)
         table.writerow("stroke_mm target_from_film_mm cam_deg required_deg error_arcsec extension_error_mm".split())
         table.writerows(np.round(values,10))
-    (OUT/"forward_audit.json").write_text(json.dumps(report,indent=2)+"\n")
+    (OUT/(prefix+"forward_audit.json")).write_text(json.dumps(report,indent=2)+"\n")
     print(report)
 
 
 if __name__ == "__main__":
     audit()
+    audit("lomo_")

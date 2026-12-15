@@ -1,6 +1,6 @@
 import math
 import cadquery as cq
-from mechanism import CFG, back, mount, neck_y, flange_y, lens, drive, travel, ray_radius
+from mechanism import CFG, back, mount, neck_y, flange_y, lens, drive, travel, ray_radius, head_shift, lomo, lomo_seat
 
 grip = CFG.grip
 
@@ -56,7 +56,7 @@ def bolts(shape, low, high, diameter):
 
 
 def wall_sites():
-    return [-38-5j,38-5j,-32+20j,31+8j]
+    return [-40-6j,23-6j,-32+20j,25+10j]
 
 
 def rounded(shape, direction, radius):
@@ -78,13 +78,10 @@ def bell(rear_end):
     return cq.Solid.makeLoft(sections)
 
 
-def lightbox(add):
-    depth = back.film_depth
-    rear = depth - back.holder_thickness
+def chamber(depth,receiver):
     rail = back.rail_gap/2
-    clamp = rear - 2
     rear_end = depth+8
-    base = rounded(block(-83,83,depth,rear_end,-68,68),"|Y",8)
+    base = rounded(block(back.left_edge,83,depth,rear_end,-68,68),"|Y",8)
     body = rounded(base,">Y",2.4).fuse(bell(rear_end))
     start = depth-1
     end = neck_y+1
@@ -96,11 +93,19 @@ def lightbox(add):
     cone = cq.Solid.makeCone(entry_radius-slope,mount.throat/2+slope,end-start,(0,start,0),(0,1,0))
     start_dims = (back.frame_width+4,back.frame_height+4)
     aperture = taper(start,end,start_dims,(69,69)).intersect(cone)
-    body = body.cut(aperture, block(back.rib_x-back.groove_width/2,back.rib_x+back.groove_width/2,
-                                     depth-1,depth+back.groove_depth,-rail,rail))
+    body = body.cut(aperture, block(receiver.rib_x-receiver.groove_width/2,receiver.rib_x+receiver.groove_width/2,
+                                     depth-1,depth+receiver.groove_depth,-rail,rail))
     seal = block(-65.5,65.5,depth-1,depth+1.1,-53,53).cut(block(-63,63,depth-2,depth+2,-50.5,50.5))
     body = body.cut(seal, sleeve(neck_y-.8,neck_y+1,35.3,33.9))
-    body = bolts(body,neck_y-mount.insert_depth,neck_y+1,mount.insert_pilot)
+    return bolts(body,neck_y-mount.insert_depth,neck_y+1,mount.insert_pilot)
+
+
+def lightbox(add):
+    depth = back.film_depth
+    rear = depth - back.holder_thickness
+    rail = back.rail_gap/2
+    clamp = rear - 2
+    body = chamber(depth,back)
     for side in [-1,1]:
         zlow, zhigh = sorted((side*rail,side*68))
         body = body.fuse(rounded(block(-75,67,clamp,depth,zlow,zhigh),"|Z",2.5))
@@ -119,6 +124,32 @@ def lightbox(add):
     dummy = dummy.cut(block(-back.frame_width/2,back.frame_width/2,0,depth+1,
                             -back.frame_height/2,back.frame_height/2))
     add("B_Toyo_envelope",dummy,BUY,"film")
+
+
+def instant_back(add):
+    body = chamber(lomo_seat,lomo)
+    shoulder = lomo_seat-lomo.slot_setback
+    left = lomo.outer_center_x-lomo.width/2
+    bottom = lomo.outer_center_z-lomo.height/2
+    envelope = rounded(block(left,left+lomo.width,lomo_seat-lomo.depth,lomo_seat,bottom,bottom+lomo.height),"|Y",5)
+    opening = taper(0,lomo_seat+1,(lomo.frame_width,lomo.frame_height),(120,94))
+    envelope = envelope.cut(opening)
+    for side in [-1,1]:
+        edge = lomo.height/2+side*lomo.outer_center_z
+        assert 59 <= edge <= 61
+        groove_z = sorted([side*(edge-lomo.slot_depth),side*(edge+1)])
+        envelope = envelope.cut(block(-52,52,shoulder-lomo.slot_width,shoulder,*groove_z))
+        foot_z = sorted([side*(edge+.6),side*68])
+        foot = block(-38,38,shoulder,lomo_seat,*foot_z)
+        body = body.fuse(foot)
+        lip_z = sorted([side*(edge-lomo.slot_depth+.7),side*67.5])
+        keeper = rounded(block(-37,37,shoulder-1.5,shoulder,*lip_z),"|Y",1.75)
+        for xpos in [-30,30]:
+            body = body.cut(axial(xpos,64.3*side,shoulder-1,shoulder+5.5,2.1))
+            keeper = keeper.cut(axial(xpos,64.3*side,shoulder-2,shoulder+1,1.7))
+        add("L_keeper_%d"%side,keeper,METAL,"saddle")
+    add("L_short_chamber",body.clean(),PRINT,"ivory")
+    add("L_Graflok_envelope",envelope,BUY,"film")
 
 
 def front(add, ext):
@@ -152,18 +183,22 @@ def front(add, ext):
     add("A_front_cell",front_cell,BUY,"lens")
     add("A_front_glass",axial(0,0,end-4,end-2.5,26.9),BUY,"coating")
     add("A_filter_rim",sleeve(end-1.5,end-.5,32.7,31.9),BUY,"trim")
-    left = drive.tab_x-drive.tab_width/2
+    left = drive.tab_x+head_shift.real-drive.tab_width/2
     right = drive.tab_x+drive.tab_width/2
-    board = axial(0,0,plate,face,35).fuse(rounded(block(left,right,plate,face,15,72.9),"|Y",2.5))
+    right += head_shift.real
+    upright = rounded(block(left,right,plate,face,25,72.9),"|Y",1.75)
+    board = axial(0,0,plate,face,35).fuse(upright).clean()
+    roots = [edge for edge in board.Edges() if 33<edge.Center().z<36 and abs(edge.Length()-mount.plate)<.01]
+    board = board.fillet(5,roots)
     board = board.cut(axial(0,0,plate-1,face+1,mount.copal_bore/2))
     board = board.fuse(sleeve(plate-mount.skirt_height,plate,mount.moving_ID/2,mount.skirt_ID/2))
-    nose = drive.input_y+drive.roller+ext
-    runner = block(left,right,nose,plate,65,72.9)
-    for xpos in [left+3.5,right-3.5]:
-        board = board.cut(axial(xpos,69,plate-1,face+1,1.65))
-        runner = runner.cut(axial(xpos,69,plate-9,plate+1,1.25))
-    add("A_pickup_lensboard",board.clean(),METAL,"pickup")
-    add("A_pushrod",runner.clean(),METAL,"pickup")
+    nose = drive.input_y+drive.roller+head_shift.imag+ext
+    runner = rounded(block(left,right,nose,plate,68.8,72.9),"|Y",.6)
+    for xpos in [left+2.1,right-2.1]:
+        board = board.cut(axial(xpos,70.85,plate-1,face+1,1.1))
+        runner = runner.cut(axial(xpos,70.85,plate-7,plate+1,.825))
+    add("A_pickup_lensboard",board.clean(),METAL,"sleeve")
+    add("A_pushrod",runner.clean(),METAL,"metal")
 
 
 def sheet_bend(tangent_y,tangent_z,inner,thickness,xmin,xmax,side=1):
@@ -177,9 +212,9 @@ def sheet_bend(tangent_y,tangent_z,inner,thickness,xmin,xmax,side=1):
 def shelf_return(tangent_x,inner):
     outer = inner+mount.strap
     center_z = 69-inner
-    curve = axial(tangent_x,center_z,21,33,outer).cut(axial(tangent_x,center_z,20,34,inner))
-    curve = curve.intersect(block(tangent_x,tangent_x+outer,21,33,center_z,center_z+outer))
-    skirt = block(tangent_x+inner,tangent_x+outer,21,33,60.5,center_z)
+    curve = axial(tangent_x,center_z,14.5,22,outer).cut(axial(tangent_x,center_z,14,23,inner))
+    curve = curve.intersect(block(tangent_x,tangent_x+outer,14.5,22,center_z,center_z+outer))
+    skirt = block(tangent_x+inner,tangent_x+outer,14.5,22,62,center_z)
     skirt = cq.Workplane(obj=skirt).edges("|X and <Z").fillet(2).val()
     return curve.fuse(skirt)
 
@@ -196,19 +231,21 @@ def bracket(add):
            .threePointArc((0,-46),(tangent_x,tangent_z))
            .bezier([(36,33),(46,39),(46,52)],includeCurrent=True)
            .lineTo(46,bend_z).close().extrude(thick).val())
-    shelf = block(-46,46,-12,bend_y,69,69+thick)
+    shelf = block(-46,46,head_shift.imag-12,bend_y,69,69+thick)
     shelf = cq.Workplane(obj=shelf).edges("|Z and <Y").fillet(7).val()
     fold = 46-mount.stiffener_radius-thick
     returned = shelf_return(fold,mount.stiffener_radius)
-    relief = block(fold,47,19.5,34.5,68,72)
+    relief = block(fold,47,13,23.5,68,72)
     shelf = shelf.cut(relief,relief.mirror("YZ")).fuse(returned,returned.mirror("YZ"))
     metal = web.fuse(sweep,shelf).clean()
     metal = metal.cut(axial(0,0,neck_y-1,flange_y+1,33.25))
     metal = bolts(metal,neck_y-1,flange_y+1,mount.clearance_hole)
-    slot = block(drive.tab_x-10,drive.tab_x+10,6,flange_y+1,59,80)
+    center_x = drive.tab_x+head_shift.real
+    slot = block(center_x-6,center_x+6,head_shift.imag+6,flange_y+1,66,80)
     slot = rounded(slot,"|Z and <Y",3)
-    metal = vertical_holes(metal.cut(slot),wall_sites(),68,74,1.35)
-    for center in wall_sites():
+    holes = [site+head_shift for site in wall_sites()]
+    metal = vertical_holes(metal.cut(slot),holes,68,74,1.35)
+    for center in holes:
         metal = metal.cut(cq.Solid.makeCone(2.55,1.35,1.2,(center.real,center.imag,69)))
     add("C_saddle",metal.clean(),METAL,"saddle")
 

@@ -1,15 +1,35 @@
 {
+  "register_check_mm": {
+    "emulsion_to_seat": 4.82,
+    "box_seat_to_front": 43.48,
+    "back_plus_box": 56.68,
+    "rear_to_infinity_shutter_flange": 79.18,
+    "shutter_to_emulsion_infinity": 70.8,
+    "shutter_to_emulsion_near": 84.8,
+    "back_rear_to_lens_front_infinity": 121.18,
+    "back_rear_to_lens_front_near": 135.18,
+    "camera_overall_depth_infinity": 138.58,
+    "camera_overall_depth_near": 152.58,
+    "body_left": -83.0,
+    "finder_left": -83.0,
+    "finder_front": 24.22,
+    "finder_rear": -25.78,
+    "back_front": 4.82,
+    "back_rear": -8.38,
+    "rod_face_infinity": 5.72,
+    "rod_face_near": 19.72
+  },
   "samples": 1401,
   "rod_stroke_mm": 14.0,
   "measured_arms_mm": [
-    57.999999999994664,
-    10.000000000000092
+    59.99999999999992,
+    10.000000000000377
   ],
   "base_mm": 150.0,
-  "near_mirror_change_deg": 8.775171569961113,
-  "max_mirror_error_arcsec": 0.2749527539464118,
-  "max_equivalent_extension_error_mm": 7.992988307314874e-05,
-  "dxf_step_boundary_error_mm": 1.0200387290569813e-11,
-  "near_cam_clocking_error_mm": 8.211532331112537e-12,
+  "near_mirror_change_deg": 8.650487111375057,
+  "max_mirror_error_arcsec": 0.27498978255579615,
+  "max_equivalent_extension_error_mm": 0.00011228992164369345,
+  "dxf_step_boundary_error_mm": 9.45527163791578e-12,
+  "near_cam_clocking_error_mm": 1.0711941364175357e-11,
   "monotonic": true
 }

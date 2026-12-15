@@ -11,9 +11,10 @@ import numpy as np
 import trimesh
 
 from audit import audit
-from body import COLORS, BUY, lightbox, bracket, front, grip, handgrip
+from body import COLORS, BUY, lightbox, bracket, front, grip, handgrip, instant_back
 from finder import linkage, optics, platforms
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, mag, main_y, reduction, cube_y, park_pin, clearance
+from mechanism import head_shift, lomo, lomo_seat, flange_y
 
 
 def inspect_source(path):
@@ -31,16 +32,21 @@ def inspect_source(path):
     (OUT/"source_audit.json").write_text(json.dumps(data,indent=2)+"\n")
 
 
-def scene(ext, fixed=None):
+def scene(ext, fixed=None, instant=False):
     parts = {} if fixed is None else fixed.copy()
 
     def add(name,shape,kind,color):
         assert name not in parts
         assert len(shape.Solids()) == 1 and shape.isValid(), name
+        if name.startswith("C_") and name!="C_saddle":
+            shape = shape.translate((head_shift.real,head_shift.imag,0))
         parts[name] = shape.Solids()[0], kind, color
 
     if fixed is None:
-        lightbox(add)
+        if instant:
+            instant_back(add)
+        else:
+            lightbox(add)
         bracket(add)
         handgrip(add)
         platforms(add)
@@ -64,11 +70,13 @@ def group(name):
     return "static"
 
 
-def overlap_check(parts, ext):
+def overlap_check(parts, ext, extra_only=False):
     bounds = {key:part[0].BoundingBox() for key,part in parts.items()}
     checks = 0
     for index,(name,(shape,_,_)) in enumerate(parts.items()):
         for other in list(parts)[:index]:
+            if extra_only and not (name.startswith("L_") or other.startswith("L_")):
+                continue
             if ext and group(name)==group(other):
                 continue
             first,second = bounds[name],bounds[other]
@@ -81,7 +89,7 @@ def overlap_check(parts, ext):
     return checks
 
 
-def assembly(parts,name,include="ABCD"):
+def assembly(parts,name,include="ABCDL"):
     model = cq.Assembly(name=name)
     for key,(shape,_,color) in parts.items():
         if key[0] in include:
@@ -145,7 +153,7 @@ def checks():
     head_gap = (mount.bolt_PCD-mount.base_land_OD-mount.head_OD)/2
     assert head_gap>0 and mount.base_land_height>mount.head_height+grip.arm_thickness
     state = motion(np.linspace(0,travel,1401))
-    pickup_gap = min(9.5-np.abs(state.pickup.real-drive.tab_x)-drive.roller)
+    pickup_gap = min(6-np.abs(state.pickup.real-drive.tab_x)-drive.roller)
     assert pickup_gap>.5
     sweep = motion(np.linspace(0,travel+drive.park_extra,1436))
     contour = outline()
@@ -156,13 +164,14 @@ def checks():
     assert np.allclose(sweep.pickup.imag+drive.roller,drive.input_y+drive.roller+sweep.ext)
     return {"rear_to_front_min_f16_ray_margin_mm":minimum,"pilot_wall_radial_mm":bottom_wall,
             "pivot_spacer_min_clearance_mm":spacer_gap,"near_stop_clearance_mm":stop_gap[1400],
-            "park_rod_face_y_mm":sweep.pickup.imag[-1]+drive.roller,
+            "park_rod_face_y_mm":sweep.pickup.imag[-1]+drive.roller+head_shift.imag,
             "screw_head_to_helicoid_radial_mm":head_gap,"input_roller_slot_margin_mm":pickup_gap}
 
 
 def optical_paths(parts):
     axis = rf.axis_z
     body = cq.Compound.makeCompound([parts["C_shell_"+label][0] for label in ["lower","upper"]])
+    body = body.translate((-head_shift.real,-head_shift.imag,0))
     radius = mag*rf.pupil_diameter/2
     direct = cq.Solid.makeCylinder(radius,70,(-mirror.real,-27,axis),(0,1,0))
     lateral = cq.Solid.makeCylinder(radius,rf.base,(-mirror.real,mirror.imag,axis),(1,0,0))
@@ -193,8 +202,8 @@ def load_screen(parts):
             moment += mass * 9.81 * abs(complex(centroid.x,centroid.y)-center)
         return moment
 
-    rotor = gravity_torque(mirror,[("C_profile_cam",2.7),("C_yaw_carrier",2.7),("C_first_surface",2.5)])
-    rocker = gravity_torque(pivot,[("C_rocker",2.7),("C_input_pin",7.85),("C_output_pin",7.85),
+    rotor = gravity_torque(mirror+head_shift,[("C_profile_cam",2.7),("C_yaw_carrier",2.7),("C_first_surface",2.5)])
+    rocker = gravity_torque(pivot+head_shift,[("C_rocker",2.7),("C_input_pin",7.85),("C_output_pin",7.85),
                                    ("C_input_roller",7.85),("C_output_roller",7.85)])
     state = motion(np.linspace(0,travel,1401))
     adverse = rotor*state.slope + rocker/(drive.input_arm*np.cos(state.phi))
@@ -205,18 +214,30 @@ def load_screen(parts):
     inertia = drive.tab_width*mount.plate**3/12
     bend = peak*55**3/(3*drive.steel_modulus*inertia)
     assert minimum>0 and bend<.025
-    bridge_inertia = (92-20)*mount.strap**3/12
-    moment = drive.bridge_mass_kg*9.81*drive.bridge_cg_offset
-    free = 69-46
-    tilt = moment*free/(drive.steel_modulus*bridge_inertia)
-    drift = tilt*(free/2+2.75)
+    bridge_inertia = (92-12)*mount.strap**3/12
+    force = drive.bridge_mass_kg*9.81
+    centerline = neck_y+mount.strap/2
+    radius = mount.bend_radius + mount.strap/2
+    level = 69+mount.strap/2
+    angles = np.linspace(0,np.pi/2,501)
+    loaded_y = centerline-drive.bridge_cg_offset
+    stations = np.r_[complex(centerline,46),centerline-radius+radius*np.cos(angles)+
+                     1j*(level-radius+radius*np.sin(angles)),complex(loaded_y,level)]
+    mid = (stations[:-1]+stations[1:])/2
+    rotation = force*(mid.real-loaded_y)*np.abs(np.diff(stations))/(drive.steel_modulus*bridge_inertia)
+    drift = np.sum(rotation*(71.75-mid.imag))
+    tilt = np.sum(rotation)
+    head_gap = min(parts[name][0].distance(parts["C_shell_lower"][0]) for name in parts if name.startswith("D_"))
+    assert head_gap>0
     return {"cam_gravity_bound_Nmm":rotor, "rocker_gravity_bound_Nmm":rocker,
             "min_return_with_gravity_N":minimum,"peak_drive_with_gravity_N":peak,
             "plate_drive_bend_with_gravity_mm":bend, "spring_est_rate_Nmm_rad":spring_rate,
             "uncorrected_wire_bending_MPa":spring_stress,
-            "unbraced_saddle_pitch_deg":math.degrees(tilt),
-            "unbraced_saddle_shift_mm":drift,
-            "ideal_rigid_gussets_shift_mm":tilt*(3/free)*(3/2+free-3+2.75)}
+            "curved_strip_pitch_deg":math.degrees(tilt),
+            "curved_strip_shift_mm":drift,"grip_to_RF_housing_mm":head_gap,
+            "grip_to_saddle_mm":min(parts[name][0].distance(parts["C_saddle"][0])
+                                    for name in parts if name.startswith("D_")),
+            "bolt_head_axial_gap_mm":mount.base_land_height-mount.head_height-grip.arm_thickness}
 
 
 def main():
@@ -227,31 +248,41 @@ def main():
     if args.source:
         inspect_source(args.source)
     first = scene(0)
+    instant = scene(0,instant=True)
+    alternative = {key:part for key,part in instant.items() if key.startswith("L_")}
     result = checks()
     result.update(load_screen(first))
     result.update(optical_paths(first))
     count = 0
+    instant_checks = 0
     for ext in np.linspace(0,travel,15):
         current = scene(ext,first) if ext else first
         count += overlap_check(current,ext)
+        alternate = {key:value for key,value in current.items() if not key.startswith("B_")} | alternative
+        instant_checks += overlap_check(alternate,ext,extra_only=True)
         print(f"Solid interference check: {ext:.3f} mm clear",flush=True)
     parked = scene(travel+drive.park_extra,first)
     parked = {name:part for name,part in parked.items() if not name.startswith("A_")}
     result["parked_without_front_checks"] = overlap_check(parked,travel+drive.park_extra)
     result["park_position_clear"] = True
     result.update({"positions":15,"BRep_common_operations":count,"solid_count_per_assembly":len(first)})
+    result.update({"extra_instax_intersections":instant_checks,"instant_solids":len(instant)})
     assembly(first,"camera_infinity")
     assembly(current,"camera_near")
+    assembly(instant,"lomo_camera_infinity")
+    assembly(alternate,"lomo_camera_near")
+    assembly(instant,"lomo_lightbox","L")
     assembly({key:value for key,value in first.items() if key!="C_saddle"},"finder","C")
     assembly({"C_saddle":first["C_saddle"]},"saddle","C")
     assembly(first,"grip","D")
     assembly(first,"lightbox","B")
     assembly(first,"front","A")
     print("STEP reimports passed",flush=True)
-    export_parts(first)
+    export_parts(first|alternative)
     drawing()
     audit()
-    result["watertight_single_STLs"] = sum(value[1] != BUY for value in first.values())
+    audit("lomo_")
+    result["watertight_single_STLs"] = sum(value[1] != BUY for value in (first|alternative).values())
     (OUT/"validation.json").write_text(json.dumps(result,indent=2,default=float)+"\n")
     print(result)
 

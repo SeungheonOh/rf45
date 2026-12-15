@@ -60,22 +60,27 @@ def render(parts, target, direction, look, span, size):
 
 def main():
     parts = scene(0)
+    instant = scene(0,instant=True)
     render(parts,"camera.png",(.56,1,.34),(13,33,19),234,(1900,1500))
     render(parts,"rear.png",(1,-1.42,.58),(16,37,22),243,(1700,1250))
     core = {key:value for key,value in parts.items() if key.startswith(("C_","A_pickup","A_pushrod")) and
             not key.startswith(("C_flush","C_saddle","C_shell","C_main_shim","C_eye_shim","C_aux_shim"))}
-    render(core,"linkage.png",(-.25,1,1.12),(0,14,57),160,(1780,1260))
+    render(core,"linkage.png",(-.25,1,1.12),(13,7,57),160,(1780,1260))
     drive = {key:value for key,value in parts.items() if key.startswith(("A_pushrod","C_profile",
              "C_spindle","C_input","C_output","C_rocker","C_park","C_fulcrum","C_pivot"))}
-    render(drive,"drive.png",(.03,-.6,2.5),(27,30,75),86,(1600,1050))
+    render(drive,"drive.png",(.03,-.6,2.5),(41,28,75),98,(1600,1050))
     render({key:value for key,value in parts.items() if key.startswith("C_") and
-            key!="C_saddle"},"optical.png",(.18,1,.16),(0,8,90.5),71,(2200,740))
+            key!="C_saddle"},"optical.png",(.18,1,.16),(13,0,90.5),74,(2200,740))
     open_view = {key:value for key,value in parts.items() if key.startswith(("B_","A_","C_saddle")) and
                  not key.startswith(("B_Toyo","B_clamp","B_pad"))}
     render(open_view,"register.png",(.74,-1,.52),(0,32,6),230,(1600,1450))
     mounts = {name:part for name,part in parts.items() if name.startswith(("D_","C_saddle","A_bolt","A_M65"))}
     render(mounts,"mounts.png",(.6,1,.47),(38,52,10),180,(1700,1350))
     render({"C_saddle":parts["C_saddle"]},"saddle.png",(-.8,1,.58),(0,22,18),165,(1200,1200))
+    render(instant,"lomo.png",(-1,-.46,.24),(9,27,20),231,(1570,1320))
+    render(instant,"lomo_side.png",(-1,0,0),(0,43,21),210,(1050,1400))
+    render({key:part for key,part in instant.items() if key.startswith("L_") and "envelope" not in key},
+           "lomo_seat.png",(-.66,-1,.64),(0,31,0),218,(1300,1200))
 
 
 if __name__=="__main__":

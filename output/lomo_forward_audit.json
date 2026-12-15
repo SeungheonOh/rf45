@@ -1,0 +1,35 @@
+{
+  "register_check_mm": {
+    "emulsion_to_seat": 24.22,
+    "box_seat_to_front": 24.08,
+    "back_plus_box": 74.08,
+    "rear_to_infinity_shutter_flange": 96.58,
+    "shutter_to_emulsion_infinity": 70.8,
+    "shutter_to_emulsion_near": 84.8,
+    "back_rear_to_lens_front_infinity": 138.58,
+    "back_rear_to_lens_front_near": 152.58,
+    "camera_overall_depth_infinity": 138.58,
+    "camera_overall_depth_near": 152.58,
+    "body_left": -83.0,
+    "finder_left": -83.0,
+    "finder_front": 24.22,
+    "finder_rear": -25.78,
+    "back_front": 24.22,
+    "back_rear": -25.78,
+    "rod_face_infinity": 5.72,
+    "rod_face_near": 19.72
+  },
+  "samples": 1401,
+  "rod_stroke_mm": 14.0,
+  "measured_arms_mm": [
+    59.99999999999992,
+    10.000000000000377
+  ],
+  "base_mm": 150.0,
+  "near_mirror_change_deg": 8.650487111375057,
+  "max_mirror_error_arcsec": 0.27498978255579615,
+  "max_equivalent_extension_error_mm": 0.00011228992164369345,
+  "dxf_step_boundary_error_mm": 9.45527163791578e-12,
+  "near_cam_clocking_error_mm": 1.0711941364175357e-11,
+  "monotonic": true
+}

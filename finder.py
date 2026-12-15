@@ -7,7 +7,7 @@ axis = rf.axis_z
 left = -mirror.real
 right = mirror.real
 beam = mirror.imag
-bay = [-27.5+6.5j,28+6.5j,28+11j,35+11j,36+6.5j,53+6.5j,61-10j,
+bay = [-27.5+6.5j,21+6.5j,21+13j,29+13j,30+6.5j,53+6.5j,61-10j,
        85-10j,85+12j,71+31.5j,-27.5+31.5j]
 fasteners = [-43+4j,-32+11j,-32+28j,16+3j,50-8j,78+28j,88+9j,88-10j]
 clamps = [left-13-11j,left+13-11j,-37-11j,24-11j,58-11j,90+1j]
@@ -28,7 +28,7 @@ def skin(bottom,top,extra=0):
 
 def platforms(add):
     access = skin(70.5,72.5)
-    opening = block(drive.tab_x-9.5,drive.tab_x+9.5,9,43,69,74)
+    opening = block(drive.tab_x-6,drive.tab_x+6,8,43,69,74)
     access = access.cut(opening,pin(mirror,69,74,3.5),pin(pivot,69,74,2.025),pin(mirror+9j,69,74,.5))
     access = vertical_holes(access,fasteners,69,74,1.12)
     access = vertical_holes(access,wall_sites(),69,74,1.35)
@@ -82,7 +82,7 @@ def housing():
     body = rounded(block(-96,96,-16.5,33.5,70.5,110.5),"|Z",4)
     body = rounded(body,"#Z",1.25)
     body = body.cut(skin(69,72.5,.12),planar(bay,72,79),pin(pivot,78,80.3,2.025),pin(mirror,77,83,3.5))
-    body = body.cut(block(drive.tab_x-9.5,drive.tab_x+9.5,30,36,69,73.35))
+    body = body.cut(block(drive.tab_x-6,drive.tab_x+6,30,36,69,73.35))
     for xmin,xmax in [(-51,-19),(-16,20),(23,53)]:
         body = body.cut(rounded(block(xmin,xmax,9,31,81.5,108),"|Z",3))
     for xmin,xmax in [(-51,-41),(-33,20),(28,54)]:
