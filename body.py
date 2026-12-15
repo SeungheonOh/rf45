@@ -1,5 +1,10 @@
 import math
 import cadquery as cq
+from OCP.Geom import Geom_BSplineSurface
+from OCP.gp import gp_Pnt
+from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
+from OCP.TColgp import TColgp_Array2OfPnt
+from OCP.TColStd import TColStd_Array1OfInteger, TColStd_Array1OfReal
 from mechanism import CFG, back, mount, neck_y, flange_y, lens, drive, travel, ray_radius, head_shift, lomo, lomo_seat
 
 grip = CFG.grip
@@ -67,22 +72,41 @@ def vertical_holes(shape, centers, bottom, top, radius):
     return shape.cut(*[pin(center,bottom,top,radius) for center in centers])
 
 
-def bell(rear_end):
-    sections = []
-    for fraction,width,height,radius in [
-            (0,151,124,18),(.06,145,121,20),(.23,130,111,26),
-            (.55,108,98,36),(.86,95.5,94,44), (1,94,93,46)]:
-        station = rear_end + fraction*(neck_y-rear_end)
-        section = cq.Workplane("XZ",origin=(0,station,0)).rect(width,height).val()
-        sections.append(section.fillet2D(radius,section.Vertices()))
-    return cq.Solid.makeLoft(sections)
+def array(kind,values):
+    result = kind(1,len(values))
+    for index,value in enumerate(values,1):
+        result.SetValue(index,value)
+    return result
+
+
+def bell(depth):
+    corner = [1,1+.13j,1+.26j,1+.4j,1+.53j,1+.66j,1+.80j,1+.91j,.97+.97j,
+              .91+1j,.8+1j,.66+1j,.53+1j,.4+1j,.26+1j,.13+1j]
+    outline = [point*(1j**quadrant) for quadrant in [-1,0,1,2] for point in corner]
+    count = len(outline)
+    stations = [(0,0),(.15,0),(.23,0),(.32,.26),(.57,.8),(.76,1),(.91,1),(1,1)]
+    poles = TColgp_Array2OfPnt(1,count,1,len(stations))
+    radius = 46.5*3/(2+math.cos(math.tau/count))
+    for index,point in enumerate(outline):
+        rear = complex(-back.left_edge*point.real,68*point.imag)
+        front = radius*complex(math.sin(index*math.tau/count),-math.cos(index*math.tau/count))
+        for row,(fraction,blend) in enumerate(stations,1):
+            coord = rear+(front-rear)*blend
+            poles.SetValue(index+1,row,gp_Pnt(coord.real,depth+(neck_y-depth)*fraction,coord.imag))
+    surface = Geom_BSplineSurface(
+        poles,array(TColStd_Array1OfReal,range(count+1)),array(TColStd_Array1OfReal,[0,1]),
+        array(TColStd_Array1OfInteger,[1]*(count+1)),array(TColStd_Array1OfInteger,[len(stations)]*2),
+        3,len(stations)-1,True,False)
+    skin = cq.Face(BRepBuilderAPI_MakeFace(surface,1e-7).Face())
+    ends = [cq.Face.makeFromWires(cq.Wire.assembleEdges([edge])) for edge in skin.Edges()
+            if edge.IsClosed()]
+    assert len(ends)==2
+    return cq.Solid.makeSolid(cq.Shell.makeShell([skin,*ends]))
 
 
 def chamber(depth,receiver):
     rail = back.rail_gap/2
-    rear_end = depth+8
-    base = rounded(block(back.left_edge,83,depth,rear_end,-68,68),"|Y",8)
-    body = rounded(base,">Y",2.4).fuse(bell(rear_end))
+    body = bell(depth)
     start = depth-1
     end = neck_y+1
     entry_radius = ray_radius(depth,travel)+1.0
@@ -107,8 +131,8 @@ def lightbox(add):
     clamp = rear - 2
     body = chamber(depth,back)
     for side in [-1,1]:
-        zlow, zhigh = sorted((side*rail,side*68))
-        body = body.fuse(rounded(block(-75,67,clamp,depth,zlow,zhigh),"|Z",2.5))
+        zlow, zhigh = sorted((side*rail,side*67.8))
+        body = body.fuse(rounded(block(-67,67,clamp,depth,zlow,zhigh),"|Z",2.5))
     for xpos in [-55,55]:
         bridge = rounded(block(xpos-6,xpos+6,clamp-5,clamp,-67.5,67.5),"|Y",3)
         for side in [-1,1]:
@@ -139,7 +163,7 @@ def instant_back(add):
         assert 59 <= edge <= 61
         groove_z = sorted([side*(edge-lomo.slot_depth),side*(edge+1)])
         envelope = envelope.cut(block(-52,52,shoulder-lomo.slot_width,shoulder,*groove_z))
-        foot_z = sorted([side*(edge+.6),side*68])
+        foot_z = sorted([side*(edge+.6),side*67.8])
         foot = block(-38,38,shoulder,lomo_seat,*foot_z)
         body = body.fuse(foot)
         lip_z = sorted([side*(edge-lomo.slot_depth+.7),side*67.5])
@@ -209,39 +233,20 @@ def sheet_bend(tangent_y,tangent_z,inner,thickness,xmin,xmax,side=1):
     return tube.intersect(block(xmin,xmax,tangent_y,tangent_y+outer,bottom,top))
 
 
-def shelf_return(tangent_x,inner):
-    outer = inner+mount.strap
-    center_z = 69-inner
-    curve = axial(tangent_x,center_z,14.5,22,outer).cut(axial(tangent_x,center_z,14,23,inner))
-    curve = curve.intersect(block(tangent_x,tangent_x+outer,14.5,22,center_z,center_z+outer))
-    skirt = block(tangent_x+inner,tangent_x+outer,14.5,22,62,center_z)
-    skirt = cq.Workplane(obj=skirt).edges("|X and <Z").fillet(2).val()
-    return curve.fuse(skirt)
-
-
 def bracket(add):
     thick = mount.strap
     radius = mount.bend_radius
     bend_y,bend_z = neck_y-radius,69-radius
     sweep = sheet_bend(bend_y,bend_z,radius,thick,-46,46)
-    tangent_x = 46*math.cos(math.pi/8)
-    tangent_z = 46*math.sin(math.pi/8)
-    web = (cq.Workplane("XZ",origin=(0,flange_y,0)).moveTo(-46,bend_z).lineTo(-46,52)
-           .bezier([(-46,39),(-36,33),(-tangent_x,tangent_z)],includeCurrent=True)
-           .threePointArc((0,-46),(tangent_x,tangent_z))
-           .bezier([(36,33),(46,39),(46,52)],includeCurrent=True)
-           .lineTo(46,bend_z).close().extrude(thick).val())
+    web = (cq.Workplane("XZ",origin=(0,flange_y,0)).moveTo(-46,bend_z).lineTo(-46,0)
+           .threePointArc((0,-46),(46,0)).lineTo(46,bend_z).close().extrude(thick).val())
     shelf = block(-46,46,head_shift.imag-12,bend_y,69,69+thick)
-    shelf = cq.Workplane(obj=shelf).edges("|Z and <Y").fillet(7).val()
-    fold = 46-mount.stiffener_radius-thick
-    returned = shelf_return(fold,mount.stiffener_radius)
-    relief = block(fold,47,13,23.5,68,72)
-    shelf = shelf.cut(relief,relief.mirror("YZ")).fuse(returned,returned.mirror("YZ"))
+    shelf = cq.Workplane(obj=shelf).edges("|Z and <Y").fillet(4).val()
     metal = web.fuse(sweep,shelf).clean()
     metal = metal.cut(axial(0,0,neck_y-1,flange_y+1,33.25))
     metal = bolts(metal,neck_y-1,flange_y+1,mount.clearance_hole)
     center_x = drive.tab_x+head_shift.real
-    slot = block(center_x-6,center_x+6,head_shift.imag+6,flange_y+1,66,80)
+    slot = block(center_x-6,center_x+6,head_shift.imag+6,flange_y+1,65.5,80)
     slot = rounded(slot,"|Z and <Y",3)
     holes = [site+head_shift for site in wall_sites()]
     metal = vertical_holes(metal.cut(slot),holes,68,74,1.35)
@@ -253,41 +258,43 @@ def bracket(add):
 def handgrip(add):
     center = complex(grip.center_x,grip.center_y)
     half = grip.length/2
-    thick = grip.arm_thickness
+    radius = grip.diameter/2
+    mounting_height = half-grip.end_cap/2
     front = flange_y+mount.flange_thickness
-    inside = front+thick
-    tangent = inside+grip.bend_radius
-    edge = half-grip.bend_radius
-    left = center.real-grip.seat_radius
-    right = center.real+grip.seat_radius
+    outside = front+grip.arm_thickness
     inner = 35.7/math.sqrt(2)
     outer = 45/math.sqrt(2)
-    neck = (cq.Workplane("XZ",origin=(0,inside,0))
-            .moveTo(-inner,inner).threePointArc((-outer,inner),(-outer,outer))
-            .threePointArc((-17.220754,41.574579),(0,45))
-            .bezier([(34,45),(47,32),(68,39)],includeCurrent=True)
-            .bezier([(81,43.33),(83,edge),(left,edge)],includeCurrent=True)
-            .lineTo(right,edge).bezier([(right,30),(104,38),(69,26)],includeCurrent=True)
-            .bezier([(41,16.4),(35,15.48),(inner,inner)],includeCurrent=True)
-            .threePointArc((0,35.7),(-inner,inner)).close().extrude(thick).val())
-    neck = bolts(neck,front-1,inside+1,mount.clearance_hole)
-    curve = sheet_bend(-tangent,edge,grip.bend_radius,thick,left,right).mirror("XZ")
-    end = (cq.Workplane("XY",origin=(0,0,half)).moveTo(left,tangent).lineTo(right,tangent)
-           .lineTo(right,center.imag).threePointArc((center.real,center.imag+grip.seat_radius),(left,center.imag))
-           .close().extrude(thick).val().cut(pin(center,half-1,half+thick+1,3.3)))
-    arm = neck.fuse(curve,end).clean()
-    radius = grip.diameter/2
-    wood = rounded(pin(center,-half+2,half-2,radius),"not |Z",1.6)
-    collar = ring(center,half-2,half,radius-.2,3.3)
-    screw = pin(center,half-13,half+thick,3).fuse(rounded(pin(center,half+thick,half+thick+3,5.3),">Z",1.3))
-    socket = cq.Workplane("XY",origin=(center.real,center.imag,half+thick+3)).polygon(6,4.62).extrude(-1.8).val()
-    screw = screw.cut(socket)
+    xpos = center.real
+    support = (cq.Workplane("XZ",origin=(0,outside,0))
+               .moveTo(-inner,inner).threePointArc((-outer,inner),(-outer,outer))
+               .threePointArc((0,45),(23,math.sqrt(45**2-23**2)))
+               .tangentArcPoint((31.5,36.7),relative=False)
+               .lineTo(xpos+1.3,mounting_height+6.4)
+               .threePointArc((xpos+6.5,mounting_height),(xpos+1.3,mounting_height-6.4))
+               .lineTo(33,22.7).threePointArc((28.9,22.95),(inner,inner))
+               .threePointArc((0,35.7),(-inner,inner)).close().extrude(grip.arm_thickness).val())
+    support = bolts(support,front-1,outside+1,mount.clearance_hole)
+    support = support.cut(axial(xpos,mounting_height,front-1,outside+1,2.25))
+    cut_y = center.imag+radius-4
+    wood = rounded(pin(center,-half+grip.end_cap,half-grip.end_cap,radius),"not |Z",.8)
+    cap = rounded(pin(center,half-grip.end_cap,half,radius),"not |Z",1.2)
+    cap = cap.cut(block(xpos-radius,xpos+radius,cut_y,cut_y+10,half-grip.end_cap-1,half+1))
+    cap = cap.cut(axial(xpos,mounting_height,cut_y-9,cut_y+1,1.65))
+    post = axial(xpos,mounting_height,cut_y,front,grip.post_diameter/2)
+    post = post.cut(axial(xpos,mounting_height,cut_y-1,front+1,2.15))
+    tie = axial(xpos,mounting_height,cut_y-7.5,outside,1.65)
+    head = rounded(axial(xpos,mounting_height,outside,outside+2.2,3.8),">Y",.8)
+    socket = cq.Workplane("XZ",origin=(xpos,outside+2.2,mounting_height)).polygon(6,2.9).extrude(1.4).val()
+    tie = tie.fuse(head.cut(socket))
+    cap = cap.cut(pin(center,half-grip.end_cap-1,half+1,3.3),pin(center,half-3.5,half+1,5.6))
+    bolt = pin(center,half-grip.end_cap-10,half-3.5,3).fuse(rounded(pin(center,half-3.5,half-.3,5.3),">Z",1))
+    wrench = cq.Workplane("XY",origin=(xpos,center.imag,half)).polygon(6,4.62).extrude(-2).val()
+    bolt = bolt.cut(wrench)
     for name,flip in [("upper",False),("lower",True)]:
-        for label,part,kind,color in [("arm",arm,METAL,"saddle"),("ring",collar,METAL,"ferrule"),("screw",screw,BUY,"hardware")]:
+        for label,part,kind,color in [("arm",support,METAL,"saddle"),("post",post,METAL,"metal"),
+                                      ("cap",cap,METAL,"sleeve"),("tie",tie,BUY,"hardware"),("screw",bolt,BUY,"hardware")]:
             add("D_"+name+"_"+label,part.mirror("XY") if flip else part,kind,color)
         sign = -1 if flip else 1
-        wood = wood.cut(pin(center,*sorted([sign*(half-15),sign*half]),3))
-        for offset in [6,9]:
-            level = sign*(half-offset)
-            wood = wood.cut(cq.Solid.makeTorus(radius,.68,(center.real,center.imag,level)))
+        end = half-grip.end_cap
+        wood = wood.cut(pin(center,*sorted([sign*(end-12),sign*end]),3))
     add("D_cylindrical_grip",wood,PRINT,"handle")
