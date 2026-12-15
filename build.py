@@ -14,7 +14,7 @@ from audit import audit
 from body import COLORS, BUY, lightbox, bracket, front, grip, handgrip, instant_back
 from finder import linkage, optics, platforms
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, mag, main_y, reduction, cube_y, park_pin, clearance
-from mechanism import head_shift, lomo, lomo_seat, flange_y
+from mechanism import head_shift, lomo, lomo_seat
 
 
 def inspect_source(path):
@@ -135,21 +135,37 @@ def drawing():
     doc.saveas(OUT/"cam_1to1.dxf")
 
 
-def checks():
-    start = back.film_depth
+def chamber_checks(start,receiver):
     radius = ray_radius(start,travel)+1
     slope = (mount.throat/2-radius)/(neck_y-start)
     bottom_wall = (mount.bolt_PCD-mount.insert_pilot-mount.throat)/2+slope*mount.insert_depth
     assert bottom_wall>1
     stations = np.linspace(start,neck_y,1001)
     ratio = (stations-start+1)/(neck_y-start+2)
-    radius_gap = radius+(stations-start)*slope-ray_radius(stations,travel)
+    fraction = stations/(lens.pupil_at_infinity+travel)
+    pupil_radius = lens.pupil_f4_diameter/8
+    corners = math.hypot(receiver.frame_width,receiver.frame_height)/2
+    radius_gap = radius+(stations-start)*slope-corners*(1-fraction)-fraction*pupil_radius
     minimum = np.min(radius_gap)
-    for side in [back.frame_width,back.frame_height]:
-        gate = ((side+4)*(1-ratio)+69*ratio)/2
-        fraction = stations/(lens.pupil_at_infinity+travel)
-        minimum = min(minimum,min(gate-side/2*(1-fraction)-fraction*lens.pupil_f4_diameter/8))
+    for axis in ["frame_width","frame_height"]:
+        gate = ((getattr(back,axis)+4)*(1-ratio)+69*ratio)/2
+        minimum = min(minimum,min(gate-getattr(receiver,axis)/2*(1-fraction)-fraction*pupil_radius))
     assert minimum>.5
+    return {"chamber_f16_ray_margin_mm":minimum,"pilot_wall_radial_mm":bottom_wall}
+
+
+def checks(first,instant):
+    receivers = {}
+    for key,parts,start,receiver in [("B_dark_chamber",first,back.film_depth,back),
+                                      ("L_short_chamber",instant,lomo_seat,lomo)]:
+        skin = [face for face in parts[key][0].Faces() if face.geomType()=="BSPLINE"
+                and face._geomAdaptor().IsUPeriodic() and face.Area()>10000]
+        assert len(skin)==1
+        receivers[key] = chamber_checks(start,receiver) | {"periodic_skin_area_mm2":skin[0].Area()}
+    handles = [part[0] for name,part in first.items() if name.startswith("D_")]
+    slide_gap = min(shape.BoundingBox().ymin for shape in handles)-first["B_Toyo_envelope"][0].BoundingBox().ymax
+    instant_gap = min(shape.distance(instant["L_Graflok_envelope"][0]) for shape in handles)
+    assert min(slide_gap,instant_gap)>0
     head_gap = (mount.bolt_PCD-mount.base_land_OD-mount.head_OD)/2
     assert head_gap>0 and mount.base_land_height>mount.head_height+grip.arm_thickness
     state = motion(np.linspace(0,travel,1401))
@@ -162,7 +178,7 @@ def checks():
     assert min(stop_gap)>-1e-8 and abs(stop_gap[-1])<1e-8 and spacer_gap>.25
     assert min(sweep.normal.imag * -1)>0 and max(sweep.phi)<math.pi/2
     assert np.allclose(sweep.pickup.imag+drive.roller,drive.input_y+drive.roller+sweep.ext)
-    return {"rear_to_front_min_f16_ray_margin_mm":minimum,"pilot_wall_radial_mm":bottom_wall,
+    return {"receivers":receivers,"grip_to_Toyo_slide_plane_mm":slide_gap,"grip_to_Lomo_envelope_mm":instant_gap,
             "pivot_spacer_min_clearance_mm":spacer_gap,"near_stop_clearance_mm":stop_gap[1400],
             "park_rod_face_y_mm":sweep.pickup.imag[-1]+drive.roller+head_shift.imag,
             "screw_head_to_helicoid_radial_mm":head_gap,"input_roller_slot_margin_mm":pickup_gap}
@@ -250,7 +266,7 @@ def main():
     first = scene(0)
     instant = scene(0,instant=True)
     alternative = {key:part for key,part in instant.items() if key.startswith("L_")}
-    result = checks()
+    result = checks(first,instant)
     result.update(load_screen(first))
     result.update(optical_paths(first))
     count = 0
