@@ -26,6 +26,47 @@ def center(parts, name):
     return xy(parts[name].Center())
 
 
+def drive_gaps(parts):
+    def circles(name,axis):
+        return sorted({round(2*edge.radius(),6) for edge in parts[name].Edges()
+                       if edge.geomType()=="CIRCLE" and abs(xy(edge.arcCenter())-axis)<1e-5})
+    def height(name):
+        return parts[name].BoundingBox().zlen
+    def top(name):
+        return parts[name].BoundingBox().zmax
+    def base(name):
+        return parts[name].BoundingBox().zmin
+    gaps = {}
+    def record(key,value,low,high):
+        assert low-1e-6<=value<=high+1e-6,(key,value)
+        gaps[key] = round(value,6)
+    def fit(key,housing,pin,low=.005,high=.011):
+        axis = center(parts,pin)
+        record(key,min(circles(housing,axis))-max(circles(pin,axis)),low,high)
+    for side in ("input","output"):
+        pin = f"C_{side}_pin"
+        roller = f"C_{side}_roller"
+        fit(side+"_rocker_bond","C_rocker",pin)
+        fit(side+"_race_bond",roller,pin,.002,.006)
+        assert base(pin)<base(roller) and top(pin)>top(roller)
+        clearance = base("C_rocker")-top(roller) if side=="input" else base(roller)-top("C_rocker")
+        target = .35 if side=="input" else .65
+        record(side+"_face",clearance,target-.05,target+.05)
+        surface = "A_pushrod" if side=="input" else "C_profile_cam"
+        record(side+"_overlap",min(top(surface),top(roller))-max(base(surface),base(roller)),1.90,2.05)
+    fit("rocker_running","C_rocker","C_fulcrum",.003,.004)
+    for name in ("C_bush_upper","C_bush_foot"):
+        fit(name+"_running",name,"C_spindle",.003,.004)
+    for name in ("C_profile_cam","C_yaw_carrier"):
+        fit(name+"_fixed",name,"C_spindle")
+    for name in ("C_park_stop","C_fulcrum","C_bush_foot"):
+        fit(name+"_fixed","C_flush_service_cover",name)
+    record("rocker_end_float",base("C_pivot_upper_spacer")-top("C_pivot_lower_spacer")-height("C_rocker"),.03,.05)
+    record("mirror_end_float",base("C_yaw_carrier")-top("C_profile_cam")-height("C_bush_upper")
+           -height("C_bush_cam_thrust")-height("C_bush_yaw_thrust"),.03,.05)
+    return gaps
+
+
 def glass_gaps(parts,settings):
     cube = parts["C_cube"]
     eye_gap = cube.distance(parts["C_L11191_blank"])
@@ -254,6 +295,7 @@ def audit(prefix=""):
     assert max(abs(values[:,5]))<.001 and max(abs(values[:,4]))<1
     report = {
         "register_check_mm":stack(far,near,settings,bool(prefix)),
+        "fit_gaps_infinity_mm":drive_gaps(far),"fit_gaps_near_mm":drive_gaps(near),
         "optical_mount_infinity":glass_gaps(far,settings["finder"]),
         "optical_mount_near":glass_gaps(near,settings["finder"]),
         "samples":len(results),"rod_stroke_mm":stroke,"measured_arms_mm":[abs(follower),abs(arm)],
