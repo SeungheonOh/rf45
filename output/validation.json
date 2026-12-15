@@ -4,18 +4,18 @@
       "chamber_f16_ray_margin_mm": 0.7410804376963962,
       "pilot_wall_radial_mm": 1.6576668923660205,
       "pilot_wall_normal_mm": 1.1984590342494381,
-      "periodic_skin_area_mm2": 25631.73787963194
+      "periodic_skin_area_mm2": 26847.739612553538
     },
     "L_short_chamber": {
       "chamber_f16_ray_margin_mm": 7.69795525780512,
       "pilot_wall_radial_mm": 1.640635548043194,
       "pilot_wall_normal_mm": 1.1833064449783788,
-      "periodic_skin_area_mm2": 19849.99335872442
+      "periodic_skin_area_mm2": 20662.271695488904
     }
   },
   "grip_axis_y_mm": 73.1,
   "grip_to_Toyo_slide_plane_mm": 46.527582768557465,
-  "grip_to_Lomo_envelope_mm": 27.165652576801893,
+  "grip_to_Lomo_envelope_mm": 27.127582868557468,
   "twist_to_short_box_mm": 3.4954670300129522,
   "full_flange_head_seats": 4,
   "pivot_spacer_min_clearance_mm": 1.3891213707231023,
@@ -43,9 +43,11 @@
   "spring_est_rate_Nmm_rad": 14.809752878289473,
   "uncorrected_wire_bending_MPa": 694.8550805913428,
   "combined_bend_width_mm": 56.0,
-  "projected_leg_width_mm": 21.617851106147256,
-  "curved_strip_pitch_deg": 0.10592043901028231,
-  "curved_strip_shift_mm": 0.016519069956217394,
+  "projected_leg_width_mm": 18.958685016916036,
+  "fork_sweep_run_mm": 46.58,
+  "fork_rod_lateral_gap_mm": 9.0,
+  "curved_strip_pitch_deg": 0.10490309262919797,
+  "curved_strip_shift_mm": 0.016483557868251054,
   "grip_to_RF_housing_mm": 49.93969076424944,
   "grip_to_saddle_mm": 1.8490714386604217,
   "bolt_head_axial_gap_mm": 0.3999999999999999,
@@ -59,7 +61,7 @@
   "positions": 15,
   "BRep_common_operations": 901,
   "solid_count_per_assembly": 109,
-  "extra_instax_intersections": 58,
-  "instant_solids": 73,
+  "extra_instax_intersections": 84,
+  "instant_solids": 89,
   "watertight_single_STLs": 22
 }
