@@ -4,6 +4,7 @@ from vtk.util.numpy_support import vtk_to_numpy
 from PIL import Image
 from body import COLORS
 from build import scene, loading_pose
+from holder import slide_view
 from mechanism import OUT
 
 
@@ -77,7 +78,7 @@ def main():
     render(parts,"shoulder.png",(.64,1,.4),(83,0,63),43,(1260,870))
     render(parts,"rear.png",(1,-1.42,.58),(16,37,22),243,(1700,1250))
     core = {key:value for key,value in parts.items() if key.startswith(("C_","A_pickup","A_pushrod")) and
-            not key.startswith(("C_flush","C_saddle","C_shell","C_main_shim","C_eye_shim","C_aux_shim",
+            not key.startswith(("C_flush","C_saddle","C_shell","C_main_gasket","C_bezel","C_aux_shim",
                                 "C_window_surround","C_eye_surround"))}
     render(core,"linkage.png",(-.25,1,1.12),(13,24,33),205,(1700,1500))
     drive = {key:value for key,value in parts.items() if key.startswith(("A_pushrod","C_profile",
@@ -91,10 +92,17 @@ def main():
     render(open_view,"register.png",(.74,-1,.52),(0,32,6),230,(1600,1450))
     opened = {key:value for key,value in loading_pose(parts).items() if key.startswith("B_")}
     render(opened,"toyo_loading.png",(.37,-1,.38),(53,14,0),220,(2000,1280))
+    render(slide_view(parts,84),"toyo_holder.png",(-.38,1,.44),(55,0,0),176,(1900,1130))
+    exploded = {}
+    for key,(solid,kind,color) in parts.items():
+        if key.startswith("C_") and key!="C_saddle":
+            amount = ({"C_L6008_blank":20,"C_main_gasket":39,"C_bezel":55}.get(key,0))
+            exploded[key] = solid.translate((0,73 if "bezel_screw" in key else amount,0)),kind,color
+    render(exploded,"lens_mount.png",(-1,1,.49),(-55,28,91),100,(1780,1250))
     mounts = {name:part for name,part in parts.items() if name.startswith(("D_","C_saddle","A_bolt","A_M65"))}
     render(mounts,"mounts.png",(.65,1,.57),(38,44,22),204,(1700,1350))
     render(parts,"strap_detail.png",(.32,1,.28),(35,51.8,32),58,(1420,940))
-    render({"C_saddle":parts["C_saddle"]},"saddle.png",(-.8,1,.58),(0,22,18),165,(1200,1200))
+    render({"C_saddle":parts["C_saddle"]},"saddle.png",(-.55,1,.95),(0,22,22),185,(1200,1200))
     render(instant,"lomo.png",(-1,-.46,.24),(9,27,20),231,(1570,1320))
     render(instant,"lomo_side.png",(-1,0,0),(0,43,21),210,(1050,1400))
     render({key:part for key,part in instant.items() if key.startswith("L_") and "envelope" not in key},

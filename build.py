@@ -13,6 +13,7 @@ from OCP.BRepGProp import BRepGProp
 from OCP.GProp import GProp_GProps
 
 from audit import audit, compare_source
+from holder import toyo_holder, slide_view, slide_check
 from body import COLORS, BUY, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites
 from finder import linkage, optics, platforms, finder_blank, plate_y, main_front, main_radius
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance
@@ -50,6 +51,7 @@ def scene(ext, fixed=None, instant=False):
             instant_back(add)
         else:
             lightbox(add)
+            toyo_holder(add)
         bracket(add)
         handgrip(add)
         platforms(add)
@@ -178,7 +180,7 @@ def loading_pose(first):
         elif name.startswith("B_spring"):
             station = solid.BoundingBox().ymax-lift
             solid = solid.cut(block(-80,80,station,station+lift+1,-80,80))
-        elif name=="B_Toyo_envelope":
+        elif name.startswith("B_Toyo_"):
             solid = solid.translate((85,-shift,0))
         lifted[name] = solid,kind,color
     return lifted
@@ -195,9 +197,9 @@ def loading_check(first,opened):
     for low,high in [(seat,seat+back.rib_height),(rear-back.rib_height,rear)]:
         path = path.fuse(block(start,300,low-shift,high-shift,-58.5,58.5))
     for name,(shape,_,_) in opened.items():
-        if name!="B_Toyo_envelope" and shape.BoundingBox().ymin<seat:
+        if not name.startswith("B_Toyo_") and shape.BoundingBox().ymin<seat:
             assert abs(shape.intersect(path).Volume())<1e-5, name
-    holder = first["B_Toyo_envelope"][0]
+    holder = first["B_Toyo_frame"][0]
     chamber = first["B_dark_chamber"][0]
     assert holder.translate((-.1,0,0)).intersect(chamber).Volume()>20
     assert holder.translate((1,0,0)).intersect(chamber).Volume()>20
@@ -365,6 +367,7 @@ def main():
     result = checks(first,instant)
     opened = loading_pose(first)
     result.update(loading_check(first,opened))
+    result.update(slide_check(first))
     result["loading_pose_checks"] = overlap_check({key:part for key,part in opened.items() if key.startswith("B_")},0)
     result.update(load_screen(first))
     result.update(optical_paths(first))
@@ -393,6 +396,8 @@ def main():
     assembly(first,"grip","D")
     assembly(first,"lightbox","B")
     assembly(opened,"toyo_loading","B")
+    assembly(slide_view(first,0),"toyo_holder","B")
+    assembly(slide_view(first,84),"toyo_slide","B")
     assembly(first,"front","A")
     print("STEP reimports passed",flush=True)
     if args.source:

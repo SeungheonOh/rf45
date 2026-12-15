@@ -14,6 +14,7 @@ CUT = "cut"
 METAL = "metal"
 BUY = "reference"
 COLORS = {"body":"#486683", "ivory":"#F1E3C7", "rail":"#68808C", "metal":"#ABB9C4",
+          "ebony":"#272F37","slide":"#3A4651","label":"#ECE9DA","emulsion":"#728D8D",
           "pickup":"#C48149", "cam":"#BC703C", "arm":"#E6B772", "sleeve":"#596C76",
           "lens":"#303E49", "glass":"#4F9DA9", "film":"#697988", "hardware":"#8093A4",
           "seal":"#273439", "trim":"#E4B260", "mirror":"#95E1EE", "spring":"#CA904B",
@@ -194,14 +195,6 @@ def lightbox(add):
             add("B_pad_"+suffix,block(xpos-7,xpos+7,frame_face,rear,pad_low,pad_high),BUY,"seal")
     add("B_pressure_frame",frame.clean(),METAL,"rail")
     add("B_dark_chamber",body.clean(),PRINT,"ivory")
-    dummy = block(back.holder_left,back.holder_left+back.holder_length,rear,depth,
-                  -back.holder_width/2,back.holder_width/2)
-    dummy = dummy.cut(block(-back.frame_width/2,back.frame_width/2,0,depth+1,
-                            -back.frame_height/2,back.frame_height/2))
-    for low,high in [(depth,depth+back.rib_height),(rear-back.rib_height,rear)]:
-        dummy = dummy.fuse(block(back.rib_x-back.rib_width/2,back.rib_x+back.rib_width/2,
-                                 low,high,-58.5,58.5))
-    add("B_Toyo_envelope",dummy,BUY,"film")
 
 
 def instant_back(add):
