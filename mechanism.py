@@ -46,8 +46,9 @@ def motion(ext):
     phi = np.arcsin((pivot.imag - drive.input_y - ext) / drive.input_arm)
     axis = np.exp(1j * phi)
     pickup = pivot - drive.input_arm * axis
-    roller = pivot + drive.output_arm * axis
-    velocity = -1j * drive.output_arm * axis / (drive.input_arm * np.cos(phi))
+    output_axis = axis*np.exp(1j*np.radians(drive.output_lead_deg))
+    roller = pivot + drive.output_arm * output_axis
+    velocity = -1j * drive.output_arm * output_axis / (drive.input_arm * np.cos(phi))
     lever = roller - mirror
     tangent = velocity - 1j * slope * lever
     normal = -1j * tangent / np.abs(tangent)
@@ -62,9 +63,24 @@ def motion(ext):
     return SimpleNamespace(**locals())
 
 
+def sweep_curve(start,handle,control,end,segments):
+    along = np.arange(1,segments+1)/segments
+    backtrack = 1-along
+    return (backtrack**3*start+3*along*backtrack**2*handle+
+            3*along**2*backtrack*control+along**3*end)
+
+
 def outline():
     profile = motion(np.linspace(-drive.overrun, travel + drive.overrun, 241)).contact
-    return np.concatenate((profile, [-17+35.9j, -6+5j, -6-6j, 6-6j, 6+5j, -10+39.2j, -26.5+39.2j]))
+    boss = 5.6*np.exp(1j*np.radians(np.linspace(192,393,94)))
+    crown = -23.5+30.85j
+    toe = (profile[-1]-profile[-2])/abs(profile[-1]-profile[-2])
+    heel = (profile[1]-profile[0])/abs(profile[1]-profile[0])
+    return np.concatenate((profile,
+        sweep_curve(profile[-1],profile[-1]+7*toe+.22j,boss[0]*(1-1.9j),boss[0],64),
+        boss[1:],
+        sweep_curve(boss[-1],boss[-1]*(1+2.35j),-9+30.85j,crown,72),
+        sweep_curve(crown,-26.3+30.85j,profile[0]-1.55*heel,profile[0],48)[:-1]))
 
 
 def park_pin():
