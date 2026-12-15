@@ -26,8 +26,7 @@
     "aux_OD": 13.0, "aux_thickness": 3.2, "eye_OD": 19.0, "eye_thickness": 4.0,
     "main_H_offset": 0.0, "aux_H_offset": 0.0, "eye_H_offset": 0.0,
     "eye_relief": 17.0, "pupil_diameter": 4.0,
-    "mirror_width": 30.0, "mirror_height": 24.0, "mirror_thickness": 1.5,
-    "sight_length": 50.0, "sight_height": 198.0, "sight_peep_y": -14.0
+    "mirror_width": 30.0, "mirror_height": 24.0, "mirror_thickness": 1.5
   },
   "drive": {
     "pivot_x": 32.0, "pivot_y": 50.0, "input_y": 27.0,

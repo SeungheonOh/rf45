@@ -73,17 +73,6 @@ def clearance(roller, outline_points):
     return np.min(np.abs(relative - along * segments)) - drive.roller
 
 
-def projected_sight(ext):
-    scale = rf.sight_length / (lens.f + ext)
-    drop = 0
-    if ext:
-        distance = subject(ext)
-        parallax = rf.sight_length / (distance - rf.sight_peep_y)
-        drop = parallax * rf.sight_height
-        scale = parallax * (lens.f + lens.f**2 / ext) / (lens.f + ext)
-    return back.frame_width * scale, back.frame_height * scale, drop
-
-
 def ray_radius(plane, ext, stop=16):
     ratio = plane / (lens.pupil_at_infinity + ext)
     return corners * (1 - ratio) + lens.pupil_f4_diameter * 2 / stop * ratio
@@ -99,12 +88,11 @@ def csv_file(name, header, values):
 
 def track(ext):
     state = motion(ext)
-    width, height, drop = projected_sight(ext)
     return [ext, subject(ext), subject(ext) - lens.front_H_at_infinity - ext,
             lens.register + ext, np.degrees(state.theta), np.degrees(state.phi),
             state.pickup.real, state.pickup.imag, state.roller.real, state.roller.imag,
             state.contact.real, state.contact.imag, np.degrees(state.pressure),
-            state.arm, state.load, state.force, width, height, drop]
+            state.arm, state.load, state.force]
 
 
 def verify():
@@ -133,7 +121,7 @@ def verify():
     assert np.max(abs(check - 2 * state.theta)) < 1e-12
     assert abs((main_y-rf.eye_y-cube_y*reduction)-spacing) < 1e-10
     assert abs((aux_x+mirror.real+rf.mirror_y-rf.eye_y-(cube_x+cube_y)*reduction/2)-spacing) < 1e-10
-    header = "extension_mm target_from_film_mm target_from_H_mm register_mm mirror_delta_deg rocker_deg input_x input_y roller_x roller_y cam_x_local cam_y_local pressure_deg moment_arm_mm roller_N input_N sight_w sight_h sight_drop"
+    header = "extension_mm target_from_film_mm target_from_H_mm register_mm mirror_delta_deg rocker_deg input_x input_y roller_x roller_y cam_x_local cam_y_local pressure_deg moment_arm_mm roller_N input_N"
     csv_file("motion.csv", header, (track(ext) for ext in np.linspace(0, travel, 281)))
     distances = [math.inf, 20000, 10000, 5000, 3000, 2000, 1500, 1000, 750, 600, 500]
     csv_file("calibration.csv", header, [track(extension(dist)) for dist in distances if dist > subject(travel)] + [track(travel)])

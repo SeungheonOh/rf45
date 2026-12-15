@@ -11,7 +11,7 @@ import numpy as np
 import trimesh
 
 from body import COLORS, PRINT, METAL, BUY, lightbox, bracket, front
-from finder import linkage, optics, platforms, sight
+from finder import linkage, optics, platforms
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror
 
 
@@ -45,11 +45,10 @@ def scene(ext, fixed=None):
         optics(add)
     else:
         for name in list(parts):
-            if name.startswith(("A_","D_","C_spindle","C_torsion","C_upper_spacer")) or group(name) != "static":
+            if name.startswith(("A_","C_spindle","C_torsion","C_upper_spacer")) or group(name) != "static":
                 del parts[name]
     front(add,ext)
     linkage(add,ext)
-    sight(add,travel if ext==travel else 0)
     return parts
 
 
@@ -60,8 +59,6 @@ def group(name):
         return "rocker"
     if name in ("C_yaw_carrier","C_first_surface","C_profile_cam"):
         return "mirror"
-    if name.startswith("D_"):
-        return "sight"
     return "static"
 
 
@@ -82,7 +79,7 @@ def overlap_check(parts, ext):
     return checks
 
 
-def assembly(parts,name,include="ABCD"):
+def assembly(parts,name,include="ABC"):
     model = cq.Assembly(name=name)
     for key,(shape,_,color) in parts.items():
         if key[0] in include:
@@ -209,10 +206,9 @@ def main():
     assembly(first,"lightbox","B")
     assembly(first,"front","A")
     print("STEP reimports passed",flush=True)
-    pieces = first | {name:part for name,part in current.items() if name.startswith("D_")}
-    export_parts(pieces)
+    export_parts(first)
     drawing()
-    result["watertight_single_STLs"] = sum(value[1] != BUY for value in pieces.values())
+    result["watertight_single_STLs"] = sum(value[1] != BUY for value in first.values())
     (OUT/"validation.json").write_text(json.dumps(result,indent=2,default=float)+"\n")
     print(result)
 

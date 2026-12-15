@@ -2,7 +2,7 @@ import math
 import cadquery as cq
 from body import (PRINT, BUY, METAL, block, pin, ring, axial, cross, wall_sites, vertical_holes)
 from mechanism import (drive, mount, rf, pivot, mirror, motion, outline, main_y, aux_x,
-                       projected_sight, cube_x, cube_y, cube_z, travel)
+                       cube_x, cube_y, cube_z, travel)
 
 axis = rf.axis_z
 left = -mirror.real
@@ -14,7 +14,7 @@ posts = [complex(xpos,ypos) for xpos,ypos in [
     (left-14,-12),(left-14,33),(-44,29),(9,-11),(12,56),(right+14,-10),(right+14,54)]]
 case_screws = [complex(left+offset,station) for offset in [-20.5,20.5] for station in [-16,30]]
 case_screws += [complex(right+offset,station) for offset in [-20,20] for station in [beam-19,beam+20]]
-sight_bolts = [complex(xpos,beam) for xpos in [-13,13]]
+
 
 
 def swivel(shape, center, radians):
@@ -99,7 +99,7 @@ def optics(add):
     body = body.cut(block(right-17,right+17,beam-16,beam+16,axis-23,axis+17),
                     block(right-17,right+16,beam+15,beam+24,axis-12,axis+12))
     body = vertical_holes(body,case_screws,axis-23,top+1,1.7)
-    body = vertical_holes(body,sight_bolts,top-6,top+1,2.1).clean()
+    body = body.clean()
     for label,low,high in [("lower",axis-23,axis),("upper",axis,top+1)]:
         half = body.intersect(block(left-26,right+26,-22,35,low,high)).clean()
         add("C_shell_"+label,half,PRINT,"body")
@@ -112,24 +112,3 @@ def optics(add):
             assert high-low > .25
             shim = where(origin,axis,low,high,outside).cut(where(origin,axis,low-1,high+1,inside))
             add("C_"+label+"_shim_"+suffix,shim,PRINT,"seal")
-
-
-def sight(add, ext=0):
-    width, height, drop = projected_sight(ext)
-    rear = rf.sight_peep_y
-    face = rear + rf.sight_length
-    center = rf.sight_height-drop
-    half = width/2
-    base = top+3
-    low = center-height/2
-    high = center+height/2
-    assert low > base+3
-    platform = block(-19,19,rear-3,face,top,base)
-    platform = vertical_holes(platform,sight_bolts,top-1,base+1,1.7)
-    eye = block(-6,6,rear-3,rear,base,rf.sight_height+6).cut(axial(0,rf.sight_height,rear-4,rear+1,1.25))
-    frame = block(-half-2.4,half+2.4,face-2.4,face,low-2.4,high+2.4)
-    frame = frame.cut(block(-half,half,face-3,face+1,low,high))
-    for xpos in [-15,15]:
-        frame = frame.fuse(block(xpos-2,xpos+2,face-2.4,face,base,low-2.4))
-    name = "D_sport_near" if ext else "D_sport_infinity"
-    add(name,platform.fuse(eye,frame).clean(),PRINT,"sight")
