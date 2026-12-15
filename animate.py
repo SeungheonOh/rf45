@@ -7,10 +7,12 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+from vtk.util.numpy_support import vtk_to_numpy
 
 from audit import read_parts
 from build import group
 from mechanism import OUT, back, head_shift, mirror, motion, pivot, travel
+from cassette import bottom_leg, top_leg
 from render import aim, capture_frame, stage
 
 FPS = 24
@@ -174,6 +176,11 @@ def main():
         palette = {row["name"]:row["finish"] for row in csv.DictReader(stream)}
     parts = {name:(shape,None,palette[name]) for name,shape in assembled.items()}
     actors,display,window = stage(parts,VIEW,True)
+    wire = actors["C_torsion_return"].GetMapper().GetInput().GetPoints()
+    vertices = vtk_to_numpy(wire.GetData())
+    axis = head_shift+mirror
+    offsets = vertices[:,0]+1j*vertices[:,1]-axis
+    winding = np.clip((vertices[:,2]-bottom_leg)/(top_leg-bottom_leg),0,1)
     if args.proof:
         sheet = Image.new("RGB",(1200,4*338))
     else:
@@ -186,6 +193,10 @@ def main():
         times = [[.12,.5,.12,.57,.55,.18,.28,.87][index]] if args.proof else np.linspace(0,1,duration*FPS)
         for phase in times:
             ext = travel*(ease(phase,.05,.53)-ease(phase,.61,.99))
+            if index in (3,4,5):
+                position = axis+offsets*np.exp(1j*winding*(motion(ext).theta if index!=5 else 0))
+                vertices[:,0],vertices[:,1] = position.real,position.imag
+                wire.Modified()
             shot(actors,display,index,phase,ext)
             frame = layout(capture_frame(window,VIEW),index,elapsed+duration*phase,ext)
             if args.proof:

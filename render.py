@@ -3,9 +3,31 @@ import numpy as np
 from vtk.util.numpy_support import vtk_to_numpy
 from PIL import Image
 from body import COLORS
-from build import scene, loading_pose
+from build import scene, loading_pose, assembly
 from holder import slide_view
-from mechanism import OUT
+from mechanism import OUT, drive, head_shift, mirror
+from cassette import spring_path
+
+
+def spring_mesh(shape):
+    center = head_shift+mirror
+    offset = shape.BoundingBox().zmin-71.1
+    points = vtk.vtkPoints()
+    path = spring_path(0).sample(600)[0]
+    line = vtk.vtkCellArray()
+    line.InsertNextCell(len(path))
+    for sample in path:
+        line.InsertCellPoint(points.InsertNextPoint(center.real+sample.x,center.imag+sample.y,offset+sample.z))
+    axis = vtk.vtkPolyData()
+    axis.SetPoints(points)
+    axis.SetLines(line)
+    tube = vtk.vtkTubeFilter()
+    tube.SetInputData(axis)
+    tube.SetRadius(drive.spring_wire/2)
+    tube.SetNumberOfSides(24)
+    tube.CappingOn()
+    tube.Update()
+    return tube.GetOutput()
 
 
 def stage(parts,size,film=False):
@@ -26,7 +48,10 @@ def stage(parts,size,film=False):
     window.SetMultiSamples(0 if film else 4)
     window.AddRenderer(display)
     for name,(shape,_,color) in parts.items():
-        mesh = shape.toVtkPolyData(.025,.16,True) if film else shape.toVtkPolyData(.003,.08,True)
+        if name=="C_torsion_return":
+            mesh = spring_mesh(shape)
+        else:
+            mesh = shape.toVtkPolyData(.025,.16,True) if film else shape.toVtkPolyData(.003,.08,True)
         mesh.SetLines(vtk.vtkCellArray())
         mesh.SetVerts(vtk.vtkCellArray())
         mapper = vtk.vtkPolyDataMapper()
@@ -85,9 +110,38 @@ def render(parts, target, direction, look, span, size):
     window.Finalize()
 
 
+def cartridge(parts):
+    drive = {key:item for key,item in parts.items() if key.startswith(
+        ("C_flush_service","C_rocker","C_input","C_output","C_park","C_profile","C_spindle","C_torsion",
+         "C_bearing","C_pivot","C_mirror","C_fulcrum","C_bridge","C_yaw","C_first_surface"))}
+    assembly(drive,"cassette","C")
+    exploded = {}
+    for key,(solid,kind,color) in drive.items():
+        offset = 8
+        if key=="C_flush_service_cover":
+            offset = -6
+        elif key.startswith("C_bridge_screw"):
+            offset = -20
+        elif key.startswith("C_bridge_spacer") or "_foot_MR74" in key:
+            offset = -1
+        elif "upper_MR74" in key:
+            offset = 17
+        elif key=="C_bearing_bridge":
+            offset = 26
+        elif key.startswith(("C_yaw","C_first_surface")):
+            offset = 35
+        elif key=="C_torsion_return":
+            offset = 3
+        elif key=="C_profile_cam":
+            offset = 12
+        exploded[key] = (solid.translate((0,9 if key=="C_yaw_lock" else 0,offset)),kind,color)
+    render(exploded,"cassette.png",(.30,-1,.51),(39,-6,88),95,(2000,1200))
+
+
 def main():
     parts = scene(0)
     instant = scene(0,instant=True)
+    cartridge(parts)
     render(parts,"camera.png",(.64,1,.4),(24,29,34),243,(1900,1500))
     render({name:part for name,part in parts.items() if name.startswith("A_")},
            "nikon.png",(.72,1,.51),(0,79,11),123,(1570,1190))
