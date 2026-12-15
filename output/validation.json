@@ -1,0 +1,10 @@
+{
+  "rear_to_front_min_f16_ray_margin_mm": 0.7410804376963966,
+  "pilot_wall_radial_mm": 1.132094157380474,
+  "screw_head_to_helicoid_radial_mm": 0.5,
+  "input_roller_slot_margin_mm": 4.744718047896541,
+  "positions": 15,
+  "BRep_common_operations": 401,
+  "solid_count_per_assembly": 60,
+  "watertight_single_STLs": 21
+}

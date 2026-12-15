@@ -1,0 +1,184 @@
+import argparse
+import csv
+import hashlib
+import json
+import math
+from pathlib import Path
+
+import cadquery as cq
+import ezdxf
+import numpy as np
+import trimesh
+
+from body import COLORS, PRINT, METAL, BUY, lightbox, bracket, front
+from finder import linkage, optics, platforms, sight
+from mechanism import OUT, outline, drive, rf, mount, travel, back, lens, neck_y, ray_radius, verify, motion
+
+
+def inspect_source(path):
+    shapes = cq.importers.importStep(str(path)).solids().vals()
+    assert len(shapes) == 6
+    data = {"source":path.name,"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"solids":[], "interferences":[]}
+    for index,shape in enumerate(shapes):
+        bounds = shape.BoundingBox()
+        data["solids"].append({"index":index,"valid":shape.isValid(),"bbox_mm":
+            [round(getattr(bounds,key),5) for key in ("xmin","xmax","ymin","ymax","zmin","zmax")]})
+        for other in range(index):
+            volume = shape.intersect(shapes[other]).Volume()
+            if volume > 1e-5:
+                data["interferences"].append({"pair":[other,index],"volume_mm3":volume})
+    (OUT/"source_audit.json").write_text(json.dumps(data,indent=2)+"\n")
+
+
+def scene(ext, fixed=None):
+    parts = {} if fixed is None else fixed.copy()
+
+    def add(name,shape,kind,color):
+        assert name not in parts
+        assert len(shape.Solids()) == 1 and shape.isValid(), name
+        parts[name] = shape.Solids()[0], kind, color
+
+    if fixed is None:
+        lightbox(add)
+        bracket(add)
+        platforms(add)
+        optics(add)
+    else:
+        for name in list(parts):
+            if name.startswith(("A_","D_","C_spindle","C_torsion","C_upper_spacer")) or group(name) != "static":
+                del parts[name]
+    front(add,ext)
+    linkage(add,ext)
+    sight(add,travel if ext==travel else 0)
+    return parts
+
+
+def group(name):
+    if name.startswith(("A_pickup","A_return","A_translating","A_shutter","A_rear","A_front")):
+        return "linear"
+    if name.startswith(("C_rocker","C_input","C_output")):
+        return "rocker"
+    if name in ("C_yaw_carrier","C_first_surface","C_profile_cam"):
+        return "mirror"
+    if name.startswith("D_"):
+        return "sight"
+    return "static"
+
+
+def overlap_check(parts, ext):
+    bounds = {key:part[0].BoundingBox() for key,part in parts.items()}
+    checks = 0
+    for index,(name,(shape,_,_)) in enumerate(parts.items()):
+        for other in list(parts)[:index]:
+            if ext and group(name)==group(other):
+                continue
+            first,second = bounds[name],bounds[other]
+            if any(min(getattr(first,axis+"max"),getattr(second,axis+"max")) -
+                   max(getattr(first,axis+"min"),getattr(second,axis+"min")) < .00001 for axis in "xyz"):
+                continue
+            volume = shape.intersect(parts[other][0]).Volume()
+            checks += 1
+            assert abs(volume)<.00001, (ext,name,other,volume)
+    return checks
+
+
+def assembly(parts,name,include="ABCD"):
+    model = cq.Assembly(name=name)
+    for key,(shape,_,color) in parts.items():
+        if key[0] in include:
+            hex_color = COLORS[color][1:]
+            rgb = [int(hex_color[index:index+2],16)/255 for index in [0,2,4]]
+            model.add(shape,name=key,color=cq.Color(*rgb,0.52 if color=="glass" else 1.))
+    model.export(str(OUT/(name+".step")))
+    loaded = cq.importers.importStep(str(OUT/(name+".step"))).solids().vals()
+    assert len(loaded) == sum(key[0] in include for key in parts)
+    assert all(item.isValid() for item in loaded)
+
+
+def export_parts(parts):
+    pieces = OUT/"stl"
+    pieces.mkdir(exist_ok=True)
+    with (OUT/"parts.csv").open("w",newline="") as stream:
+        sheet = csv.writer(stream)
+        sheet.writerow(["name","role","width_mm","depth_mm","height_mm","solid_cm3","mesh_triangles"])
+        for name,(shape,kind,_) in sorted(parts.items()):
+            count = 0
+            if kind != BUY:
+                target = pieces/(name+".stl")
+                bounds = shape.BoundingBox()
+                center = bounds.center
+                local = shape.translate((-center.x,-center.y,-bounds.zmin))
+                assert local.exportStl(str(target),tolerance=.008,angularTolerance=.07,relative=False)
+                mesh = trimesh.load_mesh(target)
+                assert mesh.is_volume and mesh.body_count==1, (name,mesh.is_volume,mesh.body_count)
+                assert abs(mesh.volume/shape.Volume()-1)<.005, name
+                count = len(mesh.faces)
+            box = shape.BoundingBox()
+            sheet.writerow([name,kind,round(box.xlen,3),round(box.ylen,3),round(box.zlen,3),
+                            round(shape.Volume()/1000,4),count])
+
+
+def drawing():
+    doc = ezdxf.new("R2010",units=ezdxf.units.MM)
+    space = doc.modelspace()
+    space.add_lwpolyline([(point.real,point.imag) for point in outline()],close=True)
+    space.add_circle((0,0),drive.shaft/2)
+    space.add_circle((-5,10),.65)
+    doc.saveas(OUT/"cam_1to1.dxf")
+
+
+def checks():
+    start = back.film_depth
+    radius = ray_radius(start,travel)+1
+    slope = (mount.throat/2-radius)/(neck_y-start)
+    bottom_wall = (mount.bolt_PCD-mount.insert_pilot-mount.throat)/2+slope*mount.insert_depth
+    assert bottom_wall>1
+    stations = np.linspace(start,neck_y,1001)
+    ratio = (stations-start+1)/(neck_y-start+2)
+    radius_gap = radius+(stations-start)*slope-ray_radius(stations,travel)
+    minimum = np.min(radius_gap)
+    for side in [back.frame_width,back.frame_height]:
+        gate = ((side+4)*(1-ratio)+69*ratio)/2
+        fraction = stations/(lens.pupil_at_infinity+travel)
+        minimum = min(minimum,min(gate-side/2*(1-fraction)-fraction*lens.pupil_f4_diameter/8))
+    assert minimum>.5
+    head_gap = (mount.bolt_PCD-mount.base_land_OD-mount.head_OD)/2
+    assert head_gap>0 and mount.base_land_height>mount.head_height
+    state = motion(np.linspace(0,travel,1401))
+    pickup_gap = min(10-np.abs(state.pickup.real-drive.tab_x)-drive.roller)
+    assert pickup_gap>.5
+    return {"rear_to_front_min_f16_ray_margin_mm":minimum,"pilot_wall_radial_mm":bottom_wall,
+            "screw_head_to_helicoid_radial_mm":head_gap,"input_roller_slot_margin_mm":pickup_gap}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source",type=Path)
+    args = parser.parse_args()
+    verify()
+    if args.source:
+        inspect_source(args.source)
+    first = scene(0)
+    result = checks()
+    count = 0
+    for ext in np.linspace(0,travel,15):
+        current = scene(ext,first) if ext else first
+        count += overlap_check(current,ext)
+        print(f"Solid interference check: {ext:.3f} mm clear",flush=True)
+    result.update({"positions":15,"BRep_common_operations":count,"solid_count_per_assembly":len(first)})
+    assembly(first,"camera_infinity")
+    assembly(current,"camera_near")
+    assembly(first,"finder","C")
+    assembly(first,"lightbox","B")
+    assembly(first,"front","A")
+    print("STEP reimports passed",flush=True)
+    pieces = first | {name:part for name,part in current.items() if name.startswith("D_")}
+    export_parts(pieces)
+    drawing()
+    result["watertight_single_STLs"] = sum(value[1] != BUY for value in pieces.values())
+    (OUT/"validation.json").write_text(json.dumps(result,indent=2,default=float)+"\n")
+    print(result)
+
+
+if __name__ == "__main__":
+    main()
