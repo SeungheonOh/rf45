@@ -318,11 +318,17 @@ def fork_sections():
            .lineTo(-inside,53).lineTo(-inside,bend_z).close().extrude(thick).val())
     web = web.fillet(6,[edge for edge in web.Edges() if abs(edge.Center().z-53)<.01])
     web = bolts(web.cut(axial(0,0,neck_y-1,flange_y+1,33.25)),neck_y-1,flange_y+1,mount.clearance_hole)
-    outline = [(inside,bend_y),(46,bend_y),(46,bend_y-6),(46+shift,-3),(46+shift,back_edge),
-               (inside+shift,back_edge),(inside+shift,-3),(inside,bend_y-6)]
-    tongue = cq.Workplane("XY",origin=(0,0,69)).polyline(outline).close().extrude(thick).val()
-    corners = cq.Workplane(obj=tongue).edges("|Z").vals()
-    tongue = tongue.fillet(4,[edge for edge in corners if edge.Center().y<bend_y-.1])
+    def edge(root):
+        return [(root+(shift if index>=3 else 0),bend_y+(head_shift.imag-bend_y)*index/5)
+                for index in range(6)]
+
+    outer = edge(46)
+    inner = edge(inside)
+    tongue = (cq.Workplane("XY",origin=(0,0,69)).moveTo(*inner[0]).lineTo(*outer[0])
+              .bezier(outer[1:],includeCurrent=True)
+              .lineTo(46+shift,back_edge).lineTo(inside+shift,back_edge)
+              .lineTo(*inner[-1]).bezier(inner[-2::-1],includeCurrent=True)
+              .close().extrude(thick).edges("|Z and <Y").fillet(4).val())
     return web,tongue,bend_y,bend_z
 
 

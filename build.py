@@ -324,8 +324,9 @@ def load_screen(parts):
     straight_area = (drive.tab_width-2.2)*drive.pickup_thickness
     compression = peak*nose.ylen/(drive.pickup_modulus*straight_area)
     assert minimum>0 and bend+compression<.025
-    reach = neck_y-mount.bend_radius-6+3
-    splay = math.hypot(reach,mount.fork_offset)/reach
+    start_y = neck_y-mount.bend_radius
+    reach = start_y-head_shift.imag
+    assert reach>0
     width = 2*(46-mount.fork_inner)
     bridge_inertia = width*mount.strap**3/12
     force = drive.bridge_mass_kg*9.81
@@ -335,11 +336,16 @@ def load_screen(parts):
     angles = np.linspace(0,np.pi/2,501)
     loaded_y = centerline-drive.bridge_cg_offset
     stations = np.r_[complex(centerline,46),centerline-radius+radius*np.cos(angles)+
-                     1j*(level-radius+radius*np.sin(angles)),complex(reach-3,level),
-                     complex(-3,level),complex(head_shift.imag-5,level)]
+                     1j*(level-radius+radius*np.sin(angles)),
+                     np.linspace(start_y,head_shift.imag,1001)[1:]+1j*level,complex(head_shift.imag-5,level)]
     mid = (stations[:-1]+stations[1:])/2
     rotation = force*(mid.real-loaded_y)*np.abs(np.diff(stations))/(drive.steel_modulus*bridge_inertia)
-    rotation[-2] *= splay**2
+    fraction = np.clip((start_y-mid.real)/reach,0,1)
+    slope = 30*mount.fork_offset/reach*(fraction*(1-fraction))**2
+    rotation *= 1+slope**2
+    min_width = width/(2*math.hypot(1,1.875*mount.fork_offset/reach))
+    fork_gap = mount.fork_inner-abs(drive.tab_x+head_shift.real)-drive.tab_width/2
+    assert min_width>drive.tab_width and fork_gap>0
     drift = np.sum(rotation*(71.75-mid.imag))
     tilt = np.sum(rotation)
     head_gap = min(parts[name][0].distance(parts["C_shell_lower"][0]) for name in parts if name.startswith("D_"))
@@ -349,7 +355,8 @@ def load_screen(parts):
             "plate_drive_bend_with_gravity_mm":bend, "rod_axial_compression_est_mm":compression,
             "spring_est_rate_Nmm_rad":spring_rate,
             "uncorrected_wire_bending_MPa":spring_stress,
-            "combined_bend_width_mm":width,"projected_leg_width_mm":width/(2*splay),
+            "combined_bend_width_mm":width,"projected_leg_width_mm":min_width,
+            "fork_sweep_run_mm":reach,"fork_rod_lateral_gap_mm":fork_gap,
             "curved_strip_pitch_deg":math.degrees(tilt),
             "curved_strip_shift_mm":drift,"grip_to_RF_housing_mm":head_gap,
             "grip_to_saddle_mm":min(parts[name][0].distance(parts["C_saddle"][0])
