@@ -270,7 +270,10 @@ def load_screen(parts):
     spring_stress = max(state.torque)*32/(math.pi*drive.spring_wire**3)
     inertia = drive.tab_width*mount.plate**3/12
     bend = peak*55**3/(3*drive.steel_modulus*inertia)
-    assert minimum>0 and bend<.025
+    nose = parts["A_pushrod"][0].BoundingBox()
+    straight_area = (drive.tab_width-2.2)*drive.pickup_thickness
+    compression = peak*nose.ylen/(drive.pickup_modulus*straight_area)
+    assert minimum>0 and bend+compression<.025
     bridge_inertia = (92-12)*mount.strap**3/12
     force = drive.bridge_mass_kg*9.81
     centerline = neck_y+mount.strap/2
@@ -288,7 +291,8 @@ def load_screen(parts):
     assert head_gap>0
     return {"cam_gravity_bound_Nmm":rotor, "rocker_gravity_bound_Nmm":rocker,
             "min_return_with_gravity_N":minimum,"peak_drive_with_gravity_N":peak,
-            "plate_drive_bend_with_gravity_mm":bend, "spring_est_rate_Nmm_rad":spring_rate,
+            "plate_drive_bend_with_gravity_mm":bend, "rod_axial_compression_est_mm":compression,
+            "spring_est_rate_Nmm_rad":spring_rate,
             "uncorrected_wire_bending_MPa":spring_stress,
             "curved_strip_pitch_deg":math.degrees(tilt),
             "curved_strip_shift_mm":drift,"grip_to_RF_housing_mm":head_gap,

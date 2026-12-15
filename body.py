@@ -233,22 +233,45 @@ def front(add, ext):
     add("A_front_cell",front_cell,BUY,"lens")
     add("A_front_glass",axial(0,0,end-4,end-2.5,26.9),BUY,"coating")
     add("A_filter_rim",sleeve(end-1.5,end-.5,32.7,31.9),BUY,"trim")
-    left = drive.tab_x+head_shift.real-drive.tab_width/2
-    right = drive.tab_x+drive.tab_width/2
-    right += head_shift.real
-    upright = rounded(block(left,right,plate,face,25,72.9),"|Y",1.75)
+    center = drive.tab_x+head_shift.real
+    left = center-drive.tab_width/2
+    right = center+drive.tab_width/2
+    upright = rounded(block(left,right,plate,face,25,55.8),"|Y",3.5)
     board = axial(0,0,plate,face,35).fuse(upright).clean()
     roots = [edge for edge in board.Edges() if 33<edge.Center().z<36 and abs(edge.Length()-mount.plate)<.01]
-    board = board.fillet(5,roots)
+    board = board.fillet(9,roots)
     board = board.cut(axial(0,0,plate-1,face+1,mount.copal_bore/2))
     board = board.fuse(sleeve(plate-mount.skirt_height,plate,mount.moving_ID/2,mount.skirt_ID/2))
     nose = drive.input_y+drive.roller+head_shift.imag+ext
-    runner = rounded(block(left,right,nose,plate,68.8,72.9),"|Y",.6)
-    for xpos in [left+2.1,right-2.1]:
-        board = board.cut(axial(xpos,70.85,plate-1,face+1,1.1))
-        runner = runner.cut(axial(xpos,70.85,plate-7,plate+1,.825))
+    runner = curved_pickup(left,nose,plate)
+    for station in [44,52]:
+        bore = axial(center,station,plate-1,face+1,1.1)
+        recess = cq.Solid.makeCone(1.1,2.15,1.05,(center,face-1.05,station),(0,1,0))
+        board = board.cut(bore,recess)
+        runner = runner.cut(axial(center,station,plate-drive.pickup_root-1,plate+1,.825))
+        head = cq.Solid.makeCone(1,2,1,(center,face-1.05,station),(0,1,0))
+        screw = head.fuse(axial(center,station,face-6,face-1.05,.825))
+        slot = block(center-1.5,center+1.5,face-.55,face+1,station-.24,station+.24)
+        add("A_pickup_screw_%d"%station,screw.cut(slot),BUY,"metal")
     add("A_pickup_lensboard",board.clean(),METAL,"sleeve")
     add("A_pushrod",runner.clean(),METAL,"metal")
+
+
+def curved_pickup(left,nose,plate):
+    radius = drive.pickup_radius
+    knee = plate-radius
+    top = 72.9
+    base = top-radius
+    underside = top-drive.pickup_thickness
+    foot = plate-drive.pickup_root
+    runner = (cq.Workplane("YZ",origin=(left,0,0))
+              .moveTo(nose,top).lineTo(knee,top)
+              .threePointArc((knee+radius/math.sqrt(2),base+radius/math.sqrt(2)),(plate,base))
+              .lineTo(plate,40.5).lineTo(foot,40.5).lineTo(foot,base-3)
+              .bezier([(foot,base+6),(knee+6,underside),(knee-3,underside)],includeCurrent=True)
+              .lineTo(nose,underside).close().extrude(drive.tab_width).val())
+    sides = [edge for edge in runner.Edges() if edge.Length()>30]
+    return runner.fillet(1.1,sides)
 
 
 def sheet_bend(tangent_y,tangent_z,inner,thickness,xmin,xmax,side=1):
