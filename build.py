@@ -11,7 +11,7 @@ import numpy as np
 import trimesh
 
 from audit import audit
-from body import COLORS, PRINT, METAL, BUY, lightbox, bracket, front
+from body import COLORS, BUY, lightbox, bracket, front, grip, handgrip
 from finder import linkage, optics, platforms
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, mag, main_y, reduction, cube_y, park_pin, clearance
 
@@ -42,6 +42,7 @@ def scene(ext, fixed=None):
     if fixed is None:
         lightbox(add)
         bracket(add)
+        handgrip(add)
         platforms(add)
         optics(add)
     else:
@@ -80,12 +81,13 @@ def overlap_check(parts, ext):
     return checks
 
 
-def assembly(parts,name,include="ABC"):
+def assembly(parts,name,include="ABCD"):
     model = cq.Assembly(name=name)
     for key,(shape,_,color) in parts.items():
         if key[0] in include:
             hex_color = COLORS[color][1:]
             rgb = [int(hex_color[index:index+2],16)/255 for index in [0,2,4]]
+            rgb = [value/12.92 if value<=.04045 else ((value+.055)/1.055)**2.4 for value in rgb]
             model.add(shape,name=key,color=cq.Color(*rgb,0.52 if color=="glass" else 1.))
     model.export(str(OUT/(name+".step")))
     loaded = cq.importers.importStep(str(OUT/(name+".step"))).solids().vals()
@@ -141,7 +143,7 @@ def checks():
         minimum = min(minimum,min(gate-side/2*(1-fraction)-fraction*lens.pupil_f4_diameter/8))
     assert minimum>.5
     head_gap = (mount.bolt_PCD-mount.base_land_OD-mount.head_OD)/2
-    assert head_gap>0 and mount.base_land_height>mount.head_height
+    assert head_gap>0 and mount.base_land_height>mount.head_height+grip.arm_thickness
     state = motion(np.linspace(0,travel,1401))
     pickup_gap = min(9.5-np.abs(state.pickup.real-drive.tab_x)-drive.roller)
     assert pickup_gap>.5
@@ -177,7 +179,7 @@ def optical_paths(parts):
         lever = mag*(distance+rf.eye_relief*fraction)+max(0,station-main_y)
         return 2*math.degrees(math.atan(margin/lever))
     field = min(stop(station,aperture) for station,aperture in
-                [(-25,8.65),(-10,7.2),(6,7.25),(10,7.2),(24,17.3),(41,17.5)])
+                [(-16.5,8.65),(-9.35,7.2),(8,7.25),(18,7.2),(30,17.3),(33.5,17.5)])
     return {"clear_shell_probe_diameter_mm":2*radius,"paraxial_main_full_field_at_stops_deg":field}
 
 
@@ -240,8 +242,9 @@ def main():
     result.update({"positions":15,"BRep_common_operations":count,"solid_count_per_assembly":len(first)})
     assembly(first,"camera_infinity")
     assembly(current,"camera_near")
-    assembly({key:value for key,value in first.items() if not key.startswith(("C_saddle","C_gusset"))},"finder","C")
-    assembly({key:value for key,value in first.items() if key.startswith(("C_saddle","C_gusset"))},"saddle","C")
+    assembly({key:value for key,value in first.items() if key!="C_saddle"},"finder","C")
+    assembly({"C_saddle":first["C_saddle"]},"saddle","C")
+    assembly(first,"grip","D")
     assembly(first,"lightbox","B")
     assembly(first,"front","A")
     print("STEP reimports passed",flush=True)

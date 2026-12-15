@@ -13,11 +13,16 @@
   },
   "mount": {
     "collapsed": 17.0, "flange_thickness": 2.0, "plate": 2.0, "strap": 1.5,
+    "bend_radius": 12.5, "stiffener_radius": 2.5,
     "flange_OD": 90.0, "bolt_PCD": 78.5, "clock_deg": 45.0,
-    "clearance_hole": 4.5, "insert_pilot": 5.6, "insert_depth": 4.1, "bolt_length": 7.0,
+    "clearance_hole": 4.5, "insert_pilot": 5.6, "insert_depth": 4.1, "bolt_length": 8.5,
     "throat": 62.8, "flange_ID": 63.8, "fixed_ID": 59.0, "fixed_OD": 76.0,
     "moving_ID": 64, "moving_OD": 68, "copal_bore": 34.8, "skirt_ID": 57.0, "skirt_height": 3.5,
-    "base_land_OD": 70.0, "base_land_height": 3.0, "head_OD": 7.5, "head_height": 2.4
+    "base_land_OD": 70.0, "base_land_height": 3.0, "head_OD": 7.5, "head_height": 1.1
+  },
+  "grip": {
+    "center_x": 111.0, "center_y": 79.0, "diameter": 36.0, "length": 108.0,
+    "arm_thickness": 1.5, "bend_radius": 4.0, "seat_radius": 19.0
   },
   "finder": {
     "base": 150.0, "mirror_y": 0.0, "axis_z": 90.5, "eye_y": -12.5,

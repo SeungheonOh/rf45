@@ -9,7 +9,9 @@ from mechanism import OUT
 
 def render(parts, target, direction, look, span, size):
     display = vtk.vtkRenderer()
-    display.SetBackground(1,1,1)
+    display.SetBackground(.94,.95,.96)
+    display.SetBackground2(1,1,1)
+    display.GradientBackgroundOn()
     display.SetUseFXAA(True)
     window = vtk.vtkRenderWindow()
     window.SetOffScreenRendering(True)
@@ -26,10 +28,10 @@ def render(parts, target, direction, look, span, size):
         style = actor.GetProperty()
         rgb = COLORS[color][1:]
         style.SetColor(*(int(rgb[index:index+2],16)/255 for index in [0,2,4]))
-        style.SetAmbient(.29)
-        style.SetDiffuse(.81)
-        style.SetSpecular(.17)
-        style.SetSpecularPower(32)
+        style.SetAmbient(.23)
+        style.SetDiffuse(.82)
+        style.SetSpecular(.38 if color in ("metal","saddle","cam","arm","ferrule") else .14)
+        style.SetSpecularPower(24)
         if color=="glass":
             style.SetOpacity(.82)
         display.AddActor(actor)
@@ -58,15 +60,22 @@ def render(parts, target, direction, look, span, size):
 
 def main():
     parts = scene(0)
-    render(parts,"camera.png",(.49,1,.29),(0,33,20),242,(1800,1660))
+    render(parts,"camera.png",(.56,1,.34),(13,33,19),234,(1900,1500))
+    render(parts,"rear.png",(1,-1.42,.58),(16,37,22),243,(1700,1250))
     core = {key:value for key,value in parts.items() if key.startswith(("C_","A_pickup","A_pushrod")) and
-            not key.startswith(("C_flush","C_saddle","C_gusset","C_shell","C_main_shim","C_eye_shim","C_aux_shim"))}
-    render(core,"linkage.png",(-.25,1,1.12),(0,14,57),160,(2200,1570))
+            not key.startswith(("C_flush","C_saddle","C_shell","C_main_shim","C_eye_shim","C_aux_shim"))}
+    render(core,"linkage.png",(-.25,1,1.12),(0,14,57),160,(1780,1260))
+    drive = {key:value for key,value in parts.items() if key.startswith(("A_pushrod","C_profile",
+             "C_spindle","C_input","C_output","C_rocker","C_park","C_fulcrum","C_pivot"))}
+    render(drive,"drive.png",(.03,-.6,2.5),(27,30,75),86,(1600,1050))
     render({key:value for key,value in parts.items() if key.startswith("C_") and
-            not key.startswith(("C_gusset","C_saddle"))},"optical.png",(.18,1,.16),(0,8,90.5),71,(2200,740))
+            key!="C_saddle"},"optical.png",(.18,1,.16),(0,8,90.5),71,(2200,740))
     open_view = {key:value for key,value in parts.items() if key.startswith(("B_","A_","C_saddle")) and
                  not key.startswith(("B_Toyo","B_clamp","B_pad"))}
     render(open_view,"register.png",(.74,-1,.52),(0,32,6),230,(1600,1450))
+    mounts = {name:part for name,part in parts.items() if name.startswith(("D_","C_saddle","A_bolt","A_M65"))}
+    render(mounts,"mounts.png",(.6,1,.47),(38,52,10),180,(1700,1350))
+    render({"C_saddle":parts["C_saddle"]},"saddle.png",(-.8,1,.58),(0,22,18),165,(1200,1200))
 
 
 if __name__=="__main__":
