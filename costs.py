@@ -26,10 +26,8 @@ SOURCES = {
     "3201PA-F": "https://jlc3dp.com/help/article/3201pa-f-nylon",
     "9600": "https://jlc3dp.com/help/article/photosensitive-9600-resin",
     "CNC limits": "https://jlccnc.com/help/article/cnc-machining-design-guideline",
-    "Precise": "https://www.precisemachiningco.com/pricing/",
-    "Saber": "https://www.sabertool.com/pricing",
-    "O'Hare": "https://www.shop.oharespring.com/shop",
-    "NBK": "https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/lowsmallheadscrew/SECS/SECS-M4/SECS-M4-8/",
+
+    "NBK": "https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/lowsmallheadscrew/SECS/SECS-M4/SECS-M4-10/",
 }
 BUILDS = {"Toyo": ("Toyo",), "Lomo": ("Lomo",), "Both": ("Toyo", "Lomo")}
 
@@ -46,12 +44,12 @@ class Line:
 
     @property
     def basis(self):
-        return "Instant" if self.capture else "Retail" if self.source else "Allowance"
+        return "Historical instant" if self.capture else "Retail reference"
 
-    def amount(self, build, high=False):
+    def amount(self, build):
         copies = len(BUILDS[build]) if self.scope == "Each" else int(
             self.scope == "Shared" or self.scope in BUILDS[build])
-        return Decimal(self.price.split(":")[-1 if high else 0]) * copies
+        return Decimal(self.price) * copies
 
 
 INSTANT = [
@@ -80,25 +78,15 @@ RETAIL = [
     Line("Shared", "Rollers", "MR52 open, 2 x 5 x 2; screen pair", "2.00", "Avid RC", quantity=2),
     Line("Shared", "D_cylindrical_grip", 'Walnut blank, 1.5" diameter', "10.48", "Bell Forest"),
 ]
-ALLOWANCES = [
-    Line("Shared", "Flange hardware", "Four M4 x 8, special low heads; fit unconfirmed", "15:45"),
-    Line("Shared", "Head, pickup and grip", "M1.6 to M6 screws, fork, brass and wood inserts", "28:65"),
-    Line("Shared", "Other stock pins", "2 x MSHHM2-6, 2-8, 4-10; est. $2-4 each", "8:16", quantity=4),
-    Line("Shared", "Cassette hardware", "4 spacers, 4 flat screws, extra setup pin", "10:32"),
-    Line("Shared", "Bridge + seat steps", "2 mm 304; 0.25-0.6 h extra at $95-150/h", "23.75:90"),
-    Line("Shared", "Trim hardware", "V and lock screws; adjustable thread coating", "10:35"),
-    Line("Shared", "Eccentric + trim", "7075 bush, carrier and taps; placeholder, not quoted", "23.75:90"),
-    Line("Shared", "Cut spacers + supplies", "PET, foam, flock, adhesive and retaining compound", "22:55"),
-    Line("Shared", "Mirror return spring", "One wound sample plus preload/rate check", "75:220"),
-    Line("Shared", "Turn walnut grip", "Bore and groove; 0.5-1 h at $75-100/h", "37.50:100"),
-    Line("Shared", "Fork preparation", "Shop countersinks on flat; 0.25-0.5 h at $75-100/h", "18.75:50"),
-    Line("Shared", "Board check and taps", "Gauge fit, M2 and yaw tap; 0.5-1 h at $75-100/h", "37.50:100"),
-    Line("Shared", "Loose-part bores", "H7 holes and centres; est. 1-2 h at $95-150/h", "95:300"),
-    Line("Shared", "Cam finish + trace", "Fit measured geometry and inspect; 2-4 h at $100-150/h", "200:600"),
-    Line("Each", "Box hardware", "Four short inserts and opaque front/rear seals", "8:20"),
-    Line("Each", "Box register and seats", "Shop fits lands and pilots; 0.5-1.25 h at $75-100/h", "37.50:125"),
-    Line("Toyo", "Pressure frame kit", "Four each: shoulder screws, inserts, springs and pads", "22:55"),
-    Line("Lomo", "Keeper hardware", "Four M3 screws and four inserts", "5:15"),
+UNPRICED = [
+    ("Shared","Drive","Final cam, rocker, cover, bridge, eccentric and carrier, including specified fits."),
+    ("Shared","Return","Torsion spring or proven equivalent; verify travel, torque, hook shape and coil clearance."),
+    ("Shared","Hardware","Remaining dowels, setup pin, four spacers, screws, inserts, retention and locking supplies."),
+    ("Shared","Optical mounts","Gasket, PET edge spacer, mirror adhesive, light seals and packing."),
+    ("Shared","Front","Current pickup, M65 thread fit, low-profile flange screws and grip-end inserts."),
+    ("Shared","Printed parts","Changed inlet holes, shell geometry and pilot coupon need a fresh upload."),
+    ("Toyo","Spring frame","Four shoulder screws, springs and pads. Verify real holder before cutting."),
+    ("Lomo","Back","Four M3 button screws and seal stock. Verify actual slots and clearance."),
 ]
 OTHER = [
     Line("Toyo","B_dark_chamber","MJF, relieved","65.95","JLC3DP","liteTPA12"),
@@ -118,7 +106,7 @@ OTHER = [
     Line("Excluded","A_pickup_lensboard","Q235, no thread selected","35.05","JLCCNC","board"),
     Line("Excluded","C_saddle","304, wrong standard radius","7.43","JLC sheet","fork"),
 ]
-LINES = INSTANT + RETAIL + ALLOWANCES
+LINES = INSTANT + RETAIL
 OPTIONS = {
     "Original PA12": [],
     "Relieved PA12": OTHER[:2],
@@ -132,41 +120,34 @@ def replace_parts(alternates):
     return [line for line in INSTANT if line.part not in names]+alternates
 
 
-def total(lines, build, high=False):
-    return sum(line.amount(build, high) for line in lines)
+def total(lines, build):
+    return sum(line.amount(build) for line in lines)
 
 
 def dollars(amount):
     return f"${amount:,.2f}"
 
 
-def interval(lines, build):
-    return " - ".join(dollars(total(lines, build, high)) for high in (False, True))
-
-
 def ledger():
-    with (OUT / "costs.csv").open("w", newline="") as stream:
-        writer = csv.writer(stream, lineterminator="\n")
-        writer.writerow(["as_of", "basis", "scope", "part_or_lot", "qty_per_scope", "specification",
-                         "source", "line_low_USD", "line_high_USD",
-                         *(f"{build}_{bound}_USD" for build in BUILDS for bound in ("low", "high")),
-                         "capture", "url"])
+    with (OUT/"costs.csv").open("w",newline="") as stream:
+        writer = csv.writer(stream,lineterminator="\n")
+        writer.writerow(["as_of","basis","scope","part_or_lot","quantity","historical_spec","source",
+                         "line_USD","Toyo_USD","Lomo_USD","Both_USD","capture","url"])
         for line in LINES:
-            amounts = [line.amount(build, high) for build in BUILDS for high in (False, True)]
-            writer.writerow([DATE, line.basis, line.scope, line.part, line.quantity, line.detail, line.source,
-                             line.price.split(":")[0], line.price.split(":")[-1], *amounts, line.capture,
-                             SOURCES.get(line.source, "")])
-    for build in BUILDS:
-        print(build, "instant", dollars(total(INSTANT, build)), "retail", dollars(total(RETAIL, build)),
-              "allowances", interval(ALLOWANCES, build), "budget", interval(LINES, build))
+            writer.writerow([DATE,line.basis,line.scope,line.part,line.quantity,line.detail,line.source,
+                             line.price,*(line.amount(build) for build in BUILDS),line.capture,SOURCES[line.source]])
+        for scope,name,detail in UNPRICED:
+            writer.writerow([DATE,"Requote / missing",scope,name,"",detail,*[""]*7])
     with (OUT/"options.csv").open("w",newline="") as stream:
         writer = csv.writer(stream,lineterminator="\n")
-        writer.writerow(["route","build","instant_USD","retail_USD","incl_shop_low_USD","incl_shop_high_USD"])
+        writer.writerow(["route","build","historical_prints_USD","historical_other_lines_USD",
+                         "retail_reference_USD","partial_reference_USD"])
         for route,alternates in OPTIONS.items():
             lines = replace_parts(alternates)
             for build in BUILDS:
-                writer.writerow([route,build,total(lines,build),total(RETAIL,build),
-                                 *(total(lines+RETAIL+ALLOWANCES,build,high) for high in (False,True))])
+                prints = total([line for line in lines if line.source=="JLC3DP"],build)
+                writer.writerow([route,build,prints,total(lines,build)-prints,total(RETAIL,build),total(lines+RETAIL,build)])
+                print(route,build,"reference only",dollars(total(lines+RETAIL,build)))
 
 
 WIDTH, HEIGHT = 612, 864
@@ -175,7 +156,7 @@ INK, MUTED, BLUE, GOLD, LIGHT = "#152D3E", "#465B6B", "#285876", "#925318", "#EE
 
 def report(captures):
     document = Canvas(str(OUT / "costs.pdf"), pagesize=(WIDTH, HEIGHT))
-    document.setTitle("TOYO / 65   |   One-off fabrication budget   |   " + DATE)
+    document.setTitle("TOYO / 65   |   Parts-only historical prices   |   " + DATE)
 
     def label(left, top, content, size=10, color=INK, bold=False, right=False, url=None):
         font = "Helvetica-Bold" if bold else "Helvetica"
@@ -211,7 +192,7 @@ def report(captures):
             label(left, top, key, 10, GOLD, True, url=SOURCES[key])
             left += 20+stringWidth(key, "Helvetica-Bold", 10)
 
-    heading("Loose parts + stock RF hardware")
+    heading("DIY parts    /    reference prices")
     label(38, 102, "Same optical head, lens pickup, support and grip. The two-back option includes a second chamber.", 10, MUTED)
     for index, name in enumerate(["camera", "lomo_rear"]):
         document.drawImage(str(OUT / (name+".png")), 38+index*272, HEIGHT-312,
@@ -219,27 +200,26 @@ def report(captures):
     label(38, 331, "01    /    TOYO   4 x 5", 9, BLUE, True)
     label(310, 331, "02    /    LOMOGRAFLOK   INSTAX WIDE", 9, BLUE, True)
     band(354, 25, INK)
-    for pos, title in [(44, "BUILD"), (207, "INSTANT"), (278, "RETAIL"), (404, "ALLOWANCES"), (565, "TOTAL BUDGET")]:
-        label(pos, 371, title, 9, "#FFFFFF", True, pos != 44)
-    prints = [line for line in INSTANT if line.source == "JLC3DP"]
-    for index, build in enumerate(BUILDS):
+    for pos,title in [(44,"BUILD"),(207,"SLS PRINTS"),(311,"OTHER PARTS"),(409,"RETAIL"),(565,"PARTIAL ONLY")]:
+        label(pos,371,title,9,"#FFFFFF",True,pos!=44)
+    parts = replace_parts(OPTIONS["Relieved SLS box + SLS head"])
+    for index,build in enumerate(BUILDS):
         top = 400+index*32
-        if index == 2:
-            band(top-20, 31)
-        label(44, top, build, 12, INK, True)
-        label(207, top, dollars(total(INSTANT, build)), 10, BLUE, True, True)
-        label(278, top, dollars(total(RETAIL, build)), 10, MUTED, right=True)
-        label(404, top, interval(ALLOWANCES, build), 9.5, MUTED, right=True)
-        label(565, top, interval(LINES, build), 10.5, INK, True, True)
-    note(512, "What the prices cover", [
-        "Instant lines are historical benchmarks. Requote changed shell, cover and bore geometry before buying.",
-        "Retail = stock candidates. Allowances = unquoted hardware, machining and inspection. No shop RF assembly.",
-        "Includes one shared mechanism. Existing optics (including mirror), helicoid, flange and backs are excluded.",
-        "Owner bends and assembles. No spare lots, cosmetic work, tooling, rework, freight, tax or duties.",
+        if index==2:
+            band(top-20,31)
+        prints = total([line for line in parts if line.source=="JLC3DP"],build)
+        label(44,top,build,12,INK,True)
+        for pos,value in [(207,prints),(311,total(parts,build)-prints),(409,total(RETAIL,build)),(565,total(parts+RETAIL,build))]:
+            label(pos,top,dollars(value),11,BLUE,True,True)
+    note(512,"Parts only    /    historical comparison, not a checkout total",[
+        "Earlier submissions for relieved 3201PA-F chambers and SLS shells. Figures are not quotes for this revision.",
+        "Other parts include alternative-vendor raw blanks. Some older parts changed material or geometry.",
+        "One common head and front. Existing optics, helicoid, flange and backs excluded. No labor, freight or tax.",
+        "Unpriced items on page 3 are missing, not zero. Do not buy a blank and a finished part for the same job.",
     ])
-    note(613, "If ordering only the PA12 housings", [
-        "    /    ".join(f"{build}   {dollars(total(prints, build))}" for build in BUILDS),
-        "These are included above. The natural-gray prints are not painted, threaded or optically registered.",
+    note(613,"Print first only after checking your hardware",[
+        "Use the kit coupon to select pilot sizes. Check the loaded back and your actual flange before ordering a box.",
+        "Quote the current files individually. Never apply the insert process to a thermoset resin.",
     ])
     note(689, "Laser-cut grip pair: $8.02 total", [
         "Order the upper DXF twice at $4.01 each. Flip one and hand-form the pair. No paid bending or CNC grip arms.",
@@ -280,44 +260,26 @@ def report(captures):
     links(792, ["Bend table", "CNC limits"])
     document.showPage()
 
-    heading("What still needs a quote")
-    label(38, 101, "Planning assumptions per lot, not vendor commitments. Each = once per chamber, twice for the two-back build.", 10, MUTED)
-    band(117, 21, INK)
-    for pos, title in [(41, "SET"), (93, "LOT"), (217, "ASSUMPTION"), (518, "LOW"), (571, "HIGH")]:
-        label(pos, 131, title, 8, "#FFFFFF", True, pos >= 518)
-    for index, line in enumerate(ALLOWANCES):
-        top = 155+index*18
-        if index % 2 == 0:
-            band(top-13, 18)
-        label(41, top, line.scope, 9, MUTED)
-        label(93, top, line.part, 9, INK, True)
-        label(217, top, line.detail, 9, MUTED)
-        low, high = line.price.split(":")
-        label(518, top, dollars(Decimal(low)), 9, BLUE, right=True)
-        label(571, top, dollars(Decimal(high)), 9, BLUE, True, True)
-    note(506, "Shop time and uncertainty", [
-        "Precise lists $75/h contract labor, $95/h basic shop and $150/h five-axis; Saber lists $90/h manual machining.",
-        "Hours are estimates for grouped work with existing tools. Separate minimums and custom fixtures can exceed",
-        "these ranges. A spring house may require a run: O'Hare lists $600 for custom torsion springs, not this design.",
-        "If a $600 run replaces the one-sample allowance, add $525 to each low total and $380 to each high total.",
+    heading("What still needs a price")
+    note(116,"Do not add guesses",[
+        "These are missing pieces or replacements for superseded prices, not an extra batch of parts.",
+        "Use the actual line price for each part, including any specific features the supplier accepts.",
     ])
-    links(588, ["Precise", "Saber", "O'Hare"])
-    note(615, "Hardware is fit-dependent", [
-        "The NBK SECS-M4-8 fits the revised 8 mm seat only nominally. Bolt up before threading on the helicoid.",
-        "Check full bearing, thread engagement, insert retention and head clearance on the actual stack.",
-        "Five installed dowels + six bearings: $16.54-24.54. Bridge, counterbores and fasteners above are estimates.",
-        "No quote for the revised drive. Check MR74 shoulder clearance, loaded runout and spring return.",
+    for index,(scope,name,detail) in enumerate(UNPRICED):
+        top = 198+index*51
+        label(41,top,scope,10,MUTED)
+        label(105,top,name,11,INK,True)
+        label(41,top+18,detail,10,MUTED)
+    note(620,"Home assembly",[
+        "Install the inserts before the optics. Use a stock wood dowel and raw laser blanks for the grip.",
+        "Only the tight fit parts need special dimensional acceptance. Standard online tolerance is not enough.",
+        "Price the cam as a finished profile, not a rectangle. Request the bearing seats and tiny lock taps explicitly.",
+        "No hourly rates, setup estimates or assumed spring prices are added.",
     ])
-    links(700, ["NBK", "Avid RC", "Avid MR74", "MISUMI", "Bell Forest"])
-    note(736, "Release sequence", [
-        "Verify the physical optics and loaded registers. Fit the actual helicoid, back and hardware on coupons first.",
-        "Measure rocker centres to the ±0.01 mm requirement. Refit the cam to the measured arm and roller geometry.",
-        "Request a ±0.003 mm normal trace on the working flank and reserve 0.003 mm for the roller. Then verify",
-        "both directions on film. The nominal simulation alone does not establish the 0.05 mm f/4 blur target.",
-    ])
+    links(732, ["NBK","Avid RC","Avid MR74","MISUMI","Bell Forest"])
     document.showPage()
 
-    heading("Dark chamber price check")
+    heading("Earlier chamber prices")
     note(110, "The 4 x 5 quote is for nylon volume, not an accidental solid block", [
         "The vendor reads 166 x 136 x 56.18 mm, 347.04 cubic cm, matching the mesh. $117.75 / 347.04 = $0.3393",
         "per cubic cm here. The independently uploaded lighter part, 194.38 cubic cm, returned $65.95 in PA12.",
@@ -350,7 +312,7 @@ def report(captures):
         for pos,build in zip((340,452,564),BUILDS):
             label(pos,top,dollars(total(replace_parts(alternates),build)),10,BLUE,True,True)
     note(557,"What the cheaper print changes",[
-        "All instant lines exclude retail and unquoted shop work. Use options.csv for the corresponding full budgets.",
+        "Instant comparisons exclude retail and missing prices. See options.csv for parts-only subtotals.",
         "Both nylons list ±0.3 mm up to 100 mm and ±0.4% above. Neither delivers the ±0.040 loaded register as printed.",
         "The 9600 resin is unsuitable outdoors according to JLC. Do not assume a dark resin is opaque or stable.",
         "SLS 3201PA-F is a separate material selection, not a confirmed substitute for HP PA12.",
@@ -358,7 +320,7 @@ def report(captures):
     note(681,"Test before ordering final hardware",[
         "The relief opens into the optical cavity for powder removal. Request a clean, raw print and inspect the ledges.",
         "Verify flange pullout, loaded register, dark-slide travel, fogging, internal reflections and stiffness under grip load.",
-        "Do not purchase both variants. Production fit, actual hardware and machining allowances remain unconfirmed.",
+        "Choose one production material per part. Test the actual inserts and confirm supplier acceptance.",
     ])
     links(782,["JLC3DP","PA12-HP","3201PA-F","9600"])
     document.showPage()
@@ -371,7 +333,7 @@ def report(captures):
         label(41, top, line.source, 10, BLUE, True, url=SOURCES[line.source])
         label(125, top, line.part+"   x "+str(line.quantity), 10, INK, True)
         label(293, top, line.detail, 9, MUTED)
-        label(477, top, "INCLUDED" if line in INSTANT else "EXCLUDED", 8, GOLD, True)
+        label(477, top, "HISTORICAL", 8, GOLD, True)
         price = "Manual" if line.price == "Manual" else dollars(Decimal(line.price))
         label(571, top, price, 10, INK, True, True)
         image = captures / f"toyo-vendor-{line.capture}.png"
