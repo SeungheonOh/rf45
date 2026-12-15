@@ -56,7 +56,7 @@ class Line:
 
 INSTANT = [
     Line("Shared", "C_shell_upper", "MJF PA12-HP, natural gray", "30.15", "JLC3DP", "newupperPA12"),
-    Line("Shared", "C_shell_lower", "MJF PA12-HP, prior pocket", "24.02", "JLC3DP", "newlowerPA12"),
+    Line("Shared", "C_shell_lower", "MJF, pre-bridge cavity", "24.02", "JLC3DP", "newlowerPA12"),
     Line("Shared", "C_saddle", '304 flat, 0.060" before forming', "13.92", "SendCutSend", "saddle"),
     Line("Shared", "C_rocker", '6061 flat, 0.100" pilot blank', "2.74", "SendCutSend", "rockerstock"),
     Line("Shared", "A_pickup_lensboard", "Q235, threads on; PDF attached", "35.05", "JLCCNC", "threadprice"),
@@ -84,6 +84,8 @@ ALLOWANCES = [
     Line("Shared", "Flange hardware", "Four M4 x 8, special low heads; fit unconfirmed", "15:45"),
     Line("Shared", "Head, pickup and grip", "M1.6 to M6 screws, fork, brass and wood inserts", "28:65"),
     Line("Shared", "Other stock pins", "2 x MSHHM2-6, 2-8, 4-10; est. $2-4 each", "8:16", quantity=4),
+    Line("Shared", "Cassette hardware", "4 spacers, 4 flat screws, extra setup pin", "10:32"),
+    Line("Shared", "Bridge + seat steps", "2 mm 304; 0.25-0.6 h extra at $95-150/h", "23.75:90"),
     Line("Shared", "Cut spacers + supplies", "PET, foam, flock, adhesive and retaining compound", "22:55"),
     Line("Shared", "Mirror return spring", "One wound sample plus preload/rate check", "75:220"),
     Line("Shared", "Turn walnut grip", "Bore and groove; 0.5-1 h at $75-100/h", "37.50:100"),
@@ -291,18 +293,18 @@ def report(captures):
         low, high = line.price.split(":")
         label(518, top, dollars(Decimal(low)), 9, BLUE, right=True)
         label(571, top, dollars(Decimal(high)), 9, BLUE, True, True)
-    note(493, "Shop time and uncertainty", [
+    note(506, "Shop time and uncertainty", [
         "Precise lists $75/h contract labor, $95/h basic shop and $150/h five-axis; Saber lists $90/h manual machining.",
         "Hours are estimates for grouped work with existing tools. Separate minimums and custom fixtures can exceed",
         "these ranges. A spring house may require a run: O'Hare lists $600 for custom torsion springs, not this design.",
         "If a $600 run replaces the one-sample allowance, add $525 to each low total and $380 to each high total.",
     ])
-    links(578, ["Precise", "Saber", "O'Hare"])
+    links(588, ["Precise", "Saber", "O'Hare"])
     note(615, "Hardware is fit-dependent", [
         "Use order/hardware.csv for counts. NBK SECS-M4-8 illustrates the risk: its 8 mm head exceeds the assumed",
         "7.5 mm seat envelope. Confirm full bearing and head clearance before committing the straps or inserts.",
-        "Five dowels + six bearings: $16.54-24.54 including four estimated pins. No cutting or hand sizing.",
-        "Dry-fit before bonding. Avid bearings are screening candidates; validate loaded runout and spring return.",
+        "Five installed dowels + six bearings: $16.54-24.54. Bridge, counterbores and fasteners above are estimates.",
+        "No quote for the revised drive. Check MR74 shoulder clearance, loaded runout and spring return.",
     ])
     links(700, ["NBK", "Avid RC", "Avid MR74", "MISUMI", "Bell Forest"])
     note(736, "Release sequence", [
