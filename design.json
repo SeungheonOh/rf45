@@ -77,6 +77,13 @@
     "setup": [-10,11], "spring_foot": [-3,-7.5], "spring_cam": [-5,10],
     "lock_height": 84.2, "lock_length": 5.0
   },
+  "trim": {
+    "span": 13.0, "rise": 6.0, "datum_z": 88.0,
+    "backing": 2.0, "gap": 1.0, "web": 2.2,
+    "ball": 2.0, "pitch": 0.35, "limit_turns": 0.25,
+    "spring_free": 6.35, "spring_solid": 2.24, "spring_rate": 1.979,
+    "spring_length": 3.4, "spring_od": 3.05, "spring_wire": 0.356
+  },
   "drive": {
     "pivot_x": 42.0, "pivot_y": 7.0, "input_y": -2.0,
     "input_arm": 60.0, "output_arm": 9.25, "output_lead_deg": 19.0, "roller": 2.5,

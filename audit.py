@@ -50,16 +50,25 @@ def cassette_access(parts,theta):
     driver = cq.Solid.makeCylinder(.50,20,(start.real,start.imag,84.2),(direction.real,direction.imag,0))
     for key in ("C_shell_lower","C_shell_upper","C_window_surround","C_yaw_carrier","C_first_surface"):
         assert abs(driver.intersect(parts[key]).Volume())<1e-6,key
+    stage = [key for key in parts if key.startswith("C_yaw_") or key=="C_first_surface"]
     for lift in (0,1,3,5,7,9):
-        for key in ("C_yaw_carrier","C_yaw_lock","C_first_surface"):
+        for key in stage:
             lifted = parts[key].translate((0,0,lift))
             assert abs(lifted.intersect(parts["C_shell_lower"]).Volume())<1e-6,key
     if not theta:
+        for tag in ("V","H"):
+            screw = parts["C_yaw_"+tag]
+            direction = (2**-.5,-2**-.5,0)
+            start = screw.Center()+cq.Vector(*direction)*1.8
+            tool = cq.Solid.makeCylinder(.50,34,start,direction)
+            for key in stage+["C_shell_upper","C_shell_lower"]:
+                assert abs(tool.intersect(parts[key]).Volume())<1e-6,(tag,key)
         site = shaft+complex(*json.loads((ROOT/"design.json").read_text())["cassette"]["setup"])
         temporary = cq.Solid.makeCylinder(1,8,(site.real,site.imag,69))
         for key in ("C_flush_service_cover","C_profile_cam","C_torsion_return","C_rocker"):
             assert abs(temporary.intersect(parts[key]).Volume())<1e-6,key
-    return {"front_hex_key_clear_diameter":1.0,"yaw_lift_checked_mm":9,"setup_pin_checked":not theta}
+    return {"front_hex_key_clear_diameter":1.0,"yaw_lift_checked_mm":9,"setup_pin_checked":not theta,
+            "horizontal_vertical_hex_at_infinity":not theta}
 
 
 def drive_gaps(parts):

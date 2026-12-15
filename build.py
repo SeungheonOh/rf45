@@ -73,7 +73,7 @@ def group(name):
         return "linear"
     if name.startswith(("C_rocker","C_input","C_output")):
         return "rocker"
-    if name in ("C_yaw_carrier","C_yaw_lock","C_first_surface","C_profile_cam"):
+    if name.startswith("C_yaw_") or name in ("C_first_surface","C_profile_cam"):
         return "mirror"
     return "static"
 
@@ -343,7 +343,9 @@ def load_screen(parts):
             moment += mass * 9.81 * abs(complex(centroid.x,centroid.y)-center)
         return moment
 
-    rotor = gravity_torque(mirror+head_shift,[("C_profile_cam",2.7),("C_yaw_carrier",2.7),("C_first_surface",2.5)])
+    rotor = gravity_torque(mirror+head_shift,[("C_profile_cam",2.7),("C_yaw_carrier",2.7),("C_first_surface",2.5),
+                          ("C_yaw_plate",2.7)]+[(key,7.85) for key in parts
+                          if key.startswith("C_yaw_") and key not in ("C_yaw_carrier","C_yaw_plate")])
     rocker = gravity_torque(pivot+head_shift,[("C_rocker",2.7),("C_input_pin",7.85),("C_output_pin",7.85),
                                    ("C_input_roller",7.85),("C_output_roller",7.85)])
     state = motion(np.linspace(0,travel,1401))

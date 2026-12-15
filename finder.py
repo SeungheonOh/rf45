@@ -2,8 +2,9 @@ import math
 import cadquery as cq
 from body import PRINT, BUY, METAL, CUT, block, pin, ring, axial, cross, rounded, wall_sites, vertical_holes, bevel
 from mechanism import (drive, rf, pivot, mirror, motion, outline, eye_plane, aux_start, cube_x, cube_y, cube_z, park_pin)
-from mechanism import fits, fixed_bore, cam_hook, setup_hole, cassette
-from cassette import seats, supports, pocket, foot_z, upper_z, return_spring, lock_screw
+from mechanism import fits, fixed_bore, cam_hook, setup_hole
+from cassette import seats, supports, pocket, foot_z, upper_z, return_spring
+from trim import mirror_stage, adjusters, place
 from pins import pins
 
 axis = rf.axis_z
@@ -92,15 +93,7 @@ def linkage(add, ext):
     add("C_profile_cam",swivel(cam,mirror,state.theta),METAL,"cam")
     dowel(add,"C_spindle",mirror)
     add("C_torsion_return",return_spring(state.theta),BUY,"spring")
-    yaw = math.pi/4 + state.theta
-    thick = rf.mirror_thickness
-    glass = block(-rf.mirror_width/2,rf.mirror_width/2,-thick,0,axis-rf.mirror_height/2,axis+rf.mirror_height/2)
-    saddle = pin(0,82.7,85.5,8).fuse(block(-12,12,-4.5,-thick,85.5,axis+4))
-    tap = swivel(axial(0,cassette.lock_height,0,9,.8),0,-math.pi/4)
-    saddle = saddle.cut(pin(0,82,85.5,fixed_bore/2),tap)
-    add("C_yaw_lock",swivel(lock_screw(),mirror,state.theta),BUY,"hardware")
-    add("C_yaw_carrier",swivel(saddle,mirror,yaw),METAL,"sleeve")
-    add("C_first_surface",swivel(glass,mirror,yaw),BUY,"mirror")
+    mirror_stage(add,state.theta)
 
 
 def main_profile(pocket):
@@ -208,6 +201,8 @@ def housing():
     body = body.cut(block(right-13.5,right+13.5,beam-13.25,beam+13,81.3,axis+7.5),
                     patch_window(10,rf.front+1),patch_window(rf.front-1.55,rf.front+1,2.3),
                     axial(left,axis,rf.rear-1,rf.rear+1.4,12.45))
+    for position,height in adjusters.values():
+        body = body.cut(place(axial(position,height,-36,-6,1.2)))
     return body.clean()
 
 
