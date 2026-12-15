@@ -28,11 +28,18 @@
     "outer_center_z": 0.0, "slot_depth": 3.5, "slot_width": 2.8,
     "slot_setback": 8.0, "rib_x": 70.0, "groove_width": 4.2, "groove_depth": 2.2
   },
+  "heatsets": {
+    "M2":  {"thread":2.0, "pitch":0.40, "length":3.0, "od":3.2, "pilot":2.9, "depth":4.0},
+    "M25": {"thread":2.5, "pitch":0.45, "length":4.0, "od":4.0, "pilot":3.6, "depth":5.2},
+    "M3":  {"thread":3.0, "pitch":0.50, "length":4.0, "od":4.2, "pilot":4.0, "depth":5.3},
+    "M4":  {"thread":4.0, "pitch":0.70, "length":5.0, "od":5.0, "pilot":4.6, "depth":6.5}
+  },
   "mount": {
     "collapsed": 17.0, "flange_thickness": 2.0, "plate": 2.0, "strap": 1.5,
     "bend_radius": 12.5, "fork_inner": 18.0, "fork_offset": 27.0, "bend_k": 0.42,
     "flange_OD": 90.0, "bolt_PCD": 78.5, "clock_deg": 45.0,
-    "clearance_hole": 4.5, "insert_pilot": 6.15, "insert_depth": 3.40, "bolt_length": 8.0,
+    "clearance_hole": 4.5, "bolt_length": 10.0,
+    "boss_depth": 7.8, "boss_tip": 3.1, "boss_slope": 0.56,
     "throat": 62.8, "flange_ID": 63.8, "fixed_ID": 59.0, "fixed_OD": 76.0,
     "moving_ID": 64, "moving_OD": 68, "copal_bore": 34.8, "skirt_ID": 57.0, "skirt_height": 3.5,
     "base_land_OD": 70.0, "base_land_height": 3.0, "head_OD": 8.0, "head_height": 0.9
@@ -55,7 +62,7 @@
     "main_cone_start": 12.99570075031, "main_cone_end": 18.1, "main_cone_y": 11.092397231867,
     "main_front": 16.85, "main_relief": 0.25, "main_radial_clearance": 0.25,
     "retainer_thickness": 1.5, "retainer_pitch": 31.5, "gasket_ID": 33.6,
-    "gasket_OD": 36.6, "gasket_free": 2.0, "insert_OD": 3.2, "insert_length": 5.0,
+    "gasket_OD": 36.6, "gasket_free": 2.0,
     "aux_OD": 13.0, "aux_thickness": 3.2, "eye_OD": 19.0, "eye_thickness": 4.0,
     "main_H_offset": 0.0, "aux_H_offset": 0.0, "eye_H_offset": 0.0,
     "eye_relief": 17.0, "pupil_diameter": 4.0,

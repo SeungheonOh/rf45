@@ -184,8 +184,9 @@ def drawing():
 def chamber_checks(start,receiver):
     radius = ray_radius(start,travel)+1
     slope = (mount.throat/2-radius)/(neck_y-start)
-    bottom_wall = (mount.bolt_PCD-mount.insert_pilot-mount.throat)/2+slope*mount.insert_depth
-    normal_wall = bottom_wall/math.hypot(1,slope)
+    tip_gap = mount.boss_depth-CFG.heatsets.M4.depth
+    bottom_wall = mount.boss_tip+tip_gap*mount.boss_slope-CFG.heatsets.M4.pilot/2
+    normal_wall = min(tip_gap,bottom_wall/math.hypot(1,mount.boss_slope))
     assert normal_wall>1
     stations = np.linspace(start,neck_y,1001)
     ratio = (stations-start+1)/(neck_y-start+2)
@@ -197,8 +198,14 @@ def chamber_checks(start,receiver):
     for axis in ["frame_width","frame_height"]:
         gate = ((getattr(back,axis)+4)*(1-ratio)+69*ratio)/2
         minimum = min(minimum,min(gate-getattr(receiver,axis)/2*(1-fraction)-fraction*pupil_radius))
-    assert minimum>.5
-    return {"chamber_f16_ray_margin_mm":minimum,"pilot_wall_radial_mm":bottom_wall,"pilot_wall_normal_mm":normal_wall}
+    boss_y = neck_y-np.linspace(0,mount.boss_depth,501)
+    boss_radius = mount.boss_tip+(boss_y-neck_y+mount.boss_depth)*mount.boss_slope
+    footprint = boss_y/(lens.pupil_at_infinity+travel)
+    boss_margin = min(min(abs(zpos)-boss_radius-receiver.frame_height/2*(1-footprint)-pupil_radius*footprint)
+                      for _,zpos in bolt_sites())
+    minimum = min(minimum,boss_margin)
+    assert minimum>.5,minimum
+    return {"chamber_f16_ray_margin_mm":minimum,"boss_ray_gap_mm":boss_margin,"pilot_wall_radial_mm":bottom_wall,"pilot_wall_normal_mm":normal_wall}
 
 
 def loading_pose(first):

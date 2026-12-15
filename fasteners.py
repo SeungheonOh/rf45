@@ -43,8 +43,8 @@ def guide():
     return recess(bolt,-2,"hex",1.5,1)
 
 
-def flange():
-    return recess(cylinder(4,-.9,0).fuse(cylinder(2,0,8)),-.9,"cross",3.8,.65)
+def flange(length):
+    return recess(cylinder(4,-.9,0).fuse(cylinder(2,0,length)),-.9,"cross",3.8,.65)
 
 
 def along_y(part,xpos,ypos,zpos,sign=1):

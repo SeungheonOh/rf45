@@ -8,7 +8,24 @@ pickup_error,,0,0.025,"Combined tip bending, play, runout and input drift under 
 M65_board_face_parallelism,,0,0.01,Check shutter seating land relative to helicoid seating land
 flange_bolt_head_OD,,0,8.0,Check full footprint after forming
 flange_bolt_head_height,,0,0.9,Check drive style and ring access
-M4_penetration,,2.8,3.2,"Stack subtracted from actual length; verify usable engagement, pullout and bottom gap by test"
+M4_penetration,,4.7,5.3,"Actual length minus stack. Verify useful thread, floor clearance and pullout"
+M2_insert_od,,3.1500000000000004,3.25,Measure actual brass over knurls before making coupons
+M2_insert_length,,2.95,3.05,Confirm hardware length against CAD
+M2_installed_proud,,0,0,After coupon validation check all mouths for raised metal or flash
+M2_installed_sink,,0,0.1,Maximum distance below mating face; no optical or register distortion
+M25_insert_od,,3.95,4.05,Measure actual brass over knurls before making coupons
+M25_insert_length,,3.95,4.05,Confirm hardware length against CAD
+M25_installed_proud,,0,0,After coupon validation check all mouths for raised metal or flash
+M25_installed_sink,,0,0.1,Maximum distance below mating face; no optical or register distortion
+M3_insert_od,,4.15,4.25,Measure actual brass over knurls before making coupons
+M3_insert_length,,3.95,4.05,Confirm hardware length against CAD
+M3_installed_proud,,0,0,After coupon validation check all mouths for raised metal or flash
+M3_installed_sink,,0,0.1,Maximum distance below mating face; no optical or register distortion
+M4_insert_od,,4.95,5.05,Measure actual brass over knurls before making coupons
+M4_insert_length,,4.95,5.05,Confirm hardware length against CAD
+M4_installed_proud,,0,0,After coupon validation check all mouths for raised metal or flash
+M4_installed_sink,,0,0.1,Maximum distance below mating face; no optical or register distortion
+heatset_screw_floor,,0.3,2,Minimum remaining screw tip clearance after setting and checking all blind holes
 input_pin_OD,,1.99,2,"MSHHM2-6 h7; inspect on parallel land, not chamfer"
 input_pin_length,,5.9,6.1,MSHHM2-6 as purchased; no cutting or filing
 input_pin_placement,,0.05,0.15,Lower end above service cover underside
@@ -74,6 +91,7 @@ eccentric_od,,4.992,4.996,Measure smooth shank; no adhesive here
 eccentric_clearance,,0.004,0.02,Rocker 5 H7 minus shank diameter; verify rotation before locking
 eccentric_offset,,0.095,0.105,Radial distance from shank centre to input pin bore
 H_angle_deg,,0,20.0,"Absolute setting from neutral, offset toward pivot at zero"
+H_unmatched_mm,,0,0.008,Max absolute pushrod error left at the locked eccentric relative to designed rocker zero. Do not hide this by rotating hub
 H_drift,,0,0.005,"Input travel equivalent after locking, cycling and reinstalling lid; included in pickup_error"
 V_tap_offset,,0,0.02,Absolute lateral displacement of vertical trim screw axis from centre
 trim_disc_clearance,,0.1,0.35,Minimum mirror lower edge to hub over used trim and travel

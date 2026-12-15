@@ -1,6 +1,7 @@
 import math
 import cadquery as cq
 import fasteners
+import heatsets as heat
 from nikkor import nikkor
 from OCP.Geom import Geom_BSplineSurface
 from OCP.gp import gp_Pnt
@@ -148,6 +149,12 @@ def bell(depth,inset=0):
     return cq.Solid.makeSolid(cq.Shell.makeShell([skin,*ends]))
 
 
+def flange_bosses():
+    reach = mount.boss_depth
+    return [cq.Solid.makeCone(mount.boss_tip,mount.boss_tip+reach*mount.boss_slope,reach,
+                              (xpos,neck_y-reach,zpos),(0,1,0)) for xpos,zpos in bolt_sites()]
+
+
 def chamber(depth,receiver):
     rail = back.rail_gap/2
     body = bell(depth)
@@ -155,25 +162,23 @@ def chamber(depth,receiver):
     end = neck_y+1
     entry_radius = ray_radius(depth,travel)+1.0
     slope = (mount.throat/2-entry_radius)/(neck_y-depth)
-    assert (mount.bolt_PCD-mount.insert_pilot-mount.throat)/2+slope*mount.insert_depth > 1
+    assert mount.boss_depth-heat.kit.M4.depth>1.2
     engagement = mount.bolt_length-mount.flange_thickness-mount.strap-grip.arm_thickness
-    assert 3 <= engagement < mount.insert_depth
+    assert heat.kit.M4.length-.3 <= engagement <= heat.kit.M4.depth-.5
     cone = cq.Solid.makeCone(entry_radius-slope,mount.throat/2+slope,end-start,(0,start,0),(0,1,0))
     start_dims = (back.frame_width+4,back.frame_height+4)
-    aperture = taper(start,end,start_dims,(69,69)).intersect(cone)
+    aperture = taper(start,end,start_dims,(69,69)).intersect(cone).cut(*flange_bosses())
     body = body.cut(aperture, block(receiver.rib_x-receiver.groove_width/2,receiver.rib_x+receiver.groove_width/2,
                                      depth-1,depth+receiver.groove_depth,-rail,rail))
     seal = block(-65.5,65.5,depth-1,depth+1.1,-53,53).cut(block(-63,63,depth-2,depth+2,-50.5,50.5))
     body = body.cut(seal, sleeve(neck_y-.48,neck_y+1,34.1,33.25))
-    body = bolts(body,neck_y-1,neck_y+1,8.1)
-    return bolts(body,neck_y-mount.insert_depth,neck_y+1,mount.insert_pilot)
+    return body.cut(*[heat.pilot(heat.kit.M4,(xpos,neck_y,zpos),heat.front) for xpos,zpos in bolt_sites()])
 
 
 def chamber_inserts(add,prefix):
     for index,(xpos,zpos) in enumerate(bolt_sites()):
-        barrel = axial(xpos,zpos,neck_y-3,neck_y-1,mount.insert_pilot/2)
-        lip = axial(xpos,zpos,neck_y-1,neck_y,3.95)
-        add(f"{prefix}_flange_insert_{index}",barrel.fuse(lip).cut(axial(xpos,zpos,neck_y-4,neck_y+1,2)),BUY,"brass")
+        insert = heat.installed(heat.kit.M4,(xpos,neck_y,zpos),heat.front)
+        add(f"{prefix}_flange_insert_{index}",insert,BUY,"brass")
 
 
 def lightbox(add):
@@ -213,9 +218,10 @@ def lightbox(add):
         for side in [-1,1]:
             suffix = "%d_%d"%(xpos,side)
             zpos = side*(rail+68)/2
-            body = body.cut(axial(xpos,zpos,shoulder-1,shoulder+5.25,1.7))
+            site = (xpos,shoulder,zpos)
+            body = body.cut(heat.pilot(heat.kit.M2,site,heat.rear,heat.guide_depth))
             frame = frame.cut(axial(xpos,zpos,frame_rear-1,frame_face+1,1.7))
-            insert = axial(xpos,zpos,shoulder,shoulder+5,1.6).cut(axial(xpos,zpos,shoulder-1,shoulder+6,1))
+            insert = heat.installed(heat.kit.M2,site,heat.rear)
             add("B_rail_insert_"+suffix,insert,BUY,"brass")
             add("B_guide_"+suffix,fasteners.along_y(fasteners.guide(),xpos,head,zpos),BUY,"metal")
             coil = axial(xpos,zpos,head,frame_rear,outer).cut(axial(xpos,zpos,head-1,frame_rear+1,inner))
@@ -239,9 +245,10 @@ def instant_back(add):
         lip_z = sorted([side*(edge-lomo.slot_depth+.7),side*67.5])
         keeper = bevel(rounded(block(-37,37,shoulder-1.5,shoulder,*lip_z),"|Y",1.75),"<Y",.24)
         for xpos in [-30,30]:
-            body = body.cut(axial(xpos,64.3*side,shoulder-1,shoulder+5.5,2.1))
+            site = (xpos,shoulder,64.3*side)
+            body = body.cut(heat.pilot(heat.kit.M3,site,heat.rear))
             keeper = keeper.cut(axial(xpos,64.3*side,shoulder-2,shoulder+1,1.7))
-            insert = axial(xpos,64.3*side,shoulder,shoulder+5,2).cut(axial(xpos,64.3*side,shoulder-1,shoulder+6,1.5))
+            insert = heat.installed(heat.kit.M3,site,heat.rear)
             add(f"L_lip_insert_{side}_{xpos}",insert,BUY,"brass")
             add(f"L_lip_screw_{side}_{xpos}",fasteners.along_y(fasteners.button(3,6),xpos,shoulder-1.5,64.3*side),BUY,"metal")
         add("L_keeper_%d"%side,keeper,METAL,"saddle")
@@ -266,7 +273,7 @@ def front(add, ext, adapter=None):
     add("A_fixed_helicoid",base.fuse(barrel).cut(cavity).clean(),BUY,"lens")
     seat = front+grip.arm_thickness
     for index,(xpos,zpos) in enumerate(bolt_sites()):
-        add("A_bolt_%d"%index,fasteners.along_y(fasteners.flange(),xpos,seat,zpos,-1),BUY,"metal")
+        add("A_bolt_%d"%index,fasteners.along_y(fasteners.flange(mount.bolt_length),xpos,seat,zpos,-1),BUY,"metal")
     add("A_translating_sleeve",sleeve(plate-16,plate,mount.moving_OD/2,mount.moving_ID/2),BUY,"sleeve")
     if adapter is not None:
         web = sleeve(face-adapter.web,face,adapter.outside/2,adapter.bore/2)

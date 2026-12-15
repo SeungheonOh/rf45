@@ -185,7 +185,7 @@ def quote():
     for key,kind in roles.items():
         shape = parts[key]
         if kind=="print":
-            material,notes = "PA12","Order STL only once; STEP alternate. Finish all register, bearing and optical fits."
+            material,notes = "PA12","One STL only after heat-set coupon; inspect pilots, loaded register and optical fits. No printed threads."
             path = OUT/"stl"/(key+".stl")
             mesh = trimesh.load_mesh(path)
             assert mesh.is_volume and mesh.body_count==1

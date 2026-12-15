@@ -1,6 +1,7 @@
 import math
 import cadquery as cq
 import fasteners as stock
+import heatsets as heat
 from body import PRINT, BUY, METAL, CUT, block, pin, ring, axial, cross, rounded, wall_sites, vertical_holes, bevel
 from mechanism import (drive, rf, pivot, mirror, motion, outline, eye_plane, aux_start, cube_x, cube_y, cube_z, park_pin)
 from mechanism import fits, fixed_bore, cam_hook, setup_hole
@@ -20,8 +21,9 @@ plate_y = rf.front-rf.retainer_thickness
 retainer_sites = [(left+side*rf.retainer_pitch/2,axis+level*rf.retainer_pitch/2)
                   for side in [-1,1] for level in [-1,1]]
 bay = [-27.5-8j,3-8j,32-1j,53-1j,61-10j,85-10j,85+12j,70+18.4j,-27.5+18.4j]
-fasteners = [-43+6j,-32-3j,-32+16j,10-10j,47-8j,82+16j,88+9j,88-10j]
-clamps = [left-13-10.5j,left+13-10.5j,-37-10.5j,24-10.5j,58-10.5j,88.35+15.65j]
+cover_right = 92.85
+fasteners = [-43+6j,-32-3j,-32+16j,10-10j,47-8j,83.5+16.2j,89+9j,89-10j]
+clamps = [left-13-10.2j,left+13-10.2j,-37-10.5j,24-10.5j,58-10.5j,90.2+15.8j]
 
 
 def swivel(shape, center, radians):
@@ -34,7 +36,7 @@ def planar(points, low, high):
 
 
 def skin(bottom,top,extra=0):
-    return rounded(block(-47-extra,90.7+extra,rf.rear+1.4-extra,rf.front-1.25+extra,bottom,top),"|Z",3+extra)
+    return rounded(block(-47-extra,cover_right+extra,rf.rear+1.4-extra,rf.front-1.25+extra,bottom,top),"|Z",3+extra)
 
 
 def dowel(add, name, center):
@@ -54,9 +56,11 @@ def platforms(add):
     for center in fasteners+clamps[2:]:
         access = access.cut(cq.Solid.makeCone(2.1,1.1,1,(center.real,center.imag,70.5)))
     add("C_flush_service_cover",access.cut(pin(park_pin(),69,74,fits.pin_seat/2)),METAL,"body")
-    for label,sites,length,stack in [("cover",fasteners,6,2),("clamp",clamps,25,20)]:
+    for label,sites,length,base in [("cover",fasteners,5,72.5),("clamp",clamps,25,axis)]:
         for index,site in enumerate(sites):
-            screw = stock.countersunk(2,length,2.1,stack)
+            insert = heat.installed(heat.kit.M2,heat.vertical(site,base),heat.below)
+            add(f"C_{label}_insert_{index}",insert,BUY,"brass")
+            screw = stock.countersunk(2,length,2.1)
             add(f"C_{label}_screw_{index}",screw.translate((site.real,site.imag,70.5)),BUY,"hardware")
     dowel(add,"C_park_stop",park_pin())
     for label,center in [("pivot",pivot),("mirror",mirror)]:
@@ -65,7 +69,7 @@ def platforms(add):
     dowel(add,"C_fulcrum",pivot)
     for index,site in enumerate(wall_sites()):
         base = 70.5 if site.real < -47 else 72.5
-        insert = ring(site,base,base+5,2,1.25)
+        insert = heat.installed(heat.kit.M25,heat.vertical(site,base),heat.below)
         screw = stock.countersunk(2.5,6 if site.real < -47 else 8,2.55)
         add(f"C_fork_insert_{index}",insert,BUY,"brass")
         add(f"C_fork_screw_{index}",screw.translate((site.real,site.imag,69)),BUY,"metal")
@@ -144,10 +148,10 @@ def faceplate(add):
     for index,(xpos,zpos) in enumerate(retainer_sites):
         recess = cq.Solid.makeCone(1.1,2.15,1.05,(xpos,rf.front-1.05,zpos),(0,1,0))
         plate = plate.cut(axial(xpos,zpos,plate_y-1,rf.front+1,1.1),recess)
-        foot = plate_y-rf.insert_length
-        insert = axial(xpos,zpos,foot,plate_y,rf.insert_OD/2).cut(axial(xpos,zpos,foot-1,plate_y+1,1))
+        foot = (xpos,plate_y,zpos)
+        insert = heat.installed(heat.kit.M2,foot,heat.front)
         add(f"C_bezel_insert_{index}",insert,BUY,"brass")
-        screw = stock.along_y(stock.countersunk(2,6,2.15),xpos,rf.front,zpos,-1)
+        screw = stock.along_y(stock.countersunk(2,4,2.15),xpos,rf.front,zpos,-1)
         add(f"C_bezel_screw_{index}",screw,BUY,"sleeve")
     add("C_bezel",plate,METAL,"brass")
     seal = axial(left,axis,main_front,plate_y,rf.gasket_OD/2)
@@ -201,10 +205,10 @@ def housing():
         body = body.cut(rounded(block(xmin,xmax,rf.rear+1.8,-9,81.5,108),"|Z",1.8))
     for site in wall_sites():
         base = 70.5 if site.real < -47 else 72.5
-        body = body.cut(pin(site,69,base+5.3,2.1))
-    body = vertical_holes(body,fasteners,72,78,.825)
+        body = body.cut(heat.pilot(heat.kit.M25,heat.vertical(site,base),heat.below))
+    body = body.cut(*[heat.pilot(heat.kit.M2,heat.vertical(site,72.5),heat.below) for site in fasteners])
     body = vertical_holes(body,clamps,64,axis,1.15)
-    body = vertical_holes(body,clamps,axis,axis+6,.825)
+    body = body.cut(*[heat.pilot(heat.kit.M2,heat.vertical(site,axis),heat.below,heat.clamp_depth) for site in clamps])
     for center in clamps[:2]:
         body = body.cut(cq.Solid.makeCone(2.1,1.1,1,(center.real,center.imag,70.5)))
     body = body.cut(block(left-cube_x/2-.05,left+cube_x/2+.05,eye_plane,beam+cube_y/2+.25,
@@ -215,7 +219,7 @@ def housing():
                    beam+rf.main_seat_land+.1,axis-cube_z/2-.1,axis+cube_z/2+.1)
     body = body.cut(throat,main_profile(True),block(-97,left+21.15,plate_y,rf.front+1,69,112))
     for xpos,zpos in retainer_sites:
-        body = body.cut(axial(xpos,zpos,plate_y-rf.insert_length-.25,rf.front+1,rf.insert_OD/2+.1))
+        body = body.cut(heat.pilot(heat.kit.M2,(xpos,plate_y,zpos),heat.front))
     body = body.cut(cross(beam,axis,left+7,aux_end,rf.aux_OD/2+.2),
                     cross(beam,axis,aux_end-.1,left+29,6),cross(beam,axis,left+29,right-10,6.5))
     body = body.cut(block(right-13.5,right+13.5,beam-13.25,beam+13,81.3,axis+10.5),

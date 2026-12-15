@@ -9,7 +9,7 @@ from reportlab.pdfgen.canvas import Canvas
 from mechanism import OUT, rf, drive, mount, cam_stations, motion
 from body import wall_sites
 from cassette import posts
-from finder import fasteners, clamps
+from finder import fasteners, clamps, cover_right
 from pins import pins
 from quote import ORDER, FINISH, BLANKS
 
@@ -88,7 +88,7 @@ def pin_card():
         ("03   Load spring","Lower tail in cover, upper in cam.","Hold with a spare Ø2 pin from below."),
         ("04   Close bridge","Four M2 x 12 screws enter from below.","Check free rotation before final cure."),
         ("05   Test and mount","Control arm before pulling setup pin.","Slide cassette in, mirror hub last."),
-        ("06   Set infinity","Front lock for coarse yaw. Set V at rear,","H at input roller. See adjustment card.")]):
+        ("06   Set both ends","Lock H, then set spindle yaw at infinity.","Set V. Test near and recheck both ways.")]):
         high = 424-index*64
         label(590,high,title,14,ACCENT)
         label(590,high-19,first,11)
@@ -107,14 +107,14 @@ def pin_card():
     page.setFillColor(HexColor("#E9EFF2"))
     page.roundRect(*xy(complex(-96,rf.front)),192*scale,(rf.front-rf.rear)*scale,rf.case_radius*scale,fill=1,stroke=0)
     page.setFillColor(HexColor("#CFDDE3"))
-    page.roundRect(*xy(complex(-47,rf.front-1.25)),137.7*scale,(rf.front-rf.rear-2.65)*scale,3*scale,fill=1,stroke=0)
+    page.roundRect(*xy(complex(-47,rf.front-1.25)),(cover_right+47)*scale,(rf.front-rf.rear-2.65)*scale,3*scale,fill=1,stroke=0)
     page.setFillColor(HexColor("#FFFFFF"))
     page.rect(*xy(complex(drive.tab_x-6,rf.front)),12*scale,(rf.front-drive.input_y+4)*scale,fill=1,stroke=0)
     label(340,229,"PICKUP",10,DIM)
     label(550,229,"FRONT    /    LENS SIDE",10,DIM)
     for index,(letter,points,tint,title,note) in enumerate([
         ("A",posts,"#962E1B","4 × M2 x 12    /    bridge","Through cover and spacers. Leave in for service."),
-        ("B",fasteners,"#184D70","8 × M2 x 6    /    cover","Attach cassette to lower housing."),
+        ("B",fasteners,"#184D70","8 × M2 x 5    /    cover","Attach cassette to lower housing."),
         ("C",clamps,"#246359","6 × M2 x 25    /    shell","Fit after adjustment. Long screws only at C."),
         ("D",wall_sites()[:2],"#714687","2 × M2.5 x 6    /    fork","Glass end. Fit after A, B and C."),
         ("E",wall_sites()[2:],"#985B17","2 × M2.5 x 8    /    fork","Cover end. Fit through the saddle and cover.")]):
@@ -155,11 +155,11 @@ def adjustment_card():
          "Stay between 7.2° and 23.6° from touch. No forcing.",
          "Align a horizontal edge. Check for tilt after release."]),
         (462,"lever_trim","H    /    Pushrod roller",[
-         "Set coarse yaw first with the front spindle lock.",
+         "Lock near neutral. Set hub yaw on true infinity.",
          "At infinity, ease the 0.7 side lock. Turn the slotted",
          "cap from above with a 4 x 0.6 blade, ±20° from neutral.",
-         "Align a vertical edge. Hold cap down as you re-lock.",
-         "Keep the OD free of adhesive. Recheck after locking."])]:
+         "Use near error to refine H. Hold cap down to lock.",
+         "Re-zero hub yaw at infinity after each H change."])]:
         page.drawImage(str(OUT/(name+".png")),left,221,width=400,height=267,preserveAspectRatio=True)
         label(left,194,title,17,ACCENT,True)
         for index,line in enumerate(lines):
@@ -404,8 +404,8 @@ def drawings():
         ("04   /   Critical order",[
             "Confirm register, retainer purchase, shutter controls and flange",
             "holes on the physical hardware first. Select print and compensate",
-            "with a shop coupon; leave stock on datums. Shop fits all pilots,",
-            "inserts, screws and seal lands. No customer drilling or lapping.",
+            "with the insert coupon. Owner heat-sets brass before optics.",
+            "Check the M4 x 10 stack, floor gap and seal lands on receipt.",
             "Proof-test grip and fork, measure register again after clamping."]),
         ("05   /   The two fronts",[
             "Use A_pickup_lensboard_thread.pdf with the integral 2 mm plate.",

@@ -5,7 +5,7 @@ import cadquery as cq
 import numpy as np
 import trimesh
 
-from body import bell, block, lightbox, instant_back
+from body import bell, block, lightbox, instant_back, flange_bosses
 from build import solid_volume
 from mechanism import OUT, CFG, back, lomo, lomo_seat, mount, neck_y
 from printcheck import assess
@@ -19,7 +19,7 @@ def relieved(stock, depth, interface):
     start = depth+spec.rear_web
     end = neck_y-spec.front_web
     assert start < end and spec.axial_inset < spec.front_web
-    assert spec.front_web-mount.insert_depth >= 2
+    assert mount.boss_depth>spec.front_web
     assert spec.rear_web-interface.groove_depth >= 2
     assert spec.rear_web-(5.5-lomo.slot_setback) >= 2
     inner = bell(depth,spec.side_inset).translate((0,-spec.axial_inset,0))
@@ -28,7 +28,7 @@ def relieved(stock, depth, interface):
     skin = max((face for face in stock.Faces() if face.geomType()=="BSPLINE"),key=lambda face:face.Area())
     distance = pocket.distance(skin)
     assert distance>2.4,distance
-    result = stock.cut(pocket).clean()
+    result = stock.cut(pocket.cut(*flange_bosses())).clean()
     assert result.isValid() and len(result.Solids()) == 1
     assert abs(result.BoundingBox().ylen-stock.BoundingBox().ylen)<.001
     return result,distance
@@ -66,7 +66,7 @@ def export(name, stock, depth, interface):
                   "savings_percent":100*(1-mesh.volume/original.volume),
                   "pocket_to_outer_skin_mm":distance,"bounds_mm":mesh.extents.tolist(),
                   "pocket_y_mm":[depth+spec.rear_web,neck_y-spec.front_web],
-                  "front_insert_floor_mm":spec.front_web-mount.insert_depth,
+                  "front_insert_floor_mm":mount.boss_depth-CFG.heatsets.M4.depth,
                   "rear_rib_floor_mm":spec.rear_web-interface.groove_depth})
     print(label,audit)
     return audit

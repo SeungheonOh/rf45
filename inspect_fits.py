@@ -23,7 +23,15 @@ def limits(system):
     maximum("M65_board_face_parallelism",.01,"Check shutter seating land relative to helicoid seating land")
     maximum("flange_bolt_head_OD",mount.head_OD,"Check full footprint after forming")
     maximum("flange_bolt_head_height",mount.head_height,"Check drive style and ring access")
-    add("M4_penetration",2.8,3.2,"Stack subtracted from actual length; verify usable engagement, pullout and bottom gap by test")
+    add("M4_penetration",4.7,5.3,"Actual length minus stack. Verify useful thread, floor clearance and pullout")
+    for key,spec in vars(CFG.heatsets).items():
+        if (key=="M3" and system=="Toyo"):
+            continue
+        add(key+"_insert_od",spec.od-.05,spec.od+.05,"Measure actual brass over knurls before making coupons")
+        add(key+"_insert_length",spec.length-.05,spec.length+.05,"Confirm hardware length against CAD")
+        maximum(key+"_installed_proud",0,"After coupon validation check all mouths for raised metal or flash")
+        maximum(key+"_installed_sink",.10,"Maximum distance below mating face; no optical or register distortion")
+    add("heatset_screw_floor",.3,2,"Minimum remaining screw tip clearance after setting and checking all blind holes")
     for name,stock in pins.items():
         key = name.removeprefix("C_")
         add(key+"_OD",stock.min_od,stock.diameter,stock.sku+" h7; inspect on parallel land, not chamfer")
@@ -70,6 +78,7 @@ def limits(system):
     add("eccentric_clearance",.004,.020,"Rocker 5 H7 minus shank diameter; verify rotation before locking")
     add("eccentric_offset",.095,.105,"Radial distance from shank centre to input pin bore")
     maximum("H_angle_deg",CFG.trim.eccentric_limit_deg,"Absolute setting from neutral, offset toward pivot at zero")
+    maximum("H_unmatched_mm",.008,"Max absolute pushrod error left at the locked eccentric relative to designed rocker zero. Do not hide this by rotating hub")
     maximum("H_drift",.005,"Input travel equivalent after locking, cycling and reinstalling lid; included in pickup_error")
     maximum("V_tap_offset",.02,"Absolute lateral displacement of vertical trim screw axis from centre")
     add("trim_disc_clearance",.10,.35,"Minimum mirror lower edge to hub over used trim and travel")

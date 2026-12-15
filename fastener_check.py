@@ -5,6 +5,8 @@ from dataclasses import dataclass
 import cadquery as cq
 
 from audit import read_parts, OUT
+import heatsets as heat
+from mechanism import mount
 
 
 @dataclass(frozen=True)
@@ -24,16 +26,16 @@ class Joint:
 
 joints = [
     Joint("C_bridge_screw",4,"-z",3.8,0,12,9,2,"bare cassette",.05),
-    Joint("C_cover_screw",8,"-z",3.8,0,6,2,5.5,"before fork",.05,"C_shell_lower"),
-    Joint("C_clamp_screw",6,"-z",3.8,0,25,20,6,"before fork",.05,"C_shell_upper"),
-    Joint("C_fork_screw",4,"-z",4.7,0,6,1.5,5,"before chamber",.05),
-    Joint("C_bezel_screw",4,"+y",3.8,0,6,1.5,5,"before chamber",.10),
-    Joint("A_bolt",4,"+y",8,.9,8,5,3.4,"before helicoid"),
+    Joint("C_cover_screw",8,"-z",3.8,0,5,2,heat.kit.M2.depth,"before fork",.05),
+    Joint("C_clamp_screw",6,"-z",3.8,0,25,20,heat.clamp_depth,"before fork",.05),
+    Joint("C_fork_screw",4,"-z",4.7,0,6,1.5,heat.kit.M25.depth,"before chamber",.05),
+    Joint("C_bezel_screw",4,"+y",3.8,0,4,1.5,heat.kit.M2.depth,"before chamber",.10),
+    Joint("A_bolt",4,"+y",8,.9,mount.bolt_length,5,heat.kit.M4.depth,"before helicoid"),
     Joint("A_pickup_screw",2,"+y",3.8,0,6,2,5.8,"front",.10,"A_pushrod"),
     Joint("D_upper_screw",1,"+z",10.5,3.3,12,1.5,13,"grip"),
     Joint("D_lower_screw",1,"-z",10.5,3.3,12,1.5,13,"grip"),
-    Joint("B_guide",4,"-y",5,2,17.8,14,5,"Toyo"),
-    Joint("L_lip_screw",4,"-y",5.7,1.65,6,1.5,5,"Instax"),
+    Joint("B_guide",4,"-y",5,2,17.8,14,heat.guide_depth,"Toyo"),
+    Joint("L_lip_screw",4,"-y",5.7,1.65,6,1.5,heat.kit.M3.depth,"Instax"),
 ]
 
 
