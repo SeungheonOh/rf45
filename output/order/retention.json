@@ -1,0 +1,29 @@
+{
+  "scope": "Static service-load screen, not a strength rating or proof of cured retention.",
+  "positions_including_park": 1436,
+  "bridge_screw_nominal_projection_mm": 1.0,
+  "lower_outer_ring_shoulder_radial_mm": 0.3999999999999999,
+  "upper_outer_ring_od_engagement_mm": 1.5,
+  "upper_shoulder_reserve_mm": 0.1,
+  "mirror_set_screw_nominal_recess_mm": 1.0030000000000001,
+  "spring_installed_turns_inf": 3.998792609727476,
+  "spring_installed_turns_park": 3.9753727712346807,
+  "spring_body_mean_OD_range_mm": [
+    7.599999999999955,
+    7.64644341541179
+  ],
+  "spring_min_ideal_helix_gap_mm": 0.03994703646740905,
+  "spring_nominal_face_gap_mm": 0.06999999999999545,
+  "spring_leg_corrected_estimate_Nmm_rad": 13.954666919411292,
+  "spring_windup_target_at_inf_deg": 62.10128311769008,
+  "spring_target_torque_inf_Nmm": 16.258077901752916,
+  "spring_target_torque_close_Nmm": 14.0,
+  "peak_cam_design_moment_Nmm": 17.258077901752916,
+  "peak_output_N": 2.0948903600638404,
+  "output_pin_bending_MPa": 4.467721765540221,
+  "cam_joint_mean_torsion_MPa": 0.24671992104061344,
+  "rocker_joint_mean_torsion_MPa": 0.3102650422045893,
+  "output_inner_ring_mean_torsion_if_stalled_MPa": 0.4677381267584722,
+  "setup_pin_tangential_force_N": 1.1609039481178152,
+  "full_area_assumption": "Minimum reference diameter and stated engaged lengths. No allowance for gaps in wetting, peel, fatigue, shock or contamination."
+}

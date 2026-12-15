@@ -1,7 +1,7 @@
 {
-  "individual_finished_parts": 24,
-  "blank_steps": 16,
-  "flat_dxfs": 15,
+  "individual_finished_parts": 25,
+  "blank_steps": 17,
+  "flat_dxfs": 16,
   "fork_bend_allowance_mm": 20.624555770816993,
   "fork_k_factor": 0.42,
   "smooth_cam_max_sample_error_mm": 7.240007388173104e-10,

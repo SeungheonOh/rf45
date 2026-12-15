@@ -6,9 +6,10 @@ B_pressure_frame,Toyo,1,6061-T6,01_blanks/B_pressure_frame_stock.step,02_cut_mm/
 B_pull_-1,Toyo,1,6061-T6,,,03_finished_geometry/B_pull_-1.step,Two identical pull bars in all; bond to back of frame after surface prep
 B_pull_1,Toyo,1,6061-T6,,,03_finished_geometry/B_pull_1.step,Same as other pull; order two total
 C_aux_shim_low,common,1,black PET,01_blanks/C_aux_shim_low_stock.step,02_cut_mm/C_aux_shim_low_stock.dxf,03_finished_geometry/C_aux_shim_low.step,Die cut 0.50 edge spacer; no printed ring
+C_bearing_bridge,common,1,304 stainless,01_blanks/C_bearing_bridge_stock.step,02_cut_mm/C_bearing_bridge_stock.dxf,03_finished_geometry/C_bearing_bridge.step,2 plate; underside counterbores to leave 0.40 lips; four M2 x 0.4 through taps; STEP thread proxies only
 C_bezel,common,1,brass,01_blanks/C_bezel_stock.step,02_cut_mm/C_bezel_stock.dxf,03_finished_geometry/C_bezel.step,Flat cut 1.5; 4 face countersinks to suit actual M2 heads
 C_eye_surround,common,1,brass,01_blanks/C_eye_surround_stock.step,02_cut_mm/C_eye_surround_stock.dxf,03_finished_geometry/C_eye_surround.step,Flat cut 1.2; break edges
-C_flush_service_cover,common,1,6061-T6,01_blanks/C_flush_service_cover_stock.step,02_cut_mm/C_flush_service_cover_stock.dxf,03_finished_geometry/C_flush_service_cover.step,Flat cut 2; countersink and finish bearing bores in jig
+C_flush_service_cover,common,1,6061-T6,01_blanks/C_flush_service_cover_stock.step,02_cut_mm/C_flush_service_cover_stock.dxf,03_finished_geometry/C_flush_service_cover.step,2 plate; countersink from bottom; 7 H7 counterbores from top leaving 0.30 lips
 C_main_gasket,common,1,black soft foam,01_blanks/C_main_gasket_stock.step,02_cut_mm/C_main_gasket_stock.dxf,03_finished_geometry/C_main_gasket.step,Cut 2.00 free; STEP shows seated thickness; check edge pressure
 C_profile_cam,common,1,6061-T6,01_blanks/C_profile_cam_stock.step,02_cut_mm/C_profile_cam_stock.dxf,03_finished_geometry/C_profile_cam.step,Rough 3 plate; finish to 2.8; use smooth master and critical drawing
 C_rocker,common,1,6061-T6,01_blanks/C_rocker_stock.step,02_cut_mm/C_rocker_stock.dxf,03_finished_geometry/C_rocker.step,Flat 2.5; finish 4 H7 and two 2 H7 holes together; no pins or assembly
@@ -16,7 +17,7 @@ C_saddle,common,1,304 stainless,01_blanks/C_saddle_stock.step,02_cut_mm/C_saddle
 C_shell_lower,common,1,PA12,,,04_PA12/C_shell_lower.step,"Order STL only once; STEP alternate. Finish all register, bearing and optical fits."
 C_shell_upper,common,1,PA12,,,04_PA12/C_shell_upper.step,"Order STL only once; STEP alternate. Finish all register, bearing and optical fits."
 C_window_surround,common,1,brass,01_blanks/C_window_surround_stock.step,02_cut_mm/C_window_surround_stock.dxf,03_finished_geometry/C_window_surround.step,Flat cut 1.2; break edges
-C_yaw_carrier,common,1,6061-T6,,,03_finished_geometry/C_yaw_carrier.step,Mill; fit spindle; tap M1.6 radially; clock at infinity
+C_yaw_carrier,common,1,6061-T6,,,03_finished_geometry/C_yaw_carrier.step,4 H7; M1.6 x 0.35 radial tap from +X +Y diagonal at z1.50; STEP thread proxy only
 D_cylindrical_grip,common,1,wood,,,03_finished_geometry/D_cylindrical_grip.step,Turn; drill insert ends to hardware
 D_lower_arm,common,1,304 stainless,01_blanks/D_lower_arm_stock.step,02_cut_mm/D_lower_arm_stock.dxf,03_finished_geometry/D_lower_arm.step,Same blank flipped over; two total. Hand form opposite to upper
 D_upper_arm,common,1,304 stainless,01_blanks/D_upper_arm_stock.step,02_cut_mm/D_upper_arm_stock.dxf,03_finished_geometry/D_upper_arm.step,Laser only 1.50 annealed; holes included. Hand form to upper fixture stations
