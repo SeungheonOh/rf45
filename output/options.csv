@@ -1,0 +1,13 @@
+route,build,instant_USD,retail_USD,incl_shop_low_USD,incl_shop_high_USD
+Original PA12,Toyo,376.95,15.27,1095.47,2462.22
+Original PA12,Lomo,307.10,15.27,1008.62,2352.37
+Original PA12,Both,454.03,15.27,1223.05,2699.30
+Relieved PA12,Toyo,325.15,15.27,1043.67,2410.42
+Relieved PA12,Lomo,283.53,15.27,985.05,2328.80
+Relieved PA12,Both,378.66,15.27,1147.68,2623.93
+"Relieved SLS box, MJF head",Toyo,307.21,15.27,1025.73,2392.48
+"Relieved SLS box, MJF head",Lomo,269.67,15.27,971.19,2314.94
+"Relieved SLS box, MJF head",Both,346.86,15.27,1115.88,2592.13
+Relieved SLS box + SLS head,Toyo,292.48,15.27,1011.00,2377.75
+Relieved SLS box + SLS head,Lomo,254.94,15.27,956.46,2300.21
+Relieved SLS box + SLS head,Both,332.13,15.27,1101.15,2577.40

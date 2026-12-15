@@ -1,19 +1,18 @@
 as_of,basis,scope,part_or_lot,qty_per_scope,specification,source,line_low_USD,line_high_USD,Toyo_low_USD,Toyo_high_USD,Lomo_low_USD,Lomo_high_USD,Both_low_USD,Both_high_USD,capture,url
-2026-12-15,Instant,Shared,C_shell_upper,1,"MJF PA12-HP, natural gray",JLC3DP,29.76,29.76,29.76,29.76,29.76,29.76,29.76,29.76,upper2,https://jlc3dp.com/3d-printing-quote
-2026-12-15,Instant,Shared,C_shell_lower,1,"MJF PA12-HP, natural gray",JLC3DP,26.48,26.48,26.48,26.48,26.48,26.48,26.48,26.48,lower2,https://jlc3dp.com/3d-printing-quote
+2026-12-15,Instant,Shared,C_shell_upper,1,"MJF PA12-HP, natural gray",JLC3DP,30.15,30.15,30.15,30.15,30.15,30.15,30.15,30.15,newupperPA12,https://jlc3dp.com/3d-printing-quote
+2026-12-15,Instant,Shared,C_shell_lower,1,"MJF PA12-HP, natural gray",JLC3DP,24.02,24.02,24.02,24.02,24.02,24.02,24.02,24.02,newlowerPA12,https://jlc3dp.com/3d-printing-quote
 2026-12-15,Instant,Shared,C_saddle,1,"304 flat, 0.060"" before forming",SendCutSend,13.92,13.92,13.92,13.92,13.92,13.92,13.92,13.92,saddle,https://app.sendcutsend.com/customer
 2026-12-15,Instant,Shared,C_rocker,1,"6061 flat, 0.100"" pilot blank",SendCutSend,2.74,2.74,2.74,2.74,2.74,2.74,2.74,2.74,rockerstock,https://app.sendcutsend.com/customer
-2026-12-15,Instant,Shared,A_pickup_lensboard,1,"Q235 blank, no M65 thread",JLCCNC,35.05,35.05,35.05,35.05,35.05,35.05,35.05,35.05,board,https://jlccnc.com/cnc-machining-quote
+2026-12-15,Instant,Shared,A_pickup_lensboard,1,"Q235, threads on; PDF attached",JLCCNC,35.05,35.05,35.05,35.05,35.05,35.05,35.05,35.05,threadprice,https://jlccnc.com/cnc-machining-quote
 2026-12-15,Instant,Shared,A_pushrod,1,"6061, no M2 taps",JLCCNC,21.02,21.02,21.02,21.02,21.02,21.02,21.02,21.02,pickup,https://jlccnc.com/cnc-machining-quote
-2026-12-15,Instant,Shared,C_yaw_carrier,1,"6061, no lock thread",JLCCNC,19.79,19.79,19.79,19.79,19.79,19.79,19.79,19.79,carrier,https://jlccnc.com/cnc-machining-quote
-2026-12-15,Instant,Shared,C_flush_service_cover,1,"6061, revised hole pattern",JLCCNC,14.78,14.78,14.78,14.78,14.78,14.78,14.78,14.78,cover,https://jlccnc.com/cnc-machining-quote
+2026-12-15,Instant,Shared,C_yaw_carrier,1,"6061, no lock thread",JLCCNC,19.79,19.79,19.79,19.79,19.79,19.79,19.79,19.79,fityaw,https://jlccnc.com/cnc-machining-quote
+2026-12-15,Instant,Shared,C_flush_service_cover,1,"6061, matched work extra",JLCCNC,14.78,14.78,14.78,14.78,14.78,14.78,14.78,14.78,fitcover,https://jlccnc.com/cnc-machining-quote
 2026-12-15,Instant,Shared,C_bezel,1,"H59, 1.5 mm faceplate",JLCCNC,16.54,16.54,16.54,16.54,16.54,16.54,16.54,16.54,brassplate,https://jlccnc.com/cnc-machining-quote
 2026-12-15,Instant,Shared,C_eye_surround,1,"H59, 1.2 mm",JLCCNC,16.85,16.85,16.85,16.85,16.85,16.85,16.85,16.85,brasseye,https://jlccnc.com/cnc-machining-quote
 2026-12-15,Instant,Shared,C_window_surround,1,"H59, 1.2 mm",JLCCNC,15.00,15.00,15.00,15.00,15.00,15.00,15.00,15.00,brasswindow,https://jlccnc.com/cnc-machining-quote
 2026-12-15,Instant,Shared,C_profile_cam,1,"6061 stock, 37 x 26 x 3 only",JLCCNC,12.14,12.14,12.14,12.14,12.14,12.14,12.14,12.14,camblank,https://jlccnc.com/cnc-machining-quote
-2026-12-15,Instant,Shared,D_upper_arm,1,"304 CNC proxy, review required",JLCCNC,163.46,163.46,163.46,163.46,163.46,163.46,163.46,163.46,strap,https://jlccnc.com/cnc-machining-quote
-2026-12-15,Instant,Shared,D_lower_arm,1,"304 CNC proxy, review required",JLCCNC,163.75,163.75,163.75,163.75,163.75,163.75,163.75,163.75,lowerstrap,https://jlccnc.com/cnc-machining-quote
-2026-12-15,Instant,Toyo,B_dark_chamber,1,"MJF PA12-HP, natural gray",JLC3DP,117.75,117.75,117.75,117.75,0.00,0.00,117.75,117.75,toyo,https://jlc3dp.com/3d-printing-quote
+2026-12-15,Instant,Shared,D_upper + lower arm,2,"304 laser, 0.060"" pair, flip one",SendCutSend,8.02,8.02,8.02,8.02,8.02,8.02,8.02,8.02,gripflat,https://app.sendcutsend.com/customer
+2026-12-15,Instant,Toyo,B_dark_chamber,1,"MJF PA12-HP, natural gray",JLC3DP,117.75,117.75,117.75,117.75,0.00,0.00,117.75,117.75,toyorecheck,https://jlc3dp.com/3d-printing-quote
 2026-12-15,Instant,Toyo,B_pressure_frame,1,"6061, 3 mm",JLCCNC,8.38,8.38,8.38,8.38,0.00,0.00,8.38,8.38,frame,https://jlccnc.com/cnc-machining-quote
 2026-12-15,Instant,Toyo,B_pull_±1,2,"6061, pair of pull bars",JLCCNC,20.80,20.80,20.80,20.80,0.00,0.00,20.80,20.80,pulls,https://jlccnc.com/cnc-machining-quote
 2026-12-15,Instant,Lomo,L_short_chamber,1,"MJF PA12-HP, natural gray",JLC3DP,74.52,74.52,0.00,0.00,74.52,74.52,74.52,74.52,lomo,https://jlc3dp.com/3d-printing-quote
@@ -27,12 +26,11 @@ as_of,basis,scope,part_or_lot,qty_per_scope,specification,source,line_low_USD,li
 2026-12-15,Allowance,Shared,Cut spacers + supplies,1,"PET, foam, flock, adhesive and retaining compound",,22,55,22,55,22,55,22,55,,
 2026-12-15,Allowance,Shared,Mirror return spring,1,One wound sample plus preload/rate check,,75,220,75,220,75,220,75,220,,
 2026-12-15,Allowance,Shared,Turn walnut grip,1,Bore and groove; 0.5-1 h at $75-100/h,,37.50,100,37.50,100,37.50,100,37.50,100,,
-2026-12-15,Allowance,Shared,Form fork,1,"Bend test, forming and sinks; 0.5-1.5 h at $75-100/h",,37.50,150,37.50,150,37.50,150,37.50,150,,
-2026-12-15,Allowance,Shared,Board and taps,1,"M65, M2, yaw lock, deburr; 0.75-1.5 h at $75-100/h",,56.25,150,56.25,150,56.25,150,56.25,150,,
-2026-12-15,Allowance,Shared,Rocker and head fits,1,"Jig bores, shafts, journals, measure; 1.5-3 h at $95-150/h",,142.50,450,142.50,450,142.50,450,142.50,450,,
+2026-12-15,Allowance,Shared,Fork preparation,1,Shop countersinks on flat; 0.25-0.5 h at $75-100/h,,18.75,50,18.75,50,18.75,50,18.75,50,,
+2026-12-15,Allowance,Shared,Board check and taps,1,"Gauge fit, M2 and yaw tap; 0.5-1 h at $75-100/h",,37.50,100,37.50,100,37.50,100,37.50,100,,
+2026-12-15,Allowance,Shared,Rocker and head fits,1,"Pin/journal sets, jig, ream, verify; 2-4 h at $95-150/h",,190,600,190,600,190,600,190,600,,
 2026-12-15,Allowance,Shared,Cam finish + trace,1,Fit measured geometry and inspect; 2-4 h at $100-150/h,,200,600,200,600,200,600,200,600,,
-2026-12-15,Allowance,Shared,Surface finishing,1,"Mask, slate finish, satin metal and sealed grip",,45,130,45,130,45,130,45,130,,
 2026-12-15,Allowance,Each,Box hardware,1,Four short inserts and opaque front/rear seals,,8,20,8,20,8,20,16,40,,
-2026-12-15,Allowance,Each,Box finishing,1,"Seat, holes, mask, ivory finish; 0.5-1.25 h at $75-100/h",,37.50,125,37.50,125,37.50,125,75.00,250,,
+2026-12-15,Allowance,Each,Box register and seats,1,Shop fits lands and pilots; 0.5-1.25 h at $75-100/h,,37.50,125,37.50,125,37.50,125,75.00,250,,
 2026-12-15,Allowance,Toyo,Pressure frame kit,1,"Four each: shoulder screws, inserts, springs and pads",,22,55,22,55,0,0,22,55,,
 2026-12-15,Allowance,Lomo,Keeper hardware,1,Four M3 screws and four inserts,,5,15,0,0,5,15,5,15,,

@@ -1,4 +1,4 @@
-"""One-off price snapshot for the camera exported at b652dd0; not a live repricer."""
+"""Uncoated parts and matched shop work, 15 December 2026; not a live repricer."""
 import argparse
 import csv
 from dataclasses import dataclass
@@ -21,6 +21,9 @@ SOURCES = {
     "Avid RC": "https://www.avidrc.com/product/p/669/2x5x2-Open",
     "Bell Forest": "https://www.bellforestproducts.com/wood-dowels/selected/walnut-17719/",
     "Bend table": "https://jlccnc.com/help/article/sheet-metal-fabrication-guidelines",
+    "PA12-HP": "https://jlc3dp.com/help/article/pa12-hp-nylon",
+    "3201PA-F": "https://jlc3dp.com/help/article/3201pa-f-nylon",
+    "9600": "https://jlc3dp.com/help/article/photosensitive-9600-resin",
     "CNC limits": "https://jlccnc.com/help/article/cnc-machining-design-guideline",
     "Precise": "https://www.precisemachiningco.com/pricing/",
     "Saber": "https://www.sabertool.com/pricing",
@@ -51,21 +54,20 @@ class Line:
 
 
 INSTANT = [
-    Line("Shared", "C_shell_upper", "MJF PA12-HP, natural gray", "29.76", "JLC3DP", "upper2"),
-    Line("Shared", "C_shell_lower", "MJF PA12-HP, natural gray", "26.48", "JLC3DP", "lower2"),
+    Line("Shared", "C_shell_upper", "MJF PA12-HP, natural gray", "30.15", "JLC3DP", "newupperPA12"),
+    Line("Shared", "C_shell_lower", "MJF PA12-HP, natural gray", "24.02", "JLC3DP", "newlowerPA12"),
     Line("Shared", "C_saddle", '304 flat, 0.060" before forming', "13.92", "SendCutSend", "saddle"),
     Line("Shared", "C_rocker", '6061 flat, 0.100" pilot blank', "2.74", "SendCutSend", "rockerstock"),
-    Line("Shared", "A_pickup_lensboard", "Q235 blank, no M65 thread", "35.05", "JLCCNC", "board"),
+    Line("Shared", "A_pickup_lensboard", "Q235, threads on; PDF attached", "35.05", "JLCCNC", "threadprice"),
     Line("Shared", "A_pushrod", "6061, no M2 taps", "21.02", "JLCCNC", "pickup"),
-    Line("Shared", "C_yaw_carrier", "6061, no lock thread", "19.79", "JLCCNC", "carrier"),
-    Line("Shared", "C_flush_service_cover", "6061, revised hole pattern", "14.78", "JLCCNC", "cover"),
+    Line("Shared", "C_yaw_carrier", "6061, no lock thread", "19.79", "JLCCNC", "fityaw"),
+    Line("Shared", "C_flush_service_cover", "6061, matched work extra", "14.78", "JLCCNC", "fitcover"),
     Line("Shared", "C_bezel", "H59, 1.5 mm faceplate", "16.54", "JLCCNC", "brassplate"),
     Line("Shared", "C_eye_surround", "H59, 1.2 mm", "16.85", "JLCCNC", "brasseye"),
     Line("Shared", "C_window_surround", "H59, 1.2 mm", "15.00", "JLCCNC", "brasswindow"),
     Line("Shared", "C_profile_cam", "6061 stock, 37 x 26 x 3 only", "12.14", "JLCCNC", "camblank"),
-    Line("Shared", "D_upper_arm", "304 CNC proxy, review required", "163.46", "JLCCNC", "strap"),
-    Line("Shared", "D_lower_arm", "304 CNC proxy, review required", "163.75", "JLCCNC", "lowerstrap"),
-    Line("Toyo", "B_dark_chamber", "MJF PA12-HP, natural gray", "117.75", "JLC3DP", "toyo"),
+    Line("Shared", "D_upper + lower arm", '304 laser, 0.060" pair, flip one', "8.02", "SendCutSend", "gripflat", 2),
+    Line("Toyo", "B_dark_chamber", "MJF PA12-HP, natural gray", "117.75", "JLC3DP", "toyorecheck"),
     Line("Toyo", "B_pressure_frame", "6061, 3 mm", "8.38", "JLCCNC", "frame"),
     Line("Toyo", "B_pull_±1", "6061, pair of pull bars", "20.80", "JLCCNC", "pulls", 2),
     Line("Lomo", "L_short_chamber", "MJF PA12-HP, natural gray", "74.52", "JLC3DP", "lomo"),
@@ -83,24 +85,45 @@ ALLOWANCES = [
     Line("Shared", "Cut spacers + supplies", "PET, foam, flock, adhesive and retaining compound", "22:55"),
     Line("Shared", "Mirror return spring", "One wound sample plus preload/rate check", "75:220"),
     Line("Shared", "Turn walnut grip", "Bore and groove; 0.5-1 h at $75-100/h", "37.50:100"),
-    Line("Shared", "Form fork", "Bend test, forming and sinks; 0.5-1.5 h at $75-100/h", "37.50:150"),
-    Line("Shared", "Board and taps", "M65, M2, yaw lock, deburr; 0.75-1.5 h at $75-100/h", "56.25:150"),
-    Line("Shared", "Rocker and head fits", "Jig bores, shafts, journals, measure; 1.5-3 h at $95-150/h", "142.50:450"),
+    Line("Shared", "Fork preparation", "Shop countersinks on flat; 0.25-0.5 h at $75-100/h", "18.75:50"),
+    Line("Shared", "Board check and taps", "Gauge fit, M2 and yaw tap; 0.5-1 h at $75-100/h", "37.50:100"),
+    Line("Shared", "Rocker and head fits", "Pin/journal sets, jig, ream, verify; 2-4 h at $95-150/h", "190:600"),
     Line("Shared", "Cam finish + trace", "Fit measured geometry and inspect; 2-4 h at $100-150/h", "200:600"),
-    Line("Shared", "Surface finishing", "Mask, slate finish, satin metal and sealed grip", "45:130"),
     Line("Each", "Box hardware", "Four short inserts and opaque front/rear seals", "8:20"),
-    Line("Each", "Box finishing", "Seat, holes, mask, ivory finish; 0.5-1.25 h at $75-100/h", "37.50:125"),
+    Line("Each", "Box register and seats", "Shop fits lands and pilots; 0.5-1.25 h at $75-100/h", "37.50:125"),
     Line("Toyo", "Pressure frame kit", "Four each: shoulder screws, inserts, springs and pads", "22:55"),
     Line("Lomo", "Keeper hardware", "Four M3 screws and four inserts", "5:15"),
 ]
 OTHER = [
-    Line("Excluded", "D_upper_arm", "304 formed route", "Manual", "JLC sheet", "upperformed"),
-    Line("Excluded", "D_lower_arm", "304 formed route", "Manual", "JLC sheet", "lowerformed"),
-    Line("Excluded", "C_saddle", "304 formed, bend not confirmed", "7.43", "JLC sheet", "fork"),
-    Line("Excluded", "C_profile_cam", "6061, commercial accuracy only", "11.93", "JLCCNC", "cam"),
-    Line("Excluded", "C_rocker", "6061, nominal bores only", "12.10", "JLCCNC", "rocker"),
+    Line("Toyo","B_dark_chamber","MJF, relieved","65.95","JLC3DP","liteTPA12"),
+    Line("Lomo","L_short_chamber","MJF, relieved","50.95","JLC3DP","liteLPA12"),
+    Line("Toyo","B_dark_chamber","3201PA-F, original","85.72","JLC3DP","sls3201"),
+    Line("Lomo","L_short_chamber","3201PA-F, original","54.25","JLC3DP","fullLSLS"),
+    Line("Toyo","B_dark_chamber","3201PA-F, relieved","48.01","JLC3DP","liteTSLS"),
+    Line("Lomo","L_short_chamber","3201PA-F, relieved","37.09","JLC3DP","liteLSLS"),
+    Line("Toyo","B_dark_chamber","9600 SLA, relieved","15.16","JLC3DP","liteTSLA"),
+    Line("Lomo","L_short_chamber","9600 SLA, relieved","11.71","JLC3DP","liteLSLA"),
+    Line("Toyo","B_dark_chamber","Black SLA, relieved","40.43","JLC3DP","liteTblack"),
+    Line("Lomo","L_short_chamber","Black SLA, relieved","31.24","JLC3DP","liteLblack"),
+    Line("Shared","C_shell_upper","3201PA-F, upper","21.95","JLC3DP","newupperSLS"),
+    Line("Shared","C_shell_lower","3201PA-F, lower","17.49","JLC3DP","newlowerSLS"),
+    Line("Toyo","B_dark_chamber","9600 SLA, original","27.07","JLC3DP","fullTSLA"),
+    Line("Lomo","L_short_chamber","9600 SLA, original","17.13","JLC3DP","fullLSLA"),
+    Line("Excluded","A_pickup_lensboard","Q235, no thread selected","35.05","JLCCNC","board"),
+    Line("Excluded","C_saddle","304, wrong standard radius","7.43","JLC sheet","fork"),
 ]
 LINES = INSTANT + RETAIL + ALLOWANCES
+OPTIONS = {
+    "Original PA12": [],
+    "Relieved PA12": OTHER[:2],
+    "Relieved SLS box, MJF head": OTHER[4:6],
+    "Relieved SLS box + SLS head": OTHER[4:6]+OTHER[10:12],
+}
+
+
+def replace_parts(alternates):
+    names = {line.part for line in alternates}
+    return [line for line in INSTANT if line.part not in names]+alternates
 
 
 def total(lines, build, high=False):
@@ -130,6 +153,14 @@ def ledger():
     for build in BUILDS:
         print(build, "instant", dollars(total(INSTANT, build)), "retail", dollars(total(RETAIL, build)),
               "allowances", interval(ALLOWANCES, build), "budget", interval(LINES, build))
+    with (OUT/"options.csv").open("w",newline="") as stream:
+        writer = csv.writer(stream,lineterminator="\n")
+        writer.writerow(["route","build","instant_USD","retail_USD","incl_shop_low_USD","incl_shop_high_USD"])
+        for route,alternates in OPTIONS.items():
+            lines = replace_parts(alternates)
+            for build in BUILDS:
+                writer.writerow([route,build,total(lines,build),total(RETAIL,build),
+                                 *(total(lines+RETAIL+ALLOWANCES,build,high) for high in (False,True))])
 
 
 WIDTH, HEIGHT = 612, 864
@@ -160,7 +191,7 @@ def report(captures):
         label(574, 33, f"{DATE}     /     USD     /     {document.getPageNumber():02}", 9, MUTED, True, True)
         if title:
             label(38, 78, title, 26, INK, True)
-        label(38, 841, "b652dd0    /    Before freight and tax    /    Prototype only. Confirm fits and written exceptions before release.",
+        label(38, 841, "Raw blanks + fitted shop work    /    USD before freight and tax    /    No order placed. Confirm tolerances before release.",
               9, MUTED)
 
     def note(top, title, lines):
@@ -174,7 +205,7 @@ def report(captures):
             label(left, top, key, 10, GOLD, True, url=SOURCES[key])
             left += 20+stringWidth(key, "Helvetica-Bold", 10)
 
-    heading("What one camera costs")
+    heading("Uncoated parts + fitted mechanism")
     label(38, 102, "Same optical head, lens pickup, support and grip. The two-back option includes a second chamber.", 10, MUTED)
     for index, name in enumerate(["camera", "lomo_rear"]):
         document.drawImage(str(OUT / (name+".png")), 38+index*272, HEIGHT-312,
@@ -196,25 +227,24 @@ def report(captures):
         label(565, top, interval(LINES, build), 10.5, INK, True, True)
     note(512, "What the prices cover", [
         "Instant = one set of uploaded parts at the displayed configuration, not a binding quote or shop approval.",
-        "Retail = three listed stock items. Allowances = unquoted hardware, forming, finishing and inspection.",
+        "Retail = stock candidates. Allowances = unquoted hardware, functional machining, matching and inspection.",
         "Includes one shared mechanism. Existing optics (including mirror), helicoid, flange and backs are excluded.",
-        "Owner assembly and calibration. No rework, extra tooling, film, freight, duties, tax or discounts included.",
+        "Owner bends and assembles. No cosmetic work, tooling, rework, freight, tax or duties. See p.4 for alternatives.",
     ])
     note(613, "If ordering only the PA12 housings", [
         "    /    ".join(f"{build}   {dollars(total(prints, build))}" for build in BUILDS),
         "These are included above. The natural-gray prints are not painted, threaded or optically registered.",
     ])
-    arms = [line for line in INSTANT if line.part.endswith("_arm")]
-    note(689, "First request for a written price: the grip straps", [
-        f"The twisted pair accounts for {dollars(total(arms, 'Both'))} of every build. CNC is a cost proxy; the sheet route needs review.",
-        "Ask a local shop for both hands formed on one jig. Replace the pair price, do not add it to the CNC cost.",
-        "Next, request the measured cam and rocker work on the critical-fits drawing. Keep the precision budget.",
+    note(689, "Laser-cut grip pair: $8.02 total", [
+        "Order the upper DXF twice at $4.01 each. Flip one and hand-form the pair. No paid bending or CNC grip arms.",
+        "The 90-degree compound twist is not an exact flat development: use a fixture and verify one pair first.",
+        "The board showed $35.05 with Threads = Yes and the PDF attached, unchanged from the unthreaded price.",
     ])
     links(784, ["JLC3DP", "JLCCNC", "JLC sheet", "SendCutSend", "Bend table", "CNC limits"])
     document.showPage()
 
     heading("Parts priced individually")
-    label(38, 100, "Line amounts include the stated quantity. Click a vendor name to reopen its site. Evidence starts on page 4.", 10, MUTED)
+    label(38, 100, "Line amounts include the stated quantity. Click a vendor name to reopen its site. Evidence starts on page 5.", 10, MUTED)
     band(118, 21, INK)
     for pos, title in [(41, "SET"), (93, "PART"), (226, "QTY"), (254, "PROCESS / STOCK"), (412, "SOURCE"), (519, "P."), (571, "USD")]:
         label(pos, 132, title, 8, "#FFFFFF", True, pos == 571)
@@ -227,19 +257,19 @@ def report(captures):
         label(231, top, str(line.quantity), 9)
         label(254, top, line.detail, 9, MUTED)
         label(412, top, line.source, 9, GOLD, True, url=SOURCES[line.source])
-        label(519, top, str(4+index//2) if line.capture else "-", 9, MUTED)
+        label(519, top, str(5+index//2) if line.capture else "-", 9, MUTED)
         label(571, top, dollars(Decimal(line.price)), 9, BLUE, True, True)
     note(594, "How to read the captures", [
-        "Use the open dialog price, not the cart behind it. R2 identifies revised holes. CNC selections are standard",
-        "ISO 2768 medium, unfinished and untapped. Geometry alone does not specify fit. A price is not acceptance.",
+        "Use the open dialog price, not the cart behind it. CNC is standard ISO 2768 medium. Only the board has",
+        "threads selected. A calculator cannot verify a thread drawing, fit or shop capability. Get written confirmation.",
         "The pilot rocker blank leaves stock for its three bores. Measure actual gauge before cutting: nominal 0.100 in",
         "is 2.54 mm, not 2.50. Check flatness and finish stock. Likewise confirm 0.060 in sheet and the flange stack.",
     ])
-    note(690, "Not counted: alternative routes on pages 13-15", [
-        "Both grip straps returned manual review as sheet parts. The fork returned $7.43 formed, but the published",
-        "outer bend for 1.5 mm is 2.75 mm, not 14 mm. Use the flat price plus forming until a shop confirms R12.5 inside.",
-        "The $11.93 cam and $12.10 rocker quotes use nominal final geometry, not the required precision or pilots.",
-        "Do not order both blank and final geometry. Confirm gauge before cutting, then finish in a common fixture.",
+    note(690, "Order by process, not by filename alone", [
+        "The fork returned $7.43 formed, but the published outside bend for 1.5 mm is 2.75 mm, not 14 mm.",
+        "Use the flat price plus shop-prepared countersinks. The owner forms the fork around R12.5 inside tooling.",
+        "The cam is stock only. Order the precision set from a shop as one job; the CNC line prices are benchmarks.",
+        "Do not buy full-size bores and expect to ream them smaller. The fit shop must leave appropriate stock.",
     ])
     links(792, ["Bend table", "CNC limits"])
     document.showPage()
@@ -281,6 +311,51 @@ def report(captures):
     ])
     document.showPage()
 
+    heading("Dark chamber price check")
+    note(110, "The 4 x 5 quote is for nylon volume, not an accidental solid block", [
+        "The vendor reads 166 x 136 x 56.18 mm, 347.04 cubic cm, matching the mesh. $117.75 / 347.04 = $0.3393",
+        "per cubic cm here. The independently uploaded lighter part, 194.38 cubic cm, returned $65.95 in PA12.",
+        "Lomo falls from 219.62 to 150.17 cubic cm. No change to the outside, optical opening or mating lands.",
+    ])
+    band(192,22,INK)
+    for pos,title in [(42,"CHAMBER ONLY"),(288,"TOYO"),(389,"LOMO"),(564,"STATUS")]:
+        label(pos,207,title,9,"#FFFFFF",True,pos!=42)
+    for index,(name,pair,status) in enumerate([
+            ("PA12 MJF original",[INSTANT[13],INSTANT[16]],"Baseline"),
+            ("PA12 MJF relieved",OTHER[:2],"Validate loads / leaks"),
+            ("3201PA-F SLS original",OTHER[2:4],"Material change"),
+            ("3201PA-F SLS relieved",OTHER[4:6],"Material + wall change"),
+            ("Black SLA relieved",OTHER[8:10],"Fit study"),
+            ("9600 SLA original",OTHER[12:14],"Fit study"),
+            ("9600 SLA relieved",OTHER[6:8],"Fit study")]):
+        top = 232+index*21
+        if index%2==0:
+            band(top-14)
+        label(42,top,name,10,INK,True)
+        for pos,line in zip((288,389),pair):
+            label(pos,top,dollars(Decimal(line.price)),10,BLUE,True,True)
+        label(564,top,status,10,MUTED,right=True)
+    band(396,22,INK)
+    for pos,title in [(42,"ALL INSTANT LINE PRICES"),(340,"TOYO"),(452,"LOMO"),(564,"BOTH")]:
+        label(pos,411,title,9,"#FFFFFF",True,pos!=42)
+    for index,(name,alternates) in enumerate(OPTIONS.items()):
+        top = 437+index*24
+        label(42,top,name,10,INK,True)
+        for pos,build in zip((340,452,564),BUILDS):
+            label(pos,top,dollars(total(replace_parts(alternates),build)),10,BLUE,True,True)
+    note(557,"What the cheaper print changes",[
+        "All instant lines exclude retail and unquoted shop work. Use options.csv for the corresponding full budgets.",
+        "Both nylons list ±0.3 mm up to 100 mm and ±0.4% above. Neither delivers the ±0.040 loaded register as printed.",
+        "The 9600 resin is unsuitable outdoors according to JLC. Do not assume a dark resin is opaque or stable.",
+        "SLS 3201PA-F is a separate material selection, not a confirmed substitute for HP PA12.",
+    ])
+    note(681,"Test before ordering final hardware",[
+        "The relief opens into the optical cavity for powder removal. Request a clean, raw print and inspect the ledges.",
+        "Verify flange pullout, loaded register, dark-slide travel, fogging, internal reflections and stiffness under grip load.",
+        "Do not purchase both variants. Production fit, actual hardware and machining allowances remain unconfirmed.",
+    ])
+    links(782,["JLC3DP","PA12-HP","3201PA-F","9600"])
+    document.showPage()
     evidence = INSTANT+OTHER
     for index, line in enumerate(evidence):
         if index % 2 == 0:
