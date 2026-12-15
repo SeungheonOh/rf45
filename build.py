@@ -12,7 +12,7 @@ import trimesh
 
 from body import COLORS, PRINT, METAL, BUY, lightbox, bracket, front
 from finder import linkage, optics, platforms
-from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror
+from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, mag, main_y, reduction, cube_y
 
 
 def inspect_source(path):
@@ -142,10 +142,33 @@ def checks():
     head_gap = (mount.bolt_PCD-mount.base_land_OD-mount.head_OD)/2
     assert head_gap>0 and mount.base_land_height>mount.head_height
     state = motion(np.linspace(0,travel,1401))
-    pickup_gap = min(10-np.abs(state.pickup.real-drive.tab_x)-drive.roller)
+    pickup_gap = min(9.5-np.abs(state.pickup.real-drive.tab_x)-drive.roller)
     assert pickup_gap>.5
     return {"rear_to_front_min_f16_ray_margin_mm":minimum,"pilot_wall_radial_mm":bottom_wall,
             "screw_head_to_helicoid_radial_mm":head_gap,"input_roller_slot_margin_mm":pickup_gap}
+
+
+def optical_paths(parts):
+    axis = rf.axis_z
+    body = cq.Compound.makeCompound([parts["C_shell_"+label][0] for label in ["lower","upper"]])
+    radius = mag*rf.pupil_diameter/2
+    direct = cq.Solid.makeCylinder(radius,70,(-mirror.real,-27,axis),(0,1,0))
+    lateral = cq.Solid.makeCylinder(radius,rf.base,(-mirror.real,mirror.imag,axis),(1,0,0))
+    for ray in [direct,lateral]:
+        assert body.intersect(ray).Volume()<1e-6
+    for ext in np.linspace(0,travel,15):
+        angle = 2*motion(ext).theta
+        patch = cq.Solid.makeCylinder(radius,48,(mirror.real,mirror.imag,axis),(-math.sin(angle),math.cos(angle),0))
+        assert body.intersect(patch).Volume()<1e-6
+    def stop(station,aperture):
+        distance = min(station,main_y)-rf.eye_y - reduction*np.clip(station-mirror.imag+cube_y/2,0,cube_y)
+        fraction = 1-distance/rf.positive
+        margin = aperture-rf.pupil_diameter/2*fraction
+        lever = mag*(distance+rf.eye_relief*fraction)+max(0,station-main_y)
+        return 2*math.degrees(math.atan(margin/lever))
+    field = min(stop(station,aperture) for station,aperture in
+                [(-25,8.65),(-10,7.2),(6,7.25),(10,7.2),(24,17.3),(41,17.5)])
+    return {"clear_shell_probe_diameter_mm":2*radius,"paraxial_main_full_field_at_stops_deg":field}
 
 
 def load_screen(parts):
@@ -194,6 +217,7 @@ def main():
     first = scene(0)
     result = checks()
     result.update(load_screen(first))
+    result.update(optical_paths(first))
     count = 0
     for ext in np.linspace(0,travel,15):
         current = scene(ext,first) if ext else first
