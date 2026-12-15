@@ -2,8 +2,8 @@ system,qty,part,nominal_spec_mm,procurement_and_check
 common,1,taking lens and shutter,Nikkor-SW 65 f/4 on Copal 0,"Ø70 front; Ø54 rear; 67 long; M32.5 x 0.5; gauge actual collar and retainer"
 common,1,focusing unit,M65 x 1 translating 17 to 31,Only non-rotating pickup compatible; check thread hand clocking and stops
 common,1,flange,OD90 ID63.8 t2 4 holes on PCD78.5,Measure actual pattern before drilling
-common,4,flange screw,NBK SECS-M4-8 OD8 x 0.90 PH2,Bolt up before fitting helicoid; 3.00 nominal penetration; https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/lowsmallheadscrew/SECS/SECS-M4/SECS-M4-8/
-per chamber,4,flange insert,Tappex Microbarb 0006M4 regular head,Blind pilot OD6.15 x 3.40 including 8.10 x 1.00 head recess; coupon required; https://tappex.eu/product/thread-inserts/microbarb/regular-head-microbarb/0006m4-microbarb-80155/
+common,4,flange screw,NBK SECS-M4-10 OD8 x 0.90 PH2,Bolt up before helicoid; 5.00 penetration; https://static.nbk1560.com/products/specialscrew/nedzicom/ornament/SECS/SECS-M4/SECS-M4-10/
+per chamber,4,flange insert,M4 knurl OD5 x 5 heat-set,Pilot 4.6 x 6.50; proof test grip with dummy load
 common,2,pickup screw,DIN 965 M2 x 6 head OD3.8,Tap pickup not board; no shims
 common,2,grip screw,ISO 7380-1 M6 x 12 head OD10.5 x 3.3,Hex 4; 10.5 nominal penetration
 common,2,wood insert,M6 x 13 nominal in OD9 pilot,Select unflanged or recess flush to wood; test end grain; https://www.flints.co.uk/product/pg_type_d_inserts/FIXODO107M
@@ -12,11 +12,13 @@ common,1,eyepiece,L11191 PCX OD19 f=59,Verify orientation
 common,1,RF negative,negative meniscus OD13 f=-28,Check clear aperture at spacer
 common,1,beam splitter,15.5 x 16 x 15,Verify coating plane and actual block size
 common,1,first surface mirror,26 x 10 x 1.5,Cut to size; verify flatness and reflective face
-common,4,front retainer screw,DIN 965 M2 x 6 head OD3.8,Lightly seat against metal stops; verify noncontact with glass
-common,4,front brass insert,M2 OD3.2 x 5 bonded,Match to actual insert and adhesive; bore OD3.4 x 5.25
-common,6,head clamp screw,DIN 965 M2 x 25 head OD3.8,Tap upper half only; check full entry and pullout; https://www.skdin.com/products/productid-0321FA00075
-common,8,service cover screw,DIN 965 M2 x 6 head OD3.8,Fit flush under fork and confirm engagement in PA12
-common,4,fork insert,M2.5 OD4 x 5 bonded,Match bore OD4.2 x 5.3 to measured insert
+common,4,front retainer screw,DIN 965 M2 x 4 head OD3.8,Lightly seat against housing lands; verify noncontact with glass
+common,4,front brass insert,M2 knurl OD3.2 x 3 heat-set,Pilot 2.9 x 4; seat flush before glass
+common,6,head clamp screw,DIN 965 M2 x 25 head OD3.8,Insert in upper half only; check full entry and pullout; https://www.skdin.com/products/productid-0321FA00075
+common,6,head clamp insert,M2 knurl OD3.2 x 3 heat-set,Pilot 2.9 x 5.9; keep tail of hole clear
+common,8,service cover screw,DIN 965 M2 x 5 head OD3.8,Fit flush under fork; https://www.tme.com/us/en-us/details/m2x5_d965b/bolts/kraftberg/
+common,8,service cover insert,M2 knurl OD3.2 x 3 heat-set,Pilot 2.9 x 4; press from rebate
+common,4,fork insert,M2.5 knurl OD4 x 4 heat-set,Pilot 3.6 x 5.20; press from below
 common,2,fork screw left,DIN 965 M2.5 x 6 countersunk 90 degrees,Use under large lens; verify head OD4.7 and seating depth
 common,2,fork screw right,DIN 965 M2.5 x 8 countersunk 90 degrees,Through service cover; check flush exit and blind clearance
 common,1,mirror shaft,MISUMI MSHHM4-15 4 h7 x 15,Rotates with cam and mirror in two MR74; https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-15
@@ -38,11 +40,11 @@ tool,1,input trim tool,Flat blade 4 x 0.6 max,Use vertically at infinity with li
 tool,1,RF retention compound,LOCTITE 641 candidate,Metal joints only; qualify cure on actual alloys; keep off open tracks and setup pin
 Toyo,1,double dark slide holder,Toyo-View 4 x 5,Reference only; measure both loaded faces rib and tab
 Toyo,4,guide shoulder screw,AMPG STR601M3X14 OD3 x 14 shoulder M2 x 3.8 tip,Head OD5 x 2 hex 1.5; https://us.c.misumi-ec.com/book/1AM1_USA_02/pdf/0020.pdf
-Toyo,4,guide insert,M2 OD3.2 x 5 bonded,Match to rail pilot OD3.4 x 5.25; seat flush
+Toyo,4,guide insert,M2 knurl OD3.2 x 3 heat-set,Pilot 2.9 x 4.65; seat flush
 Toyo,4,compression spring,wire 0.5 mean OD4.4 free 12.5 active turns 7,About 1 N per mm; check solid length at 6.25 installed
 Toyo,4,pressure pads,14 x 7 x 1 seated,Compliant non-marking; thickness includes adhesive
 Instax,1,instant back,LomoGraflok Instax Wide landscape,Measure setback slots housing and ejection envelope
 Instax,4,keeper screw,ISO 7380-1 M3 x 6 OD5.7 x 1.65 hex 2,Verify head access actual thread and bottom clearance
-Instax,4,keeper insert,M3 OD4 x 5 bonded pilot OD4.2 x 5.5,Select and size pilot before printing
+Instax,4,keeper insert,M3 knurl OD4.2 x 4 heat-set,Pilot 4 x 5.30; seat flush
 per chamber,1,light seal set,2.5 x 1.1 rear groove and 0.85 x 0.48 front groove,Fit compliant opaque stock flush to hard lands under load
 common,1,assembly supplies,shim film matte black flock and suitable adhesives,Test adhesion thickness opacity outgassing and edge compatibility on scrap
