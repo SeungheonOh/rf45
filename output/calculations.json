@@ -28,10 +28,10 @@
   "worst_sum_at_same_position_mm": 0.17943286620526228,
   "predicted_f4_defocus_mm_if_allocations_met": 0.03623457847592311,
   "f16_margins_mm": {
-    "box": 2.041080437696401,
+    "box": 0.7410804376963966,
     "strap": 2.591080437696398,
     "flange": 2.6655282564158433,
     "fixed": 2.164792014708439
   },
-  "rear_radial_gap_mm": 1.3999999999999986
+  "rear_radial_gap_mm": 1.5
 }

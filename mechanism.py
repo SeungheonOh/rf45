@@ -167,7 +167,8 @@ def verify():
                                    ("flange",flange_y,mount.flange_ID),
                                    ("fixed",flange_y+mount.flange_thickness,mount.fixed_ID)):
         clearances[label] = diameter/2 - ray_radius(plane,travel)
-    assert min(clearances.values()) > .5 and mount.moving_ID > lens.rear_cell_diameter+1
+    bore = min(mount.skirt_ID,mount.fixed_ID,mount.moving_ID)
+    assert min(clearances.values()) > .5 and bore > lens.rear_cell_diameter+1
     eye_at_cube = rf.mirror_y + cube_y/2 - rf.eye_y - cube_y*reduction
     height_coefficient = mag*(rf.eye_relief+eye_at_cube*(1-rf.eye_relief/rf.positive))
     main_clear = min(cube_x,cube_z)/2 - .25
@@ -186,7 +187,7 @@ def verify():
         "worst_allocations_mm": {key:np.max(value) for key,value in errors.items()},
         "worst_sum_at_same_position_mm": max(budget),
         "predicted_f4_defocus_mm_if_allocations_met": worst_blur,
-        "f16_margins_mm": clearances, "rear_radial_gap_mm": (mount.moving_ID-lens.rear_cell_diameter)/2
+        "f16_margins_mm": clearances, "rear_radial_gap_mm": (bore-lens.rear_cell_diameter)/2
     }
     report = json.dumps(result, indent=2, default=float)
     (OUT/"calculations.json").write_text(report+"\n")

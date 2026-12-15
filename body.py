@@ -69,8 +69,10 @@ def lightbox(add):
     body = block(-83,83,depth,rear_end,-71,71).fuse(taper(rear_end,neck_y,(139,118),(92,92)))
     start = depth-1
     end = neck_y+1
-    entry_radius = ray_radius(depth,travel)+1.7
+    entry_radius = ray_radius(depth,travel)+1.0
     slope = (mount.throat/2-entry_radius)/(neck_y-depth)
+    assert (mount.bolt_PCD-mount.insert_pilot-mount.throat)/2+slope*mount.insert_depth > 1
+    assert mount.bolt_length-mount.flange_thickness-mount.strap < mount.insert_depth
     cone = cq.Solid.makeCone(entry_radius-slope,mount.throat/2+slope,end-start,(0,start,0),(0,1,0))
     start_dims = (back.frame_width+4,back.frame_height+4)
     aperture = taper(start,end,start_dims,(69,69)).intersect(cone)
@@ -108,9 +110,10 @@ def front(add, ext):
     shoulder = front + mount.base_land_height
     base = sleeve(front,shoulder,mount.base_land_OD/2,mount.fixed_ID/2)
     barrel = sleeve(shoulder,front+mount.collapsed,mount.fixed_OD/2,mount.fixed_ID/2)
-    add("A_fixed_helicoid",base.fuse(barrel).clean(),BUY,"lens")
+    cavity = axial(0,0,front+1,front+mount.collapsed+1,mount.moving_OD/2+.25)
+    add("A_fixed_helicoid",base.fuse(barrel).cut(cavity).clean(),BUY,"lens")
     for index,(xpos,zpos) in enumerate(bolt_sites()):
-        screw = axial(xpos,zpos,front-8,front,2).fuse(axial(xpos,zpos,front,front+mount.head_height,mount.head_OD/2))
+        screw = axial(xpos,zpos,front-mount.bolt_length,front,2).fuse(axial(xpos,zpos,front,front+mount.head_height,mount.head_OD/2))
         add("A_bolt_%d"%index,screw,BUY,"hardware")
     add("A_translating_sleeve",sleeve(plate-16,plate,mount.moving_OD/2,mount.moving_ID/2),BUY,"sleeve")
     add("A_rear_cell",axial(0,0,face-lens.rear_projection,face-6,lens.rear_cell_diameter/2),BUY,"lens")
@@ -121,6 +124,7 @@ def front(add, ext):
     right = drive.tab_x+drive.tab_width/2
     board = axial(0,0,plate,face,35).fuse(block(left,right,plate,face,15,75))
     board = board.cut(axial(0,0,plate-1,face+1,mount.copal_bore/2))
+    board = board.fuse(sleeve(plate-mount.skirt_height,plate,mount.moving_ID/2,mount.skirt_ID/2))
     nose = drive.input_y-drive.roller+ext
     runner = block(left,right,nose-4,plate,67,75).fuse(block(left,right,nose-4,nose,75,81.5))
     for xpos in [left+3.5,right-3.5]:
