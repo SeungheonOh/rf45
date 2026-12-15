@@ -26,6 +26,27 @@
     "rod_face_infinity": -10.28,
     "rod_face_near": 3.72
   },
+  "drive_insertion_at_infinity": {
+    "loose_drive_parts": 15,
+    "offsets_below_shell_mm": [
+      16,
+      14,
+      11,
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1.5,
+      1,
+      0.5,
+      0.25,
+      0
+    ]
+  },
   "fit_gaps_infinity_mm": {
     "C_input_pin_stock_length": 6.0,
     "C_output_pin_stock_length": 6.0,

@@ -27,6 +27,21 @@ def center(parts, name):
     return xy(parts[name].Center())
 
 
+def insertion_check(parts):
+    drive = [name for name in parts if name in pins or name.startswith(
+        ("C_rocker","C_pivot_","C_mirror_","C_input_","C_output_","C_profile","C_torsion","C_flush_service"))]
+    shell = parts["C_shell_lower"]
+    floor = shell.BoundingBox().zmin
+    offsets = [16,14,11,9,8,7,6,5,4,3,2,1.5,1,.5,.25,0]
+    assert len(drive)==15 and max(parts[name].BoundingBox().zmax for name in drive) < floor+offsets[0]
+    for offset in offsets:
+        for name in drive:
+            solid = parts[name].translate((0,0,-offset))
+            if solid.BoundingBox().zmax>floor:
+                assert abs(solid.intersect(shell).Volume())<1e-5,(name,offset)
+    return {"loose_drive_parts":len(drive),"offsets_below_shell_mm":offsets}
+
+
 def drive_gaps(parts):
     def circles(name,axis):
         return sorted({round(2*edge.radius(),6) for edge in parts[name].Edges()
@@ -317,6 +332,7 @@ def audit(prefix=""):
     assert max(abs(values[:,5]))<.001 and max(abs(values[:,4]))<1
     report = {
         "register_check_mm":stack(far,near,settings,bool(prefix)),
+        "drive_insertion_at_infinity":insertion_check(far),
         "fit_gaps_infinity_mm":drive_gaps(far),"fit_gaps_near_mm":drive_gaps(near),
         "optical_mount_infinity":glass_gaps(far,settings["finder"]),
         "optical_mount_near":glass_gaps(near,settings["finder"]),
