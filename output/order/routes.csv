@@ -18,8 +18,8 @@ C_shell_upper,common,1,PA12,,,04_PA12/C_shell_upper.step,"Order STL only once; S
 C_window_surround,common,1,brass,01_blanks/C_window_surround_stock.step,02_cut_mm/C_window_surround_stock.dxf,03_finished_geometry/C_window_surround.step,Flat cut 1.2; break edges
 C_yaw_carrier,common,1,6061-T6,,,03_finished_geometry/C_yaw_carrier.step,Mill; fit spindle; tap M1.6 radially; clock at infinity
 D_cylindrical_grip,common,1,wood,,,03_finished_geometry/D_cylindrical_grip.step,Turn; drill insert ends to hardware
-D_lower_arm,common,1,304 stainless,,,03_finished_geometry/D_lower_arm.step,Opposite hand; compound twist over jig; drill after forming
-D_upper_arm,common,1,304 stainless,,,03_finished_geometry/D_upper_arm.step,Compound twist over jig; drill after forming; no laser-only quote
+D_lower_arm,common,1,304 stainless,01_blanks/D_lower_arm_stock.step,02_cut_mm/D_lower_arm_stock.dxf,03_finished_geometry/D_lower_arm.step,Same blank flipped over; two total. Hand form opposite to upper
+D_upper_arm,common,1,304 stainless,01_blanks/D_upper_arm_stock.step,02_cut_mm/D_upper_arm_stock.dxf,03_finished_geometry/D_upper_arm.step,Laser only 1.50 annealed; holes included. Hand form to upper fixture stations
 L_keeper_-1,Instax,1,304 stainless,01_blanks/L_keeper_-1_stock.step,02_cut_mm/L_keeper_-1_stock.dxf,03_finished_geometry/L_keeper_-1.step,Flat cut 1.5; deburr film side; confirm slot profile
 L_keeper_1,Instax,1,304 stainless,01_blanks/L_keeper_1_stock.step,02_cut_mm/L_keeper_1_stock.dxf,03_finished_geometry/L_keeper_1.step,Same as other keeper; order two total
 L_short_chamber,Instax,1,PA12,,,04_PA12/L_short_chamber.step,"Order STL only once; STEP alternate. Finish all register, bearing and optical fits."

@@ -1,9 +1,24 @@
 {
   "individual_finished_parts": 24,
-  "blank_steps": 14,
-  "flat_dxfs": 13,
+  "blank_steps": 16,
+  "flat_dxfs": 15,
   "fork_bend_allowance_mm": 20.624555770816993,
   "fork_k_factor": 0.42,
   "smooth_cam_max_sample_error_mm": 7.240007388173104e-10,
-  "cam_profile_stations": 4001
+  "cam_profile_stations": 4001,
+  "grip": {
+    "neutral_length_mm": 61.93662699434018,
+    "flat_tip_bore_mm": [
+      108.11481286377645,
+      71.2608617962163
+    ],
+    "peak_edge_strain_percent": 3.882461275315352,
+    "min_developed_radius_mm": 13.623840158830745,
+    "installed_bore_xyz_mm": [
+      111.0,
+      73.1,
+      54.0
+    ],
+    "flat_tip_deg": 15.084608637683006
+  }
 }
