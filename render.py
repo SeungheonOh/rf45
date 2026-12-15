@@ -122,7 +122,10 @@ def main():
     render({"C_saddle":parts["C_saddle"]},"saddle.png",(-.55,1,.95),(0,22,22),185,(1200,1200))
     render(instant,"lomo.png",(-1,-.46,.24),(9,27,20),231,(1570,1320))
     render(instant,"lomo_side.png",(-1,0,0),(0,43,21),210,(1050,1400))
-    render({key:part for key,part in instant.items() if key.startswith("L_") and "envelope" not in key},
+    render(instant,"lomo_rear.png",(.90,-1,.45),(18,30,21),248,(1740,1350))
+    render({key:part for key,part in instant.items() if key.startswith("L_Graflok_")},
+           "lomograflok.png",(.61,-1,.43),(0,0,0),169,(1600,1140))
+    render({key:part for key,part in instant.items() if key.startswith(("L_short","L_keeper"))},
            "lomo_seat.png",(-.66,-1,.64),(0,31,0),218,(1300,1200))
 
 

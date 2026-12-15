@@ -126,14 +126,16 @@ def first_contact(lever, rim, radius):
 def stack(far,near,settings,instant):
     def bounds(name):
         return far[name].BoundingBox()
-    receiver_key = "L_Graflok_envelope" if instant else "B_Toyo_frame"
+    receiver_key = "L_Graflok_case" if instant else "B_Toyo_frame"
     receiver = bounds(receiver_key)
     lands = [face for face in far[receiver_key].Faces() if face.geomType()=="PLANE" and face.normalAt().y>.999]
     seat_y = max(lands,key=lambda face:face.Area()).Center().y
     if not instant:
         outer = [face for face in lands if face.Center().y>0.1 and face.Area()>500]
         seat_y = max(outer,key=lambda face:face.Area()).Center().y
-    back_rear = receiver.ymin if instant else receiver.ymin+settings["back"]["rib_height"]
+    back_rear = bounds("L_Graflok_door").ymin if instant else receiver.ymin+settings["back"]["rib_height"]
+    if instant:
+        assert abs(seat_y-back_rear-settings["lomo"]["depth"])<.001
     box = bounds("L_short_chamber" if instant else "B_dark_chamber")
     head = bounds("C_shell_upper")
     lens = settings["taking"]

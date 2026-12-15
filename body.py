@@ -16,6 +16,7 @@ WOOD = "wood"
 BUY = "reference"
 COLORS = {"body":"#486683", "ivory":"#F1E3C7", "rail":"#68808C", "metal":"#ABB9C4",
           "ebony":"#272F37","slide":"#3A4651","label":"#ECE9DA","emulsion":"#728D8D",
+          "graphite":"#424D55","notch":"#17212A","switch":"#DE4638",
           "pickup":"#C48149", "cam":"#BC703C", "arm":"#E6B772", "sleeve":"#596C76",
           "lens":"#303E49", "glass":"#4F9DA9", "film":"#697988", "hardware":"#8093A4",
           "seal":"#273439", "trim":"#E4B260", "mirror":"#95E1EE", "spring":"#CA904B",
@@ -213,16 +214,9 @@ def lightbox(add):
 def instant_back(add):
     body = chamber(lomo_seat,lomo)
     shoulder = lomo_seat-lomo.slot_setback
-    left = lomo.outer_center_x-lomo.width/2
-    bottom = lomo.outer_center_z-lomo.height/2
-    envelope = rounded(block(left,left+lomo.width,lomo_seat-lomo.depth,lomo_seat,bottom,bottom+lomo.height),"|Y",5)
-    opening = taper(0,lomo_seat+1,(lomo.frame_width,lomo.frame_height),(120,94))
-    envelope = envelope.cut(opening)
     for side in [-1,1]:
         edge = lomo.height/2+side*lomo.outer_center_z
         assert 59 <= edge <= 61
-        groove_z = sorted([side*(edge-lomo.slot_depth),side*(edge+1)])
-        envelope = envelope.cut(block(-52,52,shoulder-lomo.slot_width,shoulder,*groove_z))
         foot_z = sorted([side*(edge+.6),side*67.8])
         foot = block(-38,38,shoulder,lomo_seat,*foot_z)
         body = body.fuse(foot)
@@ -233,7 +227,6 @@ def instant_back(add):
             keeper = keeper.cut(axial(xpos,64.3*side,shoulder-2,shoulder+1,1.7))
         add("L_keeper_%d"%side,keeper,METAL,"saddle")
     add("L_short_chamber",body.clean(),PRINT,"ivory")
-    add("L_Graflok_envelope",envelope,BUY,"film")
 
 
 def front(add, ext):

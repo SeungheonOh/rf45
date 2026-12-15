@@ -14,6 +14,7 @@ from OCP.GProp import GProp_GProps
 
 from audit import audit, compare_source
 from holder import toyo_holder, slide_view, slide_check
+from graflok import graflok, graflok_bounds
 from body import COLORS, BUY, CUT, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites
 from finder import linkage, optics, platforms, finder_blank, plate_y, main_front, main_radius
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance
@@ -49,6 +50,7 @@ def scene(ext, fixed=None, instant=False):
     if fixed is None:
         if instant:
             instant_back(add)
+            graflok(add)
         else:
             lightbox(add)
             toyo_holder(add)
@@ -226,7 +228,11 @@ def checks(first,instant):
         receivers[key] = chamber_checks(start,receiver) | {"periodic_skin_area_mm2":skin[0].Area()}
     handles = [part[0] for name,part in first.items() if name.startswith("D_")]
     slide_gap = min(shape.BoundingBox().ymin for shape in handles)-back.film_depth
-    instant_gap = min(shape.distance(instant["L_Graflok_envelope"][0]) for shape in handles)
+    keepout = graflok_bounds()
+    instant_gap = min(shape.distance(keepout) for shape in handles)
+    for name,(solid,_,_) in instant.items():
+        if name.startswith("L_Graflok_"):
+            assert abs(solid.cut(keepout).Volume())<1e-5,name
     strap_gap = min(instant["D_"+side+"_arm"][0].distance(instant["L_short_chamber"][0])
                     for side in ["upper","lower"])
     assert min(slide_gap,instant_gap,strap_gap)>0
@@ -399,6 +405,7 @@ def main():
     assembly(instant,"lomo_camera_infinity")
     assembly(alternate,"lomo_camera_near")
     assembly(instant,"lomo_lightbox","L")
+    assembly({key:value for key,value in instant.items() if key.startswith("L_Graflok_")},"lomograflok","L")
     assembly({key:value for key,value in first.items() if not key.startswith(("C_saddle","C_fork_screw"))},"finder","C")
     assembly({"C_saddle":first["C_saddle"]},"saddle","C")
     assembly(first,"grip","D")
