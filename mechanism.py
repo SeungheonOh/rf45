@@ -13,6 +13,9 @@ OUT = ROOT / "output"
 CFG = json.loads((ROOT / "design.json").read_text(), object_hook=lambda entries: SimpleNamespace(**entries))
 lens, back, mount, rf, drive = CFG.taking, CFG.back, CFG.mount, CFG.finder, CFG.drive
 fits = CFG.fits
+cassette = CFG.cassette
+cam_hook = complex(*cassette.spring_cam)
+setup_hole = complex(*cassette.setup)
 fixed_bore = fits.shaft_seat
 lomo = CFG.lomo
 lomo_seat = back.film_depth+lomo.film_shift

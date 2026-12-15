@@ -41,6 +41,6 @@ pins = {
     "C_input_pin": Dowel(2, 6, 70.60),
     "C_output_pin": Dowel(2, 6, 78.80, True),
     "C_park_stop": Dowel(2, 8, 70.55),
-    "C_fulcrum": Dowel(4, 10, 70.75),
+    "C_fulcrum": Dowel(4, 10, 70.95),
     "C_spindle": Dowel(4, 15, 85.15, True),
 }

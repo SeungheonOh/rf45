@@ -18,7 +18,7 @@ from graflok import graflok, graflok_bounds
 from body import COLORS, BUY, CUT, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites, pin
 from finder import linkage, optics, platforms, finder_blank, plate_y, main_front, main_radius
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance, fixed_bore
-from mechanism import CFG, head_shift, lomo, lomo_seat, field_at, direct_path, folded_path, eye_plane
+from mechanism import CFG, head_shift, lomo, lomo_seat, field_at, direct_path, folded_path, eye_plane, cam_hook, setup_hole
 from pins import pins
 
 
@@ -73,7 +73,7 @@ def group(name):
         return "linear"
     if name.startswith(("C_rocker","C_input","C_output")):
         return "rocker"
-    if name in ("C_yaw_carrier","C_first_surface","C_profile_cam"):
+    if name in ("C_yaw_carrier","C_yaw_lock","C_first_surface","C_profile_cam"):
         return "mirror"
     return "static"
 
@@ -176,7 +176,8 @@ def drawing():
     space = doc.modelspace()
     space.add_lwpolyline([(point.real,point.imag) for point in outline()],close=True)
     space.add_circle((0,0),fixed_bore/2)
-    space.add_circle((-5,10),.65)
+    space.add_circle((cam_hook.real,cam_hook.imag),.65)
+    space.add_circle((setup_hole.real,setup_hole.imag),1.1)
     doc.saveas(OUT/"cam_1to1.dxf")
 
 

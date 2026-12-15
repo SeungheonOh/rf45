@@ -2,7 +2,8 @@ import math
 import cadquery as cq
 from body import PRINT, BUY, METAL, CUT, block, pin, ring, axial, cross, rounded, wall_sites, vertical_holes, bevel
 from mechanism import (drive, rf, pivot, mirror, motion, outline, eye_plane, aux_start, cube_x, cube_y, cube_z, park_pin)
-from mechanism import fits, fixed_bore
+from mechanism import fits, fixed_bore, cam_hook, setup_hole, cassette
+from cassette import seats, supports, pocket, foot_z, upper_z, return_spring, lock_screw
 from pins import pins
 
 axis = rf.axis_z
@@ -43,8 +44,8 @@ def dowel(add, name, center):
 def platforms(add):
     access = skin(70.5,72.5)
     opening = block(drive.tab_x-6,drive.tab_x+6,drive.input_y-4,rf.front+1,69,74)
-    access = access.cut(opening,pin(mirror,69,74,fits.bearing_seat/2),
-                        pin(pivot,69,74,fits.bearing_seat/2),pin(mirror+9j,69,74,.5))
+    access = seats(access.cut(opening))
+    supports(add)
     access = vertical_holes(access,fasteners,69,74,1.12)
     access = vertical_holes(access,wall_sites(),69,74,1.35)
     access = vertical_holes(access,clamps,69,74,1.15)
@@ -52,8 +53,8 @@ def platforms(add):
         access = access.cut(cq.Solid.makeCone(2.1,1.1,1,(center.real,center.imag,70.5)))
     add("C_flush_service_cover",access.cut(pin(park_pin(),69,74,fits.pin_seat/2)),METAL,"body")
     dowel(add,"C_park_stop",park_pin())
-    for label,center,low,high in [("pivot",pivot,70.75,78.8),("mirror",mirror,70.5,80.1)]:
-        for side,start in [("foot",low),("upper",high)]:
+    for label,center in [("pivot",pivot),("mirror",mirror)]:
+        for side,start in [("foot",foot_z),("upper",upper_z)]:
             add(f"C_{label}_{side}_MR74",ring(center,start,start+2,3.5,drive.shaft/2),BUY,"hardware")
     dowel(add,"C_fulcrum",pivot)
     for index,site in enumerate(wall_sites()):
@@ -86,15 +87,18 @@ def linkage(add, ext):
     for label,center,low in [("input",state.pickup,70.75),("output",state.roller,76.25)]:
         add("C_"+label+"_roller",ring(center,low,low+2,drive.roller,fits.bearing_id/2),BUY,"metal")
         dowel(add,"C_"+label+"_pin",center)
-    cam = planar(outline(),75.9,78.7).cut(pin(0,75,79,fixed_bore/2),pin(-5+10j,75,79,.65))
+    cam = planar(outline(),75.9,78.7).cut(pin(0,75,79,fixed_bore/2),pin(cam_hook,75,79,.65),
+                                         pin(setup_hole,75,79,1.1))
     add("C_profile_cam",swivel(cam,mirror,state.theta),METAL,"cam")
     dowel(add,"C_spindle",mirror)
-    add("C_torsion_envelope",ring(mirror,72.8,75.6,4.3,3.25),BUY,"spring")
+    add("C_torsion_return",return_spring(state.theta),BUY,"spring")
     yaw = math.pi/4 + state.theta
     thick = rf.mirror_thickness
     glass = block(-rf.mirror_width/2,rf.mirror_width/2,-thick,0,axis-rf.mirror_height/2,axis+rf.mirror_height/2)
     saddle = pin(0,82.7,85.5,8).fuse(block(-12,12,-4.5,-thick,85.5,axis+4))
-    saddle = saddle.cut(pin(0,82,85.5,fixed_bore/2),axial(0,84.1,-9,0,.65))
+    tap = swivel(axial(0,cassette.lock_height,0,9,.8),0,-math.pi/4)
+    saddle = saddle.cut(pin(0,82,85.5,fixed_bore/2),tap)
+    add("C_yaw_lock",swivel(lock_screw(),mirror,state.theta),BUY,"hardware")
     add("C_yaw_carrier",swivel(saddle,mirror,yaw),METAL,"sleeve")
     add("C_first_surface",swivel(glass,mirror,yaw),BUY,"mirror")
 
@@ -174,8 +178,7 @@ def finder_blank():
 
 def housing():
     body = finder_blank()
-    body = body.cut(skin(69,72.5,.12),planar(bay,72,79),pin(pivot,78,81.5,3.5+fits.pocket_relief),
-                    pin(mirror,77,83,3.5+fits.pocket_relief))
+    body = body.cut(skin(69,72.5,.12),planar(bay,72,79),pocket(),pin(mirror,77,83,3.5+fits.pocket_relief))
     body = body.cut(block(drive.tab_x-6,drive.tab_x+6,17,rf.front+1,69,73.35))
     for xmin,xmax in [(-51,-19),(-16,20),(23,53)]:
         near_edge = max(9,pivot.imag+3.5+fits.pocket_relief+1.8) if xmin<pivot.real<xmax else 9
@@ -202,7 +205,7 @@ def housing():
         body = body.cut(axial(xpos,zpos,plate_y-rf.insert_length-.25,rf.front+1,rf.insert_OD/2+.1))
     body = body.cut(cross(beam,axis,left+7,aux_end,rf.aux_OD/2+.2),
                     cross(beam,axis,aux_end-.1,left+29,6),cross(beam,axis,left+29,right-10,6.5))
-    body = body.cut(block(right-13.5,right+13.5,beam-13.25,beam+13,82.5,axis+7.5),
+    body = body.cut(block(right-13.5,right+13.5,beam-13.25,beam+13,81.3,axis+7.5),
                     patch_window(10,rf.front+1),patch_window(rf.front-1.55,rf.front+1,2.3),
                     axial(left,axis,rf.rear-1,rf.rear+1.4,12.45))
     return body.clean()
