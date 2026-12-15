@@ -31,9 +31,13 @@
     "arm_thickness": 1.5, "end_cap": 11.0, "post_diameter": 9.0
   },
   "finder": {
-    "base": 150.0, "mirror_y": 0.0, "axis_z": 90.5, "eye_y": -12.5,
+    "base": 150.0, "mirror_y": 0.0, "axis_z": 90.5,
     "negative": -28.0, "positive": 59.0, "splitter_index": 1.52,
-    "splitter_xyz": [15.5,16.0,15.0], "main_OD": 37.0, "main_thickness": 6.0,
+    "splitter_xyz": [15.5,16.0,15.0], "main_OD": 37.0,
+    "eye_gap": 0.25, "aux_gap": 0.50, "eye_sag": 1.2,
+    "main_seat_land": 9.0, "main_seat_R": 23.025, "main_seat_center": -10.875,
+    "main_cone_start": 12.99570075031, "main_cone_end": 18.1, "main_cone_y": 11.092397231867,
+    "main_front": 16.85, "main_relief": 0.25, "main_radial_clearance": 0.25,
     "aux_OD": 13.0, "aux_thickness": 3.2, "eye_OD": 19.0, "eye_thickness": 4.0,
     "main_H_offset": 0.0, "aux_H_offset": 0.0, "eye_H_offset": 0.0,
     "eye_relief": 17.0, "pupil_diameter": 4.0,

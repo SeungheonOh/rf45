@@ -13,8 +13,8 @@ import trimesh
 from audit import audit
 from body import COLORS, BUY, lightbox, bracket, front, grip, handgrip, instant_back
 from finder import linkage, optics, platforms
-from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, mag, main_y, reduction, cube_y, park_pin, clearance
-from mechanism import head_shift, lomo, lomo_seat
+from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance
+from mechanism import head_shift, lomo, lomo_seat, field_at, direct_path, folded_path, eye_plane
 
 
 def inspect_source(path):
@@ -188,7 +188,7 @@ def optical_paths(parts):
     axis = rf.axis_z
     body = cq.Compound.makeCompound([parts["C_shell_"+label][0] for label in ["lower","upper"]])
     body = body.translate((-head_shift.real,-head_shift.imag,0))
-    radius = mag*rf.pupil_diameter/2
+    radius = max(direct_path["gain"],folded_path["gain"])*rf.pupil_diameter/2
     direct = cq.Solid.makeCylinder(radius,70,(-mirror.real,-27,axis),(0,1,0))
     lateral = cq.Solid.makeCylinder(radius,rf.base,(-mirror.real,mirror.imag,axis),(1,0,0))
     for ray in [direct,lateral]:
@@ -197,15 +197,10 @@ def optical_paths(parts):
         angle = 2*motion(ext).theta
         patch = cq.Solid.makeCylinder(radius,48,(mirror.real,mirror.imag,axis),(-math.sin(angle),math.cos(angle),0))
         assert body.intersect(patch).Volume()<1e-6
-    def stop(station,aperture):
-        distance = min(station,main_y)-rf.eye_y - reduction*np.clip(station-mirror.imag+cube_y/2,0,cube_y)
-        fraction = 1-distance/rf.positive
-        margin = aperture-rf.pupil_diameter/2*fraction
-        lever = mag*(distance+rf.eye_relief*fraction)+max(0,station-main_y)
-        return 2*math.degrees(math.atan(margin/lever))
-    field = min(stop(station,aperture) for station,aperture in
-                [(-16.5,8.65),(-9.35,7.2),(8,7.25),(18,7.2),(30,17.3),(33.5,17.5)])
-    return {"clear_shell_probe_diameter_mm":2*radius,"paraxial_main_full_field_at_stops_deg":field}
+    field = min(field_at(station,aperture) for station,aperture in
+                [(-16.5,8.75),(eye_plane,7.25),(8,7.25),(rf.main_seat_land,6.5),
+                 (rf.main_front+1.4,15.5),(33.5,18)])
+    return {"clear_shell_probe_diameter_mm":2*radius,"proxy_full_pupil_field_at_stops_deg":field}
 
 
 def load_screen(parts):

@@ -20,14 +20,44 @@ mirror = complex(rf.base / 2, rf.mirror_y)
 pivot = complex(drive.pivot_x, drive.pivot_y)
 flange_y = lens.register - mount.plate - mount.collapsed - mount.flange_thickness
 neck_y = flange_y - mount.strap
-mag = -rf.negative / rf.positive
-spacing = rf.positive + rf.negative
 cube_x, cube_y, cube_z = rf.splitter_xyz
 reduction = 1 - 1 / rf.splitter_index
-main_y = rf.eye_y + spacing + cube_y * reduction
-aux_x = -mirror.real + rf.eye_y - rf.mirror_y + spacing + (cube_x + cube_y) * reduction / 2
+eye_plane = rf.mirror_y - cube_y/2 - rf.eye_gap
+eye_y = eye_plane - rf.eye_thickness/2 + rf.eye_H_offset
+aux_start = -mirror.real + cube_x/2 + rf.aux_gap
+aux_x = aux_start + rf.aux_thickness/2 + rf.aux_H_offset
+main_vertex = rf.mirror_y + rf.main_seat_center + rf.main_seat_R + rf.main_relief
+main_y = (main_vertex + rf.mirror_y + rf.main_front)/2 + rf.main_H_offset
+direct_gap = main_y-eye_y-cube_y*reduction
+folded_gap = aux_x+mirror.real+rf.mirror_y-eye_y-(cube_x+cube_y)*reduction/2
+ideal_mag = -rf.negative / rf.positive
 corners = math.hypot(back.frame_width, back.frame_height) / 2
 arcmin = math.pi / 10800
+
+
+def view_path(distance):
+    height = 1 - distance/rf.negative
+    slope = -1/rf.negative - height/rf.positive
+    gain = 1/(height + rf.eye_relief*slope)
+    return {"reduced_spacing_mm":distance, "additional_reduced_spacing_for_afocal_mm":
+            rf.positive + rf.negative - distance, "gain":gain,
+            "divergence_at_pupil_dioptres":1000*slope*gain}
+
+
+direct_path = view_path(direct_gap)
+folded_path = view_path(folded_gap)
+mag = min(ideal_mag,folded_path["gain"])
+
+
+def field_at(station,aperture):
+    distance = min(station,main_y)-eye_y - reduction*np.clip(station-mirror.imag+cube_y/2,0,cube_y)
+    scale = direct_path["gain"]
+    fraction = 1-(direct_gap-max(distance,0))/rf.negative
+    if distance<0:
+        fraction -= distance*(-1/rf.negative-fraction/rf.positive)
+    margin = aperture - rf.pupil_diameter/2 * scale * fraction
+    lever = scale*(rf.eye_relief + distance - max(distance,0)*rf.eye_relief/rf.positive) + max(0,station-main_y)
+    return 2*math.degrees(math.atan(margin/lever))
 
 
 def subject(ext):
@@ -149,8 +179,8 @@ def verify():
     assert np.max(abs(state.pickup.imag - grid - drive.input_y)) < 1e-9
     check = np.array([np.arctan2(rf.base, subject(ext) - mirror_film_y) for ext in grid])
     assert np.max(abs(check - 2 * state.theta)) < 1e-12
-    assert abs((main_y-rf.eye_y-cube_y*reduction)-spacing) < 1e-10
-    assert abs((aux_x+mirror.real+rf.mirror_y-rf.eye_y-(cube_x+cube_y)*reduction/2)-spacing) < 1e-10
+    assert rf.eye_gap>0 and rf.aux_gap>0 and direct_gap>0 and folded_gap>0
+    assert abs(view_path(rf.positive+rf.negative)["gain"]-ideal_mag)<1e-10
     header = "extension_mm target_from_film_mm target_from_H_mm register_mm mirror_delta_deg rocker_deg input_x input_y roller_x roller_y cam_x_local cam_y_local pressure_deg moment_arm_mm roller_N input_N"
     csv_file("motion.csv", header, (track(ext) for ext in np.linspace(0, travel, 281)))
     distances = [math.inf, 20000, 10000, 5000, 3000, 2000, 1500, 1000, 750, 600, 500]
@@ -187,14 +217,15 @@ def verify():
         clearances[label] = diameter/2 - ray_radius(plane,travel)
     bore = min(mount.skirt_ID,mount.fixed_ID,mount.moving_ID)
     assert min(clearances.values()) > .5 and bore > lens.rear_cell_diameter+1
-    eye_at_cube = rf.mirror_y + cube_y/2 - rf.eye_y - cube_y*reduction
-    height_coefficient = mag*(rf.eye_relief+eye_at_cube*(1-rf.eye_relief/rf.positive))
     main_clear = min(cube_x,cube_z)/2 - .25
-    pupil_edge = rf.pupil_diameter/2*(1-eye_at_cube/rf.positive)
-    full_angle = math.degrees(2*math.atan((main_clear-pupil_edge)/height_coefficient))
+    full_angle = field_at(rf.mirror_y+cube_y/2,main_clear)
     result = {
         "near_target_from_film_mm": subject(travel), "near_mirror_deg": np.degrees(state.theta[-1]),
-        "effective_base_mm": mag*rf.base, "main_y": main_y, "aux_x": aux_x,
+        "optical_status":"Reference mechanics only; midpoint principal planes and catalogue powers do not predict afocal viewing. Bench test required.",
+        "afocal_reduced_spacing_mm":rf.positive+rf.negative,"afocal_gain":ideal_mag,
+        "direct_proxy":direct_path,"folded_proxy":folded_path,
+        "budget_assumed_gain":mag,"effective_base_for_budget_mm": mag*rf.base,
+        "main_H_local_y":main_y,"aux_H_local_x":aux_x,"eye_H_local_y":eye_y,
         "cube_full_pupil_paraxial_field_estimate_deg": full_angle,
         "pressure_max_deg": np.degrees(max(state.pressure)), "min_pitch_curvature_radius_mm": radius,
         "concave_min_radius_mm":radius+drive.roller, "park_pin_xy":[park_pin().real,park_pin().imag],
