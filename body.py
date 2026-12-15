@@ -386,6 +386,7 @@ def handgrip(add):
     width = grip.strap_width/2
     front = flange_y+mount.flange_thickness
     outside = front+grip.arm_thickness
+    plane = (0,(front+outside)/2,0)
     root = grip.twist_start
     height = grip.root_height
     start = cq.Vector(root,(front+outside)/2,height)
@@ -417,6 +418,7 @@ def handgrip(add):
             wood = wood.cut(groove)
         for label,part,kind,color in [("arm",arm,METAL,"saddle"),("screw",bolt,BUY,"metal"),
                                       ("insert",insert,BUY,"metal")]:
-            add("D_"+name+"_"+label,part if sign==1 else part.mirror("XY"),kind,color)
+            mounted = part if sign==1 else part.mirror("XY")
+            add("D_"+name+"_"+label,mounted.mirror("XZ",plane),kind,color)
         wood = wood.cut(pin(center,*sorted([sign*(half-15),sign*(half+1)]),4.5))
-    add("D_cylindrical_grip",wood,PRINT,"handle")
+    add("D_cylindrical_grip",wood.mirror("XZ",plane),PRINT,"handle")

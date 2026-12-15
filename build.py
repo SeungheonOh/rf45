@@ -229,6 +229,9 @@ def checks(first,instant):
     assert min(slide_gap,instant_gap,strap_gap)>0
     wood = first["D_cylindrical_grip"][0]
     bearing = neck_y+mount.strap+mount.flange_thickness+grip.arm_thickness
+    grip_axis = wood.BoundingBox().center.y
+    assert abs(grip_axis-(2*bearing-grip.arm_thickness-grip.center_y))<1e-5
+    assert grip_axis>bearing
     for xpos,zpos in bolt_sites():
         strap = first["D_upper_arm" if zpos>0 else "D_lower_arm"][0]
         pad = axial(xpos,zpos,bearing-.03,bearing,mount.head_OD/2)
@@ -249,7 +252,8 @@ def checks(first,instant):
     assert min(stop_gap)>-1e-8 and abs(stop_gap[-1])<1e-8 and spacer_gap>.25
     assert min(sweep.normal.imag * -1)>0 and max(sweep.phi)<math.pi/2
     assert np.allclose(sweep.pickup.imag+drive.roller,drive.input_y+drive.roller+sweep.ext)
-    return {"receivers":receivers,"grip_to_Toyo_slide_plane_mm":slide_gap,"grip_to_Lomo_envelope_mm":instant_gap,
+    return {"receivers":receivers,"grip_axis_y_mm":grip_axis,
+            "grip_to_Toyo_slide_plane_mm":slide_gap,"grip_to_Lomo_envelope_mm":instant_gap,
             "twist_to_short_box_mm":strap_gap,"full_flange_head_seats":4,
             "pivot_spacer_min_clearance_mm":spacer_gap,"near_stop_clearance_mm":stop_gap[1400],
             "park_rod_face_y_mm":sweep.pickup.imag[-1]+drive.roller+head_shift.imag,
