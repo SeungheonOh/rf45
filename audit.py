@@ -1,0 +1,159 @@
+"""Forward kinematics from exported B-reps, independent of the cam generator."""
+
+import csv
+import json
+from pathlib import Path
+
+import cadquery as cq
+import ezdxf
+import numpy as np
+from scipy.spatial import cKDTree
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "output"
+
+
+def read_parts(name):
+    assembly = cq.Assembly.load(str(OUT/name))
+    return {child.name: child.toCompound() for child in assembly.children}
+
+
+def xy(point):
+    return complex(point.x, point.y)
+
+
+def center(parts, name):
+    return xy(parts[name].Center())
+
+
+def front_normal(parts):
+    spindle = center(parts,"C_spindle")
+    glass = parts["C_first_surface"]
+    surface = min(glass.Faces(), key=lambda face: abs(xy(face.Center())-spindle))
+    assert abs(xy(surface.Center())-spindle) < 1e-6
+    return xy(surface.normalAt())
+
+
+def edges(parts):
+    solid = parts["C_profile_cam"]
+    top = max(solid.Faces(),key=lambda face:face.Center().z)
+    shaft = center(parts,"C_spindle")
+    rim = top.outerWire().Edges()
+    assert all(edge.geomType()=="LINE" for edge in rim)
+    return np.array([[xy(edge.startPoint())-shaft,xy(edge.endPoint())-shaft] for edge in rim])
+
+
+def match_edges(first, second):
+    assert len(first)==len(second)
+    midpoints = second.mean(axis=1)
+    tree = cKDTree(np.column_stack((midpoints.real,midpoints.imag)))
+    samples = first.mean(axis=1)
+    _,indices = tree.query(np.column_stack((samples.real,samples.imag)))
+    others = second[indices]
+    error = np.minimum(abs(first-others).max(axis=1),abs(first-others[:,::-1]).max(axis=1))
+    assert len(set(indices)) == len(first) and max(error)<1e-6
+    return float(max(error))
+
+
+def first_contact(lever, rim, radius):
+    starts,ends = rim.T
+    direction = (ends-starts)/abs(ends-starts)
+    paths = abs(lever)
+    candidates = []
+    for side in [-1,1]:
+        offset = starts+side*1j*direction*radius
+        parallel = (offset*direction.conjugate()).real
+        perp = (offset*direction.conjugate()).imag
+        valid = abs(perp) <= paths
+        distance = np.sqrt(np.maximum(paths**2-perp**2,0))
+        for along in [distance,-distance]:
+            hit = valid & (along>=parallel) & (along<=parallel+abs(ends-starts))
+            candidates.extend(((along+1j*perp)*direction)[hit])
+    vertices = rim.ravel()
+    good = abs(abs(vertices)-paths)<=radius
+    vertices = vertices[good]
+    adjacent = (abs(vertices)**2 + paths**2 - radius**2)/(2*abs(vertices))
+    opposite = np.sqrt(np.maximum(0,paths**2-adjacent**2))
+    for side in [-1,1]:
+        candidates.extend(vertices/abs(vertices)*(adjacent+side*1j*opposite))
+    angles = np.angle(lever/np.asarray(candidates))
+    return min(angles[angles>=np.radians(-1)])
+
+
+def audit():
+    far = read_parts("camera_infinity.step")
+    near = read_parts("camera_near.step")
+    settings = json.loads((ROOT/"design.json").read_text())
+    taking = settings["taking"]
+    focal = taking["f"]
+    principal = taking["front_H_at_infinity"]
+    shaft = center(far,"C_spindle")
+    splitter = center(far,"C_cube")
+    pivot = center(far,"C_fulcrum")
+    follower = center(far,"C_input_roller")-pivot
+    arm = center(far,"C_output_roller")-pivot
+    input_radius = far["C_input_roller"].BoundingBox().ylen/2
+    radius = far["C_output_roller"].BoundingBox().xlen/2
+    rod = far["A_pushrod"].BoundingBox()
+    stroke = near["A_shutter"].BoundingBox().ymin-far["A_shutter"].BoundingBox().ymin
+    assert abs(stroke-taking["travel"]) < 1e-6
+    assert abs(near["A_pushrod"].BoundingBox().ymin-rod.ymin-stroke) < 1e-6
+    rim = edges(far)
+    drawing = ezdxf.readfile(OUT/"cam_1to1.dxf")
+    perimeter = drawing.modelspace().query("LWPOLYLINE")[0]
+    assert perimeter.closed
+    points = np.array([complex(*coords) for coords in perimeter.get_points("xy")])
+    drawing_error = match_edges(rim,np.column_stack((points,np.roll(points,-1))))
+    normal = front_normal(far)
+    sweep = np.angle(front_normal(near)/normal)
+    clock_error = match_edges(rim*np.exp(1j*sweep),edges(near))
+    direct = (center(far,"C_L6008_blank")-splitter)
+    direct /= abs(direct)
+    incoming = (shaft-splitter)/abs(shaft-splitter)
+    assert abs(direct-1j)<1e-7 and abs(incoming-1)<1e-7
+    results = []
+    for forward in np.linspace(0,stroke,1401):
+        height = rod.ymin+forward-input_radius-pivot.imag
+        pin = complex(-np.sqrt(abs(follower)**2-height**2),height)
+        assert rod.xmin < (pivot+pin).real < rod.xmax
+        output = pivot+arm*pin/follower
+        angle = first_contact(output-shaft,rim,radius)
+        rotated = normal*np.exp(1j*angle)
+        ray = incoming-2*(incoming*rotated.conjugate()).real*rotated
+        assert ray.imag>0
+        if forward:
+            object_distance = 1/(1/focal-1/(focal+forward))
+            target = principal+forward+object_distance
+            wanted = complex(splitter.real,target)-shaft
+            wanted /= abs(wanted)
+        else:
+            target,wanted = np.inf,direct
+        error = np.angle(ray/wanted)/2
+        inverse = -ray.real/((shaft.real-splitter.real)*ray.imag)
+        reduced = inverse/(1+(shaft.imag-principal-focal)*inverse)
+        predicted = 2*focal**2*reduced/(1+np.sqrt(1-(2*focal*reduced)**2))
+        results.append([forward,target,np.degrees(angle),np.degrees(angle-error),
+                        np.degrees(error)*3600,predicted-forward])
+    values = np.array(results)
+    assert abs(angle-sweep)<1e-6
+    assert abs(output-center(near,"C_output_roller"))<1e-6
+    assert np.all(np.diff(values[:,2])>0)
+    assert max(abs(values[:,5]))<.001 and max(abs(values[:,4]))<1
+    report = {
+        "samples":len(results),"rod_stroke_mm":stroke,"measured_arms_mm":[abs(follower),abs(arm)],
+        "base_mm":abs(shaft-splitter),"near_mirror_change_deg":np.degrees(sweep),
+        "max_mirror_error_arcsec":max(abs(values[:,4])),
+        "max_equivalent_extension_error_mm":max(abs(values[:,5])),
+        "dxf_step_boundary_error_mm":drawing_error,"near_cam_clocking_error_mm":clock_error,
+        "monotonic":True
+    }
+    with (OUT/"forward_audit.csv").open("w",newline="") as stream:
+        table = csv.writer(stream)
+        table.writerow("stroke_mm target_from_film_mm cam_deg required_deg error_arcsec extension_error_mm".split())
+        table.writerows(np.round(values,10))
+    (OUT/"forward_audit.json").write_text(json.dumps(report,indent=2)+"\n")
+    print(report)
+
+
+if __name__ == "__main__":
+    audit()

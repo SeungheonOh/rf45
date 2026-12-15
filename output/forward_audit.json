@@ -1,0 +1,15 @@
+{
+  "samples": 1401,
+  "rod_stroke_mm": 14.0,
+  "measured_arms_mm": [
+    57.999999999994664,
+    10.000000000000092
+  ],
+  "base_mm": 150.0,
+  "near_mirror_change_deg": 8.775171569961113,
+  "max_mirror_error_arcsec": 0.2749527539464118,
+  "max_equivalent_extension_error_mm": 7.992988307314874e-05,
+  "dxf_step_boundary_error_mm": 1.0200387290569813e-11,
+  "near_cam_clocking_error_mm": 8.211532331112537e-12,
+  "monotonic": true
+}

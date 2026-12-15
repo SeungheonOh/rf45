@@ -10,6 +10,7 @@ import ezdxf
 import numpy as np
 import trimesh
 
+from audit import audit
 from body import COLORS, PRINT, METAL, BUY, lightbox, bracket, front
 from finder import linkage, optics, platforms
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, mag, main_y, reduction, cube_y, park_pin, clearance
@@ -246,6 +247,7 @@ def main():
     print("STEP reimports passed",flush=True)
     export_parts(first)
     drawing()
+    audit()
     result["watertight_single_STLs"] = sum(value[1] != BUY for value in first.values())
     (OUT/"validation.json").write_text(json.dumps(result,indent=2,default=float)+"\n")
     print(result)
