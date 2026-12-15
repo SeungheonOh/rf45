@@ -1,0 +1,30 @@
+{
+  "B_dark_chamber": {
+    "rays": 60000,
+    "opposed_hits_under_1mm": 0,
+    "shell_count": 1,
+    "smallest_flag_xyz_mm": null,
+    "smallest_flag_mm": null
+  },
+  "C_shell_lower": {
+    "rays": 60000,
+    "opposed_hits_under_1mm": 0,
+    "shell_count": 1,
+    "smallest_flag_xyz_mm": null,
+    "smallest_flag_mm": null
+  },
+  "C_shell_upper": {
+    "rays": 60000,
+    "opposed_hits_under_1mm": 0,
+    "shell_count": 1,
+    "smallest_flag_xyz_mm": null,
+    "smallest_flag_mm": null
+  },
+  "L_short_chamber": {
+    "rays": 60000,
+    "opposed_hits_under_1mm": 0,
+    "shell_count": 1,
+    "smallest_flag_xyz_mm": null,
+    "smallest_flag_mm": null
+  }
+}

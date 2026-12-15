@@ -1,0 +1,43 @@
+system,qty,part,nominal_spec_mm,procurement_and_check
+common,1,taking lens and shutter,Nikkor-SW 65 f/4 on Copal 0 assumed,Verify actual cells shutter retaining ring aperture and controls
+common,1,focusing unit,M65 x 1 translating 17 to 31,Only non-rotating pickup compatible; check thread hand clocking and stops
+common,1,flange,OD90 ID63.8 t2 4 holes on PCD78.5,Measure actual pattern before drilling
+common,4,flange screw,M4 x 8 ultra-low head OD7.5 by 1.1 max,Measured bearing and head essential; check strength access and thread engagement
+per chamber,4,short threaded insert,M4 pilot OD5.6 x 3.55 deep,Source to suit first; validate engagement and proof-load coupon; retune printed pilot if needed
+common,2,pickup screw,M2 x 6 flat head 90 degrees,Tap pickup not board; check thread depth
+common,2,grip screw,M6 x 14 head OD10.6 x 3.2,Confirm length and tool clearance on actual hardware
+common,2,wood insert,M6 OD9 x 14 assumed,Size bore per maker and test end-grain retention
+common,1,main glass,L6008 negative meniscus OD37 f=-28,Measure rim bearings and sag before final bore and gasket cut
+common,1,eyepiece,L11191 PCX OD19 f=59,Verify orientation
+common,1,RF negative,negative meniscus OD13 f=-28,Check clear aperture at spacer
+common,1,beam splitter,15.5 x 16 x 15,Verify coating plane and actual block size
+common,1,first surface mirror,26 x 10 x 1.5,Cut to size; verify flatness and reflective face
+common,4,front retainer screw,M2 x 6 countersunk 90 degrees head OD4,Lightly seat against metal stops; verify noncontact with glass
+common,4,front brass insert,M2 OD3.2 x 5 bonded,Match to actual insert and adhesive; bore OD3.4 x 5.25
+common,6,head clamp screw,M2 x 25 countersunk 90 degrees,Split joint; check pilot and clamp on printed coupon
+common,8,service cover screw,M2 x 6 countersunk 90 degrees,Fit flush under fork and confirm engagement in PA12
+common,4,fork insert,M2.5 OD4 x 5 bonded,Match bore OD4.2 x 5.3 to measured insert
+common,2,fork screw left,M2.5 x 6 countersunk 90 degrees,Use under large lens; verify head OD5 and seating depth
+common,2,fork screw right,M2.5 x 8 countersunk 90 degrees,Through service cover; check flush exit and blind clearance
+common,1,ground mirror shaft,OD4 x 14.8,Cut precision rod; square ends
+common,1,ground rocker pivot,OD4 x 9.8,Cut precision rod and verify retention
+common,1,lower sleeve bearing,OD7 ID4 x 2,Source stock sleeve and face to length if needed
+common,1,upper sleeve bearing,OD7 ID4 x 3.5,Line-finish after seating
+common,1,lower rocker spacer,ID4.1 OD6.8 x 0.6,Select shim stack
+common,1,upper rocker spacer,ID4.1 OD5.6 x 3.4,Keep OD within envelope
+common,2,follower,OD5 ID2 width 2,Measure effective rolling radius runout and play under preload; check sourcing before cutting cam
+common,1,input pivot pin,OD2 x 5,Retain in rocker not roller
+common,1,output pivot pin,OD2 x 5.45,Retain in rocker not roller
+common,1,park stop,OD2 x 7.5,Set in cover and verify actual stop
+common,1,yaw lock,M1.6 radial set screw roughly 5 long,Trim to hub and confirm clearance through sweep
+common,1,return spring,wire 0.62 mean diameter 7.6 active turns 4,Custom torsion; CCW from above; specify 14 N mm close preload and 15 N mm per rad; verify leg paths
+Toyo,1,double dark slide holder,Toyo-View 4 x 5,Reference only; measure both loaded faces rib and tab
+Toyo,4,guide shoulder screw,OD3 x 14 shoulder with M2.5 x 5 tip,Confirm usable stroke and spring seats before ordering
+Toyo,4,guide insert,M2.5 pilot OD4.2 x 6,Match insert to rail and pilot
+Toyo,4,compression spring,wire 0.5 mean OD4.4 free 12.5 active turns 7,About 1 N per mm; check solid length at 6.25 installed
+Toyo,4,pressure pads,14 x 7 x 1 seated,Compliant non-marking; thickness includes adhesive
+Instax,1,instant back,LomoGraflok Instax Wide landscape,Measure setback slots housing and ejection envelope
+Instax,4,keeper screw,M3 x 6,Verify head access actual thread and bottom clearance
+Instax,4,keeper insert,M3 pilot OD4.2 x 5.5,Select and size pilot before printing
+per chamber,1,light seal set,2.5 x 1.1 rear groove and 1.4 x 0.8 front groove,Fit compliant opaque stock flush to hard lands under load
+common,1,assembly supplies,shim film matte black flock and suitable adhesives,Test adhesion thickness opacity outgassing and edge compatibility on scrap
