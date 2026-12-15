@@ -4,7 +4,7 @@ from body import PRINT, BUY, METAL, CUT, block, pin, ring, axial, cross, rounded
 from mechanism import (drive, rf, pivot, mirror, motion, outline, eye_plane, aux_start, cube_x, cube_y, cube_z, park_pin)
 from mechanism import fits, fixed_bore, cam_hook, setup_hole
 from cassette import seats, supports, pocket, foot_z, upper_z, return_spring
-from trim import mirror_stage, adjusters, place
+from trim import mirror_stage
 from pins import pins
 
 axis = rf.axis_z
@@ -198,11 +198,9 @@ def housing():
         body = body.cut(axial(xpos,zpos,plate_y-rf.insert_length-.25,rf.front+1,rf.insert_OD/2+.1))
     body = body.cut(cross(beam,axis,left+7,aux_end,rf.aux_OD/2+.2),
                     cross(beam,axis,aux_end-.1,left+29,6),cross(beam,axis,left+29,right-10,6.5))
-    body = body.cut(block(right-13.5,right+13.5,beam-13.25,beam+13,81.3,axis+7.5),
+    body = body.cut(block(right-13.5,right+13.5,beam-13.25,beam+13,81.3,axis+10.5),
                     patch_window(10,rf.front+1),patch_window(rf.front-1.55,rf.front+1,2.3),
                     axial(left,axis,rf.rear-1,rf.rear+1.4,12.45))
-    for position,height in adjusters.values():
-        body = body.cut(place(axial(position,height,-36,-6,1.2)))
     return body.clean()
 
 

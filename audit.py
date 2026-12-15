@@ -55,20 +55,21 @@ def cassette_access(parts,theta):
         for key in stage:
             lifted = parts[key].translate((0,0,lift))
             assert abs(lifted.intersect(parts["C_shell_lower"]).Volume())<1e-6,key
+    normal = front_normal(parts)
+    for tag in ("V","H"):
+        screw = parts["C_yaw_"+tag]
+        direction = (-normal.real,-normal.imag,0)
+        start = screw.Center()+cq.Vector(*direction)*1.8
+        tool = cq.Solid.makeCylinder(.50,34,start,direction)
+        for key in stage+["C_shell_lower"]:
+            assert abs(tool.intersect(parts[key]).Volume())<1e-6,(tag,key)
     if not theta:
-        for tag in ("V","H"):
-            screw = parts["C_yaw_"+tag]
-            direction = (2**-.5,-2**-.5,0)
-            start = screw.Center()+cq.Vector(*direction)*1.8
-            tool = cq.Solid.makeCylinder(.50,34,start,direction)
-            for key in stage+["C_shell_upper","C_shell_lower"]:
-                assert abs(tool.intersect(parts[key]).Volume())<1e-6,(tag,key)
         site = shaft+complex(*json.loads((ROOT/"design.json").read_text())["cassette"]["setup"])
         temporary = cq.Solid.makeCylinder(1,8,(site.real,site.imag,69))
         for key in ("C_flush_service_cover","C_profile_cam","C_torsion_return","C_rocker"):
             assert abs(temporary.intersect(parts[key]).Volume())<1e-6,key
     return {"front_hex_key_clear_diameter":1.0,"yaw_lift_checked_mm":9,"setup_pin_checked":not theta,
-            "horizontal_vertical_hex_at_infinity":not theta}
+            "lid_off_H_V_driver_clear_diameter":1.0}
 
 
 def drive_gaps(parts):
@@ -112,6 +113,11 @@ def drive_gaps(parts):
         record(side+"_face",clearance,target-.05,target+.05)
         surface = "A_pushrod" if side=="input" else "C_profile_cam"
         record(side+"_overlap",min(top(surface),top(roller))-max(base(surface),base(roller)),1.90,2.05)
+    for station in (44,52):
+        shim = parts[f"A_pickup_shim_{station}"]
+        record(f"pickup_{station}_pack",shim.BoundingBox().ylen,.10,.30)
+        for piece in ("A_pushrod","A_pickup_lensboard"):
+            record(f"pickup_{station}_gap_{piece}",shim.distance(parts[piece]),0,.00001)
     for label,shaft in (("pivot","C_fulcrum"),("mirror","C_spindle")):
         for level in ("foot","upper"):
             name = f"C_{label}_{level}_MR74"

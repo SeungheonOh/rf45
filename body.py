@@ -270,8 +270,13 @@ def front(add, ext, adapter=None):
     board = board.cut(axial(0,0,plate-1,face+1,mount.copal_bore/2))
     board = board.fuse(sleeve(plate-mount.skirt_height,plate,mount.moving_ID/2,mount.skirt_ID/2))
     nose = drive.input_y+drive.roller+head_shift.imag+ext
-    runner = curved_pickup(left,nose,plate)
+    foot_face = plate-CFG.trim.pickup_pack
+    runner = curved_pickup(left,nose,foot_face)
     for station in [44,52]:
+        shim = axial(center,station,foot_face,plate,2.5).cut(axial(center,station,foot_face-1,plate+1,1.5))
+        assert shim.cut(runner.translate((0,CFG.trim.pickup_pack,0))).Volume()<1e-6
+        assert shim.translate((0,CFG.trim.pickup_pack,0)).cut(board).Volume()<1e-6
+        add("A_pickup_shim_%d"%station,shim,BUY,"brass")
         bore = axial(center,station,plate-1,face+1,1.1)
         recess = cq.Solid.makeCone(1.1,2.15,1.05,(center,face-1.05,station),(0,1,0))
         board = board.cut(bore,recess)
