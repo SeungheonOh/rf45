@@ -7,10 +7,10 @@ axis = rf.axis_z
 left = -mirror.real
 right = mirror.real
 beam = mirror.imag
-bay = [-27.5+9j,29+9j,29+16j,37+16j,38+9j,53+9j,61-16j,
-       85-16j,85+12j,69+38j,-27.5+38j]
-fasteners = [-43+4j,-32+12j,-32+35j,16+5j,50-9j,77+34j,88+9j,88-18j]
-clamps = [left-13-15j,left+13-15j,-37-15j,24-15j,right-14-19j,right+8-19j]
+bay = [-27.5+6.5j,28+6.5j,28+11j,35+11j,36+6.5j,53+6.5j,61-10j,
+       85-10j,85+12j,71+31.5j,-27.5+31.5j]
+fasteners = [-43+4j,-32+11j,-32+28j,16+3j,50-8j,78+28j,88+9j,88-10j]
+clamps = [left-13-11j,left+13-11j,-37-11j,24-11j,58-11j,90+1j]
 
 
 def swivel(shape, center, radians):
@@ -23,7 +23,7 @@ def planar(points, low, high):
 
 
 def skin(bottom,top,extra=0):
-    return rounded(block(-47-extra,92+extra,-22-extra,39+extra,bottom,top),"|Z",3+extra)
+    return rounded(block(-47-extra,92+extra,-14.9-extra,32+extra,bottom,top),"|Z",3+extra)
 
 
 def platforms(add):
@@ -46,10 +46,20 @@ def platforms(add):
 
 def linkage(add, ext):
     state = motion(ext)
-    beam_arm = block(-drive.input_arm,drive.output_arm,-3.15,3.15,73.1,75.6)
-    for xpos in [-drive.input_arm,drive.output_arm]:
-        beam_arm = beam_arm.fuse(pin(xpos,73.1,75.6,3.15)).cut(pin(xpos,72,76,drive.roller_pin/2))
-    beam_arm = beam_arm.cut(pin(0,72,76,2.015)).clean()
+    start = -drive.input_arm
+    lead = math.radians(drive.output_lead_deg)
+    nose = drive.output_arm*complex(math.cos(lead),math.sin(lead))
+    beam_arm = (cq.Workplane("XY",origin=(0,0,73.1)).moveTo(start,3.6)
+                .bezier([(start+4,3.6),(-55,3.15),(-52,3.15)],includeCurrent=True)
+                .lineTo(-40,3.15)
+                .bezier([(-24,3.15),(-15,1.6),(-6,4)],includeCurrent=True)
+                .bezier([(-1,5.4),(4,5),(nose.real,nose.imag+3.45)],includeCurrent=True)
+                .threePointArc((nose.real+3.45,nose.imag),(nose.real,nose.imag-3.45))
+                .bezier([(6,nose.imag-3.45),(4,-4.6),(0,-4.6)],includeCurrent=True)
+                .bezier([(-10,-4.6),(-20,-.65),(-40,-1.6)],includeCurrent=True)
+                .bezier([(-51,-2.1),(-55,-3.6),(start,-3.6)],includeCurrent=True)
+                .threePointArc((start-3.6,0),(start,3.6)).close().extrude(2.5).val())
+    beam_arm = vertical_holes(beam_arm,[start,nose],72,76,drive.roller_pin/2).cut(pin(0,72,76,2.015))
     add("C_rocker",swivel(beam_arm,pivot,state.phi),METAL,"arm")
     for label,center,low,bottom,upper in [
             ("input",state.pickup,70.75,70.6,75.6),("output",state.roller,76.25,73.1,78.55)]:
@@ -69,14 +79,14 @@ def linkage(add, ext):
 
 
 def housing():
-    body = rounded(block(-96,96,-25,41,70.5,110.5),"|Z",3)
+    body = rounded(block(-96,96,-16.5,33.5,70.5,110.5),"|Z",4)
     body = rounded(body,"#Z",1.25)
     body = body.cut(skin(69,72.5,.12),planar(bay,72,79),pin(pivot,78,80.3,2.025),pin(mirror,77,83,3.5))
-    body = body.cut(block(drive.tab_x-9.5,drive.tab_x+9.5,36,43,69,73.35))
-    for xmin,xmax in [(-51,-19),(-16,20),(23,55)]:
-        body = body.cut(rounded(block(xmin,xmax,8,38.5,81.5,108),"|Z",3))
-    for xmin,xmax in [(-51,-41),(-33,20),(28,56)]:
-        body = body.cut(rounded(block(xmin,xmax,-22.5,-11,81.5,108),"|Z",2))
+    body = body.cut(block(drive.tab_x-9.5,drive.tab_x+9.5,30,36,69,73.35))
+    for xmin,xmax in [(-51,-19),(-16,20),(23,53)]:
+        body = body.cut(rounded(block(xmin,xmax,9,31,81.5,108),"|Z",3))
+    for xmin,xmax in [(-51,-41),(-33,20),(28,54)]:
+        body = body.cut(rounded(block(xmin,xmax,-14,-9,81.5,108),"|Z",2))
     body = vertical_holes(body,wall_sites(),72,77,1.025)
     body = vertical_holes(body,fasteners,72,78,.825)
     body = vertical_holes(body,clamps,64,axis,1.15)
@@ -85,12 +95,12 @@ def housing():
         body = body.cut(cq.Solid.makeCone(2.1,1.1,1,(center.real,center.imag,70.5)))
     body = body.cut(block(left-cube_x/2-.2,left+cube_x/2+.2,beam-cube_y/2-.2,beam+cube_y/2+.2,
                           axis-cube_z/2-.2,axis+cube_z/2+.2))
-    body = body.cut(axial(left,axis,-26,42,7.2),axial(left,axis,10,24,rf.main_OD/2+.25),
-                    axial(left,axis,23,42,17.5),axial(left,axis,-23.5,-11,rf.eye_OD/2+.2),
-                    axial(left,axis,-26,-23,8.65),axial(left,axis,40.4,42,18.9))
+    body = body.cut(axial(left,axis,-17,34,7.2),axial(left,axis,18,30,rf.main_OD/2+.25),
+                    axial(left,axis,29,34,17.5),axial(left,axis,-15.25,-9.35,rf.eye_OD/2+.2),
+                    axial(left,axis,-17,-15,8.65),axial(left,axis,32.95,34,18.9))
     body = body.cut(cross(beam,axis,left+7,right-10,5.8),
-                    cross(beam,axis,left+13,left+26,rf.aux_OD/2+.2),
-                    cross(beam,axis,left+28,right-10,6.5))
+                    cross(beam,axis,left+18,left+29,rf.aux_OD/2+.2),
+                    cross(beam,axis,left+30,right-10,6.5))
     opening = rounded(block(right-19,right+11,10,43,axis-7,axis+7),"|Y",2.5)
     body = body.cut(block(right-13.5,right+13.5,beam-13.25,beam+13,82.5,axis+7.5),opening)
     return body.clean()
@@ -105,16 +115,16 @@ def optics(add):
     add("C_L6008_blank",axial(left,axis,main-rf.main_thickness/2,main+rf.main_thickness/2,rf.main_OD/2),BUY,"glass")
     add("C_L11191_blank",axial(left,axis,eye-rf.eye_thickness/2,eye+rf.eye_thickness/2,rf.eye_OD/2),BUY,"glass")
     add("C_NMN_blank",cross(beam,axis,aux-rf.aux_thickness/2,aux+rf.aux_thickness/2,rf.aux_OD/2),BUY,"glass")
-    bezel = axial(left,axis,40.4,40.85,18.85).cut(axial(left,axis,40,42,18.35))
+    bezel = axial(left,axis,32.95,33.4,18.85).cut(axial(left,axis,32,34,18.35))
     add("C_bezel",bezel,METAL,"trim")
     body = housing()
     for label,low,high in [("lower",65,axis),("upper",axis,112)]:
         half = body.intersect(block(left-26,right+26,-37,45,low,high)).clean()
-        add("C_shell_"+label,half,PRINT,"body")
+        add("C_shell_"+label,half,PRINT,"body" if label=="upper" else "rail")
     for label,center,thick,where,start,end,outside,inside in [
-            ("main",main,rf.main_thickness,axial,10,24,rf.main_OD/2,17.3),
-            ("eye",eye,rf.eye_thickness,axial,-23.5,-11,rf.eye_OD/2,8.7),
-            ("aux",aux,rf.aux_thickness,cross,left+13,left+26,rf.aux_OD/2,5.8)]:
+            ("main",main,rf.main_thickness,axial,18,30,rf.main_OD/2,17.3),
+            ("eye",eye,rf.eye_thickness,axial,-15.25,-9.35,rf.eye_OD/2,8.7),
+            ("aux",aux,rf.aux_thickness,cross,left+18,left+29,rf.aux_OD/2,5.8)]:
         origin = beam if where == cross else left
         for suffix,low,high in [("low",start,center-thick/2),("high",center+thick/2,end)]:
             assert high-low > .25
