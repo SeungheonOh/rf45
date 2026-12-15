@@ -1,11 +1,11 @@
 as_of,basis,scope,part_or_lot,qty_per_scope,specification,source,line_low_USD,line_high_USD,Toyo_low_USD,Toyo_high_USD,Lomo_low_USD,Lomo_high_USD,Both_low_USD,Both_high_USD,capture,url
-2026-12-15,Instant,Shared,C_shell_upper,1,"MJF PA12-HP, natural gray",JLC3DP,30.15,30.15,30.15,30.15,30.15,30.15,30.15,30.15,newupperPA12,https://jlc3dp.com/3d-printing-quote
+2026-12-15,Instant,Shared,C_shell_upper,1,"MJF, pre-trim cavity",JLC3DP,30.15,30.15,30.15,30.15,30.15,30.15,30.15,30.15,newupperPA12,https://jlc3dp.com/3d-printing-quote
 2026-12-15,Instant,Shared,C_shell_lower,1,"MJF, pre-bridge cavity",JLC3DP,24.02,24.02,24.02,24.02,24.02,24.02,24.02,24.02,newlowerPA12,https://jlc3dp.com/3d-printing-quote
 2026-12-15,Instant,Shared,C_saddle,1,"304 flat, 0.060"" before forming",SendCutSend,13.92,13.92,13.92,13.92,13.92,13.92,13.92,13.92,saddle,https://app.sendcutsend.com/customer
 2026-12-15,Instant,Shared,C_rocker,1,"6061 flat, 0.100"" pilot blank",SendCutSend,2.74,2.74,2.74,2.74,2.74,2.74,2.74,2.74,rockerstock,https://app.sendcutsend.com/customer
 2026-12-15,Instant,Shared,A_pickup_lensboard,1,"Q235, threads on; PDF attached",JLCCNC,35.05,35.05,35.05,35.05,35.05,35.05,35.05,35.05,threadprice,https://jlccnc.com/cnc-machining-quote
-2026-12-15,Instant,Shared,A_pushrod,1,"6061, no M2 taps",JLCCNC,21.02,21.02,21.02,21.02,21.02,21.02,21.02,21.02,pickup,https://jlccnc.com/cnc-machining-quote
-2026-12-15,Instant,Shared,C_yaw_carrier,1,"6061, prior bore, no lock tap",JLCCNC,19.79,19.79,19.79,19.79,19.79,19.79,19.79,19.79,fityaw,https://jlccnc.com/cnc-machining-quote
+2026-12-15,Instant,Shared,A_pushrod,1,"6061, blank, no M2 taps",JLCCNC,21.02,21.02,21.02,21.02,21.02,21.02,21.02,21.02,pickup,https://jlccnc.com/cnc-machining-quote
+2026-12-15,Instant,Shared,C_yaw_carrier,1,"6061, before trim and taps",JLCCNC,19.79,19.79,19.79,19.79,19.79,19.79,19.79,19.79,fityaw,https://jlccnc.com/cnc-machining-quote
 2026-12-15,Instant,Shared,C_flush_service_cover,1,"6061, prior bearing seats",JLCCNC,14.78,14.78,14.78,14.78,14.78,14.78,14.78,14.78,fitcover,https://jlccnc.com/cnc-machining-quote
 2026-12-15,Instant,Shared,C_bezel,1,"H59, 1.5 mm faceplate",JLCCNC,16.54,16.54,16.54,16.54,16.54,16.54,16.54,16.54,brassplate,https://jlccnc.com/cnc-machining-quote
 2026-12-15,Instant,Shared,C_eye_surround,1,"H59, 1.2 mm",JLCCNC,16.85,16.85,16.85,16.85,16.85,16.85,16.85,16.85,brasseye,https://jlccnc.com/cnc-machining-quote
@@ -26,6 +26,8 @@ as_of,basis,scope,part_or_lot,qty_per_scope,specification,source,line_low_USD,li
 2026-12-15,Allowance,Shared,Other stock pins,4,"2 x MSHHM2-6, 2-8, 4-10; est. $2-4 each",,8,16,8,16,8,16,8,16,,
 2026-12-15,Allowance,Shared,Cassette hardware,1,"4 spacers, 4 flat screws, extra setup pin",,10,32,10,32,10,32,10,32,,
 2026-12-15,Allowance,Shared,Bridge + seat steps,1,2 mm 304; 0.25-0.6 h extra at $95-150/h,,23.75,90,23.75,90,23.75,90,23.75,90,,
+2026-12-15,Allowance,Shared,Trim hardware,1,V and lock screws; adjustable thread coating,,10,35,10,35,10,35,10,35,,
+2026-12-15,Allowance,Shared,Eccentric + trim,1,"7075 bush, carrier and taps; placeholder, not quoted",,23.75,90,23.75,90,23.75,90,23.75,90,,
 2026-12-15,Allowance,Shared,Cut spacers + supplies,1,"PET, foam, flock, adhesive and retaining compound",,22,55,22,55,22,55,22,55,,
 2026-12-15,Allowance,Shared,Mirror return spring,1,One wound sample plus preload/rate check,,75,220,75,220,75,220,75,220,,
 2026-12-15,Allowance,Shared,Turn walnut grip,1,Bore and groove; 0.5-1 h at $75-100/h,,37.50,100,37.50,100,37.50,100,37.50,100,,

@@ -55,13 +55,13 @@ class Line:
 
 
 INSTANT = [
-    Line("Shared", "C_shell_upper", "MJF PA12-HP, natural gray", "30.15", "JLC3DP", "newupperPA12"),
+    Line("Shared", "C_shell_upper", "MJF, pre-trim cavity", "30.15", "JLC3DP", "newupperPA12"),
     Line("Shared", "C_shell_lower", "MJF, pre-bridge cavity", "24.02", "JLC3DP", "newlowerPA12"),
     Line("Shared", "C_saddle", '304 flat, 0.060" before forming', "13.92", "SendCutSend", "saddle"),
     Line("Shared", "C_rocker", '6061 flat, 0.100" pilot blank', "2.74", "SendCutSend", "rockerstock"),
     Line("Shared", "A_pickup_lensboard", "Q235, threads on; PDF attached", "35.05", "JLCCNC", "threadprice"),
-    Line("Shared", "A_pushrod", "6061, no M2 taps", "21.02", "JLCCNC", "pickup"),
-    Line("Shared", "C_yaw_carrier", "6061, prior bore, no lock tap", "19.79", "JLCCNC", "fityaw"),
+    Line("Shared", "A_pushrod", "6061, blank, no M2 taps", "21.02", "JLCCNC", "pickup"),
+    Line("Shared", "C_yaw_carrier", "6061, before trim and taps", "19.79", "JLCCNC", "fityaw"),
     Line("Shared", "C_flush_service_cover", "6061, prior bearing seats", "14.78", "JLCCNC", "fitcover"),
     Line("Shared", "C_bezel", "H59, 1.5 mm faceplate", "16.54", "JLCCNC", "brassplate"),
     Line("Shared", "C_eye_surround", "H59, 1.2 mm", "16.85", "JLCCNC", "brasseye"),
@@ -86,6 +86,8 @@ ALLOWANCES = [
     Line("Shared", "Other stock pins", "2 x MSHHM2-6, 2-8, 4-10; est. $2-4 each", "8:16", quantity=4),
     Line("Shared", "Cassette hardware", "4 spacers, 4 flat screws, extra setup pin", "10:32"),
     Line("Shared", "Bridge + seat steps", "2 mm 304; 0.25-0.6 h extra at $95-150/h", "23.75:90"),
+    Line("Shared", "Trim hardware", "V and lock screws; adjustable thread coating", "10:35"),
+    Line("Shared", "Eccentric + trim", "7075 bush, carrier and taps; placeholder, not quoted", "23.75:90"),
     Line("Shared", "Cut spacers + supplies", "PET, foam, flock, adhesive and retaining compound", "22:55"),
     Line("Shared", "Mirror return spring", "One wound sample plus preload/rate check", "75:220"),
     Line("Shared", "Turn walnut grip", "Bore and groove; 0.5-1 h at $75-100/h", "37.50:100"),
@@ -284,9 +286,9 @@ def report(captures):
     for pos, title in [(41, "SET"), (93, "LOT"), (217, "ASSUMPTION"), (518, "LOW"), (571, "HIGH")]:
         label(pos, 131, title, 8, "#FFFFFF", True, pos >= 518)
     for index, line in enumerate(ALLOWANCES):
-        top = 155+index*21
+        top = 155+index*18
         if index % 2 == 0:
-            band(top-14, 21)
+            band(top-13, 18)
         label(41, top, line.scope, 9, MUTED)
         label(93, top, line.part, 9, INK, True)
         label(217, top, line.detail, 9, MUTED)
@@ -301,8 +303,8 @@ def report(captures):
     ])
     links(588, ["Precise", "Saber", "O'Hare"])
     note(615, "Hardware is fit-dependent", [
-        "Use order/hardware.csv for counts. NBK SECS-M4-8 illustrates the risk: its 8 mm head exceeds the assumed",
-        "7.5 mm seat envelope. Confirm full bearing and head clearance before committing the straps or inserts.",
+        "The NBK SECS-M4-8 fits the revised 8 mm seat only nominally. Bolt up before threading on the helicoid.",
+        "Check full bearing, thread engagement, insert retention and head clearance on the actual stack.",
         "Five installed dowels + six bearings: $16.54-24.54. Bridge, counterbores and fasteners above are estimates.",
         "No quote for the revised drive. Check MR74 shoulder clearance, loaded runout and spring return.",
     ])
@@ -319,7 +321,7 @@ def report(captures):
     note(110, "The 4 x 5 quote is for nylon volume, not an accidental solid block", [
         "The vendor reads 166 x 136 x 56.18 mm, 347.04 cubic cm, matching the mesh. $117.75 / 347.04 = $0.3393",
         "per cubic cm here. The independently uploaded lighter part, 194.38 cubic cm, returned $65.95 in PA12.",
-        "Lomo falls from 219.62 to 150.17 cubic cm. No change to the outside, optical opening or mating lands.",
+        "Lomo falls from 219.62 to 150.17 cubic cm. Historical volumes; revised pilots need a new quote.",
     ])
     band(192,22,INK)
     for pos,title in [(42,"CHAMBER ONLY"),(288,"TOYO"),(389,"LOMO"),(564,"STATUS")]:
