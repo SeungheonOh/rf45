@@ -9,6 +9,8 @@ import cadquery as cq
 import ezdxf
 import numpy as np
 import trimesh
+from OCP.BRepGProp import BRepGProp
+from OCP.GProp import GProp_GProps
 
 from audit import audit, compare_source
 from body import COLORS, BUY, lightbox, bracket, front, grip, handgrip, instant_back, block
@@ -104,6 +106,15 @@ def assembly(parts,name,include="ABCDL"):
     assert all(item.isValid() for item in loaded)
 
 
+def solid_volume(shape):
+    if not any(face.geomType()=="BSPLINE" for face in shape.Faces()):
+        return shape.Volume()
+    properties = GProp_GProps()
+    residual = BRepGProp.VolumePropertiesGK_s(shape.wrapped,properties,1e-7,True,True)
+    assert 0<=residual<1e-4 and properties.Mass()>0
+    return properties.Mass()
+
+
 def export_parts(parts):
     pieces = OUT/"stl"
     pieces.mkdir(exist_ok=True)
@@ -112,6 +123,7 @@ def export_parts(parts):
         sheet.writerow(["name","role","width_mm","depth_mm","height_mm","solid_cm3","mesh_triangles"])
         for name,(shape,kind,_) in sorted(parts.items()):
             count = 0
+            volume = solid_volume(shape)
             if kind != BUY:
                 target = pieces/(name+".stl")
                 bounds = shape.BoundingBox()
@@ -120,11 +132,11 @@ def export_parts(parts):
                 assert local.exportStl(str(target),tolerance=.008,angularTolerance=.07,relative=False)
                 mesh = trimesh.load_mesh(target)
                 assert mesh.is_volume and mesh.body_count==1, (name,mesh.is_volume,mesh.body_count)
-                assert abs(mesh.volume/shape.Volume()-1)<.005, name
+                assert abs(mesh.volume/volume-1)<.005, (name,mesh.volume,volume)
                 count = len(mesh.faces)
             box = shape.BoundingBox()
             sheet.writerow([name,kind,round(box.xlen,3),round(box.ylen,3),round(box.zlen,3),
-                            round(shape.Volume()/1000,4),count])
+                            round(volume/1000,4),count])
 
 
 def drawing():
@@ -211,7 +223,13 @@ def checks(first,instant):
     handles = [part[0] for name,part in first.items() if name.startswith("D_")]
     slide_gap = min(shape.BoundingBox().ymin for shape in handles)-back.film_depth
     instant_gap = min(shape.distance(instant["L_Graflok_envelope"][0]) for shape in handles)
-    assert min(slide_gap,instant_gap)>0
+    strap_gap = min(instant["D_"+side+"_arm"][0].distance(instant["L_short_chamber"][0])
+                    for side in ["upper","lower"])
+    assert min(slide_gap,instant_gap,strap_gap)>0
+    wood = first["D_cylindrical_grip"][0]
+    for side in ["upper","lower"]:
+        arm = first["D_"+side+"_arm"][0]
+        assert arm.distance(wood)<1e-5 and arm.distance(first["A_M65_flange"][0])<1e-5
     head_gap = (mount.bolt_PCD-mount.base_land_OD-mount.head_OD)/2
     assert head_gap>0 and mount.base_land_height>mount.head_height+grip.arm_thickness
     state = motion(np.linspace(0,travel,1401))
@@ -225,6 +243,7 @@ def checks(first,instant):
     assert min(sweep.normal.imag * -1)>0 and max(sweep.phi)<math.pi/2
     assert np.allclose(sweep.pickup.imag+drive.roller,drive.input_y+drive.roller+sweep.ext)
     return {"receivers":receivers,"grip_to_Toyo_slide_plane_mm":slide_gap,"grip_to_Lomo_envelope_mm":instant_gap,
+            "twist_to_short_box_mm":strap_gap,
             "pivot_spacer_min_clearance_mm":spacer_gap,"near_stop_clearance_mm":stop_gap[1400],
             "park_rod_face_y_mm":sweep.pickup.imag[-1]+drive.roller+head_shift.imag,
             "screw_head_to_helicoid_radial_mm":head_gap,"input_roller_slot_margin_mm":pickup_gap}
@@ -312,12 +331,14 @@ def main():
     result = checks(first,instant)
     opened = loading_pose(first)
     result.update(loading_check(first,opened))
+    result["loading_pose_checks"] = overlap_check({key:part for key,part in opened.items() if key.startswith("B_")},0)
     result.update(load_screen(first))
     result.update(optical_paths(first))
     count = 0
     instant_checks = 0
     for ext in np.linspace(0,travel,15):
         current = scene(ext,first) if ext else first
+        assert current["A_pushrod"][0].distance(current["C_input_roller"][0])<1e-6
         count += overlap_check(current,ext)
         alternate = {key:value for key,value in current.items() if not key.startswith("B_")} | alternative
         instant_checks += overlap_check(alternate,ext,extra_only=True)

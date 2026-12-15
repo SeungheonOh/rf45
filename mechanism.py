@@ -104,8 +104,15 @@ def sweep_curve(start,handle,control,end,segments):
             3*along**2*backtrack*control+along**3*end)
 
 
+def cam_stations():
+    limits = [-drive.overrun,0,travel,travel+drive.overrun]
+    samples = [np.linspace(start,end,math.ceil((end-start)/.04),endpoint=False)
+               for start,end in zip(limits,limits[1:])]
+    return np.concatenate([*samples,[limits[-1]]])
+
+
 def outline():
-    profile = motion(np.linspace(-drive.overrun, travel + drive.overrun, 241)).contact
+    profile = motion(cam_stations()).contact
     boss = 5.6*np.exp(1j*np.radians(np.linspace(192,393,94)))
     crown = -24.7+17.85j
     toe = (profile[-1]-profile[-2])/abs(profile[-1]-profile[-2])
@@ -189,7 +196,7 @@ def verify():
     csv_file("cam_profile.csv", "extension_mm mirror_deg pitch_x pitch_y corrected_x corrected_y",
              [(ext, np.degrees(motion(ext).theta), motion(ext).pitch.real, motion(ext).pitch.imag,
                motion(ext).contact.real, motion(ext).contact.imag)
-              for ext in np.linspace(-drive.overrun, travel+drive.overrun, 241)])
+              for ext in cam_stations()])
     eye_err = arcmin / (2 * mag * state.slope)
     tab_inertia = drive.tab_width * mount.plate**3 / 12
     deflection = max(state.force) * 55**3 / (3 * drive.steel_modulus * tab_inertia)
