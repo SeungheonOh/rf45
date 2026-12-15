@@ -12,6 +12,8 @@ from cassette import posts
 from finder import fasteners, clamps, cover_right
 from pins import pins
 from quote import ORDER, FINISH, BLANKS
+from rf_drawings import drawings as individual_drawings
+from order_card import card
 
 INK = "#183448"
 DIM = "#466476"
@@ -478,6 +480,8 @@ def drawings():
 
 
 if __name__=="__main__":
+    individual_drawings()
+    card()
     drawings()
     pin_card()
     adjustment_card()
