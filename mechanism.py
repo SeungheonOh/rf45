@@ -11,6 +11,10 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "output"
 CFG = json.loads((ROOT / "design.json").read_text(), object_hook=lambda entries: SimpleNamespace(**entries))
 lens, back, mount, rf, drive = CFG.taking, CFG.back, CFG.mount, CFG.finder, CFG.drive
+lomo = CFG.lomo
+lomo_seat = back.film_depth+lomo.film_shift
+head_shift = complex(back.left_edge+96,lomo_seat-lomo.depth+16.5)
+mirror_film_y = rf.mirror_y+head_shift.imag
 travel = lens.travel
 mirror = complex(rf.base / 2, rf.mirror_y)
 pivot = complex(drive.pivot_x, drive.pivot_y)
@@ -39,7 +43,7 @@ def extension(distance):
 
 
 def motion(ext):
-    delta = lens.front_H_at_infinity + lens.f - rf.mirror_y
+    delta = lens.front_H_at_infinity + lens.f - mirror_film_y
     denom = lens.f**2 + ext * (delta + ext)
     theta = 0.5 * np.arctan2(rf.base * ext, denom)
     slope = 0.5 * rf.base * (lens.f**2 - ext**2) / (denom**2 + (rf.base * ext)**2)
@@ -143,7 +147,7 @@ def verify():
     assert np.max(np.degrees(state.pressure)) < 30
     assert np.max(abs(state.pickup.real - drive.tab_x)) < drive.tab_width / 2 - 1
     assert np.max(abs(state.pickup.imag - grid - drive.input_y)) < 1e-9
-    check = np.array([np.arctan2(rf.base, subject(ext) - rf.mirror_y) for ext in grid])
+    check = np.array([np.arctan2(rf.base, subject(ext) - mirror_film_y) for ext in grid])
     assert np.max(abs(check - 2 * state.theta)) < 1e-12
     assert abs((main_y-rf.eye_y-cube_y*reduction)-spacing) < 1e-10
     assert abs((aux_x+mirror.real+rf.mirror_y-rf.eye_y-(cube_x+cube_y)*reduction/2)-spacing) < 1e-10
@@ -173,9 +177,9 @@ def verify():
     assert worst_blur < lens.blur_limit and deflection < .025
     csv_file("baseline.csv", "base_mm effective_mm eye_1arcmin_inf_mm eye_1arcmin_near_mm near_mirror_deg",
              [(base,base*mag,arcmin*lens.f**2/(base*mag),
-               arcmin*((lens.f**2+travel*(lens.front_H_at_infinity+lens.f-rf.mirror_y+travel))**2+
+               arcmin*((lens.f**2+travel*(lens.front_H_at_infinity+lens.f-mirror_film_y+travel))**2+
                (base*travel)**2)/(mag*base*(lens.f**2-travel**2)),
-               np.degrees(.5*np.arctan2(base,subject(travel)-rf.mirror_y))) for base in (75,100,120,150,180)])
+               np.degrees(.5*np.arctan2(base,subject(travel)-mirror_film_y))) for base in (75,100,120,150,180)])
     clearances = {}
     for label, plane, diameter in (("box",neck_y,mount.throat),("strap",neck_y,66.5),
                                    ("flange",flange_y,mount.flange_ID),

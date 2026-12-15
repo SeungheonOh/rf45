@@ -6,10 +6,16 @@
     "rear_projection": 25.0, "front_diameter": 70.0, "front_projection": 42.0
   },
   "back": {
-    "frame_width": 120.0, "frame_height": 95.0, "film_depth": 4.82,
+    "frame_width": 120.0, "frame_height": 95.0, "film_depth": 4.82, "left_edge": -83.0,
     "holder_width": 121.0, "holder_thickness": 13.2, "holder_length": 184.0,
     "holder_left": -79.0, "rib_x": 70.0, "groove_width": 4.2,
     "groove_depth": 2.2, "rail_gap": 122.0
+  },
+  "lomo": {
+    "film_shift": 19.4, "depth": 50.0, "width": 186.0, "height": 120.0,
+    "frame_width": 99.0, "frame_height": 62.0, "outer_center_x": 0.0,
+    "outer_center_z": 0.0, "slot_depth": 3.5, "slot_width": 2.8,
+    "slot_setback": 8.0, "rib_x": 70.0, "groove_width": 4.2, "groove_depth": 2.2
   },
   "mount": {
     "collapsed": 17.0, "flange_thickness": 2.0, "plate": 2.0, "strap": 1.5,
@@ -38,7 +44,7 @@
     "input_arm": 60.0, "output_arm": 10.0, "output_lead_deg": 9.0, "roller": 2.5,
     "roller_pin": 2.0, "shaft": 4.0, "overrun": 0.6,
     "preload_Nmm": 14.0, "rate_Nmm_per_rad": 15.0, "friction_Nmm": 1.0, "park_extra": 0.35,
-    "tab_x": -18.0, "tab_width": 14.0, "steel_modulus": 195000.0,
+    "tab_x": -18.0, "tab_width": 8.0, "steel_modulus": 195000.0,
     "spring_wire": 0.62, "spring_mean": 7.6, "spring_turns": 4,
     "bridge_mass_kg": 0.3, "bridge_cg_offset": 46.0
   }
