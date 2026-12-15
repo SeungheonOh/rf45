@@ -281,46 +281,68 @@ def bracket(add):
     add("C_saddle",metal.clean(),METAL,"saddle")
 
 
+def quarter_twist(start,end):
+    sections = []
+    for index in range(17):
+        along = index/16
+        blend = along**2*(3-2*along)
+        setback = along**3*(4-3*along)
+        center = cq.Vector(start.x+(end.x-start.x)*along,start.y+(end.y-start.y)*setback,
+                           start.z+(end.z-start.z)*blend)
+        slope = 6*along*(1-along)
+        tangent = cq.Vector(end.x-start.x,(end.y-start.y)*12*along**2*(1-along),
+                            (end.z-start.z)*slope).normalized()
+        angle = math.pi*blend/2
+        edge = cq.Vector(0,-math.sin(angle),math.cos(angle))
+        normal = edge.cross(tangent).normalized()
+        width = tangent.cross(normal)*(.5*grip.strap_width)
+        gauge = normal*(.5*grip.arm_thickness)
+        corners = [center-width-gauge,center-width+gauge,center+width+gauge,center+width-gauge]
+        sections.append(cq.Wire.makePolygon(corners,close=True))
+    return cq.Solid.makeLoft(sections)
+
+
 def handgrip(add):
     center = complex(grip.center_x,grip.center_y)
     half = grip.length/2
     radius = grip.diameter/2
-    mounting_height = half-grip.end_cap/2
+    width = grip.strap_width/2
     front = flange_y+mount.flange_thickness
     outside = front+grip.arm_thickness
     inner = 35.7/math.sqrt(2)
     outer = 45/math.sqrt(2)
-    xpos = center.real
+    root = grip.twist_start
+    height = grip.root_height
+    start = cq.Vector(root,(front+outside)/2,height)
+    end = cq.Vector(center.real-radius-1,center.imag+4,half+grip.arm_thickness/2)
     support = (cq.Workplane("XZ",origin=(0,outside,0))
                .moveTo(-inner,inner).threePointArc((-outer,inner),(-outer,outer))
                .threePointArc((0,45),(23,math.sqrt(45**2-23**2)))
-               .tangentArcPoint((31.5,36.7),relative=False)
-               .lineTo(xpos+1.3,mounting_height+6.4)
-               .threePointArc((xpos+6.5,mounting_height),(xpos+1.3,mounting_height-6.4))
-               .lineTo(33,22.7).threePointArc((28.9,22.95),(inner,inner))
+               .bezier([(30,34.5),(32,height+width),(root,height+width)],includeCurrent=True)
+               .lineTo(root,height-width)
+               .bezier([(33,height-width),(31,19.4),(inner,inner)],includeCurrent=True)
                .threePointArc((0,35.7),(-inner,inner)).close().extrude(grip.arm_thickness).val())
-    support = bolts(support,front-1,outside+1,mount.clearance_hole)
-    support = support.cut(axial(xpos,mounting_height,front-1,outside+1,2.25))
-    cut_y = center.imag+radius-4
-    wood = rounded(pin(center,-half+grip.end_cap,half-grip.end_cap,radius),"not |Z",.8)
-    cap = rounded(pin(center,half-grip.end_cap,half,radius),"not |Z",1.2)
-    cap = cap.cut(block(xpos-radius,xpos+radius,cut_y,cut_y+10,half-grip.end_cap-1,half+1))
-    cap = cap.cut(axial(xpos,mounting_height,cut_y-9,cut_y+1,1.65))
-    post = axial(xpos,mounting_height,cut_y,front,grip.post_diameter/2)
-    post = post.cut(axial(xpos,mounting_height,cut_y-1,front+1,2.15))
-    tie = axial(xpos,mounting_height,cut_y-7.5,outside,1.65)
-    head = rounded(axial(xpos,mounting_height,outside,outside+2.2,3.8),">Y",.8)
-    socket = cq.Workplane("XZ",origin=(xpos,outside+2.2,mounting_height)).polygon(6,2.9).extrude(1.4).val()
-    tie = tie.fuse(head.cut(socket))
-    cap = cap.cut(pin(center,half-grip.end_cap-1,half+1,3.3),pin(center,half-3.5,half+1,5.6))
-    bolt = pin(center,half-grip.end_cap-10,half-3.5,3).fuse(rounded(pin(center,half-3.5,half-.3,5.3),">Z",1))
-    wrench = cq.Workplane("XY",origin=(xpos,center.imag,half)).polygon(6,4.62).extrude(-2).val()
-    bolt = bolt.cut(wrench)
-    for name,flip in [("upper",False),("lower",True)]:
-        for label,part,kind,color in [("arm",support,METAL,"saddle"),("post",post,METAL,"metal"),
-                                      ("cap",cap,METAL,"sleeve"),("tie",tie,BUY,"hardware"),("screw",bolt,BUY,"hardware")]:
-            add("D_"+name+"_"+label,part.mirror("XY") if flip else part,kind,color)
-        sign = -1 if flip else 1
-        end = half-grip.end_cap
-        wood = wood.cut(pin(center,*sorted([sign*(end-12),sign*end]),3))
+    terminal = (cq.Workplane("XY",origin=(0,0,half))
+                .moveTo(end.x,end.y-width)
+                .bezier([(end.x+7,end.y-width),(center.real-7,center.imag-width),
+                         (center.real,center.imag-width)],includeCurrent=True)
+                .threePointArc((center.real+width,center.imag),(center.real,center.imag+width))
+                .bezier([(center.real-7,center.imag+width),(end.x+7,end.y+width),
+                         (end.x,end.y+width)],includeCurrent=True)
+                .close().extrude(grip.arm_thickness).val())
+    arm = support.fuse(quarter_twist(start,end),terminal).clean()
+    assert arm.BoundingBox().xmax>center.real+width-.01
+    arm = bolts(arm,front-1,outside+1,mount.clearance_hole)
+    surface = half+grip.arm_thickness
+    arm = arm.cut(pin(center,half-1,surface+1,3.3))
+    wood = rounded(pin(center,-half,half,radius),"not |Z",2.3)
+    bolt = pin(center,surface-14,surface,3).fuse(rounded(pin(center,surface,surface+3.2,5.3),">Z",1))
+    socket = cq.Workplane("XY",origin=(center.real,center.imag,surface+3.2)).polygon(6,4.62).extrude(-2).val()
+    bolt = bolt.cut(socket)
+    insert = ring(center,half-14,half,4.5,3)
+    for name,sign in [("upper",1),("lower",-1)]:
+        for label,part,kind,color in [("arm",arm,METAL,"saddle"),("screw",bolt,BUY,"hardware"),
+                                      ("insert",insert,BUY,"metal")]:
+            add("D_"+name+"_"+label,part if sign==1 else part.mirror("XY"),kind,color)
+        wood = wood.cut(pin(center,*sorted([sign*(half-15),sign*(half+1)]),4.5))
     add("D_cylindrical_grip",wood,PRINT,"handle")

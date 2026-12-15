@@ -30,7 +30,7 @@
   },
   "grip": {
     "center_x": 111.0, "center_y": 32.0, "diameter": 36.0, "length": 108.0,
-    "arm_thickness": 1.5, "end_cap": 11.0, "post_diameter": 9.0
+    "arm_thickness": 1.5, "strap_width": 14.0, "twist_start": 40.0, "root_height": 33.5
   },
   "finder": {
     "base": 150.0, "mirror_y": 0.0, "axis_z": 90.5, "rear": -15.0, "front": 20.0,
