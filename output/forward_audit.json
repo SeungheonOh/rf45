@@ -19,6 +19,16 @@
     "rod_face_infinity": 5.72,
     "rod_face_near": 19.72
   },
+  "optical_mount_infinity": {
+    "eye_gap_mm": 0.25,
+    "aux_gap_mm": 0.5,
+    "main_proxy_only_min_distance_mm": 1.502846
+  },
+  "optical_mount_near": {
+    "eye_gap_mm": 0.25,
+    "aux_gap_mm": 0.5,
+    "main_proxy_only_min_distance_mm": 1.502846
+  },
   "samples": 1401,
   "rod_stroke_mm": 14.0,
   "measured_arms_mm": [
@@ -27,7 +37,7 @@
   ],
   "base_mm": 150.0,
   "near_mirror_change_deg": 8.650487111375057,
-  "max_mirror_error_arcsec": 0.27498978255579615,
+  "max_mirror_error_arcsec": 0.27498978734377444,
   "max_equivalent_extension_error_mm": 0.00011228992164369345,
   "dxf_step_boundary_error_mm": 9.45527163791578e-12,
   "near_cam_clocking_error_mm": 1.0711941364175357e-11,

@@ -1,10 +1,27 @@
 {
   "near_target_from_film_mm": 472.2857142857143,
   "near_mirror_deg": 8.650487111389793,
-  "effective_base_mm": 71.1864406779661,
-  "main_y": 23.973684210526315,
-  "aux_x": -51.11184210526316,
-  "cube_full_pupil_paraxial_field_estimate_deg": 47.322992238236274,
+  "optical_status": "Reference mechanics only; midpoint principal planes and catalogue powers do not predict afocal viewing. Bench test required.",
+  "afocal_reduced_spacing_mm": 31.0,
+  "afocal_gain": 0.4745762711864407,
+  "direct_proxy": {
+    "reduced_spacing_mm": 19.401315789473685,
+    "additional_reduced_spacing_for_afocal_mm": 11.598684210526315,
+    "gain": 0.5517968822104926,
+    "divergence_at_pupil_dioptres": 3.8741633081794724
+  },
+  "folded_proxy": {
+    "reduced_spacing_mm": 14.711842105263152,
+    "additional_reduced_spacing_for_afocal_mm": 16.288157894736848,
+    "gain": 0.5906544940305094,
+    "divergence_at_pupil_dioptres": 5.823652336564673
+  },
+  "budget_assumed_gain": 0.4745762711864407,
+  "effective_base_for_budget_mm": 71.1864406779661,
+  "main_H_local_y": 14.625,
+  "aux_H_local_x": -65.15,
+  "eye_H_local_y": -10.25,
+  "cube_full_pupil_paraxial_field_estimate_deg": 44.46211505176932,
   "pressure_max_deg": 14.692614913813602,
   "min_pitch_curvature_radius_mm": 1.4086128455941545,
   "concave_min_radius_mm": 3.9086128455941545,
