@@ -20,7 +20,7 @@
     "base_land_OD": 70.0, "base_land_height": 3.0, "head_OD": 7.5, "head_height": 2.4
   },
   "finder": {
-    "base": 150.0, "mirror_y": -6.0, "axis_z": 89.5, "eye_y": -26.5,
+    "base": 150.0, "mirror_y": -2.0, "axis_z": 90.5, "eye_y": -19.0,
     "negative": -28.0, "positive": 59.0, "splitter_index": 1.52,
     "splitter_xyz": [15.5,16.0,15.0], "main_OD": 37.0, "main_thickness": 6.0,
     "aux_OD": 13.0, "aux_thickness": 3.2, "eye_OD": 19.0, "eye_thickness": 4.0,

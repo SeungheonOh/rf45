@@ -58,10 +58,12 @@ def render(parts, target, direction, look, span, size):
 
 def main():
     parts = scene(0)
-    render(parts,"camera.png",(.68,1,.38),(0,33,77),350,(1500,1760))
+    render(parts,"camera.png",(.49,1,.29),(0,33,20),242,(1800,1660))
     core = {key:value for key,value in parts.items() if key.startswith(("C_","A_pickup","A_return")) and
-            not key.startswith(("C_deck","C_saddle","C_shell","C_standoff","C_main_shim","C_eye_shim","C_aux_shim"))}
-    render(core,"linkage.png",(-.48,1,.86),(0,23,80),202,(2200,1570))
+            not key.startswith(("C_flush","C_saddle","C_gusset","C_shell","C_main_shim","C_eye_shim","C_aux_shim"))}
+    render(core,"linkage.png",(-.25,1,1.12),(0,14,57),160,(2200,1570))
+    render({key:value for key,value in parts.items() if key.startswith("C_") and
+            not key.startswith(("C_gusset","C_saddle"))},"optical.png",(.18,1,.16),(0,8,90.5),71,(2200,740))
     open_view = {key:value for key,value in parts.items() if key.startswith(("B_","A_","C_saddle")) and
                  not key.startswith(("B_Toyo","B_clamp","B_pad"))}
     render(open_view,"register.png",(.74,-1,.52),(0,32,6),230,(1600,1450))

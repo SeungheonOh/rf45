@@ -53,7 +53,7 @@ def scene(ext, fixed=None):
 
 
 def group(name):
-    if name.startswith(("A_pickup","A_return","A_translating","A_shutter","A_rear","A_front")):
+    if name.startswith(("A_pickup","A_return","A_translating","A_shutter","A_rear","A_front","A_filter")):
         return "linear"
     if name.startswith(("C_rocker","C_input","C_output")):
         return "rocker"
@@ -172,16 +172,16 @@ def load_screen(parts):
     assert minimum>0 and bend<.025
     bridge_inertia = (92-20)*mount.strap**3/12
     moment = drive.bridge_mass_kg*9.81*drive.bridge_cg_offset
-    free = 74-46
+    free = 69-46
     tilt = moment*free/(drive.steel_modulus*bridge_inertia)
-    drift = tilt*(free/2+5.5)
+    drift = tilt*(free/2+2.75)
     return {"cam_gravity_bound_Nmm":rotor, "rocker_gravity_bound_Nmm":rocker,
             "min_return_with_gravity_N":minimum,"peak_drive_with_gravity_N":peak,
             "plate_drive_bend_with_gravity_mm":bend, "spring_est_rate_Nmm_rad":spring_rate,
             "uncorrected_wire_bending_MPa":spring_stress,
             "unbraced_saddle_pitch_deg":math.degrees(tilt),
             "unbraced_saddle_shift_mm":drift,
-            "ideal_rigid_gussets_shift_mm":tilt*(3/free)*(3/2+free-3+5.5)}
+            "ideal_rigid_gussets_shift_mm":tilt*(3/free)*(3/2+free-3+2.75)}
 
 
 def main():
@@ -202,7 +202,8 @@ def main():
     result.update({"positions":15,"BRep_common_operations":count,"solid_count_per_assembly":len(first)})
     assembly(first,"camera_infinity")
     assembly(current,"camera_near")
-    assembly(first,"finder","C")
+    assembly({key:value for key,value in first.items() if not key.startswith(("C_saddle","C_gusset"))},"finder","C")
+    assembly({key:value for key,value in first.items() if key.startswith(("C_saddle","C_gusset"))},"saddle","C")
     assembly(first,"lightbox","B")
     assembly(first,"front","A")
     print("STEP reimports passed",flush=True)

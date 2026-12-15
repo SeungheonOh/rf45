@@ -63,7 +63,7 @@ def motion(ext):
 
 def outline():
     profile = motion(np.linspace(-drive.overrun, travel + drive.overrun, 241)).contact
-    return np.concatenate((profile, [-16+35j, 6+5j, 6-6j, -6-6j, -24+27j]))
+    return np.concatenate((profile, [-16+31j, 6+5j, 6-6j, -6-6j, -24+25j]))
 
 
 def clearance(roller, outline_points):
