@@ -89,16 +89,28 @@ def array(kind,values):
     return result
 
 
+def shoulder_outline():
+    width = -back.left_edge
+    height = 68
+    radius = back.corner_radius
+    corner = complex(width-radius,height-radius)
+    diagonal = radius/math.sqrt(2)
+    tangent = radius*math.tan(math.pi/8)
+    leading = [complex(width,corner.imag*fraction) for fraction in [0,.17,.34,.51,.68,.85,1]]
+    arc = [complex(width,corner.imag+tangent),corner+(1+1j)*diagonal,complex(corner.real+tangent,height)]
+    trailing = [complex(corner.real*fraction,height) for fraction in [1,.85,.68,.51,.34,.17]]
+    quadrant = leading+arc+trailing
+    half = quadrant+[height*1j]+[-point.conjugate() for point in quadrant[:0:-1]]
+    return [-point for point in half[len(quadrant):]]+half+[-point for point in half[:len(quadrant)]]
+
+
 def bell(depth):
-    corner = [1,1+.13j,1+.26j,1+.4j,1+.53j,1+.66j,1+.80j,1+.91j,.97+.97j,
-              .91+1j,.8+1j,.66+1j,.53+1j,.4+1j,.26+1j,.13+1j]
-    outline = [point*(1j**quadrant) for quadrant in [-1,0,1,2] for point in corner]
+    outline = shoulder_outline()
     count = len(outline)
     stations = [(0,0),(.15,0),(.23,0),(.32,.26),(.57,.8),(.76,1),(.91,1),(1,1)]
     poles = TColgp_Array2OfPnt(1,count,1,len(stations))
     radius = 46.5*3/(2+math.cos(math.tau/count))
-    for index,point in enumerate(outline):
-        rear = complex(-back.left_edge*point.real,68*point.imag)
+    for index,rear in enumerate(outline):
         front = radius*complex(math.sin(index*math.tau/count),-math.cos(index*math.tau/count))
         for row,(fraction,blend) in enumerate(stations,1):
             coord = rear+(front-rear)*blend
@@ -146,10 +158,14 @@ def lightbox(add):
     datum = max((face for face in body.Faces() if face.geomType()=="PLANE"
                  and abs(face.Center().y-depth)<1e-4),key=lambda face:face.Area())
     guides = cq.Solid.extrudeLinear(datum.outerWire(),[],(0,shoulder-depth,0))
-    channel = (cq.Workplane("XZ",origin=(0,depth+1,0)).moveTo(back.holder_left,-rail)
-               .lineTo(78,-rail).lineTo(84,-rail-1.8).lineTo(84,rail+1.8)
-               .lineTo(78,rail).lineTo(back.holder_left,rail).close().extrude(depth-shoulder+2).val())
-    body = body.fuse(guides.cut(channel)).clean()
+    channel = block(back.holder_left,-back.left_edge+1,shoulder-1,depth+1,-rail,rail)
+    guides = guides.cut(channel)
+    tips = [edge for edge in guides.Edges() if edge.Center().x>back.rib_x
+            and abs(edge.Center().z) < rail+.01 and edge.BoundingBox().ylen>depth-shoulder-.01]
+    assert len(tips)==2
+    guides = guides.fillet(back.entry_radius,tips)
+    guides = rounded(guides,"<Y",back.rear_roll)
+    body = body.fuse(guides).clean()
     frame = rounded(block(-69,65,frame_rear,frame_face,-67.7,67.7),"|Y",4)
     window = rounded(block(-55,53,frame_rear-1,frame_face+1,-47,47),"|Y",7)
     frame = bevel(frame.cut(window),"<Y",.55)

@@ -129,7 +129,8 @@ def export_parts(parts):
                 bounds = shape.BoundingBox()
                 center = bounds.center
                 local = shape.translate((-center.x,-center.y,-bounds.zmin))
-                assert local.exportStl(str(target),tolerance=.008,angularTolerance=.07,relative=False)
+                tolerance = .004 if name=="B_dark_chamber" else .008
+                assert local.exportStl(str(target),tolerance=tolerance,angularTolerance=.07,relative=False)
                 mesh = trimesh.load_mesh(target)
                 assert mesh.is_volume and mesh.body_count==1, (name,mesh.is_volume,mesh.body_count)
                 assert abs(mesh.volume/volume-1)<.005, (name,mesh.volume,volume)
