@@ -48,6 +48,7 @@ def inspect():
         report[path.stem] = result
     (OUT/"pa12_audit.json").write_text(json.dumps(report,indent=2)+"\n")
     print(report)
+    assert len(report)==4 and all(row["opposed_hits_under_1mm"]==0 for row in report.values()),"Review thin PA12 walls before quoting"
 
 
 if __name__=="__main__":

@@ -16,7 +16,7 @@ retainer_sites = [(left+side*rf.retainer_pitch/2,axis+level*rf.retainer_pitch/2)
                   for side in [-1,1] for level in [-1,1]]
 bay = [-27.5-8j,3-8j,32-1j,53-1j,61-10j,85-10j,85+12j,70+18.4j,-27.5+18.4j]
 fasteners = [-43+6j,-32-3j,-32+16j,10-10j,47-8j,82+16j,88+9j,88-10j]
-clamps = [left-13-10.5j,left+13-10.5j,-37-10.5j,24-10.5j,58-10.5j,87.5+16j]
+clamps = [left-13-10.5j,left+13-10.5j,-37-10.5j,24-10.5j,58-10.5j,88.35+15.65j]
 
 
 def swivel(shape, center, radians):
