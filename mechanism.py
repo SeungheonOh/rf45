@@ -1,0 +1,197 @@
+from pathlib import Path
+from types import SimpleNamespace
+import csv
+import json
+import math
+
+import numpy as np
+from scipy.optimize import brentq
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "output"
+CFG = json.loads((ROOT / "design.json").read_text(), object_hook=lambda entries: SimpleNamespace(**entries))
+lens, back, mount, rf, drive = CFG.taking, CFG.back, CFG.mount, CFG.finder, CFG.drive
+travel = lens.travel
+mirror = complex(rf.base / 2, rf.mirror_y)
+pivot = complex(drive.pivot_x, drive.pivot_y)
+flange_y = lens.register - mount.plate - mount.collapsed - mount.flange_thickness
+neck_y = flange_y - mount.strap
+mag = -rf.negative / rf.positive
+spacing = rf.positive + rf.negative
+cube_x, cube_y, cube_z = rf.splitter_xyz
+reduction = 1 - 1 / rf.splitter_index
+main_y = rf.eye_y + spacing + cube_y * reduction
+aux_x = -mirror.real + rf.eye_y - rf.mirror_y + spacing + (cube_x + cube_y) * reduction / 2
+corners = math.hypot(back.frame_width, back.frame_height) / 2
+arcmin = math.pi / 10800
+
+
+def subject(ext):
+    if ext == 0:
+        return math.inf
+    return lens.front_H_at_infinity + ext + lens.f + lens.f**2 / ext
+
+
+def extension(distance):
+    if math.isinf(distance):
+        return 0.0
+    return brentq(lambda ext: subject(ext) - distance, 1e-9, travel + 1e-7)
+
+
+def motion(ext):
+    delta = lens.front_H_at_infinity + lens.f - rf.mirror_y
+    denom = lens.f**2 + ext * (delta + ext)
+    theta = 0.5 * np.arctan2(rf.base * ext, denom)
+    slope = 0.5 * rf.base * (lens.f**2 - ext**2) / (denom**2 + (rf.base * ext)**2)
+    phi = np.arcsin((pivot.imag - drive.input_y - ext) / drive.input_arm)
+    axis = np.exp(1j * phi)
+    pickup = pivot - drive.input_arm * axis
+    roller = pivot + drive.output_arm * axis
+    velocity = -1j * drive.output_arm * axis / (drive.input_arm * np.cos(phi))
+    lever = roller - mirror
+    tangent = velocity - 1j * slope * lever
+    normal = 1j * tangent / np.abs(tangent)
+    pitch = lever * np.exp(-1j * theta)
+    contact = (lever - drive.roller * normal) * np.exp(-1j * theta)
+    arm = np.imag(np.conj(normal) * lever)
+    pressure = np.arccos(np.clip(np.real(-normal * np.conj(velocity)) / np.abs(velocity), -1, 1))
+    torque = drive.preload_Nmm + drive.rate_Nmm_per_rad * theta
+    load = (torque + drive.friction_Nmm) / arm
+    force = (torque + drive.friction_Nmm) * slope
+    return SimpleNamespace(**locals())
+
+
+def outline():
+    profile = motion(np.linspace(-drive.overrun, travel + drive.overrun, 241)).contact
+    return np.concatenate((profile, [-17+40j, 7+6j, 7-7j, -6-7j, -29+32j]))
+
+
+def clearance(roller, outline_points):
+    segments = np.roll(outline_points, -1) - outline_points
+    relative = roller - outline_points
+    along = np.clip(np.real(relative / segments), 0, 1)
+    return np.min(np.abs(relative - along * segments)) - drive.roller
+
+
+def projected_sight(ext):
+    scale = rf.sight_length / (lens.f + ext)
+    drop = 0
+    if ext:
+        distance = subject(ext)
+        parallax = rf.sight_length / (distance - rf.sight_peep_y)
+        drop = parallax * rf.sight_height
+        scale = parallax * (lens.f + lens.f**2 / ext) / (lens.f + ext)
+    return back.frame_width * scale, back.frame_height * scale, drop
+
+
+def ray_radius(plane, ext, stop=16):
+    ratio = plane / (lens.pupil_at_infinity + ext)
+    return corners * (1 - ratio) + lens.pupil_f4_diameter * 2 / stop * ratio
+
+
+def csv_file(name, header, values):
+    with (OUT / name).open("w", newline="") as stream:
+        table = csv.writer(stream)
+        table.writerow(header.split())
+        for row in values:
+            table.writerow([round(float(value), 9) for value in row])
+
+
+def track(ext):
+    state = motion(ext)
+    width, height, drop = projected_sight(ext)
+    return [ext, subject(ext), subject(ext) - lens.front_H_at_infinity - ext,
+            lens.register + ext, np.degrees(state.theta), np.degrees(state.phi),
+            state.pickup.real, state.pickup.imag, state.roller.real, state.roller.imag,
+            state.contact.real, state.contact.imag, np.degrees(state.pressure),
+            state.arm, state.load, state.force, width, height, drop]
+
+
+def verify():
+    OUT.mkdir(exist_ok=True)
+    grid = np.linspace(0, travel, 1401)
+    state = motion(grid)
+    extended = motion(np.linspace(-drive.overrun, travel+drive.overrun, 2001))
+    points = outline()
+    tangent = np.gradient(extended.pitch)
+    curvature = np.gradient(np.unwrap(np.angle(tangent))) / np.abs(tangent)
+    radius = 1 / max(abs(curvature))
+    residual = np.array([clearance(center, points) for center in state.pitch])
+    sensitivity = state.slope * state.arm
+    fitted = []
+    for index in range(0, len(grid), 5):
+        lever = state.lever[index]
+        ideal = state.theta[index]
+        actual = brentq(lambda angle: clearance(lever * np.exp(-1j * angle), points), ideal-.0005, ideal+.0005)
+        fitted.append(abs(actual - ideal) / state.slope[index])
+    assert radius > drive.roller and min(state.arm) > 0 and min(state.slope) > 0
+    assert max(abs(residual)) < .00025 and max(fitted) < .001
+    assert np.max(np.degrees(state.pressure)) < 30
+    assert np.max(abs(state.pickup.real - drive.tab_x)) < drive.tab_width / 2 - 1
+    assert np.max(abs(state.pickup.imag - grid - drive.input_y)) < 1e-9
+    check = np.array([np.arctan2(rf.base, subject(ext) - rf.mirror_y) for ext in grid])
+    assert np.max(abs(check - 2 * state.theta)) < 1e-12
+    assert abs((main_y-rf.eye_y-cube_y*reduction)-spacing) < 1e-10
+    assert abs((aux_x+mirror.real+rf.mirror_y-rf.eye_y-(cube_x+cube_y)*reduction/2)-spacing) < 1e-10
+    header = "extension_mm target_from_film_mm target_from_H_mm register_mm mirror_delta_deg rocker_deg input_x input_y roller_x roller_y cam_x_local cam_y_local pressure_deg moment_arm_mm roller_N input_N sight_w sight_h sight_drop"
+    csv_file("motion.csv", header, (track(ext) for ext in np.linspace(0, travel, 281)))
+    distances = [math.inf, 20000, 10000, 5000, 3000, 2000, 1500, 1000, 750, 600, 500]
+    csv_file("calibration.csv", header, [track(extension(dist)) for dist in distances if dist > subject(travel)] + [track(travel)])
+    csv_file("cam_boundary.csv", "x_mm y_mm", [(point.real, point.imag) for point in points])
+    csv_file("cam_profile.csv", "extension_mm mirror_deg pitch_x pitch_y corrected_x corrected_y",
+             [(ext, np.degrees(motion(ext).theta), motion(ext).pitch.real, motion(ext).pitch.imag,
+               motion(ext).contact.real, motion(ext).contact.imag)
+              for ext in np.linspace(-drive.overrun, travel+drive.overrun, 241)])
+    eye_err = arcmin / (2 * mag * state.slope)
+    tab_inertia = drive.tab_width * mount.plate**3 / 12
+    deflection = max(state.force) * 55**3 / (3 * drive.steel_modulus * tab_inertia)
+    errors = {"eye_1_arcmin": eye_err, "loaded_register": .040, "pickup_including_bending": .025,
+              "profile_and_roller_normal_6um": .006/sensitivity, "mirror_zero_and_play_0.4_arcmin": .4*arcmin/state.slope,
+              "lens_curve_fit": .020, "polygon": max(fitted)}
+    budget = sum(errors.values())
+    worst_blur = 0
+    for sign in [-1,1]:
+        shift = sign * budget
+        ideal_increment = lens.f**2 * grid / (lens.f**2 - grid * shift)
+        miss = grid + shift - ideal_increment
+        blur = np.abs(miss) * lens.pupil_f4_diameter / (lens.pupil_at_infinity + ideal_increment)
+        worst_blur = max(worst_blur, max(blur))
+    assert worst_blur < lens.blur_limit and deflection < .025
+    csv_file("baseline.csv", "base_mm effective_mm eye_1arcmin_inf_mm eye_1arcmin_near_mm near_mirror_deg",
+             [(base,base*mag,arcmin*lens.f**2/(base*mag),
+               arcmin*((lens.f**2+travel*(lens.front_H_at_infinity+lens.f-rf.mirror_y+travel))**2+
+               (base*travel)**2)/(mag*base*(lens.f**2-travel**2)),
+               np.degrees(.5*np.arctan2(base,subject(travel)-rf.mirror_y))) for base in (75,100,120,150,180)])
+    clearances = {}
+    for label, plane, diameter in (("box",neck_y,mount.throat),("strap",neck_y,66.5),
+                                   ("flange",flange_y,mount.flange_ID),
+                                   ("fixed",flange_y+mount.flange_thickness,mount.fixed_ID)):
+        clearances[label] = diameter/2 - ray_radius(plane,travel)
+    assert min(clearances.values()) > .5 and mount.moving_ID > lens.rear_cell_diameter+1
+    eye_at_cube = rf.mirror_y + cube_y/2 - rf.eye_y - cube_y*reduction
+    height_coefficient = mag*(rf.eye_relief+eye_at_cube*(1-rf.eye_relief/rf.positive))
+    main_clear = min(cube_x,cube_z)/2 - .25
+    pupil_edge = rf.pupil_diameter/2*(1-eye_at_cube/rf.positive)
+    full_angle = math.degrees(2*math.atan((main_clear-pupil_edge)/height_coefficient))
+    result = {
+        "near_target_from_film_mm": subject(travel), "near_mirror_deg": np.degrees(state.theta[-1]),
+        "effective_base_mm": mag*rf.base, "main_y": main_y, "aux_x": aux_x,
+        "cube_full_pupil_paraxial_field_estimate_deg": full_angle,
+        "pressure_max_deg": np.degrees(max(state.pressure)), "min_pitch_curvature_radius_mm": radius,
+        "min_torque_arm_mm": min(state.arm), "max_normal_load_N": max(state.load),
+        "min_return_force_N": min((state.torque-drive.friction_Nmm)*state.slope),
+        "max_pickup_force_N": max(state.force), "plate_bend_55mm_mm": deflection,
+        "min_contact_gain_mm_per_mm": min(sensitivity), "max_contact_gap_abs_mm": max(abs(residual)),
+        "max_inverted_cam_error_mm": max(fitted), "eye_error_inf_mm": eye_err[0],
+        "worst_allocations_mm": {key:np.max(value) for key,value in errors.items()},
+        "worst_sum_at_same_position_mm": max(budget),
+        "predicted_f4_defocus_mm_if_allocations_met": worst_blur,
+        "f16_margins_mm": clearances, "rear_radial_gap_mm": (mount.moving_ID-lens.rear_cell_diameter)/2
+    }
+    report = json.dumps(result, indent=2, default=float)
+    (OUT/"calculations.json").write_text(report+"\n")
+    print(report)
+
+
+if __name__ == "__main__":
+    verify()

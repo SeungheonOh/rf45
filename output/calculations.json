@@ -1,0 +1,37 @@
+{
+  "near_target_from_film_mm": 472.2857142857143,
+  "near_mirror_deg": 8.9522237531241,
+  "effective_base_mm": 71.1864406779661,
+  "main_y": 23.973684210526315,
+  "aux_x": -59.11184210526316,
+  "cube_full_pupil_paraxial_field_estimate_deg": 47.145374871551084,
+  "pressure_max_deg": 9.86718536599587,
+  "min_pitch_curvature_radius_mm": 5.542142764405028,
+  "min_torque_arm_mm": 12.688870707007277,
+  "max_normal_load_N": 1.1821382963352625,
+  "min_return_force_N": 0.09936730664318126,
+  "max_pickup_force_N": 0.26627218934911245,
+  "plate_bend_55mm_mm": 0.00811374276610963,
+  "min_contact_gain_mm_per_mm": 0.20633531833125277,
+  "max_contact_gap_abs_mm": 1.4347191831021178e-05,
+  "max_inverted_cam_error_mm": 6.368081184206303e-05,
+  "eye_error_inf_mm": 0.01726456147979708,
+  "worst_allocations_mm": {
+    "eye_1_arcmin": 0.04732343989198617,
+    "loaded_register": 0.04,
+    "pickup_including_bending": 0.025,
+    "profile_and_roller_normal_6um": 0.029078880186510486,
+    "mirror_zero_and_play_0.4_arcmin": 0.017966865314923565,
+    "lens_curve_fit": 0.02,
+    "polygon": 6.368081184206303e-05
+  },
+  "worst_sum_at_same_position_mm": 0.17943286620526228,
+  "predicted_f4_defocus_mm_if_allocations_met": 0.03623457847592311,
+  "f16_margins_mm": {
+    "box": 2.041080437696401,
+    "strap": 2.591080437696398,
+    "flange": 2.6655282564158433,
+    "fixed": 2.164792014708439
+  },
+  "rear_radial_gap_mm": 1.3999999999999986
+}

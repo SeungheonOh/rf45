@@ -1,0 +1,38 @@
+{
+  "taking": {
+    "f": 65.0, "register": 70.8, "front_H_at_infinity": 91.5,
+    "pupil_at_infinity": 64.4, "pupil_f4_diameter": 16.6,
+    "blur_limit": 0.050, "travel": 14.0, "rear_cell_diameter": 54.0,
+    "rear_projection": 25.0, "front_diameter": 70.0, "front_projection": 42.0
+  },
+  "back": {
+    "frame_width": 120.0, "frame_height": 95.0, "film_depth": 4.82,
+    "holder_width": 121.0, "holder_thickness": 13.2, "holder_length": 184.0,
+    "holder_left": -79.0, "rib_x": 70.0, "groove_width": 4.2,
+    "groove_depth": 2.2, "rail_gap": 122.0
+  },
+  "mount": {
+    "collapsed": 17.0, "flange_thickness": 2.0, "plate": 2.0, "strap": 1.5,
+    "flange_OD": 90.0, "bolt_PCD": 78.5, "clock_deg": 45.0,
+    "clearance_hole": 4.5, "insert_pilot": 5.6, "insert_depth": 4.6,
+    "throat": 65.4, "flange_ID": 63.8, "fixed_ID": 59.0, "fixed_OD": 76.0,
+    "moving_ID": 56.8, "moving_OD": 58.8, "copal_bore": 34.8
+  },
+  "finder": {
+    "base": 150.0, "mirror_y": 8.0, "axis_z": 123.0, "eye_y": -12.5,
+    "negative": -28.0, "positive": 59.0, "splitter_index": 1.52,
+    "splitter_xyz": [15.5,16.0,15.0], "main_OD": 37.0, "main_thickness": 6.0,
+    "aux_OD": 13.0, "aux_thickness": 3.2, "eye_OD": 19.0, "eye_thickness": 4.0,
+    "main_H_offset": 0.0, "aux_H_offset": 0.0, "eye_H_offset": 0.0,
+    "eye_relief": 10.0, "pupil_diameter": 4.0,
+    "mirror_width": 30.0, "mirror_height": 24.0, "mirror_thickness": 1.5,
+    "sight_length": 50.0, "sight_height": 198.0, "sight_peep_y": -14.0
+  },
+  "drive": {
+    "pivot_x": 32.0, "pivot_y": 50.0, "input_y": 27.0,
+    "input_arm": 58.0, "output_arm": 12.0, "roller": 3.0,
+    "roller_pin": 2.0, "shaft": 4.0, "overrun": 0.6,
+    "preload_Nmm": 14.0, "rate_Nmm_per_rad": 15.0, "friction_Nmm": 1.0,
+    "tab_x": -23.5, "tab_width": 14.0, "steel_modulus": 195000.0
+  }
+}

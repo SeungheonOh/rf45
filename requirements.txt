@@ -1,0 +1,4 @@
+cadquery==2.6.1
+numpy>=2,<3
+scipy>=1.14
+matplotlib>=3.9
