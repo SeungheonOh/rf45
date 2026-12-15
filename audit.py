@@ -29,17 +29,37 @@ def center(parts, name):
 
 def insertion_check(parts):
     drive = [name for name in parts if name in pins or name.startswith(
-        ("C_rocker","C_pivot_","C_mirror_","C_input_","C_output_","C_profile","C_torsion","C_flush_service"))]
+        ("C_rocker","C_pivot_","C_mirror_","C_input_","C_output_","C_profile","C_torsion","C_flush_service",
+         "C_bridge_","C_bearing_bridge"))]
     shell = parts["C_shell_lower"]
     floor = shell.BoundingBox().zmin
     offsets = [16,14,11,9,8,7,6,5,4,3,2,1.5,1,.5,.25,0]
-    assert len(drive)==15 and max(parts[name].BoundingBox().zmax for name in drive) < floor+offsets[0]
+    assert len(drive)==24 and max(parts[name].BoundingBox().zmax for name in drive) < floor+offsets[0]
     for offset in offsets:
         for name in drive:
             solid = parts[name].translate((0,0,-offset))
             if solid.BoundingBox().zmax>floor:
                 assert abs(solid.intersect(shell).Volume())<1e-5,(name,offset)
     return {"loose_drive_parts":len(drive),"offsets_below_shell_mm":offsets}
+
+
+def cassette_access(parts,theta):
+    shaft = center(parts,"C_spindle")
+    direction = complex(-np.sin(theta),np.cos(theta))
+    start = shaft+7.1*direction
+    driver = cq.Solid.makeCylinder(.50,20,(start.real,start.imag,84.2),(direction.real,direction.imag,0))
+    for key in ("C_shell_lower","C_shell_upper","C_window_surround","C_yaw_carrier","C_first_surface"):
+        assert abs(driver.intersect(parts[key]).Volume())<1e-6,key
+    for lift in (0,1,3,5,7,9):
+        for key in ("C_yaw_carrier","C_yaw_lock","C_first_surface"):
+            lifted = parts[key].translate((0,0,lift))
+            assert abs(lifted.intersect(parts["C_shell_lower"]).Volume())<1e-6,key
+    if not theta:
+        site = shaft+complex(*json.loads((ROOT/"design.json").read_text())["cassette"]["setup"])
+        temporary = cq.Solid.makeCylinder(1,8,(site.real,site.imag,69))
+        for key in ("C_flush_service_cover","C_profile_cam","C_torsion_return","C_rocker"):
+            assert abs(temporary.intersect(parts[key]).Volume())<1e-6,key
+    return {"front_hex_key_clear_diameter":1.0,"yaw_lift_checked_mm":9,"setup_pin_checked":not theta}
 
 
 def drive_gaps(parts):
@@ -89,8 +109,23 @@ def drive_gaps(parts):
             assert abs(height(name)-2)<1e-6 and circles(name,center(parts,shaft))==[4,7]
             fit(name+"_inner",name,shaft,.001,.012)
             land(shaft,name,1.40)
+            seat = "C_flush_service_cover" if level=="foot" else "C_bearing_bridge"
+            diameters = circles(seat,center(parts,shaft))
+            assert len(diameters)==2 and diameters[0]==6.2
+            record(name+"_outer",diameters[-1]-7,.002 if level=="foot" else .06,.023 if level=="foot" else .11)
             if level=="foot":
-                fit(name+"_outer","C_flush_service_cover",name,.002,.023)
+                record(name+"_lip",base(name)-base(seat),.29,.31)
+            else:
+                record(name+"_upper_relief",top(seat)-.4-top(name),.09,.11)
+    for index in range(4):
+        spacer = f"C_bridge_spacer_{index}"
+        screw = f"C_bridge_screw_{index}"
+        record(spacer+"_height",height(spacer),6.98,7.02)
+        record(screw+"_length",height(screw),12,12)
+        for seat in ("C_bearing_bridge","C_flush_service_cover"):
+            assert parts[spacer].distance(parts[seat])<1e-6
+        record(screw+"_projection",top(screw)-top("C_bearing_bridge"),.95,1.05)
+    record("lock_tip_to_spindle",parts["C_yaw_lock"].distance(parts["C_spindle"]),0,.00001)
     fit("rocker_fixed","C_rocker","C_fulcrum")
     land("C_fulcrum","C_rocker",2.5)
     for name in ("C_profile_cam","C_yaw_carrier"):
@@ -98,8 +133,8 @@ def drive_gaps(parts):
         land("C_spindle",name,2.1)
     fit("park_fixed","C_flush_service_cover","C_park_stop")
     land("C_park_stop","C_flush_service_cover",1.6)
-    record("rocker_face_to_lower_bearing",base("C_rocker")-top("C_pivot_foot_MR74"),.30,.40)
-    record("carrier_face_to_upper_bearing",base("C_yaw_carrier")-top("C_mirror_upper_MR74"),.55,.65)
+    record("rocker_face_to_lower_bearing",base("C_rocker")-top("C_pivot_foot_MR74"),.25,.35)
+    record("carrier_face_to_bridge",base("C_yaw_carrier")-top("C_bearing_bridge"),1.15,1.25)
     record("shaft_tip_below_cover",base("C_flush_service_cover")-base("C_spindle"),.10,.60)
     return gaps
 
@@ -333,6 +368,8 @@ def audit(prefix=""):
     report = {
         "register_check_mm":stack(far,near,settings,bool(prefix)),
         "drive_insertion_at_infinity":insertion_check(far),
+        "front_tool_at_infinity":cassette_access(far,0),
+        "front_tool_at_near":cassette_access(near,sweep),
         "fit_gaps_infinity_mm":drive_gaps(far),"fit_gaps_near_mm":drive_gaps(near),
         "optical_mount_infinity":glass_gaps(far,settings["finder"]),
         "optical_mount_near":glass_gaps(near,settings["finder"]),

@@ -9,12 +9,13 @@ import numpy as np
 import trimesh
 
 from audit import read_parts
+from cassette import retention_screen
 from build import solid_volume
 from body import block, fork_blank, pin, sleeve
 from mechanism import OUT, drive, mount, rf, pivot, mirror, head_shift, cam_stations, motion, outline
 from printcheck import inspect
 from straps import preform
-from mechanism import fits, fixed_bore
+from mechanism import fits, fixed_bore, cam_hook, setup_hole, cassette
 
 ORDER = OUT/"order"
 BLANKS = ORDER/"01_blanks"
@@ -34,11 +35,12 @@ routes = {
     "C_bezel":("brass","Flat cut 1.5; 4 face countersinks to suit actual M2 heads"),
     "C_eye_surround":("brass","Flat cut 1.2; break edges"),
     "C_window_surround":("brass","Flat cut 1.2; break edges"),
-    "C_flush_service_cover":("6061-T6","Flat cut 2; countersink and finish bearing bores in jig"),
+    "C_flush_service_cover":("6061-T6","2 plate; countersink from bottom; 7 H7 counterbores from top leaving 0.30 lips"),
+    "C_bearing_bridge":("304 stainless","2 plate; underside counterbores to leave 0.40 lips; four M2 x 0.4 through taps; STEP thread proxies only"),
     "C_profile_cam":("6061-T6","Rough 3 plate; finish to 2.8; use smooth master and critical drawing"),
     "C_rocker":("6061-T6","Flat 2.5; finish 4 H7 and two 2 H7 holes together; no pins or assembly"),
     "C_saddle":("304 stainless","Form 1.5 flat after bend coupon; countersink from underside"),
-    "C_yaw_carrier":("6061-T6","Mill; fit spindle; tap M1.6 radially; clock at infinity"),
+    "C_yaw_carrier":("6061-T6","4 H7; M1.6 x 0.35 radial tap from +X +Y diagonal at z1.50; STEP thread proxy only"),
     "D_cylindrical_grip":("wood","Turn; drill insert ends to hardware"),
     "D_upper_arm":("304 stainless","Laser only 1.50 annealed; holes included. Hand form to upper fixture stations"),
     "D_lower_arm":("304 stainless","Same blank flipped over; two total. Hand form opposite to upper"),
@@ -123,7 +125,8 @@ def smooth_cam(solution=motion, bore=fixed_bore):
     for start,end in zip(limits[1:-1],limits[2:]):
         segments.append(cq.Edge.makeSpline([vector(value) for value in points[start:end+1]]))
     wire = cq.Wire.assembleEdges(segments)
-    sector = cq.Solid.extrudeLinear(wire,[],(0,0,2.8)).cut(pin(0,-1,4,bore/2),pin(-5+10j,-1,4,.65))
+    sector = cq.Solid.extrudeLinear(wire,[],(0,0,2.8)).cut(
+        pin(0,-1,4,bore/2),pin(cam_hook,-1,4,.65),pin(setup_hole,-1,4,1.10))
     grid = np.linspace(stations[0],stations[-1],4001)
     curve = flank._geomAdaptor()
     error = max((curve.Value(float(station)).Distance(vector(target).toPnt()))
@@ -167,7 +170,8 @@ def quote():
         "C_eye_surround":("Y",.6,1.2),"C_rocker":("Z",1.25,2.5,{fixed_bore:3.5,fits.pin_seat:1.5}),
         "B_pressure_frame":("Y",1.5,3),"L_keeper_-1":("Y",.75,1.5),"L_keeper_1":("Y",.75,1.5),
         "A_pushrod":("X",5.65,drive.tab_width),
-        "C_flush_service_cover":("Z",1.5,2,{fits.bearing_seat:6.5,fits.pin_seat:1.5,1:.9})}
+        "C_bearing_bridge":("Z",.75,cassette.bridge,{cassette.upper_seat:5.5,2:1.4}),
+        "C_flush_service_cover":("Z",1.5,2,{fits.bearing_seat:5.5,fits.pin_seat:1.5,1.3:.9})}
     for name,spec in profiles.items():
         blanks[name] = blank_section(parts[name],*spec)
     rows = []
@@ -197,6 +201,7 @@ def quote():
               "fork_bend_allowance_mm":allowance,"fork_k_factor":mount.bend_k,"smooth_cam_max_sample_error_mm":error,
               "cam_profile_stations":4001,"grip":development}
     (ORDER/"audit.json").write_text(json.dumps(report,indent=2)+"\n")
+    (ORDER/"retention.json").write_text(json.dumps(retention_screen(),indent=2,default=float)+"\n")
     print(report)
     inspect()
     for system,label in [("Toyo","Toyo"),("Instax","Lomo")]:
