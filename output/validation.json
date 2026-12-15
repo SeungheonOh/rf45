@@ -3,8 +3,18 @@
   "pilot_wall_radial_mm": 1.132094157380474,
   "screw_head_to_helicoid_radial_mm": 0.5,
   "input_roller_slot_margin_mm": 4.744718047896541,
+  "cam_gravity_bound_Nmm": 2.3361647101964005,
+  "rocker_gravity_bound_Nmm": 2.3614387669082135,
+  "min_return_with_gravity_N": 0.04302439564673182,
+  "peak_drive_with_gravity_N": 0.3520932359563509,
+  "plate_drive_bend_with_gravity_mm": 0.010728848375867742,
+  "spring_est_rate_Nmm_rad": 15.10795084635417,
+  "uncorrected_wire_bending_MPa": 606.1918095050918,
+  "unbraced_saddle_pitch_deg": 0.07971132493398393,
+  "unbraced_saddle_shift_mm": 0.02712888888888889,
+  "ideal_rigid_gussets_shift_mm": 0.00476991452991453,
   "positions": 15,
-  "BRep_common_operations": 401,
-  "solid_count_per_assembly": 60,
-  "watertight_single_STLs": 21
+  "BRep_common_operations": 405,
+  "solid_count_per_assembly": 62,
+  "watertight_single_STLs": 23
 }

@@ -25,7 +25,7 @@
     "splitter_xyz": [15.5,16.0,15.0], "main_OD": 37.0, "main_thickness": 6.0,
     "aux_OD": 13.0, "aux_thickness": 3.2, "eye_OD": 19.0, "eye_thickness": 4.0,
     "main_H_offset": 0.0, "aux_H_offset": 0.0, "eye_H_offset": 0.0,
-    "eye_relief": 10.0, "pupil_diameter": 4.0,
+    "eye_relief": 17.0, "pupil_diameter": 4.0,
     "mirror_width": 30.0, "mirror_height": 24.0, "mirror_thickness": 1.5,
     "sight_length": 50.0, "sight_height": 198.0, "sight_peep_y": -14.0
   },
@@ -34,6 +34,8 @@
     "input_arm": 58.0, "output_arm": 12.0, "roller": 3.0,
     "roller_pin": 2.0, "shaft": 4.0, "overrun": 0.6,
     "preload_Nmm": 14.0, "rate_Nmm_per_rad": 15.0, "friction_Nmm": 1.0,
-    "tab_x": -23.5, "tab_width": 14.0, "steel_modulus": 195000.0
+    "tab_x": -23.5, "tab_width": 14.0, "steel_modulus": 195000.0,
+    "spring_wire": 0.65, "spring_mean": 8.0, "spring_turns": 4.5,
+    "bridge_mass_kg": 0.5, "bridge_cg_offset": 40.0
   }
 }

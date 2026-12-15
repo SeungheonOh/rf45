@@ -34,6 +34,8 @@ C_eye_shim_high,print,19.0,9.5,19.0,0.4345,1440
 C_eye_shim_low,print,19.0,4.0,19.0,0.183,1440
 C_first_surface,reference,22.274,22.274,24.0,1.08,0
 C_fulcrum,reference,4.0,4.0,25.5,0.3204,0
+C_gusset_-1,metal,1.5,29.0,25.0,0.5437,8
+C_gusset_1,metal,1.5,29.0,25.0,0.5437,8
 C_input_pin,reference,2.0,2.0,8.2,0.0258,0
 C_input_roller,reference,6.0,6.0,2.5,0.0628,0
 C_main_shim_high,print,37.0,4.526,37.0,0.6109,1440

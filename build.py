@@ -12,7 +12,7 @@ import trimesh
 
 from body import COLORS, PRINT, METAL, BUY, lightbox, bracket, front
 from finder import linkage, optics, platforms, sight
-from mechanism import OUT, outline, drive, rf, mount, travel, back, lens, neck_y, ray_radius, verify, motion
+from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror
 
 
 def inspect_source(path):
@@ -151,6 +151,42 @@ def checks():
             "screw_head_to_helicoid_radial_mm":head_gap,"input_roller_slot_margin_mm":pickup_gap}
 
 
+def load_screen(parts):
+    def gravity_torque(center, components):
+        moment = 0.
+        for name,density in components:
+            solid = parts[name][0]
+            mass = solid.Volume()*density*1e-6
+            centroid = solid.Center()
+            moment += mass * 9.81 * abs(complex(centroid.x,centroid.y)-center)
+        return moment
+
+    rotor = gravity_torque(mirror,[("C_profile_cam",2.7),("C_yaw_carrier",2.7),("C_first_surface",2.5)])
+    rocker = gravity_torque(pivot,[("C_rocker",2.7),("C_input_pin",7.85),("C_output_pin",7.85),
+                                   ("C_input_roller",7.85),("C_output_roller",7.85)])
+    state = motion(np.linspace(0,travel,1401))
+    adverse = rotor*state.slope + rocker/(drive.input_arm*np.cos(state.phi))
+    minimum = min((state.torque-drive.friction_Nmm)*state.slope-adverse)
+    peak = max(state.force+adverse)
+    spring_rate = drive.steel_modulus*drive.spring_wire**4/(64*drive.spring_mean*drive.spring_turns)
+    spring_stress = max(state.torque)*32/(math.pi*drive.spring_wire**3)
+    inertia = drive.tab_width*mount.plate**3/12
+    bend = peak*55**3/(3*drive.steel_modulus*inertia)
+    assert minimum>0 and bend<.025
+    bridge_inertia = (92-20)*mount.strap**3/12
+    moment = drive.bridge_mass_kg*9.81*drive.bridge_cg_offset
+    free = 74-46
+    tilt = moment*free/(drive.steel_modulus*bridge_inertia)
+    drift = tilt*(free/2+5.5)
+    return {"cam_gravity_bound_Nmm":rotor, "rocker_gravity_bound_Nmm":rocker,
+            "min_return_with_gravity_N":minimum,"peak_drive_with_gravity_N":peak,
+            "plate_drive_bend_with_gravity_mm":bend, "spring_est_rate_Nmm_rad":spring_rate,
+            "uncorrected_wire_bending_MPa":spring_stress,
+            "unbraced_saddle_pitch_deg":math.degrees(tilt),
+            "unbraced_saddle_shift_mm":drift,
+            "ideal_rigid_gussets_shift_mm":tilt*(3/free)*(3/2+free-3+5.5)}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source",type=Path)
@@ -160,6 +196,7 @@ def main():
         inspect_source(args.source)
     first = scene(0)
     result = checks()
+    result.update(load_screen(first))
     count = 0
     for ext in np.linspace(0,travel,15):
         current = scene(ext,first) if ext else first

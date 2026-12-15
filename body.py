@@ -141,3 +141,7 @@ def bracket(add):
     slot = block(drive.tab_x-10,drive.tab_x+10,13,flange_y+1,62,80)
     metal = vertical_holes(metal.cut(slot),wall_sites(),72,77,1.7)
     add("C_saddle",metal.clean(),METAL,"metal")
+    for side in [-1,1]:
+        web = (cq.Workplane("YZ",origin=(side*45-mount.strap/2,0,0))
+               .polyline([(neck_y,49),(neck_y,74),(neck_y-29,74)]).close().extrude(mount.strap).val())
+        add("C_gusset_%d"%side,web,METAL,"metal")
