@@ -59,7 +59,7 @@ def render(parts, target, direction, look, span, size):
 def main():
     parts = scene(0)
     render(parts,"camera.png",(.49,1,.29),(0,33,20),242,(1800,1660))
-    core = {key:value for key,value in parts.items() if key.startswith(("C_","A_pickup","A_return")) and
+    core = {key:value for key,value in parts.items() if key.startswith(("C_","A_pickup","A_pushrod")) and
             not key.startswith(("C_flush","C_saddle","C_gusset","C_shell","C_main_shim","C_eye_shim","C_aux_shim"))}
     render(core,"linkage.png",(-.25,1,1.12),(0,14,57),160,(2200,1570))
     render({key:value for key,value in parts.items() if key.startswith("C_") and

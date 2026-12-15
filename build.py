@@ -12,7 +12,7 @@ import trimesh
 
 from body import COLORS, PRINT, METAL, BUY, lightbox, bracket, front
 from finder import linkage, optics, platforms
-from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, mag, main_y, reduction, cube_y
+from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, mag, main_y, reduction, cube_y, park_pin, clearance
 
 
 def inspect_source(path):
@@ -53,7 +53,7 @@ def scene(ext, fixed=None):
 
 
 def group(name):
-    if name.startswith(("A_pickup","A_return","A_translating","A_shutter","A_rear","A_front","A_filter")):
+    if name.startswith(("A_pickup","A_pushrod","A_translating","A_shutter","A_rear","A_front","A_filter")):
         return "linear"
     if name.startswith(("C_rocker","C_input","C_output")):
         return "rocker"
@@ -144,7 +144,16 @@ def checks():
     state = motion(np.linspace(0,travel,1401))
     pickup_gap = min(9.5-np.abs(state.pickup.real-drive.tab_x)-drive.roller)
     assert pickup_gap>.5
+    sweep = motion(np.linspace(0,travel+drive.park_extra,1436))
+    contour = outline()
+    spacer_gap = min(clearance((pivot-mirror)*np.exp(-1j*angle),contour)+drive.roller-2.8 for angle in sweep.theta)
+    stop_gap = np.imag((park_pin()-pivot)*np.exp(-1j*sweep.phi))-4.15
+    assert min(stop_gap)>-1e-8 and abs(stop_gap[-1])<1e-8 and spacer_gap>.25
+    assert min(sweep.normal.imag * -1)>0 and max(sweep.phi)<math.pi/2
+    assert np.allclose(sweep.pickup.imag+drive.roller,drive.input_y+drive.roller+sweep.ext)
     return {"rear_to_front_min_f16_ray_margin_mm":minimum,"pilot_wall_radial_mm":bottom_wall,
+            "pivot_spacer_min_clearance_mm":spacer_gap,"near_stop_clearance_mm":stop_gap[1400],
+            "park_rod_face_y_mm":sweep.pickup.imag[-1]+drive.roller,
             "screw_head_to_helicoid_radial_mm":head_gap,"input_roller_slot_margin_mm":pickup_gap}
 
 
@@ -223,6 +232,10 @@ def main():
         current = scene(ext,first) if ext else first
         count += overlap_check(current,ext)
         print(f"Solid interference check: {ext:.3f} mm clear",flush=True)
+    parked = scene(travel+drive.park_extra,first)
+    parked = {name:part for name,part in parked.items() if not name.startswith("A_")}
+    result["parked_without_front_checks"] = overlap_check(parked,travel+drive.park_extra)
+    result["park_position_clear"] = True
     result.update({"positions":15,"BRep_common_operations":count,"solid_count_per_assembly":len(first)})
     assembly(first,"camera_infinity")
     assembly(current,"camera_near")

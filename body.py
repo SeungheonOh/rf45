@@ -137,16 +137,16 @@ def front(add, ext):
     add("A_filter_rim",sleeve(end-1.5,end-.5,32.7,31.9),BUY,"trim")
     left = drive.tab_x-drive.tab_width/2
     right = drive.tab_x+drive.tab_width/2
-    board = axial(0,0,plate,face,35).fuse(rounded(block(left,right,plate,face,15,71),"|Y",2.5))
+    board = axial(0,0,plate,face,35).fuse(rounded(block(left,right,plate,face,15,72.9),"|Y",2.5))
     board = board.cut(axial(0,0,plate-1,face+1,mount.copal_bore/2))
     board = board.fuse(sleeve(plate-mount.skirt_height,plate,mount.moving_ID/2,mount.skirt_ID/2))
-    nose = drive.input_y-drive.roller+ext
-    runner = block(left,right,nose,plate,63,69.8).fuse(block(left,right,nose-4,nose,68.3,72.95))
+    nose = drive.input_y+drive.roller+ext
+    runner = block(left,right,nose,plate,65,72.9)
     for xpos in [left+3.5,right-3.5]:
-        board = board.cut(axial(xpos,66,plate-1,face+1,1.65))
-        runner = runner.cut(axial(xpos,66,plate-9,plate+1,1.25))
+        board = board.cut(axial(xpos,69,plate-1,face+1,1.65))
+        runner = runner.cut(axial(xpos,69,plate-9,plate+1,1.25))
     add("A_pickup_lensboard",board.clean(),METAL,"pickup")
-    add("A_return_bar",runner.clean(),METAL,"pickup")
+    add("A_pushrod",runner.clean(),METAL,"pickup")
 
 
 def bracket(add):

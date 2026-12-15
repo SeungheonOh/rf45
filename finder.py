@@ -1,15 +1,15 @@
 import math
 import cadquery as cq
 from body import PRINT, BUY, METAL, block, pin, ring, axial, cross, rounded, wall_sites, vertical_holes
-from mechanism import (drive, rf, pivot, mirror, motion, outline, main_y, aux_x, cube_x, cube_y, cube_z)
+from mechanism import (drive, rf, pivot, mirror, motion, outline, main_y, aux_x, cube_x, cube_y, cube_z, park_pin)
 
 axis = rf.axis_z
 left = -mirror.real
 right = mirror.real
 beam = mirror.imag
 bay = [-27.5+9j,29+9j,29+16j,37+16j,38+9j,53+9j,61-16j,
-       85-16j,85+12j,58+38j,-27.5+38j]
-fasteners = [-43+4j,-32+12j,-32+35j,16+5j,50-9j,65+34j,88+9j,88-18j]
+       85-16j,85+12j,69+38j,-27.5+38j]
+fasteners = [-43+4j,-32+12j,-32+35j,16+5j,50-9j,77+34j,88+9j,88-18j]
 clamps = [left-13-15j,left+13-15j,-37-15j,24-15j,right-14-19j,right+8-19j]
 
 
@@ -28,19 +28,20 @@ def skin(bottom,top,extra=0):
 
 def platforms(add):
     access = skin(70.5,72.5)
-    opening = block(drive.tab_x-9.5,drive.tab_x+9.5,9,36,69,74)
+    opening = block(drive.tab_x-9.5,drive.tab_x+9.5,9,43,69,74)
     access = access.cut(opening,pin(mirror,69,74,3.5),pin(pivot,69,74,2.025),pin(mirror+9j,69,74,.5))
     access = vertical_holes(access,fasteners,69,74,1.12)
     access = vertical_holes(access,wall_sites(),69,74,1.35)
     access = vertical_holes(access,clamps,69,74,1.15)
     for center in fasteners+clamps[2:]:
         access = access.cut(cq.Solid.makeCone(2.1,1.1,1,(center.real,center.imag,70.5)))
-    add("C_flush_service_cover",access,METAL,"body")
+    add("C_flush_service_cover",access.cut(pin(park_pin(),69,74,1)),METAL,"body")
+    add("C_park_stop",pin(park_pin(),70.5,78,1),BUY,"hardware")
     for label,low,high in [("foot",70.5,72.5),("upper",79,82.5)]:
         add("C_bush_"+label,ring(mirror,low,high,3.5,drive.shaft/2),BUY,"hardware")
     add("C_fulcrum",pin(pivot,70.5,80.3,2),BUY,"metal")
     add("C_pivot_lower_spacer",ring(pivot,72.5,73.1,3.4,2.05),BUY,"metal")
-    add("C_pivot_upper_spacer",ring(pivot,75.6,79,3.4,2.05),BUY,"metal")
+    add("C_pivot_upper_spacer",ring(pivot,75.6,79,2.8,2.05),BUY,"metal")
 
 
 def linkage(add, ext):
@@ -71,6 +72,7 @@ def housing():
     body = rounded(block(-96,96,-25,41,70.5,110.5),"|Z",3)
     body = rounded(body,"#Z",1.25)
     body = body.cut(skin(69,72.5,.12),planar(bay,72,79),pin(pivot,78,80.3,2.025),pin(mirror,77,83,3.5))
+    body = body.cut(block(drive.tab_x-9.5,drive.tab_x+9.5,36,43,69,73.35))
     for xmin,xmax in [(-51,-19),(-16,20),(23,55)]:
         body = body.cut(rounded(block(xmin,xmax,8,38.5,81.5,108),"|Z",3))
     for xmin,xmax in [(-51,-41),(-33,20),(28,56)]:
