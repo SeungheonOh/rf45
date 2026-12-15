@@ -26,13 +26,13 @@ spindle_length,,14.8,15.2,MSHHM4-15 as purchased; no cutting or filing
 spindle_placement,,14.6,14.7,Upper end above service cover underside
 input_seat_gap,,0.002,0.02,2 H7 seat (input bush or output rocker) minus stock pin OD; fixed joint
 input_race_gap,,0.001,0.01,"MR52 ID minus pin OD; slip only, retain inner race"
-input_pin_location,,0,0.01,Maximum abs XY error at loaded roller plane from rocker datum jig
+input_pin_location,,0,0.01,Maximum abs XY error at loaded roller plane from jig; input at locked neutral before H trim
 input_pin_squareness,,0,0.003,Axis offset across seated roller height after cure
 input_axial_overlap,,1.9,2.05,Measure usable contact band on mating surface at both ends
 input_roller_face_gap,,0.3,0.4,Roller to rocker face; no end rubbing
 output_seat_gap,,0.002,0.02,2 H7 seat (input bush or output rocker) minus stock pin OD; fixed joint
 output_race_gap,,0.001,0.01,"MR52 ID minus pin OD; slip only, retain inner race"
-output_pin_location,,0,0.01,Maximum abs XY error at loaded roller plane from rocker datum jig
+output_pin_location,,0,0.01,Maximum abs XY error at loaded roller plane from jig; input at locked neutral before H trim
 output_pin_squareness,,0,0.003,Axis offset across seated roller height after cure
 output_axial_overlap,,1.9,2.05,Measure usable contact band on mating surface at both ends
 output_roller_face_gap,,0.6,0.7,Roller to rocker face; no end rubbing
@@ -69,7 +69,7 @@ spindle_projection,,0.1,0.6,Shaft below cover; check clearance with actual back 
 rocker_lower_clearance,,0.2,0.55,Rocker underside to pivot foot MR74; no rub over travel
 carrier_bridge_clearance,,1.1,1.3,Mirror carrier underside to top of bridge
 vertical_wall,,1.48,1.52,Minimum thickness across the full 24 mm wall excluding lands and fillets
-V_advance,,0.007,0.023,From dry touch in mm; check loaded return and mirror flatness
+V_advance,,0.007,0.023,Advance from dry contact in mm; check loaded return and mirror flatness
 eccentric_od,,4.992,4.996,Measure smooth shank; no adhesive here
 eccentric_clearance,,0.004,0.02,Rocker 5 H7 minus shank diameter; verify rotation before locking
 eccentric_offset,,0.095,0.105,Radial distance from shank centre to input pin bore

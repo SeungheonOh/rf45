@@ -6,7 +6,10 @@ import cadquery as cq
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
 
-from mechanism import OUT, drive, mount, cam_stations, motion
+from mechanism import OUT, rf, drive, mount, cam_stations, motion
+from body import wall_sites
+from cassette import posts
+from finder import fasteners, clamps
 from pins import pins
 from quote import ORDER, FINISH, BLANKS
 
@@ -47,7 +50,11 @@ def pin_card():
             band(outer-.33,outer,start,start+2,"#235774")
         label(middle-71,404,title,15)
         label(middle-71,387,spec.sku,11,DIM)
-        if index in (0,1,2):
+        if index==0:
+            band(2.50,4.15,2.6,5.1,"#D2954C")
+            band(radius,2.49,2.7,5.1,"#587577")
+            band(radius,3.2,5.1,7.6,"#587577")
+        if index in (1,2):
             band(radius,4.15,2.6,5.1,"#D2954C")
         if index in (0,1):
             bearing(.25 if index==0 else 5.75,2.5)
@@ -68,7 +75,7 @@ def pin_card():
         band(0,radius,bottom-70.5,top-70.5,INK)
         end = "Top" if spec.from_top else "Bottom"
         label(middle-71,103,f"{end} +{spec.datum_z-70.5:.2f} ±0.05",12,ACCENT)
-        label(middle-71,83,["MR52 underneath","MR52 above","Turns with arm","Turns with cam","Fixed in cover"][index],11)
+        label(middle-71,83,["Pin in eccentric","MR52 above","Turns with arm","Turns with cam","Fixed in cover"][index],11)
     label(32,48,"MR52: inner ring fixed to pin; outer rolls freely.  MR74: inner turns with shaft; outer fixed in support.  Do not glue rolling surfaces.",12)
     label(32,25,"Set roller gaps 0.35 / 0.65. Both lower bearing faces at +0.30; both upper at +8.50. Mirror shaft projects 0.10-0.60 below cover.",11,DIM)
     page.showPage()
@@ -81,13 +88,83 @@ def pin_card():
         ("03   Load spring","Lower tail in cover, upper in cam.","Hold with a spare Ø2 pin from below."),
         ("04   Close bridge","Four M2 x 12 screws enter from below.","Check free rotation before final cure."),
         ("05   Test and mount","Control arm before pulling setup pin.","Slide cassette in, mirror hub last."),
-        ("06   Set infinity","0.7 hex through front RF window.","Lock yaw. Check approach both ways.")]):
+        ("06   Set infinity","Front lock for coarse yaw. Set V at rear,","H at input roller. See adjustment card.")]):
         high = 424-index*64
         label(590,high,title,14,ACCENT)
         label(590,high-19,first,11)
         label(590,high-34,second,11)
     label(32,49,"Exploded for identification, not a disassembly sequence. Upper bearings stay with metal bridge, never bonded into nylon.",11,DIM)
     label(32,27,"For service remove fork and shell lid, loosen yaw lock and lift mirror carrier first. Keep bridge screws installed.",11,DIM)
+    page.showPage()
+    label(32,509,"TOYO   /   65      +      INSTALLATION",13,DIM)
+    label(32,468,"Finder underside    /    screw map",25)
+    label(32,442,"Look up at the finder with the lens side toward you. X increases right; the mirror end is on the right.",12,DIM)
+    scale = 4.25
+    def xy(point):
+        return 450+scale*point.real,331-scale*point.imag
+    label(43,408,"EYEPIECE END",10,DIM)
+    label(694,408,"MIRROR END",10,DIM)
+    page.setFillColor(HexColor("#E9EFF2"))
+    page.roundRect(*xy(complex(-96,rf.front)),192*scale,(rf.front-rf.rear)*scale,rf.case_radius*scale,fill=1,stroke=0)
+    page.setFillColor(HexColor("#CFDDE3"))
+    page.roundRect(*xy(complex(-47,rf.front-1.25)),137.7*scale,(rf.front-rf.rear-2.65)*scale,3*scale,fill=1,stroke=0)
+    page.setFillColor(HexColor("#FFFFFF"))
+    page.rect(*xy(complex(drive.tab_x-6,rf.front)),12*scale,(rf.front-drive.input_y+4)*scale,fill=1,stroke=0)
+    label(340,229,"PICKUP",10,DIM)
+    label(550,229,"FRONT    /    LENS SIDE",10,DIM)
+    for index,(letter,points,tint,title,note) in enumerate([
+        ("A",posts,"#962E1B","4 × M2 x 12    /    bridge","Through cover and spacers. Leave in for service."),
+        ("B",fasteners,"#184D70","8 × M2 x 6    /    cover","Attach cassette to lower housing."),
+        ("C",clamps,"#246359","6 × M2 x 25    /    shell","Fit after adjustment. Long screws only at C."),
+        ("D",wall_sites()[:2],"#714687","2 × M2.5 x 6    /    fork","Glass end. Fit after A, B and C."),
+        ("E",wall_sites()[2:],"#985B17","2 × M2.5 x 8    /    fork","Cover end. Fit through the saddle and cover.")]):
+        def badge(left,high):
+            page.setFillColor(HexColor(tint))
+            page.circle(left,high,9,fill=1,stroke=0)
+            label(left-3.7,high-4,letter,11,"#FFFFFF")
+        for point in points:
+            badge(*xy(point))
+        left = 48+index//3*421
+        high = 186-index%3*56
+        badge(left,high)
+        label(left+19,high-4,title,14,INK)
+        label(left+19,high-21,note,11,DIM)
+    label(488,69,"All 22 enter from this side, flush.",13,ACCENT)
+    label(32,24,"Centres from CAD. Outlines schematic, not a drilling template. Remove the setup pin before mounting the fork.",11,DIM)
+    page.showPage()
+    page.save()
+
+
+def adjustment_card():
+    page = Canvas(str(ORDER/"adjustment.pdf"),pagesize=(900,610),invariant=True)
+    page.setTitle("Toyo 65 / Bench adjustment")
+    def label(left,high,content,size=11,colour=INK,bold=False):
+        font = "Helvetica-Bold" if bold else "Helvetica"
+        assert left+page.stringWidth(content,font,size)<880,content
+        page.setFillColor(HexColor(colour))
+        page.setFont(font,size)
+        page.drawString(left,high,content)
+    label(30,573,"TOYO   /   65      +      SERVICE",12,DIM,True)
+    label(30,531,"Vertical at the mirror. Horizontal at the input roller.",26,INK,True)
+    label(30,502,"Bench only    /    top shell off    /    support the optics at their working seats    /    loaded at true infinity",13,DIM)
+    for left,name,title,lines in [
+        (30,"mirror_trim","V    /    Rear of carrier",[
+         "The single central screw bears on metal, never glass.",
+         "Start at light touch +15.4° (0.015 mm). Use a straight",
+         "0.7 hex and mark the key. Work in 1-2° increments.",
+         "Stay between 7.2° and 23.6° from touch. No forcing.",
+         "Align a horizontal edge. Check for tilt after release."]),
+        (462,"lever_trim","H    /    Pushrod roller",[
+         "Set coarse yaw first with the front spindle lock.",
+         "At infinity, ease the 0.7 side lock. Turn the slotted",
+         "cap from above with a 4 x 0.6 blade, ±20° from neutral.",
+         "Align a vertical edge. Hold cap down as you re-lock.",
+         "Keep the OD free of adhesive. Recheck after locking."])]:
+        page.drawImage(str(OUT/(name+".png")),left,221,width=400,height=267,preserveAspectRatio=True)
+        label(left,194,title,17,ACCENT,True)
+        for index,line in enumerate(lines):
+            label(left,165-index*20,line,12,DIM)
+    label(30,44,"Remove tools before moving. Check infinity, mid travel and close both ways with the shell on. Never change arm length.",12,INK,True)
     page.showPage()
     page.save()
 
@@ -104,7 +181,7 @@ def drawings():
 
     def header(number,name,detail):
         text(36,571,"TOYO  /  65      +      FINISHING RFQ",12,DIM,True)
-        text(764,571,f"0{number}   /   07",12,DIM,True)
+        text(764,571,f"0{number}   /   08",12,DIM,True)
         text(36,528,name,26,INK,True)
         text(36,503,detail,13,DIM)
         text(36,26,"mm    /    NTS    /    One per camera. Inspection targets, not achieved tolerances. Hold production for measurements.",11,ACCENT,True)
@@ -179,25 +256,25 @@ def drawings():
         "roller OD and installed contact sweep. No edge rounding",
         "on the contact band. Check wear and both directions."])])
     page.showPage()
-    header(2,"Rocker   /   input and output centres","C_rocker.step     /     6061-T6     /     2.50 ±0.03 plate     /     blank has reduced pilot holes")
-    point = profile(FINISH/"C_rocker.step",1.25,5.25,(369,270))
+    header(2,"Rocker   /   input and output centres","C_rocker.step     /     7075-T651     /     2.50 ±0.03 plate     /     blank has reduced pilot holes")
+    point = profile(FINISH/"C_rocker.step",0.25,5.25,(369,270))
     output = drive.output_arm*complex(math.cos(math.radians(drive.output_lead_deg)),math.sin(math.radians(drive.output_lead_deg)))
-    mark(point,-drive.input_arm,"B   Ø2 H7",12+71j)
+    mark(point,-drive.input_arm-.10,"B   Ø5 H7",12+71j)
     mark(point,0,"A   Ø4 H7",-87-68j)
     mark(point,output,"C   Ø2 H7",-28+106j)
-    text(45,142,"B to A    60.000",13,INK,True)
+    text(45,142,"B to A    60.100    /    pin 60.000 at neutral",13,INK,True)
     text(45,117,"A to C      9.250    /    19° from +X",13,INK,True)
     text(45,91,"Top view. A to B defines the negative X direction.",11,DIM)
     notes([
-        ("01   /   Flat blank",["Ø3.50 and two Ø1.50 pilots. Deburr the perimeter.",
+        ("01   /   Flat blank",["Pilots A Ø3.50 / B Ø4.50 / C Ø1.50. Deburr both faces.",
         "Allow no twist. Finish all three bores in one jig."]),
-        ("02   /   Bore centres relative to pivot A",["A (0, 0); B (-60, 0). Use A to B to set orientation.",
+        ("02   /   Bore centres relative to pivot A",["A (0, 0); B (-60.10, 0). Use A to B to set orientation.",
         f"C (+{output.real:.5f}, +{output.imag:.5f}) from A. Report as-built centres.",
         "Request ±0.01 per coordinate; measure actual geometry",
         "before cutting the cam. Refit the profile to measured",
         "arm lengths and lead. This is not a backlash allowance."]),
-        ("03   /   Supply loose parts only",["A: Ø4.000-4.012; B and C: Ø2.000-2.010 through.",
-        "All three pins fixed in arm. A turns in two MR74s.",
+        ("03   /   Supply loose parts only",["A: Ø4.000-4.012; B: Ø5.000-5.012; C: Ø2.000-2.010.",
+        "Fix pins at A and C. B takes the eccentric (see p.8).",
         "B and C: only the MR52 outer rings roll. See p.5.",
         "Owner installs catalog hardware. No shop assembly."]),
         ("04   /   Service cover and checks",["Two Ø7 H7 seats, spacing (+33,-7) ±0.01 per axis",
@@ -271,7 +348,7 @@ def drawings():
             "2 x MISUMI MSHHM2-6, Ø2 h7 x 6; 2 x open MR52 (2 x 5 x 2).",
             "Fixed hole minus pin 0.002-0.020; race minus pin 0.001-0.010.",
             "Dry-fit spare combinations. No force, sanding or custom pins.",
-            "Retain the pin in the arm and the inner ring only. Protect races.",
+            "Pin fixed to input bush or output arm and inner race only.",
             "Check free outer rotation and retention after cure."]),
         ("02   /   Axial layout from underside of cover",[
             "Arm +2.60 to +5.10. Rollers centred +1.25 / +6.75.",
@@ -371,12 +448,39 @@ def drawings():
             "M1.6 x 0.35 through radial wall 1.50 above hub base.",
             "5 long flat point; deburr into Ø4 H7. No projection."])])
     page.showPage()
+    header(8,"Vertical wall   /   input eccentric","C_yaw_carrier + C_input_eccentric     /     7075-T651     /     unassembled, free state. No hand fitting or custom pins.")
+    page.drawImage(str(OUT/"mirror_stack.png"),34,197,width=427,height=285,preserveAspectRatio=True)
+    text(39,179,"One piece    /    local +Y toward glass, Z0 underside",13,INK,True)
+    text(39,151,"Disc top Z2.60. Centre glass 26 x 10 on X; lower edge Z2.80.",11,DIM)
+    text(39,131,"Full-width 24 wall; two 0.90 high lands at Z3.95 and 11.65.",11,DIM)
+    text(39,111,"Free land step 0.0073 nominal; upper land further from glass.",11,DIM)
+    text(39,91,"Check loaded flatness before bonding. No pressure on glass.",11,ACCENT,True)
+    notes([
+        ("01   /   One-piece carrier, not a thin hinge",[
+            "Ø4 H7 at origin. Radial lock per p.7. R0.4 roots.",
+            "Wall 1.50 ±0.02; through-side gap 1.50; post 2.80.",
+            "Tap V from rear M1.6 x 0.35 at X0 Z14.60 ±0.02.",
+            "Through post only. Flat point x 5 reaches wall."]),
+        ("02   /   H eccentric, shank datum",[
+            "Ø4.994 ±0.002 x 2.40 under Ø6.40 x 2.50 cap.",
+            "Ø2 H7 through, offset 0.100 ±0.005 along +X.",
+            "Slot along X through cap top, 0.80 wide x 0.80 deep.",
+            "Identify +X end; aim toward pivot at neutral."]),
+        ("03   /   H lock in rocker, p.2",[
+            "From +Y into B, X -60.10, Z1.25 ±0.02 from bottom.",
+            "Tap M1.6 x 0.35 through near wall only; clean exit.",
+            "Flat point x 3. Free cap rotation before locking."]),
+        ("04   /   Verify in the fixture",[
+            "All threads are envelopes. Check set screw contact.",
+            "Gauge actual parts; see inspection_template.csv."])])
+    page.showPage()
     page.save()
 
 
 if __name__=="__main__":
     drawings()
     pin_card()
+    adjustment_card()
     with ZipFile(OUT/"Quote_pack.zip","w",ZIP_DEFLATED) as pack:
         for path in sorted(ORDER.rglob("*")):
             if path.is_file() and not path.name.startswith("."):

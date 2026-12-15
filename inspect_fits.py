@@ -35,7 +35,7 @@ def limits(system):
     for key in ("input","output"):
         add(key+"_seat_gap",.002,.020,"2 H7 seat (input bush or output rocker) minus stock pin OD; fixed joint")
         add(key+"_race_gap",.001,.010,"MR52 ID minus pin OD; slip only, retain inner race")
-        maximum(key+"_pin_location",.010,"Maximum abs XY error at loaded roller plane from rocker datum jig")
+        maximum(key+"_pin_location",.010,"Maximum abs XY error at loaded roller plane from jig; input at locked neutral before H trim")
         maximum(key+"_pin_squareness",.003,"Axis offset across seated roller height after cure")
         add(key+"_axial_overlap",1.90,2.05,"Measure usable contact band on mating surface at both ends")
         add(key+"_roller_face_gap",.30 if key=="input" else .60,.40 if key=="input" else .70,
@@ -65,7 +65,7 @@ def limits(system):
     add("rocker_lower_clearance",.20,.55,"Rocker underside to pivot foot MR74; no rub over travel")
     add("carrier_bridge_clearance",1.10,1.30,"Mirror carrier underside to top of bridge")
     add("vertical_wall",1.48,1.52,"Minimum thickness across the full 24 mm wall excluding lands and fillets")
-    add("V_advance",.007,.023,"From dry touch in mm; check loaded return and mirror flatness")
+    add("V_advance",.007,.023,"Advance from dry contact in mm; check loaded return and mirror flatness")
     add("eccentric_od",4.992,4.996,"Measure smooth shank; no adhesive here")
     add("eccentric_clearance",.004,.020,"Rocker 5 H7 minus shank diameter; verify rotation before locking")
     add("eccentric_offset",.095,.105,"Radial distance from shank centre to input pin bore")
