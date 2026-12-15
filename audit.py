@@ -126,17 +126,24 @@ def first_contact(lever, rim, radius):
 def stack(far,near,settings,instant):
     def bounds(name):
         return far[name].BoundingBox()
-    receiver = bounds("L_Graflok_envelope" if instant else "B_Toyo_envelope")
+    receiver_key = "L_Graflok_envelope" if instant else "B_Toyo_envelope"
+    receiver = bounds(receiver_key)
+    lands = [face for face in far[receiver_key].Faces() if face.geomType()=="PLANE" and face.normalAt().y>.999]
+    seat_y = max(lands,key=lambda face:face.Area()).Center().y
+    if not instant:
+        outer = [face for face in lands if face.Center().y>0.1 and face.Area()>500]
+        seat_y = max(outer,key=lambda face:face.Area()).Center().y
+    back_rear = receiver.ymin if instant else receiver.ymin+settings["back"]["rib_height"]
     box = bounds("L_short_chamber" if instant else "B_dark_chamber")
     head = bounds("C_shell_upper")
     lens = settings["taking"]
     seat = settings["back"]["film_depth"]+(settings["lomo"]["film_shift"] if instant else 0)
-    film = receiver.ymax-seat
+    film = seat_y-seat
     flange = bounds("A_shutter").ymin
     near_flange = near["A_shutter"].BoundingBox().ymin
     register = flange-film
     front_face = bounds("A_front_cell").ymax
-    rear_face = receiver.ymin
+    rear_face = back_rear
     assert abs(head.xmin-box.xmin)<.001
     assert abs(film)<.001 and abs(register-lens["register"])<.001
     assert abs(near_flange-film-lens["register"]-lens["travel"])<.001
@@ -145,10 +152,10 @@ def stack(far,near,settings,instant):
     if instant:
         assert abs(head.ymin-rear_face)<.001 and head.ymax<receiver.ymax
     nominal = settings["mount"]
-    summed = seat+box.ymax-receiver.ymax+nominal["strap"]+nominal["flange_thickness"]+nominal["collapsed"]+nominal["plate"]
+    summed = seat+box.ymax-seat_y+nominal["strap"]+nominal["flange_thickness"]+nominal["collapsed"]+nominal["plate"]
     assert abs(summed-register)<.001
     return {name:round(number,5) for name,number in {
-        "emulsion_to_seat":seat,"box_seat_to_front":box.ymax-receiver.ymax,
+        "emulsion_to_seat":seat,"box_seat_to_front":box.ymax-seat_y,
         "back_plus_box":box.ymax-rear_face,"rear_to_infinity_shutter_flange":flange-rear_face,
         "shutter_to_emulsion_infinity":register,"shutter_to_emulsion_near":near_flange-film,
         "back_rear_to_lens_front_infinity":front_face-rear_face,
@@ -156,8 +163,8 @@ def stack(far,near,settings,instant):
         "camera_overall_depth_infinity":front_face-min(rear_face,head.ymin),
         "camera_overall_depth_near":near["A_front_cell"].BoundingBox().ymax-min(rear_face,head.ymin),
         "body_left":box.xmin,"finder_left":head.xmin,"finder_front":head.ymax,"finder_rear":head.ymin,
-        "finder_depth":head.ylen,"back_front_minus_finder_front":receiver.ymax-head.ymax,
-        "back_front":receiver.ymax,"back_rear":receiver.ymin,
+        "finder_depth":head.ylen,"back_front_minus_finder_front":seat_y-head.ymax,
+        "back_front":seat_y,"back_rear":rear_face,
         "rod_face_infinity":bounds("A_pushrod").ymin,"rod_face_near":near["A_pushrod"].BoundingBox().ymin
     }.items()}
 

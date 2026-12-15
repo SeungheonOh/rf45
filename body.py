@@ -128,25 +128,51 @@ def lightbox(add):
     depth = back.film_depth
     rear = depth - back.holder_thickness
     rail = back.rail_gap/2
-    clamp = rear - 2
+    frame_face = rear-1
+    frame_rear = frame_face-3
+    shoulder = frame_face+1.5
+    head = frame_rear-back.spring_length
     body = chamber(depth,back)
+    datum = max((face for face in body.Faces() if face.geomType()=="PLANE"
+                 and abs(face.Center().y-depth)<1e-4),key=lambda face:face.Area())
+    guides = cq.Solid.extrudeLinear(datum.outerWire(),[],(0,shoulder-depth,0))
+    channel = (cq.Workplane("XZ",origin=(0,depth+1,0)).moveTo(back.holder_left,-rail)
+               .lineTo(78,-rail).lineTo(84,-rail-1.8).lineTo(84,rail+1.8)
+               .lineTo(78,rail).lineTo(back.holder_left,rail).close().extrude(depth-shoulder+2).val())
+    body = body.fuse(guides.cut(channel)).clean()
+    frame = rounded(block(-69,65,frame_rear,frame_face,-67.7,67.7),"|Y",4)
+    window = rounded(block(-55,53,frame_rear-1,frame_face+1,-47,47),"|Y",7)
+    frame = frame.cut(window)
     for side in [-1,1]:
-        zlow, zhigh = sorted((side*rail,side*67.8))
-        body = body.fuse(rounded(block(-67,67,clamp,depth,zlow,zhigh),"|Z",2.5))
+        edge = side*60-2
+        pull = rounded(block(edge-3.2,edge+3.2,frame_rear-6.5,frame_rear,-30,30),"|Y",3)
+        pull = rounded(pull,"<Y",1.5)
+        frame = frame.fuse(pull)
+    outer = (back.spring_mean+back.spring_wire)/2
+    inner = outer-back.spring_wire
     for xpos in [-55,55]:
-        bridge = rounded(block(xpos-6,xpos+6,clamp-5,clamp,-67.5,67.5),"|Y",3)
         for side in [-1,1]:
+            suffix = "%d_%d"%(xpos,side)
             zpos = side*(rail+68)/2
-            body = body.cut(axial(xpos,zpos,clamp-1,clamp+5,2.1))
-            bridge = bridge.cut(axial(xpos,zpos,clamp-6,clamp+1,1.7))
-            pad_low,pad_high = sorted((side*39,side*56))
-            add("B_pad_%d_%d"%(xpos,side),block(xpos-5,xpos+5,clamp,rear,pad_low,pad_high),BUY,"seal")
-        add("B_clamp_%d"%xpos,bridge,PRINT,"rail")
+            body = body.cut(axial(xpos,zpos,shoulder-1,shoulder+6,2.1))
+            frame = frame.cut(axial(xpos,zpos,frame_rear-1,frame_face+1,1.7))
+            stud = axial(xpos,zpos,head,shoulder,1.5).fuse(axial(xpos,zpos,shoulder,shoulder+5,1.25))
+            cap = rounded(axial(xpos,zpos,head-2.2,head,3.05),"<Y",.65)
+            socket = cq.Workplane("XZ",origin=(xpos,head-1,zpos)).polygon(6,2.9).extrude(1.5).val()
+            add("B_guide_"+suffix,stud.fuse(cap.cut(socket)),BUY,"hardware")
+            coil = axial(xpos,zpos,head,frame_rear,outer).cut(axial(xpos,zpos,head-1,frame_rear+1,inner))
+            add("B_spring_"+suffix,coil,BUY,"spring")
+            pad_low,pad_high = sorted((side*51,side*58))
+            add("B_pad_"+suffix,block(xpos-7,xpos+7,frame_face,rear,pad_low,pad_high),BUY,"seal")
+    add("B_pressure_frame",frame.clean(),METAL,"rail")
     add("B_dark_chamber",body.clean(),PRINT,"ivory")
     dummy = block(back.holder_left,back.holder_left+back.holder_length,rear,depth,
                   -back.holder_width/2,back.holder_width/2)
     dummy = dummy.cut(block(-back.frame_width/2,back.frame_width/2,0,depth+1,
                             -back.frame_height/2,back.frame_height/2))
+    for low,high in [(depth,depth+back.rib_height),(rear-back.rib_height,rear)]:
+        dummy = dummy.fuse(block(back.rib_x-back.rib_width/2,back.rib_x+back.rib_width/2,
+                                 low,high,-58.5,58.5))
     add("B_Toyo_envelope",dummy,BUY,"film")
 
 

@@ -11,7 +11,7 @@ import numpy as np
 import trimesh
 
 from audit import audit, compare_source
-from body import COLORS, BUY, lightbox, bracket, front, grip, handgrip, instant_back
+from body import COLORS, BUY, lightbox, bracket, front, grip, handgrip, instant_back, block
 from finder import linkage, optics, platforms
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance
 from mechanism import head_shift, lomo, lomo_seat, field_at, direct_path, folded_path, eye_plane
@@ -155,6 +155,51 @@ def chamber_checks(start,receiver):
     return {"chamber_f16_ray_margin_mm":minimum,"pilot_wall_radial_mm":bottom_wall}
 
 
+def loading_pose(first):
+    lifted = {}
+    lift = back.frame_lift
+    shift = (lift+back.rib_height)/2
+    for name,(solid,kind,color) in first.items():
+        if name.startswith(("B_pad","B_pressure")):
+            solid = solid.translate((0,-lift,0))
+        elif name.startswith("B_spring"):
+            station = solid.BoundingBox().ymax-lift
+            solid = solid.cut(block(-80,80,station,station+lift+1,-80,80))
+        elif name=="B_Toyo_envelope":
+            solid = solid.translate((85,-shift,0))
+        lifted[name] = solid,kind,color
+    return lifted
+
+
+def loading_check(first,opened):
+    lift = back.frame_lift
+    shift = (lift+back.rib_height)/2
+    seat = back.film_depth
+    height = back.holder_width/2
+    rear = seat-back.holder_thickness
+    start = back.rib_x-back.rib_width/2
+    path = block(back.holder_left,300,rear-shift,seat-shift,-height,height)
+    for low,high in [(seat,seat+back.rib_height),(rear-back.rib_height,rear)]:
+        path = path.fuse(block(start,300,low-shift,high-shift,-58.5,58.5))
+    for name,(shape,_,_) in opened.items():
+        if name!="B_Toyo_envelope" and shape.BoundingBox().ymin<seat:
+            assert abs(shape.intersect(path).Volume())<1e-5, name
+    holder = first["B_Toyo_envelope"][0]
+    chamber = first["B_dark_chamber"][0]
+    assert holder.translate((-.1,0,0)).intersect(chamber).Volume()>20
+    assert holder.translate((1,0,0)).intersect(chamber).Volume()>20
+    for offset in np.linspace(0,shift,6):
+        assert holder.translate((0,-offset,0)).intersect(chamber).Volume()<1e-5
+    rate = back.spring_shear*back.spring_wire**4/(8*back.spring_mean**3*back.spring_turns)
+    preload = back.spring_free-back.spring_length
+    solid_gap = back.spring_length-lift-(back.spring_turns+2)*back.spring_wire
+    assert min(preload-1.5,solid_gap,lift-shift,shift-back.rib_height)>0
+    return {"holder_slide_swept_clear":True,"frame_retraction_mm":lift,"holder_retraction_mm":shift,
+            "sliding_gap_each_face_mm":lift-shift,"spring_rate_each_N_per_mm":rate,
+            "total_seated_force_N":4*rate*preload,"total_open_force_N":4*rate*(preload+lift),
+            "coil_bind_margin_mm":solid_gap}
+
+
 def checks(first,instant):
     receivers = {}
     for key,parts,start,receiver in [("B_dark_chamber",first,back.film_depth,back),
@@ -164,7 +209,7 @@ def checks(first,instant):
         assert len(skin)==1
         receivers[key] = chamber_checks(start,receiver) | {"periodic_skin_area_mm2":skin[0].Area()}
     handles = [part[0] for name,part in first.items() if name.startswith("D_")]
-    slide_gap = min(shape.BoundingBox().ymin for shape in handles)-first["B_Toyo_envelope"][0].BoundingBox().ymax
+    slide_gap = min(shape.BoundingBox().ymin for shape in handles)-back.film_depth
     instant_gap = min(shape.distance(instant["L_Graflok_envelope"][0]) for shape in handles)
     assert min(slide_gap,instant_gap)>0
     head_gap = (mount.bolt_PCD-mount.base_land_OD-mount.head_OD)/2
@@ -261,6 +306,8 @@ def main():
     instant = scene(0,instant=True)
     alternative = {key:part for key,part in instant.items() if key.startswith("L_")}
     result = checks(first,instant)
+    opened = loading_pose(first)
+    result.update(loading_check(first,opened))
     result.update(load_screen(first))
     result.update(optical_paths(first))
     count = 0
@@ -286,6 +333,7 @@ def main():
     assembly({"C_saddle":first["C_saddle"]},"saddle","C")
     assembly(first,"grip","D")
     assembly(first,"lightbox","B")
+    assembly(opened,"toyo_loading","B")
     assembly(first,"front","A")
     print("STEP reimports passed",flush=True)
     if args.source:
