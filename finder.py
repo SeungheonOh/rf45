@@ -4,7 +4,7 @@ from body import PRINT, BUY, METAL, CUT, block, pin, ring, axial, cross, rounded
 from mechanism import (drive, rf, pivot, mirror, motion, outline, eye_plane, aux_start, cube_x, cube_y, cube_z, park_pin)
 from mechanism import fits, fixed_bore, cam_hook, setup_hole
 from cassette import seats, supports, pocket, foot_z, upper_z, return_spring
-from trim import mirror_stage
+from trim import mirror_stage, trim
 from pins import pins
 
 axis = rf.axis_z
@@ -68,23 +68,40 @@ def platforms(add):
         add(f"C_fork_screw_{index}",screw.cut(slot),BUY,"metal")
 
 
-def linkage(add, ext):
-    state = motion(ext)
+def rocker(free):
     start = -drive.input_arm
+    rise = trim.finger_preload if free else 0
+    half = trim.finger_thickness/2
+    root = start+trim.finger_reach
+    left_end,right_end = start-trim.finger_boss,start+trim.finger_boss
     lead = math.radians(drive.output_lead_deg)
     nose = drive.output_arm*complex(math.cos(lead),math.sin(lead))
-    beam_arm = (cq.Workplane("XY",origin=(0,0,73.1)).moveTo(start,3.6)
-                .bezier([(start+4,3.6),(-55,3.15),(-52,3.15)],includeCurrent=True)
+    beam_arm = (cq.Workplane("XY",origin=(0,0,73.1)).moveTo(left_end,5.2).lineTo(-50.4,5.2)
+                .bezier([(-49.1,5.2),(-48.9,3.15),(-47.7,3.15)],includeCurrent=True)
                 .lineTo(-40,3.15)
                 .bezier([(-24,3.15),(-15,1.6),(-6,4)],includeCurrent=True)
                 .bezier([(-1,5.4),(4,5),(nose.real,nose.imag+3.45)],includeCurrent=True)
                 .threePointArc((nose.real+3.45,nose.imag),(nose.real,nose.imag-3.45))
                 .bezier([(6,nose.imag-3.45),(4,-4.6),(0,-4.6)],includeCurrent=True)
                 .bezier([(-10,-4.6),(-20,-.65),(-40,-1.6)],includeCurrent=True)
-                .bezier([(-51,-2.1),(-55,-3.6),(start,-3.6)],includeCurrent=True)
-                .threePointArc((start-3.6,0),(start,3.6)).close().extrude(2.5).val())
-    beam_arm = vertical_holes(beam_arm,[start,nose],72,76,fits.pin_seat/2).cut(pin(0,72,76,fixed_bore/2))
-    add("C_rocker",swivel(beam_arm,pivot,state.phi),METAL,"arm")
+                .lineTo(root,-1.6).lineTo(root,rise-half).lineTo(right_end,rise-half)
+                .lineTo(right_end,rise-trim.finger_face).lineTo(left_end,rise-trim.finger_face)
+                .lineTo(left_end,rise+trim.finger_face).lineTo(right_end,rise+trim.finger_face)
+                .lineTo(right_end,rise+half).lineTo(root,rise+half).lineTo(root,3)
+                .lineTo(left_end,3).close().extrude(2.5).val())
+    corners = [edge for edge in beam_arm.Edges() if edge.BoundingBox().zlen>2.49 and
+               any(abs(edge.Center().x-position)<1e-5 for position in (root,left_end,right_end))]
+    beam_arm = beam_arm.fillet(trim.blend,corners)
+    beam_arm = vertical_holes(beam_arm,[start+1j*rise,nose],72,76,fits.pin_seat/2)
+    return beam_arm.cut(pin(0,72,76,fixed_bore/2),axial(start,74.35,2.5,6,.8))
+
+
+def linkage(add, ext):
+    state = motion(ext)
+    add("C_rocker",swivel(rocker(False),pivot,state.phi),METAL,"arm")
+    trim_screw = axial(-drive.input_arm,74.35,trim.finger_face,trim.finger_face+3,.8)
+    key = cq.Workplane("XZ",origin=(-drive.input_arm,trim.finger_face+3.1,74.35)).polygon(6,1.4/math.sqrt(3))
+    add("C_input_H",swivel(trim_screw.cut(key.extrude(.8).val()),pivot,state.phi),BUY,"brass")
     for label,center,low in [("input",state.pickup,70.75),("output",state.roller,76.25)]:
         add("C_"+label+"_roller",ring(center,low,low+2,drive.roller,fits.bearing_id/2),BUY,"metal")
         dowel(add,"C_"+label+"_pin",center)
@@ -173,6 +190,8 @@ def housing():
     body = finder_blank()
     body = body.cut(skin(69,72.5,.12),planar(bay,72,79),pocket(),pin(mirror,77,83,3.5+fits.pocket_relief))
     body = body.cut(block(drive.tab_x-6,drive.tab_x+6,17,rf.front+1,69,73.35))
+    body = body.cut(block(-21.8,-19.2,17,rf.front+1,72,74.35),
+                    axial(-20.5,74.35,17,rf.front+1,1.30))
     for xmin,xmax in [(-51,-19),(-16,20),(23,53)]:
         near_edge = max(9,pivot.imag+3.5+fits.pocket_relief+1.8) if xmin<pivot.real<xmax else 9
         radius = min(3,(rf.front-2-near_edge)/2-.1)

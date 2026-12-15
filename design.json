@@ -78,12 +78,13 @@
     "lock_height": 84.2, "lock_length": 5.0
   },
   "trim": {
-    "span": 13.0, "rise": 6.0, "datum_z": 92.0,
-    "backing": 2.0, "gap": 1.0, "web": 2.2,
-    "ball": 2.0, "pitch": 0.35, "limit_turns": 0.25,
-    "spring_free": 6.35, "spring_solid": 2.24, "spring_rate": 1.979,
-    "spring_length": 3.4, "spring_od": 3.05, "spring_wire": 0.356,
-    "pickup_pack": 0.20, "pickup_min": 0.10, "pickup_max": 0.30
+    "screw_z": 96.5, "pitch": 0.35,
+    "backing": 2.5, "gap": 2.0, "web": 2.4,
+    "root_z": 85.3, "neck_length": 6.0, "neck_width": 3.2,
+    "neck_thickness": 0.55, "neck_y": -3.2, "blend": 0.4,
+    "preload": 0.08, "adjust": 0.02, "modulus": 71000, "poisson": 0.33,
+    "finger_preload": 0.09, "finger_adjust": 0.035, "finger_thickness": 0.76,
+    "finger_reach": 11.5, "finger_boss": 2.35, "finger_face": 1.85
   },
   "drive": {
     "pivot_x": 42.0, "pivot_y": 7.0, "input_y": -2.0,

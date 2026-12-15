@@ -10,6 +10,8 @@ import trimesh
 
 from audit import read_parts
 from cassette import retention_screen
+from trim import carrier, screen
+from finder import rocker
 from build import solid_volume
 from body import block, fork_blank, pin, sleeve
 from mechanism import OUT, drive, mount, rf, pivot, mirror, head_shift, cam_stations, motion, outline
@@ -38,9 +40,9 @@ routes = {
     "C_flush_service_cover":("6061-T6","2 plate; countersink from bottom; 7 H7 counterbores from top leaving 0.30 lips"),
     "C_bearing_bridge":("304 stainless","2 plate; underside counterbores to leave 0.40 lips; four M2 x 0.4 through taps; STEP thread proxies only"),
     "C_profile_cam":("6061-T6","Rough 3 plate; finish to 2.8; use smooth master and critical drawing"),
-    "C_rocker":("6061-T6","Flat 2.5; finish 4 H7 and two 2 H7 holes together; no pins or assembly"),
+    "C_rocker":("7075-T651","Free state; finish H7 bores; machine finger and transverse M1.6 H tap per pp.2 and 8"),
     "C_saddle":("304 stainless","Form 1.5 flat after bend coupon; countersink from underside"),
-    "C_yaw_carrier":("6061-T6","4 H7; M1.6 x 0.35 radial tap from +X +Y diagonal at z1.50; STEP thread proxy only"),
+    "C_yaw_carrier":("7075-T651","Free state; integral blade and pre-angled pad; 4 H7; radial lock and V taps M1.6 x 0.35 per p.8"),
     "D_cylindrical_grip":("wood","Turn; drill insert ends to hardware"),
     "D_upper_arm":("304 stainless","Laser only 1.50 annealed; holes included. Hand form to upper fixture stations"),
     "D_lower_arm":("304 stainless","Same blank flipped over; two total. Hand form opposite to upper"),
@@ -153,6 +155,8 @@ def quote():
         roles = {row["name"]:row["role"] for row in csv.DictReader(stream) if row["role"]!="reference"}
     assert {name for name in roles if roles[name]!="print"}==set(routes)
     parts = {key:localize(key,assembled[key]) for key in roles}
+    parts["C_yaw_carrier"] = carrier(True).translate((0,0,-82.7))
+    parts["C_rocker"] = rocker(True).translate((0,0,-73.1))
     parts["C_profile_cam"],error = smooth_cam()
     fork,allowance = fork_blank()
     strap,development = preform()
@@ -167,13 +171,16 @@ def quote():
     profiles = {
         "C_main_gasket":("Y",.5,rf.gasket_free),"C_aux_shim_low":("X",.25,rf.aux_gap),
         "C_bezel":("Y",.2,rf.retainer_thickness),"C_window_surround":("Y",.6,1.2),
-        "C_eye_surround":("Y",.6,1.2),"C_rocker":("Z",1.25,2.5,{fixed_bore:3.5,fits.pin_seat:1.5}),
+        "C_eye_surround":("Y",.6,1.2),"C_rocker":("Z",.25,2.5,{fixed_bore:3.5,fits.pin_seat:1.5}),
         "B_pressure_frame":("Y",1.5,3),"L_keeper_-1":("Y",.75,1.5),"L_keeper_1":("Y",.75,1.5),
         "A_pushrod":("X",5.65,drive.tab_width),
         "C_bearing_bridge":("Z",.75,cassette.bridge,{cassette.upper_seat:5.5,2:1.4}),
         "C_flush_service_cover":("Z",1.5,2,{fits.bearing_seat:5.5,fits.pin_seat:1.5,1.3:.9})}
     for name,spec in profiles.items():
         blanks[name] = blank_section(parts[name],*spec)
+    rough = blanks["C_rocker"].fuse(block(-62.35,-48.5,-.8,3.7,0,2.5)).clean()
+    blanks["C_rocker"] = rough.cut(pin(complex(-60,.09),-1,3,.75))
+    assert parts["C_rocker"].cut(blanks["C_rocker"]).Volume()<1e-6
     rows = []
     for key,kind in roles.items():
         shape = parts[key]
@@ -202,6 +209,7 @@ def quote():
               "cam_profile_stations":4001,"grip":development}
     (ORDER/"audit.json").write_text(json.dumps(report,indent=2)+"\n")
     (ORDER/"retention.json").write_text(json.dumps(retention_screen(),indent=2,default=float)+"\n")
+    (ORDER/"adjustment.json").write_text(json.dumps(screen(),indent=2,default=float)+"\n")
     print(report)
     inspect()
     for system,label in [("Toyo","Toyo"),("Instax","Lomo")]:

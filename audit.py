@@ -34,7 +34,7 @@ def insertion_check(parts):
     shell = parts["C_shell_lower"]
     floor = shell.BoundingBox().zmin
     offsets = [16,14,11,9,8,7,6,5,4,3,2,1.5,1,.5,.25,0]
-    assert len(drive)==24 and max(parts[name].BoundingBox().zmax for name in drive) < floor+offsets[0]
+    assert len(drive)==25 and max(parts[name].BoundingBox().zmax for name in drive) < floor+offsets[0]
     for offset in offsets:
         for name in drive:
             solid = parts[name].translate((0,0,-offset))
@@ -56,20 +56,25 @@ def cassette_access(parts,theta):
             lifted = parts[key].translate((0,0,lift))
             assert abs(lifted.intersect(parts["C_shell_lower"]).Volume())<1e-6,key
     normal = front_normal(parts)
-    for tag in ("V","H"):
-        screw = parts["C_yaw_"+tag]
-        direction = (-normal.real,-normal.imag,0)
-        start = screw.Center()+cq.Vector(*direction)*1.8
-        tool = cq.Solid.makeCylinder(.50,34,start,direction)
-        for key in stage+["C_shell_lower"]:
-            assert abs(tool.intersect(parts[key]).Volume())<1e-6,(tag,key)
+    direction = (-normal.real,-normal.imag,0)
+    start = parts["C_yaw_V"].Center()+cq.Vector(*direction)*2.8
+    tool = cq.Solid.makeCylinder(.50,34,start,direction)
+    for key in stage+["C_shell_lower"]:
+        assert abs(tool.intersect(parts[key]).Volume())<1e-6,("V",key)
     if not theta:
+        shaft_to_end = center(parts,"C_input_pin")-center(parts,"C_fulcrum")
+        forward = -1j*shaft_to_end/abs(shaft_to_end)
+        direction = (forward.real,forward.imag,0)
+        start = parts["C_input_H"].Center()+cq.Vector(*direction)*1.75
+        tool = cq.Solid.makeCylinder(.50,34,start,direction)
+        for key in ("C_shell_lower","C_rocker","C_input_H","A_pushrod","C_flush_service_cover","C_saddle"):
+            assert abs(tool.intersect(parts[key]).Volume())<1e-6,("H",key)
         site = shaft+complex(*json.loads((ROOT/"design.json").read_text())["cassette"]["setup"])
         temporary = cq.Solid.makeCylinder(1,8,(site.real,site.imag,69))
         for key in ("C_flush_service_cover","C_profile_cam","C_torsion_return","C_rocker"):
             assert abs(temporary.intersect(parts[key]).Volume())<1e-6,key
     return {"front_hex_key_clear_diameter":1.0,"yaw_lift_checked_mm":9,"setup_pin_checked":not theta,
-            "lid_off_H_V_driver_clear_diameter":1.0}
+            "lid_off_V_driver_clear_diameter":1.0,"H_key_at_infinity":not theta}
 
 
 def drive_gaps(parts):
@@ -113,11 +118,8 @@ def drive_gaps(parts):
         record(side+"_face",clearance,target-.05,target+.05)
         surface = "A_pushrod" if side=="input" else "C_profile_cam"
         record(side+"_overlap",min(top(surface),top(roller))-max(base(surface),base(roller)),1.90,2.05)
-    for station in (44,52):
-        shim = parts[f"A_pickup_shim_{station}"]
-        record(f"pickup_{station}_pack",shim.BoundingBox().ylen,.10,.30)
-        for piece in ("A_pushrod","A_pickup_lensboard"):
-            record(f"pickup_{station}_gap_{piece}",shim.distance(parts[piece]),0,.00001)
+    for screw,part in (("C_yaw_V","C_yaw_carrier"),("C_input_H","C_rocker")):
+        record(screw+"_contact",parts[screw].distance(parts[part]),0,.00001)
     for label,shaft in (("pivot","C_fulcrum"),("mirror","C_spindle")):
         for level in ("foot","upper"):
             name = f"C_{label}_{level}_MR74"

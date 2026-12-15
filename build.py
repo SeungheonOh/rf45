@@ -343,10 +343,10 @@ def load_screen(parts):
             moment += mass * 9.81 * abs(complex(centroid.x,centroid.y)-center)
         return moment
 
-    rotor = gravity_torque(mirror+head_shift,[("C_profile_cam",2.7),("C_yaw_carrier",2.7),("C_first_surface",2.5),
-                          ("C_yaw_plate",2.7)]+[(key,7.85) for key in parts
-                          if key.startswith("C_yaw_") and key not in ("C_yaw_carrier","C_yaw_plate")])
-    rocker = gravity_torque(pivot+head_shift,[("C_rocker",2.7),("C_input_pin",7.85),("C_output_pin",7.85),
+    rotor = gravity_torque(mirror+head_shift,[("C_profile_cam",2.7),("C_yaw_carrier",2.81),("C_first_surface",2.5),
+                          ("C_yaw_lock",7.85),("C_yaw_V",7.85)])
+    rocker = gravity_torque(pivot+head_shift,[("C_rocker",2.81),("C_input_pin",7.85),("C_output_pin",7.85),
+                                   ("C_input_H",7.85),
                                    ("C_input_roller",7.85),("C_output_roller",7.85)])
     state = motion(np.linspace(0,travel,1401))
     adverse = rotor*state.slope + rocker/(drive.input_arm*np.cos(state.phi))

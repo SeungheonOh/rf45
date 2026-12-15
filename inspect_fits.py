@@ -20,8 +20,6 @@ def limits(system):
     add("grip_sheet",1.45,1.56,"Measure actual cut stock")
     maximum("front_rotation_or_drift",.005,"Trace pickup face wander referred to Y; must translate without clocking")
     maximum("pickup_error",fits.input_error,"Combined tip bending, play, runout and input drift under load both ways")
-    for station in (44,52):
-        add(f"pickup_{station}_pack",CFG.trim.pickup_min,CFG.trim.pickup_max,"Installed pack at tab; never under shutter")
     maximum("M65_board_face_parallelism",.01,"Check shutter seating land relative to helicoid seating land")
     maximum("flange_bolt_head_OD",mount.head_OD,"Check full footprint after forming")
     maximum("flange_bolt_head_height",mount.head_height,"Check drive style and ring access")
@@ -66,11 +64,13 @@ def limits(system):
     add("spindle_projection",.10,.60,"Shaft below cover; check clearance with actual back installed")
     add("rocker_lower_clearance",.20,.55,"Rocker underside to pivot foot MR74; no rub over travel")
     add("carrier_bridge_clearance",1.10,1.30,"Mirror carrier underside to top of bridge")
-    add("trim_draw_engagement",1.20,1.65,"M2 into plate; measure with glass absent; no tip protrusion")
-    add("trim_bias_length",3.20,3.60,"Loaded length behind web; verify all three contacts seated")
+    add("vertical_blade",.53,.57,"Finished minimum thickness between tangent blends")
+    add("horizontal_finger",.74,.78,"Finished minimum width of rocker flexure")
+    add("V_advance",.06,.10,"Screw advance in mm from unloaded pad contact; check return")
+    add("H_advance",.058,.127,"Screw advance in mm from unloaded finger contact; check roller return")
+    add("H_contact_reserve_N",.15,2,"Least force keeping finger seated against H during travel")
+    maximum("V_tap_offset",.02,"Absolute lateral displacement of vertical trim screw axis from centre")
     add("trim_disc_clearance",.10,.35,"Minimum mirror lower edge to hub over used trim and travel")
-    for axis in ("V","H"):
-        add("trim_"+axis+"_turns",-CFG.trim.limit_turns,CFG.trim.limit_turns,"Signed turns from measured parallel datum")
     add("park_margin",.18,.36,"At 14 mm before rod removal; check hard stop also catches after removal")
     maximum("mirror_play_arcmin",fits.mirror_arcmin,"Mirror yaw zero plus residual wobble, arcmin, not reflected-ray angle")
     maximum("loaded_lens_curve_error",fits.lens_fit_error,"Hold-out best focus against actual calibration, equivalent extension")
@@ -105,9 +105,6 @@ def evaluate(values,system):
         if first not in errors and second not in errors:
             return values[first]-values[second]
     span = difference("flange_face_to_shutter_near","flange_face_to_shutter_infinity")
-    mismatch = difference("pickup_44_pack","pickup_52_pack")
-    if mismatch is not None and abs(mismatch)>.0020001:
-        errors.append("unequal pickup shims")
     if span is not None and abs(span-travel)>.02:
         errors.append("helicoid stroke")
     for variant in ("Toyo","Lomo"):

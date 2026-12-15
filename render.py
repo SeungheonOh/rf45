@@ -5,7 +5,7 @@ from PIL import Image
 from body import COLORS
 from build import scene, loading_pose, assembly
 from holder import slide_view
-from mechanism import OUT, drive, head_shift, mirror
+from mechanism import OUT, drive, head_shift, mirror, motion
 from cassette import spring_path
 
 
@@ -115,6 +115,19 @@ def cartridge(parts):
         ("C_flush_service","C_rocker","C_input","C_output","C_park","C_profile","C_spindle","C_torsion",
          "C_bearing","C_pivot","C_mirror","C_fulcrum","C_bridge","C_yaw","C_first_surface"))}
     assembly(drive,"cassette","C")
+    stage_parts = {name:item for name,item in drive.items() if name.startswith(("C_yaw_","C_first_surface"))}
+    assembly(stage_parts,"mirror_trim","C")
+    axis = head_shift+mirror
+    render(stage_parts,"mirror_trim.png",(1,-1,0),(axis.real,axis.imag,91.15),24,(1800,1200))
+    contact = head_shift+motion(0).pickup
+    input_parts = {name:item for name,item in drive.items() if name.startswith(("C_input_","C_rocker"))}
+    render(input_parts,"lever_trim.png",(.35,1,.88),(contact.real+4,contact.imag,74),17,(1350,900))
+    layers = {"C_first_surface":11,"C_yaw_V":-6}
+    spread = {}
+    for name,(solid,kind,color) in stage_parts.items():
+        distance = layers.get(name,0)/np.sqrt(2)
+        spread[name] = (solid.translate((-distance,distance+(6 if name=="C_yaw_lock" else 0),0)),kind,color)
+    render(spread,"mirror_stack.png",(1,.56,.27),(axis.real-1,axis.imag+1,91),30,(1650,1100))
     exploded = {}
     for key,(solid,kind,color) in drive.items():
         offset = 8

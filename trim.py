@@ -1,4 +1,4 @@
-"""Three-point mirror trim in local coordinates: +Y is the reflective normal."""
+"""One-piece mirror flexure; +Y is the reflective normal, dimensions in mm."""
 import math
 
 import cadquery as cq
@@ -14,148 +14,140 @@ trim = CFG.trim
 back = -rf.mirror_thickness-trim.backing
 face = back-trim.gap
 rear = face-trim.web
-ball = (-trim.span/2, back-trim.gap/2, trim.datum_z)
-draw = (-trim.span/6, trim.datum_z+trim.rise/3)
-adjusters = {"V":(ball[0],ball[2]+trim.rise), "H":(-ball[0],ball[2])}
 
 
 def place(shape, angle=0):
     return shape.rotate((0,0,0),(0,0,1),45+math.degrees(angle)).translate((mirror.real,mirror.imag,0))
 
 
-def socket(diameter,length,head=0):
-    size = .7 if diameter==1.6 else 1.5
-    part = axial(0,0,-length,0,diameter/2)
-    if head:
-        part = part.fuse(axial(0,0,-length-head,-length,1.9))
-    tool = cq.Workplane("XZ",origin=(0,-length-head-.1,0)).polygon(6,2*size/math.sqrt(3))
-    return part.cut(tool.extrude(-(.8 if diameter==1.6 else 1.1)).val())
+def compliance(thickness=trim.neck_thickness,width=trim.neck_width):
+    length = trim.neck_length
+    increment = length/1200
+    stations = (np.arange(1200)+.5)*increment
+    edge = np.maximum(trim.blend-np.minimum(stations,length-stations),0)
+    depth = thickness+2*(trim.blend-np.sqrt(trim.blend**2-edge**2))
+    moment = width*depth**3/12
+    torsion = width*depth**3*(1/3-.21*depth/width*(1-depth**4/(12*width**4)))
+    reach = trim.screw_z-trim.root_z-stations
+    shear = trim.modulus/(2*(1+trim.poisson))
+    axial = np.sum(reach**2/(trim.modulus*moment)+1.2/(shear*width*depth))*increment
+    angular = np.sum(reach/(trim.modulus*moment))*increment
+    twist = np.sum(1/(shear*torsion))*increment
+    return axial,angular,twist
 
 
-def seat(sign):
-    radius = trim.ball/math.sqrt(2)-trim.gap/2
-    apex = (ball[0],ball[1]-sign*trim.ball/math.sqrt(2),ball[2])
-    return cq.Solid.makeCone(0,radius+.1,radius+.1,apex,(0,sign,0))
-
-
-def bias_spring():
-    radius = (trim.spring_od-trim.spring_wire)/2
-    length = trim.spring_length-trim.spring_wire
-    helix = cq.Wire.makeHelix(length/5,radius,length)
-    wire = cq.Wire.makeCircle(trim.spring_wire/2,(radius,0,0),(0,1,0))
-    coil = cq.Solid.sweep(wire,[],helix,True,True).rotate((0,0,0),(1,0,0),90)
-    return coil.translate((draw[0],rear-trim.spring_wire/2,draw[1]))
+def carrier(free):
+    axial_rate,angle_rate,_ = compliance()
+    slope = trim.preload*angle_rate/axial_rate if free else 0.
+    def displacement(level):
+        return trim.preload+slope*(level-trim.screw_z) if free else 0.
+    top = 98.7
+    root = trim.root_z
+    shoulder = root+trim.neck_length
+    body = pin(0,82.7,root,8).fuse(block(-8.5,8.5,rear,-3,82.7,root),
+                                   block(-8.5,8.5,rear,face,root,top)).clean()
+    half = trim.neck_width/2
+    neck = block(-half,half,trim.neck_y-trim.neck_thickness/2,trim.neck_y+trim.neck_thickness/2,root,shoulder)
+    section = [(position-displacement(level),level) for position,level in
+               [(back,shoulder),(-rf.mirror_thickness,shoulder),(-rf.mirror_thickness,top),(back,top)]]
+    pad = cq.Workplane("YZ",origin=(-12,0,0)).polyline(section).close().extrude(24).val()
+    body = body.fuse(neck,pad).clean()
+    transitions = [edge for edge in body.Edges() if abs(edge.Length()-trim.neck_width)<1e-6
+                   and abs(edge.Center().y-trim.neck_y)<trim.neck_thickness]
+    assert len(transitions)==4
+    body = body.fillet(trim.blend,transitions)
+    tap = axial(0,cassette.lock_height,0,9,.8).rotate((0,0,0),(0,0,1),-45)
+    body = body.cut(pin(0,82,85.6,fixed_bore/2),tap)
+    return body.cut(axial(0,trim.screw_z,rear-1,face+.25,.8))
 
 
 def mirror_stage(add,theta):
     def mount(name,shape,kind=BUY,colour="hardware"):
         add(name,place(shape,theta),kind,colour)
-    hub = pin(0,82.7,85.3,8).fuse(block(-8.5,8.5,rear,face,85.3,99.6))
-    tap = axial(0,cassette.lock_height,0,9,.8).rotate((0,0,0),(0,0,1),-45)
-    hub = hub.cut(pin(0,82,85.6,fixed_bore/2),tap,seat(1),axial(*draw,rear-1,face+1,1.1))
-    for tag,(pos,height) in adjusters.items():
-        hub = hub.cut(axial(pos,height,rear-1,face+1,.8))
-        mount("C_yaw_"+tag,socket(1.6,3).translate((pos,back,height)),BUY,"brass")
-    mount("C_yaw_carrier",hub,METAL,"sleeve")
+    mount("C_yaw_carrier",carrier(False),METAL,"sleeve")
     mount("C_yaw_lock",lock_screw().rotate((0,0,0),(0,0,1),-45))
-    mount("C_yaw_ball",cq.Solid.makeSphere(trim.ball/2,ball,angleDegrees1=-90))
-    mount("C_yaw_spring",bias_spring(),BUY,"spring")
-    tip = rear-trim.spring_length+8
-    assert back+1.2<tip<-rf.mirror_thickness-.4
-    mount("C_yaw_draw",socket(2,8,2).translate((draw[0],tip,draw[1])))
-    plate = block(-12,12,back,-rf.mirror_thickness,86.1,99.6)
-    plate = plate.cut(seat(-1),axial(*draw,back-1,0,1))
-    mount("C_yaw_plate",plate,METAL,"metal")
+    screw = lock_screw().rotate((0,0,0),(0,0,1),180)
+    mount("C_yaw_V",screw.translate((0,back+drive.shaft/2-.003,trim.screw_z-cassette.lock_height)),BUY,"brass")
     width,height = rf.mirror_width/2,rf.mirror_height/2
     glass = block(-width,width,-rf.mirror_thickness,0,rf.axis_z-height,rf.axis_z+height)
     mount("C_first_surface",glass,BUY,"mirror")
 
 
-def support_normal(horizontal,vertical):
-    offset = trim.gap/2
-    normal = np.array([0.,1.,0.])
-    for iteration in range(6):
-        lateral = (offset-normal[1]*(offset+horizontal*trim.pitch))/trim.span
-        upright = (offset-normal[1]*(offset+vertical*trim.pitch))/trim.rise
-        normal = np.array([lateral,math.sqrt(1-lateral**2-upright**2),upright])
-    return normal
+def bending(length,reach,thickness,width):
+    inertia = width*thickness**3/12
+    shear = trim.modulus/(2*(1+trim.poisson))
+    return ((reach**3-(reach-length)**3)/(3*trim.modulus*inertia)
+            +1.2*length/(shear*width*thickness))
 
 
-def reflected(normal,theta):
-    angle = math.pi/4+theta
-    lateral = normal[0]*math.cos(angle)-normal[1]*math.sin(angle)
-    forward = normal[0]*math.sin(angle)+normal[1]*math.cos(angle)
-    return np.degrees([math.atan2(-2*lateral*forward,1-2*lateral**2)-math.pi/2-2*theta,
-                       math.asin(-2*lateral*normal[2])])*60
-
-
-def pickup_screen():
-    rows = []
-    assert trim.pickup_min<trim.pickup_pack<trim.pickup_max
-    for pack in [trim.pickup_min,trim.pickup_pack,trim.pickup_max]:
-        offset = trim.pickup_pack-pack
-        state = motion(np.linspace(0,travel,1401)+offset)
-        gap = np.imag((park_pin()-pivot)*np.exp(-1j*state.phi))-3.15-pins["C_park_stop"].reference_od/2
-        assert np.all(np.diff(state.theta)>0) and min(gap)>.18
-        assert -drive.overrun<offset<drive.park_extra
-        assert min(drive.tab_width/2-abs(state.pickup.real-drive.tab_x)-drive.roller)>0
-        rows.append({"pair_each_mm":pack,"input_shift_mm":offset,"park_clearance_mm":min(gap),
-                     "raw_zero_error_mirror_arcmin":math.degrees(state.theta[0])*60,
-                     "near_error_after_horizontal_rezero_arcmin":
-                         math.degrees(state.theta[-1]-state.theta[0]-motion(travel).theta)*60})
-    return rows
+def contact_screen():
+    from audit import first_contact
+    from mechanism import outline
+    reach = trim.finger_reach
+    length = reach-trim.finger_boss
+    rib = bending(reach,reach,2.2,2.5)
+    finger = bending(length,reach,trim.finger_thickness,2.5)
+    transfer = finger/(finger+rib)
+    ext = np.linspace(0,travel,1401)
+    state = motion(ext)
+    pressure = state.force*np.cos(state.phi)
+    neutral = trim.finger_preload/transfer-rib*pressure[0]
+    contour = outline()
+    edges = np.column_stack([contour,np.roll(contour,-1)])
+    samples = np.linspace(-drive.overrun,travel+drive.overrun,30001)
+    ideal = motion(samples).theta
+    results = []
+    for stroke in [-trim.finger_adjust,0.,trim.finger_adjust]:
+        advance = neutral+stroke
+        bend = transfer*(advance+rib*pressure)
+        force = bend/finger-pressure
+        offset = trim.finger_preload-bend
+        arm = np.hypot(drive.input_arm,offset)
+        phi = np.arcsin((pivot.imag-drive.input_y-ext)/arm)+np.arctan2(offset,drive.input_arm)
+        roller = pivot+drive.output_arm*np.exp(1j*(phi+np.radians(drive.output_lead_deg)))
+        theta = np.array([first_contact(value-mirror,edges,drive.roller) for value in roller])
+        error = np.interp(theta,ideal,samples)-ext
+        park_gap = np.imag((park_pin()-pivot)*np.exp(-1j*phi))-3.15-pins["C_park_stop"].reference_od/2
+        assert min(force)>.15 and min(park_gap)>.18 and min(np.diff(theta))>0
+        if not stroke:
+            assert max(abs(error))<.003
+        results.append({"advance_from_unloaded_touch_mm":advance,"relative_turn_deg":stroke*360/trim.pitch,
+                        "loaded_contact_force_N":[min(force),max(force)],"min_park_gap_mm":min(park_gap),
+                        "max_arm_length_change_mm":max(abs(arm-drive.input_arm)),
+                        "mirror_at_infinity_arcmin":math.degrees(theta[0])*60,
+                        "near_equivalent_input_error_mm":error[-1],"max_abs_equivalent_input_error_mm":max(abs(error))})
+    return {"stations_per_setting":len(ext),"finger_mm_per_N":finger,"rib_mm_per_N":rib,
+            "predicted_transfer":transfer,"settings_without_initial_error":results}
 
 
 def screen():
-    span = trim.limit_turns
-    projections = []
-    gaps = []
-    bottom = []
-    shifts = {}
-    angles = np.asarray(motion(np.linspace(0,travel+drive.park_extra,1436)).theta)
-    for horizontal in np.linspace(-span,span,9):
-        for vertical in np.linspace(-span,span,9):
-            normal = support_normal(horizontal,vertical)
-            cosine = normal[1]
-            axis = np.cross([0,1,0],normal)
-            cross = np.array([[0,-axis[2],axis[1]],[axis[2],0,-axis[0]],[-axis[1],axis[0],0]])
-            rotation = np.eye(3)+cross+cross@cross/(1+cosine)
-            for width,depth,front,low,high in [(12,back,-rf.mirror_thickness,86.1,99.6),
-                                              (rf.mirror_width/2,-rf.mirror_thickness,0,85.5,95.5)]:
-                for xpos in (-width,width):
-                    for level in (low,high):
-                        for ypos in (depth,front):
-                            point = ball+rotation@(np.array([xpos,ypos,level])-ball)
-                            bottom.append(point[2]-85.3)
-                            gaps.append(point[1]-face)
-                            track = complex(*point[:2])*np.exp(1j*(angles+math.pi/4))
-                            assert np.max(abs(track.real))<13.5 and min(track.imag)>-13.25 and max(track.imag)<13
-            start = np.array([draw[0],rear-trim.spring_length,draw[1]])
-            head = ball+rotation@(start-ball)
-            projections.append(rear-head[1])
-            centre = head+normal*((rear-head[1])/cosine)
-            assert np.linalg.norm(centre[[0,2]]-draw)<.1
-    for tag,turns in (("H",(span,0)),("V",(0,span)),("both",(span,span))):
-        normal = support_normal(*turns)
-        shifts[tag] = {label:reflected(normal,angle).tolist()
-                       for label,angle in (("infinity",0),("near",motion(travel).theta))}
-    assert min(gaps)>.60 and min(bottom)>.09
-    assert trim.spring_solid<min(projections)<max(projections)<trim.spring_free
-    assert abs(shifts["H"]["infinity"][1])<.1 and abs(shifts["V"]["infinity"][0])<1
-    return {
-        "scope":"Ideal centre contacts and minimum rotation about ball, no pad indentation, screw-end error, play or optics.",
-        "fixed_rocker_input_output_mm":[CFG.drive.input_arm,CFG.drive.output_arm],
-        "pickup_if_no_build_error_to_correct":pickup_screen(),
-        "turn_limits_each":[-span,span],"pitch_mm":trim.pitch,
-        "sampled_combinations":len(projections),"cam_positions_through_park":len(angles),
-        "positive_limit_ray_shift_arcmin_H_V":shifts,
-        "infinity_ray_arcmin_per_5deg_H_V":[reflected(support_normal(5/360,0),0)[0],
-                                             reflected(support_normal(0,5/360),0)[1]],
-        "minimum_glass_or_plate_gap_to_disc_mm":min(bottom),
-        "minimum_plate_to_web_plane_mm":min(gaps),
-        "draw_length_mm":[min(projections),max(projections)],
-        "spring_centre_force_N":[(trim.spring_free-value)*trim.spring_rate
-                                 for value in (max(projections),min(projections))],
-        "nominal_force_per_contact_N":(trim.spring_free-trim.spring_length)*trim.spring_rate/3,
-        "minimum_clearance_to_solid_centre_mm":min(projections)-trim.spring_solid
-    }
+    axial_rate,angle_rate,twist = compliance()
+    nominal = trim.preload/axial_rate
+    angle = trim.adjust*angle_rate/axial_rate
+    pitch = trim.pitch/360
+    table = []
+    for angle_cam in (0,motion(travel).theta):
+        coefficient = 2*math.sin(math.pi/4+angle_cam)
+        table.append(math.degrees(math.asin(coefficient*math.sin(angle)*math.cos(angle)))*60)
+    risks = []
+    for variation in (-.02,0,.02):
+        thick = trim.neck_thickness+variation
+        vertical = compliance(thick)[0]
+        lateral = trim.finger_thickness+variation
+        reach = trim.finger_reach
+        finger = bending(reach-trim.finger_boss,reach,lateral,2.5)
+        stress_v = 6*(trim.preload+trim.adjust)*(trim.screw_z-trim.root_z)/(vertical*trim.neck_width*thick**2)
+        stress_h = 6*(trim.finger_preload+trim.finger_adjust)*reach/(finger*2.5*lateral**2)
+        minimum = (trim.finger_preload-trim.finger_adjust)/finger-.35
+        assert minimum>.15 and max(stress_v,stress_h)*3<503
+        risks.append({"thickness_delta_mm":variation,"V_nominal_bending_MPa":stress_v,
+                      "H_nominal_bending_MPa":stress_h,"H_reserve_at_0_35_N":minimum})
+    return {"scope":"Elastic estimates. V variable rectangular section, H two cantilevers and nominal roller load. No joint slip, indentation, temperature, dynamic or fatigue qualification.",
+            "inputs":"7075-T651; E 71 GPa; Poisson 0.33 assumed. 503 MPa typical yield, not a design allowable.",
+            "V_flexure_mm_per_N":axial_rate,"V_flexure_rad_per_N":angle_rate,
+            "V_effective_lever_mm":axial_rate/angle_rate,"V_rest_angle_deg":math.degrees(nominal*angle_rate),
+            "V_preload_N":nominal,"V_preload_deg_from_touch":trim.preload/pitch,
+            "V_limit_either_side_deg":trim.adjust/pitch,
+            "V_limit_reflected_arcmin_infinity_near":table,
+            "V_parasitic_yaw_arcmin_0_02mm_off_axis":math.degrees(.02*(trim.preload+trim.adjust)/axial_rate*twist)*60,
+            "H":contact_screen(),"bending_screen":risks}
