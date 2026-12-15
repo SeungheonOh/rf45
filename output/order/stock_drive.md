@@ -8,14 +8,14 @@ The **cover and bridge form a removable metal cassette**. Build and test it on t
 
 | Installed | Order number | Size, mm | Use | USD line |
 |---:|---|---|---|---:|
-| 2 | [MSHHM2-6](https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-6) | 2 h7 × 6 | Input and output rollers | 4–8 est. |
-| 1 | [MSHHM2-8](https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-8) | 2 h7 × 8 | Parking stop | 2–4 est. |
-| 1 | [MSHHM4-10](https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-10) | 4 h7 × 10 | Rocker | 2–4 est. |
+| 2 | [MSHHM2-6](https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-6) | 2 h7 × 6 | Input and output rollers | unpriced |
+| 1 | [MSHHM2-8](https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-8) | 2 h7 × 8 | Parking stop | unpriced |
+| 1 | [MSHHM4-10](https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-10) | 4 h7 × 10 | Rocker | unpriced |
 | 1 | [MSHHM4-15](https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-15) | 4 h7 × 15 | Mirror spindle | 2.54 |
 | 2 | [Avid MR52](https://www.avidrc.com/product/p/669/2x5x2-Open) | 2 × 5 × 2 | Follower wheels | 2.00 |
 | 4 | [Avid MR74](https://www.avidrc.com/product/p/367/4x7x2-Open) | 4 × 7 × 2 | Two per shaft | 4.00 |
 
-**$16.54–24.54** for the installed quantities only. $8.54 in displayed retail lines; four pins budgeted at $2–4 each, not quoted. Excludes spares, adhesives, spring, machined parts, freight and tax. One extra of each pin size and two extra of each bearing adds roughly $12.54–18.54. Confirm availability, actual dimensions and prices at checkout. No order placed.
+**$8.54 priced subset only:** spindle and six bearings. Four installed pins, setup pin, spares, adhesives, spring, machined parts, freight and tax are outside this subtotal. Confirm availability, actual dimensions and prices before purchase.
 
 ## Before using adhesive
 
@@ -71,14 +71,30 @@ Reference **+0 = underside of the cover**, +2 = its top. Support the edges on eq
 - **Reference first.** Verify infinity on the film plane. Work with the upper shell removed. Support the loose optics at their actual datums in the lower half with a soft temporary fixture. Do not clamp glass on an edge. Reproduce the measured infinity pushrod plane on the bench with a square stop, or support the rod at its installed datum. The roller must stay spring-loaded. Withdraw the setup dowel. The fork can obscure shell screws: do not rely on opening the finder while mounted.
 - **Neutral and coarse yaw.** In plan the eccentric bore points toward the rocker pivot at zero. The slot alone is ambiguous by 180°; use the offset-side mark. Set the mirror near 45° with the front shaft lock. Use a collimated target or true distant reference. Always hold the hub when tightening. Keep the V screw near mid-setting.
 - **V, vertical.** Match horizontal lines with the single rear screw. Turn in 1–2° steps with a straight 0.7 hex. Approach the final setting from light contact and remove the tool to read. The provisional working interval is **7.2° to 23.6° total from touch** (7–23 µm). Stop for rising friction, permanent marks, no return or insufficient range. Do not compensate a crooked glass bond by forcing the screw.
-- **H, horizontal.** At infinity only, slightly ease the M1.6 × 3 side lock with the 0.7 hex through the arch above the rod. Use a 4 × 0.6 flat blade vertically through the opening above the roller. Keep the cap seated. Rotate within **±20° from neutral**, match vertical lines, hold the setting, snug the lock and remove both tools before moving the rod. Never bond the shank to the rocker. Check witness marks and the image after locking. If out of range reset coarse yaw and remeasure the input datum.
-- **Close and recheck.** Remove temporary supports and refit the top, retainer and fork in order. Repeat both ways at infinity, mid travel and 14 mm. If near alone misses, check the real calibration curve, register, pivot coordinates and loaded roller radii before ordering a corrected cam. Do not use H as a ratio adjustment.
+- **H, horizontal.** At the infinity position only, ease the M1.6 × 3 side lock with the 0.7 hex through the arch above the rod. Use a 4 × 0.6 blade vertically. Hold the flange down when re-locking. Stay within **±20° of neutral**. Keep the shank dry. Remove tools before stroking. H primarily corrects the effective pickup datum, not the pivot ratio. Set the front hub yaw at infinity **after** locking H. Do not simply set arbitrary H then declare success at infinity.
+- **Check close.** With locked infinity, record the extensions for best ground-glass focus and for coincidence on the same flat target near 12 mm travel. Avoid either hard stop. Repeat both ways. Resolve scatter or tilt before adjusting. Refine H at infinity using the near residual, then lock H, re-zero hub yaw at infinity and repeat. Confirm V. After closing and fitting the fork, verify independent distances in both directions through 14 mm. If the curve misses, check register, lens data, roller radii and pivot coordinates before recutting the cam.
 
 **Why the limits:** The [7075 data](https://online.kaiseraluminum.com/depot/PublicProductInformation/Document/1017/Kaiser_Aluminum_7075_Sheet_Coil_and_Plate.pdf) and simple beam model give 1.26 µm/N for wall plus post. At 15 µm nominal travel that is about 12 N, rising to 18 N at 23 µm. Predicted vertical reflected-ray trim at infinity is only ±2.45 arcmin before finder optics. Verify the actual response before bonding: the nominal free land step is only 7.3 µm. Local screw indentation, root stresses and optical flatness are **not** proven by this model.
 
-H uses a 0.100 offset in a bore 60.100 from the pivot. Neutral restores the 60.000 input radius. The pivot, 9.25 output and cam remain fixed. Over ±20° the effective arm length still varies by up to 0.0061. Across 1,401 stations per setting the nominal infinity shift is about ±0.034 mm equivalent input, and after subtracting the infinity shift the largest residual is 0.00174 mm. This is a **calibration range**, not an extra error allowance. The lock takes up bore clearance, so calibrate locked, allow ≤0.005 mm equivalent drift within the total 0.025 input budget and test under reversal. At 0.35 N the eccentric moment from ideal radial contact is only 0.035 N·mm; bearing drag, side loads, axial escape and handling still require a bench test.
+H uses a 0.100 offset in a bore 60.100 from the pivot. Neutral restores 60.000. The pivot, 9.25 output and cam remain fixed. Over ±20° the effective arm varies by 0.0061 and the nominal pickup shift is about ±0.034. At 0.35 N the eccentric moment from ideal radial contact is 0.035 N·mm; drag, seating, axial escape and handling require testing. Limit post-lock drift to 0.005 within the 0.025 total input allowance.
 
 **Lock take-up:** a side screw moves a centred bush radially as it takes up the clearance. At the 0.012 nominal diametral gap, seating 0.006 toward local −Y shifts the zero by about 3.46° of cap rotation. The [seating screen](adjustment.json) solves again at 0.004, 0.012 and 0.020 diametral clearances. Re-zeroing needs 1.15–5.78° in the ideal one-sided model; residual extension error then stays below 0.00020 mm. This is why final coincidence must be read **locked**, not a prescription to add 3.46° blindly. This calculation excludes tilt, screw marks and bearing play.
+
+### Two-point calculator
+
+From the project root run `.venv/bin/python bench.py --gg 12.00 --rf 12.02 --cap 0 --gap 0.012` with **your readings**. Extensions are relative to measured infinity. Gap = Ø5 bore minus shank diameter. Cap angle is positive counterclockwise from offset toward pivot, looking down. This synthetic example suggests +7.71° followed by an infinity reset. The solver infers a constant pushrod offset from the difference between two rotations on the nominal cam, including one-sided lock clearance. It cannot distinguish an incorrect lens curve, bad cam, register or play. Reject unstable or out-of-range results; do not extrapolate. Check the fitted neutral rod plane independently. A measured custom cam requires its own calibration.
+
+### Adjusted sweep
+
+[Summary](adjusted_sweep.json) · [360 sampled cases](adjusted_sweep.csv). Reimported cam boundary, rigid spring contact, 1,401 positions per case. Test 0.004/0.012/0.020 diametral gaps, nine H marks plus the lock compensation angle, V at 7/15/23 µm. Use one constant hub correction per case. Ideal mirror gain drops from 1.017085 to 0.345251°/mm, cumulative 8.625222°. The reflection calculation includes the carrier's predicted vertical tilt and translation, not aberrations or real elastic hysteresis. Within V range the model predicts up to 0.341 arcmin of vertical change during focusing, before the finder optics.
+
+| Pickup state | Cases | Over 0.050 | Worst conditional f/4 diameter |
+|---|---:|---:|---:|
+| H compensates actual rod offset at infinity | 90 | 0 | 0.04623 mm |
+| As above but ±0.008 mm locked residual before yaw correction | 180 | 0 | 0.04900 mm |
+| Arbitrary H on nominal rod, hide error by hub yaw alone | 90 | 54 | 0.06319 mm |
+
+These are deterministic samples, not pass probabilities. All were monotonic. Matching H kept maximum equivalent extension error from the modeled adjustments below 0.00214 mm. A constant angular zero correction is **not** a constant extension correction because gain changes. In the last set the extension miss reached 0.08787 mm. Hold the unmatched pickup component to 0.008 mm or less, and inspect actual loaded performance. Physical limits are tighter than default printed or general CNC tolerances.
 
 ## Spring and retention checks
 

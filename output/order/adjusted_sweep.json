@@ -16,6 +16,15 @@
     "max_gain_error_percent": 0.2268964179037658,
     "vertical_change_arcmin": 0.3399140991628449
   },
+  "pickup_residual": {
+    "cases": 180,
+    "over_budget": 0,
+    "min_park_gap_mm": 0.2662292525936254,
+    "max_abs_error_mm": 0.017635852207083857,
+    "conditional_f4_mm": 0.048997678040164167,
+    "max_gain_error_percent": 0.20014675999211473,
+    "vertical_change_arcmin": 0.34010742844203623
+  },
   "yaw_only": {
     "cases": 90,
     "over_budget": 54,

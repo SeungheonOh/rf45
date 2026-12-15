@@ -55,7 +55,8 @@ def evaluate():
         for setting in [*np.linspace(-limit,limit,9),corrected]:
             arm = -abs(pivot-bush)+eccentricity*np.exp(1j*math.radians(setting))-1j*gap/2
             datum = pivot.imag+(arm*inward).imag+bearing-rod.ymin
-            for mode,offset in [("matched_pickup",datum),("yaw_only",0.)]:
+            for mode,offset in [("matched_pickup",datum),("pickup_residual",datum+.008),
+                                ("pickup_residual",datum-.008),("yaw_only",0.)]:
                 height = rod.ymin+offset+grid-bearing-pivot.imag
                 direction = (-np.sqrt(abs(arm)**2-height**2)+1j*height)/arm
                 pickup = pivot+direction*arm
@@ -72,10 +73,10 @@ def evaluate():
                     error = predicted-grid
                     assert min(np.diff(predicted))>0
                     worst = worst_defocus(grid,allowance+abs(error))
-                    if mode=="matched_pickup":
+                    if mode!="yaw_only":
                         assert worst<lens.blur_limit
                     rows.append(dict(mode=mode,diameter_gap_mm=gap,cap_deg=setting,V_from_touch_mm=advance,
-                                     pickup_shift_mm=offset,coarse_yaw_arcmin=-angles[0]/arcmin,
+                                     pickup_shift_mm=offset,unmatched_mm=offset-datum,coarse_yaw_arcmin=-angles[0]/arcmin,
                                      min_gain_deg_per_mm=np.degrees(min(gain)),max_gain_deg_per_mm=np.degrees(max(gain)),
                                      max_gain_error_percent=max(abs(gain/ideal.slope-1))*100,
                                      near_angle_deg=np.degrees(actual[-1]),near_error_mm=error[-1],
@@ -98,7 +99,7 @@ def main():
               "scope":"Sampled rigid cam and 3D reflected ray. Uses nominal beam response and f/4 allocations. Not evidence of physical accuracy.",
               "stations_per_case":len(state.ext),"all_monotonic":True,
               "ideal_gain_deg_per_mm_infinity_near":list(np.degrees(state.slope[[0,-1]]))}
-    for mode in ("matched_pickup","yaw_only"):
+    for mode in ("matched_pickup","pickup_residual","yaw_only"):
         selection = [row for row in rows if row["mode"]==mode]
         report[mode] = {"cases":len(selection),"over_budget":sum(not row["inside_budget"] for row in selection),
                         "min_park_gap_mm":min(row["park_gap_mm"] for row in selection),
