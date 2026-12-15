@@ -3,17 +3,17 @@
     "B_dark_chamber": {
       "chamber_f16_ray_margin_mm": 0.7410804376963962,
       "pilot_wall_radial_mm": 1.132094157380474,
-      "periodic_skin_area_mm2": 25752.57461446669
+      "periodic_skin_area_mm2": 25631.73787963194
     },
     "L_short_chamber": {
       "chamber_f16_ray_margin_mm": 7.69795525780512,
       "pilot_wall_radial_mm": 1.1124241540780546,
-      "periodic_skin_area_mm2": 19935.950250309175
+      "periodic_skin_area_mm2": 19849.99335872442
     }
   },
   "grip_to_Toyo_slide_plane_mm": 9.1799999,
   "grip_to_Lomo_envelope_mm": 1.6093957071603857,
-  "twist_to_short_box_mm": 3.0013656845994934,
+  "twist_to_short_box_mm": 3.0170824430557244,
   "full_flange_head_seats": 4,
   "pivot_spacer_min_clearance_mm": 1.3891213707231023,
   "near_stop_clearance_mm": 0.27251716526583625,
@@ -39,9 +39,10 @@
   "uncorrected_wire_bending_MPa": 694.8550805913428,
   "curved_strip_pitch_deg": 0.07211698285215366,
   "curved_strip_shift_mm": 0.011492581995858746,
-  "grip_to_RF_housing_mm": 18.818588774686376,
+  "grip_to_RF_housing_mm": 18.682298512222086,
   "grip_to_saddle_mm": 1.0590082149188367,
   "bolt_head_axial_gap_mm": 0.3999999999999999,
+  "surrounds_and_cover_within_blank": true,
   "clear_shell_probe_diameter_mm": 2.3626179761220376,
   "proxy_full_pupil_field_at_stops_deg": 38.56298144014226,
   "parked_without_front_checks": 18,
