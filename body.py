@@ -107,10 +107,22 @@ def shoulder_outline():
     return [-point for point in half[len(quadrant):]]+half+[-point for point in half[:len(quadrant)]]
 
 
+def taper_stations():
+    knots = [0.,*back.taper_knots,1.]
+    assert len(knots)==8 and all(start<end for start,end in zip(knots,knots[1:]))
+    expanded = [0.]*3+knots+[1.]*3
+    fraction = [sum(expanded[index+1:index+4])/3 for index in range(len(expanded)-4)]
+    blend = [0.]
+    for index in range(1,len(fraction)):
+        rise = expanded[index+3]-expanded[index] if 4<=index<=6 else 0.
+        blend.append(blend[-1]+rise)
+    return knots,[(station,value/blend[-1]) for station,value in zip(fraction,blend)]
+
+
 def bell(depth):
     outline = shoulder_outline()
     count = len(outline)
-    stations = [(0,0),(.15,0),(.23,0),(.32,.26),(.57,.8),(.76,1),(.91,1),(1,1)]
+    knots,stations = taper_stations()
     poles = TColgp_Array2OfPnt(1,count,1,len(stations))
     radius = 46.5*3/(2+math.cos(math.tau/count))
     for index,rear in enumerate(outline):
@@ -119,9 +131,9 @@ def bell(depth):
             coord = rear+(front-rear)*blend
             poles.SetValue(index+1,row,gp_Pnt(coord.real,depth+(neck_y-depth)*fraction,coord.imag))
     surface = Geom_BSplineSurface(
-        poles,array(TColStd_Array1OfReal,range(count+1)),array(TColStd_Array1OfReal,[0,1]),
-        array(TColStd_Array1OfInteger,[1]*(count+1)),array(TColStd_Array1OfInteger,[len(stations)]*2),
-        3,len(stations)-1,True,False)
+        poles,array(TColStd_Array1OfReal,range(count+1)),array(TColStd_Array1OfReal,knots),
+        array(TColStd_Array1OfInteger,[1]*(count+1)),array(TColStd_Array1OfInteger,[4,*([1]*len(back.taper_knots)),4]),
+        3,3,True,False)
     skin = cq.Face(BRepBuilderAPI_MakeFace(surface,1e-7).Face())
     ends = [cq.Face.makeFromWires(cq.Wire.assembleEdges([edge])) for edge in skin.Edges()
             if edge.IsClosed()]

@@ -12,7 +12,8 @@
     "pull_length": 13.5, "slide_thickness": 0.8, "slide_inset": 2.1,
     "film_width": 125.0, "film_height": 100.0, "sheet": 0.18, "septum": 0.6,
     "groove_depth": 2.2, "rail_gap": 122.0, "rib_width": 3.2, "rib_height": 1.8,
-    "corner_radius": 14.0, "entry_radius": 2.6, "rear_roll": 0.65,
+    "corner_radius": 7.0, "entry_radius": 2.6, "rear_roll": 0.65,
+    "taper_knots": [0.06,0.205,0.35,0.74,0.855,0.97],
     "frame_lift": 3.25, "spring_length": 9.5, "spring_free": 12.5,
     "spring_mean": 4.4, "spring_wire": 0.5, "spring_turns": 7, "spring_shear": 76000.0
   },
@@ -38,7 +39,7 @@
   },
   "finder": {
     "base": 150.0, "mirror_y": 0.0, "axis_z": 90.5, "rear": -15.0, "front": 20.0,
-    "crown_radius": 1.75, "heel_radius": 1.75, "edge_radius": 0.65, "window_radius": 1.75,
+    "case_radius": 4.0, "edge_radius": 0.65, "window_radius": 1.75,
     "negative": -28.0, "positive": 59.0, "splitter_index": 1.52,
     "splitter_xyz": [15.5,16.0,15.0], "main_OD": 37.0,
     "eye_gap": 0.25, "aux_gap": 0.50, "eye_sag": 1.2,

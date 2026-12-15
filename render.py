@@ -117,6 +117,8 @@ def main():
     render(mounts,"mounts.png",(.65,1,.57),(38,44,22),204,(1700,1350))
     render(parts,"strap_detail.png",(.32,1,.28),(35,51.8,32),58,(1420,940))
     render(parts,"fork_detail.png",(.62,1,.64),(-22,28,69),57,(1500,980))
+    render(parts,"finder_junction.png",(-.70,1,.18),(-62,6,66),80,(1380,1050))
+    render(instant,"lomo_junction.png",(-.70,1,.18),(-62,6,66),80,(1380,1050))
     render({"C_saddle":parts["C_saddle"]},"saddle.png",(-.55,1,.95),(0,22,22),185,(1200,1200))
     render(instant,"lomo.png",(-1,-.46,.24),(9,27,20),231,(1570,1320))
     render(instant,"lomo_side.png",(-1,0,0),(0,43,21),210,(1050,1400))

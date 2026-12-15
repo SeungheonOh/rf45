@@ -15,8 +15,8 @@ plate_y = rf.front-rf.retainer_thickness
 retainer_sites = [(left+side*rf.retainer_pitch/2,axis+level*rf.retainer_pitch/2)
                   for side in [-1,1] for level in [-1,1]]
 bay = [-27.5-8j,3-8j,32-1j,53-1j,61-10j,85-10j,85+12j,70+18.4j,-27.5+18.4j]
-fasteners = [-43+6j,-32-3j,-32+16j,10-10j,47-8j,83+16j,88+9j,88-10j]
-clamps = [left-13-10.5j,left+13-10.5j,-37-10.5j,24-10.5j,58-10.5j,91+1j]
+fasteners = [-43+6j,-32-3j,-32+16j,10-10j,47-8j,82+16j,88+9j,88-10j]
+clamps = [left-13-10.5j,left+13-10.5j,-37-10.5j,24-10.5j,58-10.5j,87.5+16j]
 
 
 def swivel(shape, center, radians):
@@ -29,7 +29,7 @@ def planar(points, low, high):
 
 
 def skin(bottom,top,extra=0):
-    return rounded(block(-47-extra,94+extra,rf.rear+1.4-extra,rf.front-1.25+extra,bottom,top),"|Z",3+extra)
+    return rounded(block(-47-extra,90.7+extra,rf.rear+1.4-extra,rf.front-1.25+extra,bottom,top),"|Z",3+extra)
 
 
 def platforms(add):
@@ -117,7 +117,7 @@ def main_profile(pocket):
 
 def faceplate(add):
     plate = block(-96,left+20.9,plate_y,rf.front,70.5,110.5)
-    plate = rounded(plate,"|Y and <X",rf.crown_radius)
+    plate = rounded(plate,"|Y and <X",rf.case_radius)
     plate = plate.cut(axial(left,axis,plate_y-1,rf.front+1,16.4))
     for index,(xpos,zpos) in enumerate(retainer_sites):
         recess = cq.Solid.makeCone(1.1,2.15,1.05,(xpos,rf.front-1.05,zpos),(0,1,0))
@@ -161,8 +161,7 @@ def surrounds(add):
 
 def finder_blank():
     case = block(-96,96,rf.rear,rf.front,70.5,110.5)
-    case = rounded(case,"|Y and >Z",rf.crown_radius)
-    case = rounded(case,"|Y and <Z",rf.heel_radius)
+    case = rounded(case,"|Y",rf.case_radius)
     return rounded(case,">Y or <Y",rf.edge_radius)
 
 
