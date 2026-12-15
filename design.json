@@ -22,7 +22,7 @@
   },
   "mount": {
     "collapsed": 17.0, "flange_thickness": 2.0, "plate": 2.0, "strap": 1.5,
-    "bend_radius": 12.5,
+    "bend_radius": 12.5, "fork_inner": 18.0, "fork_offset": 27.0, "bend_k": 0.42,
     "flange_OD": 90.0, "bolt_PCD": 78.5, "clock_deg": 45.0,
     "clearance_hole": 4.5, "insert_pilot": 5.6, "insert_depth": 4.1, "bolt_length": 8.5,
     "throat": 62.8, "flange_ID": 63.8, "fixed_ID": 59.0, "fixed_OD": 76.0,

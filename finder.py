@@ -145,7 +145,8 @@ def housing():
         body = body.cut(rounded(block(xmin,xmax,9,rf.front-2,81.5,108),"|Z",3))
     for xmin,xmax in [(-51,-41),(-33,20),(28,54)]:
         body = body.cut(rounded(block(xmin,xmax,rf.rear+1.8,-9,81.5,108),"|Z",1.8))
-    body = vertical_holes(body,wall_sites(),72,77,1.025)
+    body = vertical_holes(body,wall_sites(),69,72.5,1.35)
+    body = vertical_holes(body,wall_sites(),72.5,77,1.025)
     body = vertical_holes(body,fasteners,72,78,.825)
     body = vertical_holes(body,clamps,64,axis,1.15)
     body = vertical_holes(body,clamps,axis,axis+6,.825)

@@ -61,7 +61,7 @@ def bolts(shape, low, high, diameter):
 
 
 def wall_sites():
-    return [-42-4j,-33+9j,18-8j,29-7j]
+    return [-76-7j,-68+3j,39-6j,53-8j]
 
 
 def rounded(shape, direction, radius):
@@ -310,23 +310,48 @@ def sheet_bend(tangent_y,tangent_z,inner,thickness,xmin,xmax,side=1):
     return tube.intersect(block(xmin,xmax,tangent_y,tangent_y+outer,bottom,top))
 
 
-def bracket(add):
+def fork_sections():
     thick = mount.strap
-    radius = mount.bend_radius
-    bend_y,bend_z = neck_y-radius,69-radius
-    sweep = sheet_bend(bend_y,bend_z,radius,thick,-46,46)
+    bend_y,bend_z = neck_y-mount.bend_radius,69-mount.bend_radius
+    inside = mount.fork_inner
+    shift = mount.fork_offset
+    back_edge = head_shift.imag-13
+    assert bend_z>53 and inside>12
     web = (cq.Workplane("XZ",origin=(0,flange_y,0)).moveTo(-46,bend_z).lineTo(-46,0)
-           .threePointArc((0,-46),(46,0)).lineTo(46,bend_z).close().extrude(thick).val())
-    shelf = block(-46,46,head_shift.imag-12,bend_y,69,69+thick)
-    shelf = cq.Workplane(obj=shelf).edges("|Z and <Y").fillet(4).val()
-    metal = web.fuse(sweep,shelf).clean()
-    metal = metal.cut(axial(0,0,neck_y-1,flange_y+1,33.25))
-    metal = bolts(metal,neck_y-1,flange_y+1,mount.clearance_hole)
-    center_x = drive.tab_x+head_shift.real
-    slot = block(center_x-6,center_x+6,head_shift.imag+drive.input_y-5,flange_y+1,65.5,80)
-    slot = rounded(slot,"|Z and <Y",3)
+           .threePointArc((0,-46),(46,0)).lineTo(46,bend_z).lineTo(inside,bend_z)
+           .lineTo(inside,53).lineTo(10,44).tangentArcPoint((-10,44),relative=False)
+           .lineTo(-inside,53).lineTo(-inside,bend_z).close().extrude(thick).val())
+    web = web.fillet(6,[edge for edge in web.Edges() if abs(edge.Center().z-53)<.01])
+    web = bolts(web.cut(axial(0,0,neck_y-1,flange_y+1,33.25)),neck_y-1,flange_y+1,mount.clearance_hole)
+    outline = [(inside,bend_y),(46,bend_y),(46,bend_y-6),(46+shift,-3),(46+shift,back_edge),
+               (inside+shift,back_edge),(inside+shift,-3),(inside,bend_y-6)]
+    tongue = cq.Workplane("XY",origin=(0,0,69)).polyline(outline).close().extrude(thick).val()
+    corners = cq.Workplane(obj=tongue).edges("|Z").vals()
+    tongue = tongue.fillet(4,[edge for edge in corners if edge.Center().y<bend_y-.1])
+    return web,tongue,bend_y,bend_z
+
+
+def fork_blank():
+    web,tongue,bend_y,bend_z = fork_sections()
+    allowance = math.pi/2*(mount.bend_radius+mount.bend_k*mount.strap)
+    base = web.rotate((0,0,0),(1,0,0),90).translate((0,0,-neck_y))
+    flat_y = -bend_z-allowance
+    reach = block(mount.fork_inner,46,flat_y,-bend_z,0,mount.strap)
+    panel = tongue.translate((0,flat_y-bend_y,-69)).fuse(reach)
+    blank = base.fuse(panel,panel.mirror("YZ")).clean()
+    holes = [site+head_shift+1j*(flat_y-bend_y) for site in wall_sites()]
+    return vertical_holes(blank,holes,-1,3,1.35),allowance
+
+
+def bracket(add):
+    web,tongue,bend_y,bend_z = fork_sections()
+    sweep = sheet_bend(bend_y,bend_z,mount.bend_radius,mount.strap,mount.fork_inner,46)
+    arm = sweep.fuse(tongue)
+    metal = web.fuse(arm,arm.mirror("YZ")).clean()
     holes = [site+head_shift for site in wall_sites()]
-    metal = vertical_holes(metal.cut(slot),holes,68,74,1.35)
+    for center in holes:
+        assert abs(pin(center,69,70.5,3.5).cut(metal).Volume())<1e-6
+    metal = vertical_holes(metal,holes,68,74,1.35)
     for center in holes:
         metal = metal.cut(cq.Solid.makeCone(2.55,1.35,1.2,(center.real,center.imag,69)))
     add("C_saddle",metal.clean(),METAL,"saddle")
