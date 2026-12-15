@@ -89,6 +89,8 @@ def main():
     parts = scene(0)
     instant = scene(0,instant=True)
     render(parts,"camera.png",(.64,1,.4),(24,29,34),243,(1900,1500))
+    render({name:part for name,part in parts.items() if name.startswith("A_")},
+           "nikon.png",(.72,1,.51),(0,79,11),123,(1570,1190))
     render(parts,"shoulder.png",(.64,1,.4),(83,0,63),43,(1260,870))
     render(parts,"rear.png",(1,-1.42,.58),(16,37,22),243,(1700,1250))
     core = {key:value for key,value in parts.items() if key.startswith(("C_","A_pickup","A_pushrod")) and

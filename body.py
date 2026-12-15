@@ -1,5 +1,6 @@
 import math
 import cadquery as cq
+from nikkor import nikkor
 from OCP.Geom import Geom_BSplineSurface
 from OCP.gp import gp_Pnt
 from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
@@ -230,9 +231,9 @@ def instant_back(add):
     add("L_short_chamber",body.clean(),PRINT,"ivory")
 
 
-def front(add, ext):
-    face = lens.register+ext
-    plate = face-mount.plate
+def front(add, ext, adapter=None):
+    plate = flange_y+mount.flange_thickness+mount.collapsed+ext
+    face = plate+(mount.plate if adapter is None else adapter.stand_off)
     front = flange_y+mount.flange_thickness
     flange = bolts(sleeve(flange_y,front,mount.flange_OD/2,mount.flange_ID/2),flange_y-1,front+1,mount.clearance_hole)
     add("A_M65_flange",flange,BUY,"metal")
@@ -252,16 +253,13 @@ def front(add, ext):
         screw = axial(xpos,zpos,seat-mount.bolt_length,seat,2).fuse(cap.translate((xpos,seat,zpos)))
         add("A_bolt_%d"%index,screw,BUY,"metal")
     add("A_translating_sleeve",sleeve(plate-16,plate,mount.moving_OD/2,mount.moving_ID/2),BUY,"sleeve")
-    add("A_rear_cell",axial(0,0,face-lens.rear_projection,face-6,lens.rear_cell_diameter/2),BUY,"lens")
-    add("A_shutter_stem",axial(0,0,face-6,face,16.25),BUY,"metal")
-    add("A_shutter",axial(0,0,face,face+21,32),BUY,"sleeve")
-    end = face+lens.front_projection
-    front_cell = bevel(axial(0,0,face+21,end,lens.front_diameter/2),"not |Y",.6)
-    front_cell = front_cell.cut(axial(0,0,end-4,end+1,27),axial(0,0,end-1.5,end+1,33),
-                                sleeve(end-10,end-8.5,lens.front_diameter/2+1,34))
-    add("A_front_cell",bevel(front_cell,">Y",.2),BUY,"lens")
-    add("A_front_glass",axial(0,0,end-4,end-2.5,26.9),BUY,"coating")
-    add("A_filter_rim",sleeve(end-1.5,end-.5,32.7,31.9),BUY,"trim")
+    if adapter is not None:
+        web = sleeve(face-adapter.web,face,adapter.outside/2,adapter.bore/2)
+        skirt = sleeve(plate-adapter.skirt,face-adapter.web,mount.moving_ID/2,mount.skirt_ID/2)
+        add("A_stock_Copal0_M65",web.fuse(skirt).clean(),BUY,"sleeve")
+        nikkor(add,face,adapter.web)
+        return
+    nikkor(add,face)
     center = drive.tab_x+head_shift.real
     left = center-drive.tab_width/2
     right = center+drive.tab_width/2

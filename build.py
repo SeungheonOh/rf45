@@ -18,7 +18,7 @@ from graflok import graflok, graflok_bounds
 from body import COLORS, BUY, CUT, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites
 from finder import linkage, optics, platforms, finder_blank, plate_y, main_front, main_radius
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance, fixed_bore
-from mechanism import head_shift, lomo, lomo_seat, field_at, direct_path, folded_path, eye_plane
+from mechanism import CFG, head_shift, lomo, lomo_seat, field_at, direct_path, folded_path, eye_plane
 
 
 def inspect_source(path):
@@ -414,6 +414,16 @@ def main():
     assembly(slide_view(first,0),"toyo_holder","B")
     assembly(slide_view(first,84),"toyo_slide","B")
     assembly(first,"front","A")
+    lens_parts = {key:part for key,part in first.items() if key.startswith(("A_front","A_rear","A_filter","A_shutter"))}
+    assembly(lens_parts,"nikkor_sw65","A")
+    for ext,label in [(0,"infinity"),(travel,"near")]:
+        sample = {}
+        def collect(name,shape,kind,color):
+            assert shape.isValid() and len(shape.Solids())==1,name
+            sample[name] = (shape.Solids()[0],kind,color)
+        front(collect,ext,CFG.stock_adapter)
+        overlap_check(sample,0)
+        assembly(sample,"adapter_fit_"+label,"A")
     print("STEP reimports passed",flush=True)
     if args.source:
         inspect_source(args.source)

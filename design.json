@@ -3,7 +3,9 @@
     "f": 65.0, "register": 70.8, "front_H_at_infinity": 91.5,
     "pupil_at_infinity": 64.4, "pupil_f4_diameter": 16.6,
     "blur_limit": 0.050, "travel": 14.0, "rear_cell_diameter": 54.0,
-    "rear_projection": 25.0, "front_diameter": 70.0, "front_projection": 42.0
+    "rear_projection": 25.0, "front_diameter": 70.0, "front_projection": 42.0,
+    "rear_vertex": 46.3, "front_recess": 1.5, "front_focus": 45.2,
+    "exit_from_rear_glass": 18.1, "coverage_f4": 110, "coverage_f16": 170
   },
   "back": {
     "frame_width": 120.0, "frame_height": 95.0, "film_depth": 4.82, "left_edge": -83.0,
@@ -34,6 +36,9 @@
     "throat": 62.8, "flange_ID": 63.8, "fixed_ID": 59.0, "fixed_OD": 76.0,
     "moving_ID": 64, "moving_OD": 68, "copal_bore": 34.8, "skirt_ID": 57.0, "skirt_height": 3.5,
     "base_land_OD": 70.0, "base_land_height": 3.0, "head_OD": 7.5, "head_height": 1.1
+  },
+  "stock_adapter": {
+    "bore": 34.6, "outside": 69.0, "stand_off": 2.0, "web": 2.0, "skirt": 3.5
   },
   "grip": {
     "center_x": 111.0, "center_y": 32.0, "diameter": 36.0, "length": 108.0,

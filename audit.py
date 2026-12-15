@@ -148,6 +148,19 @@ def stack(far,near,settings,instant):
     near_flange = near["A_shutter"].BoundingBox().ymin
     register = flange-film
     front_face = bounds("A_front_cell").ymax
+    for assembly,extension in [(far,0),(near,lens["travel"])]:
+        shoulder = assembly["A_shutter"].BoundingBox().ymin
+        front_rim = assembly["A_front_cell"].BoundingBox().ymax
+        rear_rim = assembly["A_rear_cell"].BoundingBox().ymin
+        front_vertex = assembly["A_front_glass"].BoundingBox().ymax
+        rear_vertex = assembly["A_rear_glass"].BoundingBox().ymin
+        assert abs(front_rim-rear_rim-67)<.001
+        assert abs(front_rim-shoulder-lens["front_projection"])<.001
+        assert abs(rear_rim-shoulder+lens["rear_projection"])<.001
+        assert abs(front_vertex+lens["front_focus"]-lens["f"]-extension-lens["front_H_at_infinity"])<.001
+        assert abs(rear_vertex-lens["rear_vertex"]-extension)<.001
+        assert abs(rear_vertex+lens["exit_from_rear_glass"]-extension-lens["pupil_at_infinity"])<.001
+        assert abs(shoulder-assembly["A_pickup_lensboard"].BoundingBox().ymax)<.001
     rear_face = back_rear
     assert abs(head.xmin-box.xmin)<.001
     assert abs(film)<.001 and abs(register-lens["register"])<.001
@@ -165,6 +178,9 @@ def stack(far,near,settings,instant):
         "emulsion_to_seat":seat,"box_seat_to_front":box.ymax-seat_y,
         "back_plus_box":box.ymax-rear_face,"rear_to_infinity_shutter_flange":flange-rear_face,
         "shutter_to_emulsion_infinity":register,"shutter_to_emulsion_near":near_flange-film,
+        "rear_glass_vertex_infinity":bounds("A_rear_glass").ymin-film,
+        "front_glass_vertex_infinity":bounds("A_front_glass").ymax-film,
+        "lens_overall_length":front_face-bounds("A_rear_cell").ymin,
         "back_rear_to_lens_front_infinity":front_face-rear_face,
         "back_rear_to_lens_front_near":near["A_front_cell"].BoundingBox().ymax-rear_face,
         "camera_overall_depth_infinity":front_face-min(rear_face,head.ymin),
