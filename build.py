@@ -257,7 +257,8 @@ def checks(first,instant):
 
 def optical_paths(parts):
     axis = rf.axis_z
-    body = cq.Compound.makeCompound([parts["C_shell_"+label][0] for label in ["lower","upper"]])
+    obstructions = ["C_shell_lower","C_shell_upper","C_window_surround","C_eye_surround","C_bezel"]
+    body = cq.Compound.makeCompound([parts[name][0] for name in obstructions])
     body = body.translate((-head_shift.real,-head_shift.imag,0))
     radius = max(direct_path["gain"],folded_path["gain"])*rf.pupil_diameter/2
     direct = cq.Solid.makeCylinder(radius,70,(-mirror.real,-27,axis),(0,1,0))
