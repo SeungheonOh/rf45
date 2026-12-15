@@ -19,18 +19,12 @@ common,8,service cover screw,M2 x 6 countersunk 90 degrees,Fit flush under fork 
 common,4,fork insert,M2.5 OD4 x 5 bonded,Match bore OD4.2 x 5.3 to measured insert
 common,2,fork screw left,M2.5 x 6 countersunk 90 degrees,Use under large lens; verify head OD5 and seating depth
 common,2,fork screw right,M2.5 x 8 countersunk 90 degrees,Through service cover; check flush exit and blind clearance
-common,1,ground mirror shaft,OD4 x 14.8,Shop matched and supplied; installed running gaps 0.003 to 0.004 diametral
-common,1,ground rocker pivot,OD4 x 9.8,Retain in metal cover; fit rocker ID to measured shaft plus 0.003 to 0.004
-common,1,lower sleeve bearing,OD7 ID4 x 2,Source stock sleeve and face to length if needed
-common,1,upper sleeve bearing,OD7 ID4 x 3.5,Line-finish after seating
-common,1,lower rocker spacer,ID4.1 OD6.8 x 0.6,Select shim stack
-common,1,upper rocker spacer,ID4.1 OD5.6 x 3.36,Select both spacers for 0.03 to 0.05 total measured end float
-common,1,cam thrust ring,ID4.1 OD6.5 x 0.28,Shop selects below upper sleeve
-common,1,yaw thrust ring,ID4.1 OD6.5 x 0.18,Shop selects above upper sleeve for 0.03 to 0.05 total measured end float
-common,2,follower,OD5 ID2 width 2,Outer races roll; independently retain inner races; measure loaded runout and reject excess radial play
-common,1,input pivot pin,OD1.996 ref x 5.00 +/-0.02,Match to measured inner race and rocker per critical_fits.pdf p5; shop retains both joints
-common,1,output pivot pin,OD1.996 ref x 5.45 +/-0.02,Match to measured inner race and rocker per critical_fits.pdf p5; shop retains both joints
-common,1,park stop,OD2 x 7.5,Set in cover and verify actual stop
+common,1,mirror shaft,MISUMI MSHHM4-15 4 h7 x 15,Rotates with cam and mirror in two MR74; https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-15
+common,1,rocker pivot,MISUMI MSHHM4-10 4 h7 x 10,Rotates with rocker in two MR74; https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-10
+common,4,axis bearing,MR74 open 4 x 7 x 2,Two per axis; screen for slip fit and loaded play; https://www.avidrc.com/product/p/367/4x7x2-Open
+common,2,follower bearing,MR52 open 2 x 5 x 2,One per tip; screen for loaded runout; https://www.avidrc.com/product/p/669/2x5x2-Open
+common,2,follower axle,MISUMI MSHHM2-6 2 h7 x 6,One per tip; retain rocker and inner race only; https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-6
+common,1,park stop,MISUMI MSHHM2-8 2 h7 x 8,Fixed in cover; https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-8
 common,1,yaw lock,M1.6 radial set screw roughly 6 long,Shop selects to contact shaft without projecting beyond hub; lock after clocking
 common,1,return spring,wire 0.62 mean diameter 7.6 active turns 4,Custom torsion; CCW from above; specify 14 N mm close preload and 15 N mm per rad; verify leg paths
 Toyo,1,double dark slide holder,Toyo-View 4 x 5,Reference only; measure both loaded faces rib and tab

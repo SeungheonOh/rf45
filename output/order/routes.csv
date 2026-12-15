@@ -11,7 +11,7 @@ C_eye_surround,common,1,brass,01_blanks/C_eye_surround_stock.step,02_cut_mm/C_ey
 C_flush_service_cover,common,1,6061-T6,01_blanks/C_flush_service_cover_stock.step,02_cut_mm/C_flush_service_cover_stock.dxf,03_finished_geometry/C_flush_service_cover.step,Flat cut 2; countersink and finish bearing bores in jig
 C_main_gasket,common,1,black soft foam,01_blanks/C_main_gasket_stock.step,02_cut_mm/C_main_gasket_stock.dxf,03_finished_geometry/C_main_gasket.step,Cut 2.00 free; STEP shows seated thickness; check edge pressure
 C_profile_cam,common,1,6061-T6,01_blanks/C_profile_cam_stock.step,02_cut_mm/C_profile_cam_stock.dxf,03_finished_geometry/C_profile_cam.step,Rough 3 plate; finish to 2.8; use smooth master and critical drawing
-C_rocker,common,1,6061-T6,01_blanks/C_rocker_stock.step,02_cut_mm/C_rocker_stock.dxf,03_finished_geometry/C_rocker.step,Flat 2.5; finish pivot and both pins in one setup
+C_rocker,common,1,6061-T6,01_blanks/C_rocker_stock.step,02_cut_mm/C_rocker_stock.dxf,03_finished_geometry/C_rocker.step,Flat 2.5; finish 4 H7 and two 2 H7 holes together; no pins or assembly
 C_saddle,common,1,304 stainless,01_blanks/C_saddle_stock.step,02_cut_mm/C_saddle_stock.dxf,03_finished_geometry/C_saddle.step,Form 1.5 flat after bend coupon; countersink from underside
 C_shell_lower,common,1,PA12,,,04_PA12/C_shell_lower.step,"Order STL only once; STEP alternate. Finish all register, bearing and optical fits."
 C_shell_upper,common,1,PA12,,,04_PA12/C_shell_upper.step,"Order STL only once; STEP alternate. Finish all register, bearing and optical fits."

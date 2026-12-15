@@ -27,7 +27,7 @@
   "concave_min_radius_mm": 3.1606282187125454,
   "park_pin_xy": [
     -4.0,
-    15.284666818319934
+    15.282156820293782
   ],
   "min_torque_arm_mm": 8.238177152730316,
   "max_normal_load_N": 2.0948903600638404,
@@ -50,8 +50,8 @@
     "polygon": 7.564976088772932e-05
   },
   "worst_sum_at_same_position_mm": 0.22506373422307413,
-  "rocker_running_nominal_mm": 4.0035,
-  "fixed_joint_nominal_mm": 4.008,
+  "loaded_axis_excursion_required_mm": 0.002,
+  "shaft_seat_reference_mm": 4.006,
   "combined_normal_budget_mm": 0.010311861738078241,
   "old_rocker_free_radial_equivalent_mm": 0.11856525615188258,
   "predicted_f4_defocus_mm_if_allocations_met": 0.046244984054369026,

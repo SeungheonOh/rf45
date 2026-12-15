@@ -9,36 +9,53 @@ M65_board_face_parallelism,,0,0.01,Check shutter seating land relative to helico
 flange_bolt_head_OD,,0,7.5,Check full footprint after forming
 flange_bolt_head_height,,0,1.1,Check drive style and ring access
 M4_engagement,,3,3.4499999999999997,Check shortest effective thread AND longest screw for bottoming
-input_pin_OD,,1.99,2.0,Ground to selected bearing; measure smallest and largest sections
-input_pin_length,,4.98,5.02,"Square ends, remove burrs"
-input_seat_gap,,0.005,0.011,Rocker seat ID minus matched pin OD before retention
-input_race_gap,,0.002,0.006,Inner-race ID minus matched pin OD before retention
+input_pin_OD,,1.99,2,"MSHHM2-6 h7; inspect on parallel land, not chamfer"
+input_pin_length,,5.9,6.1,MSHHM2-6 as purchased; no cutting or filing
+input_pin_placement,,0.05,0.15,Lower end above service cover underside
+output_pin_OD,,1.99,2,"MSHHM2-6 h7; inspect on parallel land, not chamfer"
+output_pin_length,,5.9,6.1,MSHHM2-6 as purchased; no cutting or filing
+output_pin_placement,,8.25,8.35,Upper end above service cover underside
+park_stop_OD,,1.99,2,"MSHHM2-8 h7; inspect on parallel land, not chamfer"
+park_stop_length,,7.8,8.2,MSHHM2-8 as purchased; no cutting or filing
+park_stop_placement,,-0.0,0.1,Lower end above service cover underside
+fulcrum_OD,,3.988,4,"MSHHM4-10 h7; inspect on parallel land, not chamfer"
+fulcrum_length,,9.8,10.2,MSHHM4-10 as purchased; no cutting or filing
+fulcrum_placement,,0.2,0.3,Lower end above service cover underside
+spindle_OD,,3.988,4,"MSHHM4-15 h7; inspect on parallel land, not chamfer"
+spindle_length,,14.8,15.2,MSHHM4-15 as purchased; no cutting or filing
+spindle_placement,,14.6,14.7,Upper end above service cover underside
+input_seat_gap,,0.002,0.02,2 H7 rocker hole minus stock pin OD; fixed joint
+input_race_gap,,0.001,0.01,"MR52 ID minus pin OD; slip only, retain inner race"
 input_pin_location,,0,0.01,Maximum abs XY error at loaded roller plane from rocker datum jig
 input_pin_squareness,,0,0.003,Axis offset across seated roller height after cure
 input_axial_overlap,,1.9,2.05,Measure usable contact band on mating surface at both ends
 input_roller_face_gap,,0.3,0.4,Roller to rocker face; no end rubbing
-output_pin_OD,,1.99,2.0,Ground to selected bearing; measure smallest and largest sections
-output_pin_length,,5.43,5.47,"Square ends, remove burrs"
-output_seat_gap,,0.005,0.011,Rocker seat ID minus matched pin OD before retention
-output_race_gap,,0.002,0.006,Inner-race ID minus matched pin OD before retention
+output_seat_gap,,0.002,0.02,2 H7 rocker hole minus stock pin OD; fixed joint
+output_race_gap,,0.001,0.01,"MR52 ID minus pin OD; slip only, retain inner race"
 output_pin_location,,0,0.01,Maximum abs XY error at loaded roller plane from rocker datum jig
 output_pin_squareness,,0,0.003,Axis offset across seated roller height after cure
 output_axial_overlap,,1.9,2.05,Measure usable contact band on mating surface at both ends
 output_roller_face_gap,,0.6,0.7,Roller to rocker face; no end rubbing
 output_roller_residual,,0,0.003,"Effective loaded radius, play and pin creep combined after refit; includes runout"
 cam_flank,,0,0.003,"Max normal error to refitted curve, registered to mounted shaft; both band edges"
-rocker_running_gap,,0.003,0.004,"Installed bore minus its actual shaft; diametral, check extremes"
-foot_bush_running_gap,,0.003,0.004,"Installed bore minus its actual shaft; diametral, check extremes"
-upper_bush_running_gap,,0.003,0.004,"Installed bore minus its actual shaft; diametral, check extremes"
-pivot_bond_gap,,0.005,0.011,Metal fixed joint: ID minus OD before retention; no slip after cure
-foot_bush_bond_gap,,0.005,0.011,Metal fixed joint: ID minus OD before retention; no slip after cure
-cam_bond_gap,,0.005,0.011,Metal fixed joint: ID minus OD before retention; no slip after cure
-park_pin_bond_gap,,0.005,0.011,Metal fixed joint: ID minus OD before retention; no slip after cure
-yaw_hub_bond_gap,,0.005,0.011,Metal fixed joint: ID minus OD before retention; no slip after cure
-rocker_axial_play,,0.03,0.05,"After selected thrust stack, full travel, no rubbing"
-rocker_axis_excursion,,0,0.002,Max radial change from fitted reference under loaded reversal
-mirror_axial_play,,0.03,0.05,"After selected thrust stack, full travel, no rubbing"
-mirror_axis_excursion,,0,0.002,Max radial change from fitted reference under loaded reversal
+rocker_seat_gap,,0.002,0.02,"H7 hole minus dowel OD; retain without slip, yaw screw after alignment"
+cam_seat_gap,,0.002,0.02,"H7 hole minus dowel OD; retain without slip, yaw screw after alignment"
+park_stop_seat_gap,,0.002,0.02,"H7 hole minus dowel OD; retain without slip, yaw screw after alignment"
+yaw_hub_seat_gap,,0.002,0.02,"H7 hole minus dowel OD; retain without slip, yaw screw after alignment"
+rocker_foot_race_gap,,0.001,0.012,"MR74 bore minus same stock shaft OD; hand slip, no forcing"
+rocker_upper_race_gap,,0.001,0.012,"MR74 bore minus same stock shaft OD; hand slip, no forcing"
+rocker_foot_seat_gap,,0.002,0.023,7 H7 cover seat minus MR74 OD; fixed outer ring
+rocker_axial_play,,0,0.05,"Total loaded axial change; no binding, preload or end rubbing"
+rocker_axis_excursion,,0,0.002,Radial shift at contact from calibrated reference under loaded reversal
+mirror_foot_race_gap,,0.001,0.012,"MR74 bore minus same stock shaft OD; hand slip, no forcing"
+mirror_upper_race_gap,,0.001,0.012,"MR74 bore minus same stock shaft OD; hand slip, no forcing"
+mirror_foot_seat_gap,,0.002,0.023,7 H7 cover seat minus MR74 OD; fixed outer ring
+mirror_axial_play,,0,0.05,"Total loaded axial change; no binding, preload or end rubbing"
+mirror_axis_excursion,,0,0.002,Radial shift at contact from calibrated reference under loaded reversal
+rocker_foot_recess,,0.2,0.3,Lower MR74 face above cover underside; must clear fork
+spindle_projection,,0.1,0.6,Shaft below cover; check clearance with actual back installed
+rocker_lower_clearance,,0.2,0.55,Rocker underside to pivot foot MR74; no rub over travel
+carrier_upper_clearance,,0.4,0.85,Mirror carrier underside to upper MR74
 park_margin,,0.18,0.36,At 14 mm before rod removal; check hard stop also catches after removal
 mirror_play_arcmin,,0,0.4,"Mirror yaw zero plus residual wobble, arcmin, not reflected-ray angle"
 loaded_lens_curve_error,,0,0.02,"Hold-out best focus against actual calibration, equivalent extension"
