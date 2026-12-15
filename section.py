@@ -63,7 +63,7 @@ def draw_section():
     section("C_L6008_blank","#FFE8C6","#BA7939")
     for name in ["C_NMN_blank","C_L11191_blank","C_cube"]:
         section(name,"#ADE1E3","#34757D")
-    for name in ["C_aux_shim_low","C_main_shim_low","C_main_shim_high"]:
+    for name in ["C_aux_shim_low","C_main_gasket"]:
         section(name,"#465F74","#32485B")
     page.setStrokeColor(HexColor("#366E7D"))
     page.setDash(5,4)
@@ -77,7 +77,7 @@ def draw_section():
     label(223,130,"PCX",10,ink,True)
     note(452,12.4,8.55,"Main negative   /   seat only",[
         "R23.025 seat and adjoining cone retained.",
-        "Ø37.50 pocket for nominal Ø37 glass.",
+        "Ø37.50 front bore, gasket and flat bezel.",
         "The source has no main lens solid. Amber is",
         "a fit envelope, not a measured surface."])
     note(318,7.75+small/2,1.6,f"{small:.2f} mm   /   RF negative",[

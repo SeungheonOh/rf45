@@ -14,7 +14,7 @@ from OCP.GProp import GProp_GProps
 
 from audit import audit, compare_source
 from body import COLORS, BUY, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites
-from finder import linkage, optics, platforms, finder_blank
+from finder import linkage, optics, platforms, finder_blank, plate_y, main_front, main_radius
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance
 from mechanism import head_shift, lomo, lomo_seat, field_at, direct_path, folded_path, eye_plane
 
@@ -262,9 +262,9 @@ def checks(first,instant):
 
 def optical_paths(parts):
     axis = rf.axis_z
-    obstructions = ["C_shell_lower","C_shell_upper","C_window_surround","C_eye_surround","C_bezel"]
+    obstructions = ["C_shell_lower","C_shell_upper","C_window_surround","C_eye_surround","C_bezel","C_main_gasket"]
     envelope = finder_blank().translate((head_shift.real,head_shift.imag,0))
-    for key in [*obstructions[2:],"C_flush_service_cover"]:
+    for key in ["C_window_surround","C_eye_surround","C_flush_service_cover"]:
         assert abs(parts[key][0].cut(envelope).Volume())<1e-6,key
     body = cq.Compound.makeCompound([parts[name][0] for name in obstructions])
     body = body.translate((-head_shift.real,-head_shift.imag,0))
@@ -279,8 +279,20 @@ def optical_paths(parts):
         assert body.intersect(patch).Volume()<1e-6
     field = min(field_at(station,aperture) for station,aperture in
                 [(rf.rear,8.75),(eye_plane,7.25),(8,7.25),(rf.main_seat_land,6.5),
-                 (rf.main_front+1.4,15.5),(rf.front-.48,17.4),(rf.front-.1,17.75)])
-    return {"surrounds_and_cover_within_blank":True,
+                 (main_front,rf.gasket_ID/2),(rf.front,16.4)])
+    compression = 1-(plate_y-main_front)/rf.gasket_free
+    assert 0<compression<.25 and rf.gasket_ID>32.8 and rf.gasket_OD<rf.main_OD
+    lens_blank = parts["C_L6008_blank"][0]
+    shell = cq.Compound.makeCompound([parts[name][0] for name in parts if name.startswith(("C_shell","C_bezel_insert"))])
+    bore = axial(head_shift.real-mirror.real,axis,lens_blank.BoundingBox().ymax-2,
+                 head_shift.imag+rf.front+10,main_radius-.001)
+    assert shell.intersect(bore).Volume()<1e-6
+    for distance in [.05,.5,1,2,4,6,9,12]:
+        assert shell.intersect(lens_blank.translate((0,distance,0))).Volume()<1e-6
+    for pair in [("C_shell_lower","C_L6008_blank"),("C_L6008_blank","C_main_gasket"),("C_main_gasket","C_bezel")]:
+        assert parts[pair[0]][0].distance(parts[pair[1]][0])<1e-6
+    return {"surrounds_and_cover_within_blank":True,"gasket_squeeze_percent":100*compression,
+            "front_insertion_nominal_radial_gap_mm":rf.main_radial_clearance,
             "clear_shell_probe_diameter_mm":2*radius,"proxy_full_pupil_field_at_stops_deg":field}
 
 

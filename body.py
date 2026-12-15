@@ -10,6 +10,7 @@ from mechanism import CFG, back, mount, neck_y, flange_y, lens, drive, travel, r
 grip = CFG.grip
 
 PRINT = "print"
+CUT = "cut"
 METAL = "metal"
 BUY = "reference"
 COLORS = {"body":"#486683", "ivory":"#F1E3C7", "rail":"#68808C", "metal":"#ABB9C4",

@@ -43,6 +43,8 @@
     "main_seat_land": 9.0, "main_seat_R": 23.025, "main_seat_center": -10.875,
     "main_cone_start": 12.99570075031, "main_cone_end": 18.1, "main_cone_y": 11.092397231867,
     "main_front": 16.85, "main_relief": 0.25, "main_radial_clearance": 0.25,
+    "retainer_thickness": 1.5, "retainer_pitch": 31.5, "gasket_ID": 33.6,
+    "gasket_OD": 36.6, "gasket_free": 2.0, "insert_OD": 3.2, "insert_length": 5.0,
     "aux_OD": 13.0, "aux_thickness": 3.2, "eye_OD": 19.0, "eye_thickness": 4.0,
     "main_H_offset": 0.0, "aux_H_offset": 0.0, "eye_H_offset": 0.0,
     "eye_relief": 17.0, "pupil_diameter": 4.0,

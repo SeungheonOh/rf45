@@ -1,6 +1,6 @@
 import math
 import cadquery as cq
-from body import PRINT, BUY, METAL, block, pin, ring, axial, cross, rounded, wall_sites, vertical_holes, bevel
+from body import PRINT, BUY, METAL, CUT, block, pin, ring, axial, cross, rounded, wall_sites, vertical_holes, bevel
 from mechanism import (drive, rf, pivot, mirror, motion, outline, eye_plane, aux_start, cube_x, cube_y, cube_z, park_pin)
 
 axis = rf.axis_z
@@ -11,6 +11,9 @@ main_front = beam+rf.main_front
 main_radius = rf.main_OD/2+rf.main_radial_clearance
 eye_rim = eye_plane-rf.eye_thickness+rf.eye_sag
 aux_end = aux_start+rf.aux_thickness
+plate_y = rf.front-rf.retainer_thickness
+retainer_sites = [(left+side*rf.retainer_pitch/2,axis+level*rf.retainer_pitch/2)
+                  for side in [-1,1] for level in [-1,1]]
 bay = [-27.5-8j,3-8j,32-1j,53-1j,61-10j,85-10j,85+12j,70+18.4j,-27.5+18.4j]
 fasteners = [-43+6j,-32-3j,-32+16j,10-10j,47-8j,83+16j,88+9j,88-10j]
 clamps = [left-13-10.5j,left+13-10.5j,-37-10.5j,24-10.5j,58-10.5j,90+1j]
@@ -88,7 +91,7 @@ def main_profile(pocket):
     origin = (left,beam+(0 if pocket else rf.main_relief),axis)
     join = rf.main_cone_start
     land = rf.main_seat_land
-    end = rf.main_front-(0 if pocket else rf.main_relief)
+    end = rf.front+1 if pocket else rf.main_front-rf.main_relief
     outside = main_radius if pocket else rf.main_OD/2
     assert outside>rf.main_cone_end and rf.main_cone_y<end
     start = math.sqrt(rf.main_seat_R**2-(land-rf.main_seat_center)**2) if pocket else 0
@@ -96,9 +99,32 @@ def main_profile(pocket):
     path = cq.Workplane("XY",origin=origin).moveTo(0,sphere(start))
     if pocket:
         path = path.lineTo(start,land)
-    return (path.threePointArc((mid,sphere(mid)),(join,sphere(join)))
-            .lineTo(rf.main_cone_end,rf.main_cone_y).lineTo(outside,rf.main_cone_y)
-            .lineTo(outside,end).lineTo(0,end).close().revolve(360,(0,0),(0,1)).val())
+    path = path.threePointArc((mid,sphere(mid)),(join,sphere(join))).lineTo(rf.main_cone_end,rf.main_cone_y)
+    shelf = rf.main_cone_y+(rf.main_relief if pocket else 0)
+    if pocket:
+        path = path.lineTo(rf.main_cone_end,shelf)
+    return (path.lineTo(outside,shelf).lineTo(outside,end).lineTo(0,end)
+            .close().revolve(360,(0,0),(0,1)).val())
+
+
+def faceplate(add):
+    plate = block(-96,left+20.9,plate_y,rf.front,70.5,110.5)
+    plate = rounded(plate,"|Y and <X",rf.crown_radius)
+    plate = plate.cut(axial(left,axis,plate_y-1,rf.front+1,16.4))
+    for index,(xpos,zpos) in enumerate(retainer_sites):
+        recess = cq.Solid.makeCone(1.1,2.15,1.05,(xpos,rf.front-1.05,zpos),(0,1,0))
+        plate = plate.cut(axial(xpos,zpos,plate_y-1,rf.front+1,1.1),recess)
+        foot = plate_y-rf.insert_length
+        insert = axial(xpos,zpos,foot,plate_y,rf.insert_OD/2).cut(axial(xpos,zpos,foot-1,plate_y+1,1))
+        add(f"C_bezel_insert_{index}",insert,BUY,"brass")
+        head = cq.Solid.makeCone(1,2,1,(xpos,rf.front-1.05,zpos),(0,1,0))
+        screw = head.fuse(axial(xpos,zpos,rf.front-6,rf.front-1.05,1))
+        slot = cq.Workplane("XZ",origin=(xpos,rf.front+.1,zpos)).slot2D(3,.5).extrude(.65).val()
+        add(f"C_bezel_screw_{index}",screw.cut(slot),BUY,"sleeve")
+    add("C_bezel",plate,METAL,"brass")
+    seal = axial(left,axis,main_front,plate_y,rf.gasket_OD/2)
+    seal = seal.cut(axial(left,axis,main_front-1,plate_y+1,rf.gasket_ID/2))
+    add("C_main_gasket",seal,CUT,"seal")
 
 
 def pcx():
@@ -157,9 +183,9 @@ def housing():
     body = body.cut(axial(left,axis,-17,eye_rim,8.75),
                     axial(left,axis,eye_rim-.2,eye_plane,rf.eye_OD/2+.2))
     throat = block(left-7.75,left+7.75,beam+cube_y/2,beam+rf.main_seat_land+.1,axis-6.5,axis+6.5)
-    body = body.cut(throat,main_profile(True),axial(left,axis,main_front,main_front+1.4,main_radius),
-                    cq.Solid.makeCone(15.5,18,rf.front-main_front-1.4,(left,main_front+1.4,axis),(0,1,0)),
-                    axial(left,axis,rf.front-.95,rf.front+1,18.9))
+    body = body.cut(throat,main_profile(True),block(-97,left+21.15,plate_y,rf.front+1,69,112))
+    for xpos,zpos in retainer_sites:
+        body = body.cut(axial(xpos,zpos,plate_y-rf.insert_length-.25,rf.front+1,rf.insert_OD/2+.1))
     body = body.cut(cross(beam,axis,left+7,aux_end,rf.aux_OD/2+.2),
                     cross(beam,axis,aux_end-.1,left+29,6),cross(beam,axis,left+29,right-10,6.5))
     body = body.cut(block(right-13.5,right+13.5,beam-13.25,beam+13,82.5,axis+7.5),
@@ -174,21 +200,12 @@ def optics(add):
     add("C_L6008_blank",main_profile(False),BUY,"glass")
     add("C_L11191_blank",pcx(),BUY,"glass")
     add("C_NMN_blank",cross(beam,axis,aux_start,aux_end,rf.aux_OD/2),BUY,"glass")
-    bezel = (cq.Workplane("XY",origin=(left,rf.front,axis)).moveTo(17.4,-.9)
-             .lineTo(18.85,-.9).lineTo(18.85,-.3).lineTo(18.65,-.1)
-             .lineTo(17.95,-.1).lineTo(17.75,-.3).lineTo(17.75,-.48)
-             .lineTo(17.4,-.48).close().revolve(360,(0,0),(0,1)).val())
-    add("C_bezel",bezel,METAL,"brass")
+    faceplate(add)
     surrounds(add)
     body = housing()
     for label,low,high in [("lower",65,axis),("upper",axis,112)]:
         half = body.intersect(block(left-26,right+26,-37,45,low,high))
         add("C_shell_"+label,half,PRINT,"body")
-    foot = beam+rf.main_cone_y
-    for label,where,low,high,outside,inside in [
-            ("main_shim_low",axial,foot,foot+rf.main_relief,rf.main_OD/2,rf.main_cone_end),
-            ("main_shim_high",axial,main_front,main_front+1.4,rf.main_OD/2,15.5),
-            ("aux_shim_low",cross,left+cube_x/2,aux_start,6.625,6)]:
-        origin = beam if where == cross else left
-        shim = where(origin,axis,low,high,outside).cut(where(origin,axis,low-1,high+1,inside))
-        add("C_"+label,shim,PRINT,"seal")
+    start = left+cube_x/2
+    shim = cross(beam,axis,start,aux_start,6.5).cut(cross(beam,axis,start-1,aux_start+1,5.7))
+    add("C_aux_shim_low",shim,CUT,"seal")
