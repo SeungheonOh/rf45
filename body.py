@@ -12,6 +12,7 @@ grip = CFG.grip
 PRINT = "print"
 CUT = "cut"
 METAL = "metal"
+WOOD = "wood"
 BUY = "reference"
 COLORS = {"body":"#486683", "ivory":"#F1E3C7", "rail":"#68808C", "metal":"#ABB9C4",
           "ebony":"#272F37","slide":"#3A4651","label":"#ECE9DA","emulsion":"#728D8D",
@@ -177,7 +178,7 @@ def lightbox(add):
         pull = rounded(pull,"<Y",1.5)
         for station in [-3,0,3]:
             pull = pull.cut(cross(frame_rear-6.7,station,edge-4,edge+4,.62))
-        frame = frame.fuse(pull)
+        add(f"B_pull_{side}",pull,METAL,"rail")
     outer = (back.spring_mean+back.spring_wire)/2
     inner = outer-back.spring_wire
     for xpos in [-55,55]:
@@ -440,4 +441,4 @@ def handgrip(add):
             mounted = part if sign==1 else part.mirror("XY")
             add("D_"+name+"_"+label,mounted.mirror("XZ",plane),kind,color)
         wood = wood.cut(pin(center,*sorted([sign*(half-15),sign*(half+1)]),4.5))
-    add("D_cylindrical_grip",wood.mirror("XZ",plane),PRINT,"handle")
+    add("D_cylindrical_grip",wood.mirror("XZ",plane),WOOD,"handle")

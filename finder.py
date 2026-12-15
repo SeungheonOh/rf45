@@ -16,7 +16,7 @@ retainer_sites = [(left+side*rf.retainer_pitch/2,axis+level*rf.retainer_pitch/2)
                   for side in [-1,1] for level in [-1,1]]
 bay = [-27.5-8j,3-8j,32-1j,53-1j,61-10j,85-10j,85+12j,70+18.4j,-27.5+18.4j]
 fasteners = [-43+6j,-32-3j,-32+16j,10-10j,47-8j,83+16j,88+9j,88-10j]
-clamps = [left-13-10.5j,left+13-10.5j,-37-10.5j,24-10.5j,58-10.5j,90+1j]
+clamps = [left-13-10.5j,left+13-10.5j,-37-10.5j,24-10.5j,58-10.5j,91+1j]
 
 
 def swivel(shape, center, radians):
@@ -29,7 +29,7 @@ def planar(points, low, high):
 
 
 def skin(bottom,top,extra=0):
-    return rounded(block(-47-extra,92+extra,rf.rear+1.4-extra,rf.front-1.25+extra,bottom,top),"|Z",3+extra)
+    return rounded(block(-47-extra,94+extra,rf.rear+1.4-extra,rf.front-1.25+extra,bottom,top),"|Z",3+extra)
 
 
 def platforms(add):
@@ -143,17 +143,12 @@ def patch_window(low,high,offset=0):
 
 
 def surrounds(add):
-    patch = patch_window(rf.front-1.5,rf.front-.15,2.15)
+    patch = patch_window(rf.front-1.5,rf.front-.3,2.15)
     patch = patch.cut(patch_window(rf.front-2,rf.front+1,.15))
-    reveal = patch_window(rf.front-.58,rf.front+1,.9)
-    patch = bevel(patch.cut(reveal),">Y",.18)
     add("C_window_surround",patch,METAL,"brass")
     ocular = axial(left,axis,rf.rear+.15,rf.rear+1.35,12.3)
     ocular = ocular.cut(axial(left,axis,rf.rear-1,rf.rear+2,8.9))
-    ocular = rounded(ocular,"<Y",.55)
-    groove = cq.Solid.makeTorus(11.05,.28,(left,rf.rear+.12,axis),(0,1,0))
-    recess = axial(left,axis,rf.rear-1,rf.rear+.52,10)
-    add("C_eye_surround",ocular.cut(groove,recess),METAL,"brass")
+    add("C_eye_surround",ocular,METAL,"brass")
 
 
 def finder_blank():
@@ -182,7 +177,8 @@ def housing():
                           axis-cube_z/2-.1,axis+cube_z/2+.1))
     body = body.cut(axial(left,axis,-17,eye_rim,8.75),
                     axial(left,axis,eye_rim-.2,eye_plane,rf.eye_OD/2+.2))
-    throat = block(left-7.75,left+7.75,beam+cube_y/2,beam+rf.main_seat_land+.1,axis-6.5,axis+6.5)
+    throat = block(left-cube_x/2-.05,left+cube_x/2+.05,beam+cube_y/2,
+                   beam+rf.main_seat_land+.1,axis-cube_z/2-.1,axis+cube_z/2+.1)
     body = body.cut(throat,main_profile(True),block(-97,left+21.15,plate_y,rf.front+1,69,112))
     for xpos,zpos in retainer_sites:
         body = body.cut(axial(xpos,zpos,plate_y-rf.insert_length-.25,rf.front+1,rf.insert_OD/2+.1))

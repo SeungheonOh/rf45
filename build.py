@@ -14,7 +14,7 @@ from OCP.GProp import GProp_GProps
 
 from audit import audit, compare_source
 from holder import toyo_holder, slide_view, slide_check
-from body import COLORS, BUY, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites
+from body import COLORS, BUY, CUT, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites
 from finder import linkage, optics, platforms, finder_blank, plate_y, main_front, main_radius
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance
 from mechanism import head_shift, lomo, lomo_seat, field_at, direct_path, folded_path, eye_plane
@@ -126,7 +126,7 @@ def export_parts(parts):
         for name,(shape,kind,_) in sorted(parts.items()):
             count = 0
             volume = solid_volume(shape)
-            if kind != BUY:
+            if kind not in (BUY,CUT):
                 target = pieces/(name+".stl")
                 bounds = shape.BoundingBox()
                 center = bounds.center
@@ -155,7 +155,8 @@ def chamber_checks(start,receiver):
     radius = ray_radius(start,travel)+1
     slope = (mount.throat/2-radius)/(neck_y-start)
     bottom_wall = (mount.bolt_PCD-mount.insert_pilot-mount.throat)/2+slope*mount.insert_depth
-    assert bottom_wall>1
+    normal_wall = bottom_wall/math.hypot(1,slope)
+    assert normal_wall>1
     stations = np.linspace(start,neck_y,1001)
     ratio = (stations-start+1)/(neck_y-start+2)
     fraction = stations/(lens.pupil_at_infinity+travel)
@@ -167,7 +168,7 @@ def chamber_checks(start,receiver):
         gate = ((getattr(back,axis)+4)*(1-ratio)+69*ratio)/2
         minimum = min(minimum,min(gate-getattr(receiver,axis)/2*(1-fraction)-fraction*pupil_radius))
     assert minimum>.5
-    return {"chamber_f16_ray_margin_mm":minimum,"pilot_wall_radial_mm":bottom_wall}
+    return {"chamber_f16_ray_margin_mm":minimum,"pilot_wall_radial_mm":bottom_wall,"pilot_wall_normal_mm":normal_wall}
 
 
 def loading_pose(first):
@@ -175,7 +176,7 @@ def loading_pose(first):
     lift = back.frame_lift
     shift = (lift+back.rib_height)/2
     for name,(solid,kind,color) in first.items():
-        if name.startswith(("B_pad","B_pressure")):
+        if name.startswith(("B_pad","B_pressure","B_pull")):
             solid = solid.translate((0,-lift,0))
         elif name.startswith("B_spring"):
             station = solid.BoundingBox().ymax-lift
@@ -280,7 +281,7 @@ def optical_paths(parts):
         patch = cq.Solid.makeCylinder(radius,48,(mirror.real,mirror.imag,axis),(-math.sin(angle),math.cos(angle),0))
         assert body.intersect(patch).Volume()<1e-6
     field = min(field_at(station,aperture) for station,aperture in
-                [(rf.rear,8.75),(eye_plane,7.25),(8,7.25),(rf.main_seat_land,6.5),
+                [(rf.rear,8.75),(eye_plane,7.25),(8,7.25),(rf.main_seat_land,7.6),
                  (main_front,rf.gasket_ID/2),(rf.front,16.4)])
     compression = 1-(plate_y-main_front)/rf.gasket_free
     assert 0<compression<.25 and rf.gasket_ID>32.8 and rf.gasket_OD<rf.main_OD
@@ -406,7 +407,7 @@ def main():
     drawing()
     audit()
     audit("lomo_")
-    result["watertight_single_STLs"] = sum(value[1] != BUY for value in (first|alternative).values())
+    result["watertight_single_STLs"] = sum(value[1] not in (BUY,CUT) for value in (first|alternative).values())
     (OUT/"validation.json").write_text(json.dumps(result,indent=2,default=float)+"\n")
     print(result)
 
