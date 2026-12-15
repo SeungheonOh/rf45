@@ -48,6 +48,14 @@ def platforms(add):
     add("C_fulcrum",pin(pivot,70.5,80.3,2),BUY,"metal")
     add("C_pivot_lower_spacer",ring(pivot,72.5,73.1,3.4,2.05),BUY,"metal")
     add("C_pivot_upper_spacer",ring(pivot,75.6,79,2.8,2.05),BUY,"metal")
+    for index,site in enumerate(wall_sites()):
+        base = 70.5 if site.real < -47 else 72.5
+        insert = ring(site,base,base+5,2,1.25)
+        screw = cq.Solid.makeCone(2.5,1.25,1.25,(site.real,site.imag,69.05))
+        screw = screw.fuse(pin(site,70.3,base+4.5,1.25))
+        slot = cq.Workplane("XY",origin=(site.real,site.imag,69)).slot2D(3.6,.6).extrude(.75).val()
+        add(f"C_fork_insert_{index}",insert,BUY,"brass")
+        add(f"C_fork_screw_{index}",screw.cut(slot),BUY,"metal")
 
 
 def linkage(add, ext):
@@ -166,8 +174,9 @@ def housing():
         body = body.cut(rounded(block(xmin,xmax,9,rf.front-2,81.5,108),"|Z",3))
     for xmin,xmax in [(-51,-41),(-33,20),(28,54)]:
         body = body.cut(rounded(block(xmin,xmax,rf.rear+1.8,-9,81.5,108),"|Z",1.8))
-    body = vertical_holes(body,wall_sites(),69,72.5,1.35)
-    body = vertical_holes(body,wall_sites(),72.5,77,1.025)
+    for site in wall_sites():
+        base = 70.5 if site.real < -47 else 72.5
+        body = body.cut(pin(site,69,base+5.3,2.1))
     body = vertical_holes(body,fasteners,72,78,.825)
     body = vertical_holes(body,clamps,64,axis,1.15)
     body = vertical_holes(body,clamps,axis,axis+6,.825)

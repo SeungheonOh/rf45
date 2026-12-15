@@ -90,11 +90,11 @@ def shot(actors,display,index,phase,ext):
             elif name.startswith("D_"):
                 shift[1] = 47
                 shift[0] = 48
-            elif name!="C_saddle":
+            elif not name.startswith(("C_saddle","C_fork_screw")):
                 shift[2] = 80
             shift *= spread
         elif index==2:
-            visible = name.startswith("C_") and name!="C_saddle"
+            visible = name.startswith("C_") and not name.startswith(("C_saddle","C_fork_screw"))
             for prefix,distance,start,end in [("C_L6008",21,.08,.34),("C_main_gasket",38,.22,.54),
                                                ("C_bezel_screw",74,.55,.95)]:
                 if name.startswith(prefix):

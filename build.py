@@ -392,7 +392,7 @@ def main():
     assembly(instant,"lomo_camera_infinity")
     assembly(alternate,"lomo_camera_near")
     assembly(instant,"lomo_lightbox","L")
-    assembly({key:value for key,value in first.items() if key!="C_saddle"},"finder","C")
+    assembly({key:value for key,value in first.items() if not key.startswith(("C_saddle","C_fork_screw"))},"finder","C")
     assembly({"C_saddle":first["C_saddle"]},"saddle","C")
     assembly(first,"grip","D")
     assembly(first,"lightbox","B")

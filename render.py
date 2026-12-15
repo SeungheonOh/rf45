@@ -92,7 +92,7 @@ def main():
     render(parts,"shoulder.png",(.64,1,.4),(83,0,63),43,(1260,870))
     render(parts,"rear.png",(1,-1.42,.58),(16,37,22),243,(1700,1250))
     core = {key:value for key,value in parts.items() if key.startswith(("C_","A_pickup","A_pushrod")) and
-            not key.startswith(("C_flush","C_saddle","C_shell","C_main_gasket","C_bezel","C_aux_shim",
+            not key.startswith(("C_flush","C_saddle","C_fork","C_shell","C_main_gasket","C_bezel","C_aux_shim",
                                 "C_window_surround","C_eye_surround"))}
     render(core,"linkage.png",(-.25,1,1.12),(13,24,33),205,(1700,1500))
     drive = {key:value for key,value in parts.items() if key.startswith(("A_pushrod","C_profile",
@@ -101,7 +101,7 @@ def main():
     render({key:value for key,value in parts.items() if key.startswith(("A_pushrod","A_pickup","C_input","C_rocker"))},
            "pickup.png",(-1,.44,.33),(0,34,28),147,(1500,1400))
     render({key:value for key,value in parts.items() if key.startswith("C_") and
-            key!="C_saddle"},"optical.png",(.21,1,.29),(13,-7,91),80,(2200,810))
+            not key.startswith(("C_saddle","C_fork_screw"))},"optical.png",(.21,1,.29),(13,-7,91),80,(2200,810))
     open_view = {key:value for key,value in parts.items() if key.startswith(("B_dark","A_","C_saddle"))}
     render(open_view,"register.png",(.74,-1,.52),(0,32,6),230,(1600,1450))
     opened = {key:value for key,value in loading_pose(parts).items() if key.startswith("B_")}
@@ -109,7 +109,7 @@ def main():
     render(slide_view(parts,84),"toyo_holder.png",(-.38,1,.44),(55,0,0),176,(1900,1130))
     exploded = {}
     for key,(solid,kind,color) in parts.items():
-        if key.startswith("C_") and key!="C_saddle":
+        if key.startswith("C_") and not key.startswith(("C_saddle","C_fork_screw")):
             amount = ({"C_L6008_blank":20,"C_main_gasket":39,"C_bezel":55}.get(key,0))
             exploded[key] = solid.translate((0,73 if "bezel_screw" in key else amount,0)),kind,color
     render(exploded,"lens_mount.png",(-1,1,.49),(-55,28,91),100,(1780,1250))
