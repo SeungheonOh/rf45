@@ -1,15 +1,17 @@
 {
   "receivers": {
     "B_dark_chamber": {
-      "chamber_f16_ray_margin_mm": 0.7410804376963962,
-      "pilot_wall_radial_mm": 1.5260049109984366,
-      "pilot_wall_normal_mm": 1.1032701324478564,
+      "chamber_f16_ray_margin_mm": 0.6196618248372903,
+      "boss_ray_gap_mm": 0.6196618248372903,
+      "pilot_wall_radial_mm": 1.5280000000000005,
+      "pilot_wall_normal_mm": 1.2999999999999998,
       "periodic_skin_area_mm2": 26847.739612553538
     },
     "L_short_chamber": {
-      "chamber_f16_ray_margin_mm": 7.69795525780512,
-      "pilot_wall_radial_mm": 1.5096932009427717,
-      "pilot_wall_normal_mm": 1.0888644322904724,
+      "chamber_f16_ray_margin_mm": 7.105807233000556,
+      "boss_ray_gap_mm": 7.105807233000556,
+      "pilot_wall_radial_mm": 1.5280000000000005,
+      "pilot_wall_normal_mm": 1.2999999999999998,
       "periodic_skin_area_mm2": 20662.271695488904
     }
   },
@@ -63,12 +65,12 @@
     "C_fulcrum / C_saddle": 0.4,
     "C_spindle / C_first_surface": 0.3
   },
-  "parked_without_front_checks": 35,
+  "parked_without_front_checks": 34,
   "park_position_clear": true,
   "positions": 15,
-  "BRep_common_operations": 1353,
-  "solid_count_per_assembly": 154,
+  "BRep_common_operations": 1365,
+  "solid_count_per_assembly": 168,
   "extra_instax_intersections": 130,
-  "instant_solids": 138,
+  "instant_solids": 152,
   "watertight_single_STLs": 24
 }

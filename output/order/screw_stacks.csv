@@ -3,41 +3,41 @@ C_bridge_screw_0,bare cassette,-z,3.8,0,0.05,12.0,9,3.05,-1.05
 C_bridge_screw_1,bare cassette,-z,3.8,0,0.05,12.0,9,3.05,-1.05
 C_bridge_screw_2,bare cassette,-z,3.8,0,0.05,12.0,9,3.05,-1.05
 C_bridge_screw_3,bare cassette,-z,3.8,0,0.05,12.0,9,3.05,-1.05
-C_cover_screw_0,before fork,-z,3.8,0,0.05,6.0,2,4.05,1.45
-C_cover_screw_1,before fork,-z,3.8,0,0.05,6.0,2,4.05,1.45
-C_cover_screw_2,before fork,-z,3.8,0,0.05,6.0,2,4.05,1.45
-C_cover_screw_3,before fork,-z,3.8,0,0.05,6.0,2,4.05,1.45
-C_cover_screw_4,before fork,-z,3.8,0,0.05,6.0,2,4.05,1.45
-C_cover_screw_5,before fork,-z,3.8,0,0.05,6.0,2,4.05,1.45
-C_cover_screw_6,before fork,-z,3.8,0,0.05,6.0,2,4.05,1.45
-C_cover_screw_7,before fork,-z,3.8,0,0.05,6.0,2,4.05,1.45
-C_clamp_screw_0,before fork,-z,3.8,0,0.05,25.0,20,5.05,0.95
-C_clamp_screw_1,before fork,-z,3.8,0,0.05,25.0,20,5.05,0.95
-C_clamp_screw_2,before fork,-z,3.8,0,0.05,25.0,20,5.05,0.95
-C_clamp_screw_3,before fork,-z,3.8,0,0.05,25.0,20,5.05,0.95
-C_clamp_screw_4,before fork,-z,3.8,0,0.05,25.0,20,5.05,0.95
-C_clamp_screw_5,before fork,-z,3.8,0,0.05,25.0,20,5.05,0.95
-C_fork_screw_0,before chamber,-z,4.7,0,0.05,6.0,1.5,4.55,0.45
-C_fork_screw_1,before chamber,-z,4.7,0,0.05,6.0,1.5,4.55,0.45
-C_fork_screw_2,before chamber,-z,4.7,0,0.05,8.0,3.5,4.55,0.45
-C_fork_screw_3,before chamber,-z,4.7,0,0.05,8.0,3.5,4.55,0.45
-C_bezel_screw_0,before chamber,+y,3.8,0,0.1,6.0,1.5,4.6,0.4
-C_bezel_screw_1,before chamber,+y,3.8,0,0.1,6.0,1.5,4.6,0.4
-C_bezel_screw_2,before chamber,+y,3.8,0,0.1,6.0,1.5,4.6,0.4
-C_bezel_screw_3,before chamber,+y,3.8,0,0.1,6.0,1.5,4.6,0.4
-A_bolt_0,before helicoid,+y,8.0,0.9,0,8.0,5,3.0,0.4
-A_bolt_1,before helicoid,+y,8.0,0.9,0,8.0,5,3.0,0.4
-A_bolt_2,before helicoid,+y,8.0,0.9,0,8.0,5,3.0,0.4
-A_bolt_3,before helicoid,+y,8.0,0.9,0,8.0,5,3.0,0.4
+C_cover_screw_0,before fork,-z,3.8,0,0.05,5.0,2,3.05,0.95
+C_cover_screw_1,before fork,-z,3.8,0,0.05,5.0,2,3.05,0.95
+C_cover_screw_2,before fork,-z,3.8,0,0.05,5.0,2,3.05,0.95
+C_cover_screw_3,before fork,-z,3.8,0,0.05,5.0,2,3.05,0.95
+C_cover_screw_4,before fork,-z,3.8,0,0.05,5.0,2,3.05,0.95
+C_cover_screw_5,before fork,-z,3.8,0,0.05,5.0,2,3.05,0.95
+C_cover_screw_6,before fork,-z,3.8,0,0.05,5.0,2,3.05,0.95
+C_cover_screw_7,before fork,-z,3.8,0,0.05,5.0,2,3.05,0.95
+C_clamp_screw_0,before fork,-z,3.8,0,0.05,25.0,20,5.05,0.85
+C_clamp_screw_1,before fork,-z,3.8,0,0.05,25.0,20,5.05,0.85
+C_clamp_screw_2,before fork,-z,3.8,0,0.05,25.0,20,5.05,0.85
+C_clamp_screw_3,before fork,-z,3.8,0,0.05,25.0,20,5.05,0.85
+C_clamp_screw_4,before fork,-z,3.8,0,0.05,25.0,20,5.05,0.85
+C_clamp_screw_5,before fork,-z,3.8,0,0.05,25.0,20,5.05,0.85
+C_fork_screw_0,before chamber,-z,4.7,0,0.05,6.0,1.5,4.55,0.65
+C_fork_screw_1,before chamber,-z,4.7,0,0.05,6.0,1.5,4.55,0.65
+C_fork_screw_2,before chamber,-z,4.7,0,0.05,8.0,3.5,4.55,0.65
+C_fork_screw_3,before chamber,-z,4.7,0,0.05,8.0,3.5,4.55,0.65
+C_bezel_screw_0,before chamber,+y,3.8,0,0.1,4.0,1.5,2.6,1.4
+C_bezel_screw_1,before chamber,+y,3.8,0,0.1,4.0,1.5,2.6,1.4
+C_bezel_screw_2,before chamber,+y,3.8,0,0.1,4.0,1.5,2.6,1.4
+C_bezel_screw_3,before chamber,+y,3.8,0,0.1,4.0,1.5,2.6,1.4
+A_bolt_0,before helicoid,+y,8.0,0.9,0,10.0,5,5.0,1.5
+A_bolt_1,before helicoid,+y,8.0,0.9,0,10.0,5,5.0,1.5
+A_bolt_2,before helicoid,+y,8.0,0.9,0,10.0,5,5.0,1.5
+A_bolt_3,before helicoid,+y,8.0,0.9,0,10.0,5,5.0,1.5
 A_pickup_screw_44,front,+y,3.8,0,0.1,6.0,2,4.1,1.7
 A_pickup_screw_52,front,+y,3.8,0,0.1,6.0,2,4.1,1.7
 D_upper_screw,grip,+z,10.5,3.3,0,12.0,1.5,10.5,2.5
 D_lower_screw,grip,-z,10.5,3.3,0,12.0,1.5,10.5,2.5
-B_guide_-55_-1,Toyo,-y,5.0,2,0,17.8,14,3.8,1.2
-B_guide_-55_1,Toyo,-y,5.0,2,0,17.8,14,3.8,1.2
-B_guide_55_-1,Toyo,-y,5.0,2,0,17.8,14,3.8,1.2
-B_guide_55_1,Toyo,-y,5.0,2,0,17.8,14,3.8,1.2
-L_lip_screw_-1_-30,Instax,-y,5.7,1.65,0,6.0,1.5,4.5,0.5
-L_lip_screw_-1_30,Instax,-y,5.7,1.65,0,6.0,1.5,4.5,0.5
-L_lip_screw_1_-30,Instax,-y,5.7,1.65,0,6.0,1.5,4.5,0.5
-L_lip_screw_1_30,Instax,-y,5.7,1.65,0,6.0,1.5,4.5,0.5
+B_guide_-55_-1,Toyo,-y,5.0,2,0,17.8,14,3.8,0.85
+B_guide_-55_1,Toyo,-y,5.0,2,0,17.8,14,3.8,0.85
+B_guide_55_-1,Toyo,-y,5.0,2,0,17.8,14,3.8,0.85
+B_guide_55_1,Toyo,-y,5.0,2,0,17.8,14,3.8,0.85
+L_lip_screw_-1_-30,Instax,-y,5.7,1.65,0,6.0,1.5,4.5,0.8
+L_lip_screw_-1_30,Instax,-y,5.7,1.65,0,6.0,1.5,4.5,0.8
+L_lip_screw_1_-30,Instax,-y,5.7,1.65,0,6.0,1.5,4.5,0.8
+L_lip_screw_1_30,Instax,-y,5.7,1.65,0,6.0,1.5,4.5,0.8

@@ -5,9 +5,9 @@
     "shell_count": 1,
     "smallest_flag_xyz_mm": null,
     "smallest_flag_mm": null,
-    "original_cm3": 347.1990875573042,
-    "alternate_cm3": 194.540893865071,
-    "savings_percent": 43.968489308612426,
+    "original_cm3": 347.4885220832482,
+    "alternate_cm3": 195.09074217455137,
+    "savings_percent": 43.85692482590453,
     "pocket_to_outer_skin_mm": 3.5267094517245723,
     "bounds_mm": [
       166.0,
@@ -18,7 +18,7 @@
       9.42,
       42.55
     ],
-    "front_insert_floor_mm": 2.35,
+    "front_insert_floor_mm": 1.2999999999999998,
     "rear_rib_floor_mm": 2.3999999999999995
   },
   "L_short_chamber": {
@@ -27,9 +27,9 @@
     "shell_count": 1,
     "smallest_flag_xyz_mm": null,
     "smallest_flag_mm": null,
-    "original_cm3": 219.63808785270584,
-    "alternate_cm3": 150.18442605494837,
-    "savings_percent": 31.621865987257458,
+    "original_cm3": 219.90150744758873,
+    "alternate_cm3": 150.7068997191096,
+    "savings_percent": 31.466181624503385,
     "pocket_to_outer_skin_mm": 3.921493751547941,
     "bounds_mm": [
       166.0,
@@ -40,7 +40,7 @@
       28.82,
       42.55
     ],
-    "front_insert_floor_mm": 2.35,
+    "front_insert_floor_mm": 1.2999999999999998,
     "rear_rib_floor_mm": 2.3999999999999995
   }
 }
