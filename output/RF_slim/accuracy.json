@@ -1,0 +1,92 @@
+{
+  "positions": 1401,
+  "roller_on_mirror": false,
+  "kinematics": {
+    "first_contact_error_arcsec": 0.0007415044640669453,
+    "edge_error_mm": 7.351659129176994e-08,
+    "runout_stations": 3001,
+    "full_runout_gap_error_mm": 8.278605410083628e-07,
+    "minimum_flank_radius_mm": 8.947679191033936
+  },
+  "loads": {
+    "gravity_Nmm": {
+      "mirror": 1.5550441032652234,
+      "rocker": 0.5204191620504671
+    },
+    "cam_length_mm": 11.694645883395157,
+    "arm_mm": [
+      26.977015378177107,
+      74.24866108945051
+    ],
+    "peak_normal_N": 0.5769030334470518,
+    "peak_rocker_angle_deg": 34.642860387216,
+    "peak_mirror_angle_to_normal_deg": 71.38479519019297,
+    "peak_roller_pressure_deg": 34.642860387216,
+    "peak_roller_side_N": 0.3275220329496075,
+    "peak_push_N": 0.2909194161670749,
+    "minimum_return_N": 0.03568452332797817,
+    "min_output_spin_rad_per_mm": 0.1682430259494298,
+    "extra_equal_bearing_drag_at_stall_Nmm": 0.13490681201607835,
+    "return_with_extra_0.05_Nmm_N": 0.022458903807844058,
+    "preload_Nmm": 10.75,
+    "peak_normal_at_reference_preload_N": 0.6232387745391217
+  },
+  "flex": {
+    "blade_mm": 0.010722709485615768,
+    "rocker_output_mm": 0.000299909954723452,
+    "axle_mm": 2.0016345012059557e-05,
+    "combined_mm": 0.010848758644548024
+  },
+  "conditional_f4": {
+    "neutral_mm": 0.04297423001736124,
+    "residual_mm": 0.046094477300809955,
+    "cases": 2916,
+    "normal_allowance_mm": 0.020848758644548025,
+    "min_park_gap_mm": 0.16631642594217988,
+    "min_rod_edge_mm": 2.7392470520060073,
+    "within_limit": true,
+    "adjusted_drive": {
+      "cases": 972,
+      "peak_normal_N": 0.5835925014141597,
+      "peak_roller_pressure_deg": 34.86103378472807,
+      "peak_push_N": 0.29353614435070685,
+      "minimum_return_N": 0.035467390378572744,
+      "return_with_extra_0.05_Nmm_N": 0.02223509154565293
+    }
+  },
+  "fits": {
+    "tool_radial_gap_mm": 0.5355263157800003,
+    "output_overlap_mm": 2.0,
+    "minimum_full_diameter_mm": {
+      "C_output_pin / C_rocker": 1.8600000999999935,
+      "C_output_pin / C_output_roller": 1.8400000000000176,
+      "C_spindle / C_profile_cam": 2.150000199999994,
+      "C_spindle / C_mirror_upper_MR74": 2.0,
+      "C_fulcrum / C_pivot_upper_MR74": 1.4000000000000057
+    },
+    "bridge_thickness_mm": 2.5,
+    "bridge_spacer_mm": 7.0,
+    "raised_land_to_bridge_mm": 4.099999999999994
+  },
+  "pickup": {
+    "tab_width_proxy_mm": 13.007176724112572,
+    "board_bend_mm": 0.0062811813754330564,
+    "board_twist_at_tip_mm": 0.001189981976093796,
+    "rail_buckling_proxy_N": 179.59969645406966,
+    "straight_compression_mm": 2.017549399527647e-05,
+    "input_budget_left_for_elbow_and_other_drift_mm": 0.010702026467687876,
+    "rocker_input_beam_mm": 0.006806634686789997
+  },
+  "blade_width_trials": [
+    {
+      "width_mm": 4.5,
+      "flex_mm": 0.01250059269916146,
+      "residual_at_1.5x_flex_mm": 0.049644639536929984
+    },
+    {
+      "width_mm": 4.75,
+      "flex_mm": 0.010848758644548024,
+      "residual_at_1.5x_flex_mm": 0.04853166138007077
+    }
+  ]
+}
