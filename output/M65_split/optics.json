@@ -1,0 +1,26 @@
+{
+  "resolution_tests": [
+    {
+      "extension_mm": 0.0,
+      "mean_transmission_change_pp": 0.0,
+      "largest_quadrant_spread_pp": 0.0
+    },
+    {
+      "extension_mm": 5.03899,
+      "mean_transmission_change_pp": 0.0012,
+      "largest_quadrant_spread_pp": 0.9813
+    },
+    {
+      "extension_mm": 14.0,
+      "mean_transmission_change_pp": 0.00371,
+      "largest_quadrant_spread_pp": 1.4075
+    }
+  ],
+  "reference_f16_max_difference_pp": 1.7078,
+  "reference_points": 120,
+  "reserve": {
+    "outer_envelope_OD_mm": 9.6,
+    "outer_envelope_depth_mm": 4.3,
+    "note": "Four hypothetical opaque cylinders from the sleeve floor toward film. Not part of either STEP."
+  }
+}
