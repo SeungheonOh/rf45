@@ -45,8 +45,8 @@ bridge = [(-28.3,.5),(17.5,.5),(33,4),(54,4),(66,-13),(79,-13),
           (85,-3),(85,10.5),(29,10.5),(17,18.25),(-9.5,18.25),(-28.3,8.8)]
 sites = [*direct.sites[:3],-27-5j,-27+15j,*direct.sites[5:]]
 if slim:
-    posts[1] = -18+15.8j
-    bridge[-2] = (-21,18.25)
+    posts[1] = -14+15.8j
+    bridge[-2] = (-17,18.25)
 
 
 def stroke(extension,exchange=swapped):
@@ -103,10 +103,10 @@ def extrude(contour,low,high):
     return cq.Solid.extrudeLinear(wire,[],(0,0,high-low))
 
 
-def narrow_blade():
+def narrow_blade(width):
     first,last,start,end = working()
     lower = 3.3j
-    upper = lower+1j*stem_width
+    upper = lower+1j*width
     radius = 4.6
     base = radius*np.exp(-2.55j)
     turn = radius*np.exp(.52j)
@@ -129,9 +129,9 @@ def narrow_blade():
         ("curve",[last,last+4.65*end,throat-6.5,throat])]
 
 
-def blade_edges():
+def blade_edges(width=stem_width):
     if slim:
-        return narrow_blade()
+        return narrow_blade(width)
     base = -6.45j
     crown = -7.3+13.55j
     common = [("arc",[base,6.45+0j,6.45j]),
@@ -159,8 +159,8 @@ def blade_edges():
 
 
 @lru_cache
-def blade():
-    plate = extrude(blade_edges(),bottom,top)
+def blade(width=stem_width):
+    plate = extrude(blade_edges(width),bottom,top)
     access = pivot+boss*stroke(0).axis-mirror
     holes = [(0,fixed_bore/2),(cam_hook,.65),(setup_hole,1.1)]
     if not slim:

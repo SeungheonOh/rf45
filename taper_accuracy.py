@@ -171,7 +171,31 @@ def compliance(parts,state,force):
             "combined_mm":max(blade+rocker+axle)}
 
 
-def trim_screen(parts,grid,curve,flex):
+def adjusted_loads(grid,phase,arm,turn,gravity):
+    rotation = np.exp(1j*phase)
+    rate = 1/(arm*rotation).real
+    slope = np.gradient(turn,grid,edge_order=2)
+    lever = taper.pivot+taper.output*rotation-mirror
+    velocity = 1j*taper.output*rotation*rate
+    tangent = velocity-1j*lever*slope
+    normal = -1j*tangent/abs(tangent)
+    reach = (normal*lever.conjugate()).imag
+    cosine = (velocity*normal.conjugate()).real/abs(velocity)
+    assert min(reach)>0 and min(cosine)>0
+    spring = taper.preload+drive.rate_Nmm_per_rad*(stroke(travel).theta-turn)
+    drag = drive.friction_Nmm+gravity["mirror"]
+    force = (spring+drag)/reach
+    rocker = gravity["rocker"]*rate
+    push = (spring+drag)*slope+rocker
+    returned = (spring-drag)*slope-rocker
+    input_spin = -(arm*rotation).imag*rate/drive.roller-rate
+    output_spin = abs(tangent)/drive.roller-rate+slope
+    rates = 2*(rate+slope)+abs(input_spin)+abs(output_spin)
+    assert min(output_spin)>0 and min(returned-.05*rates)>0
+    return (max(force),np.degrees(np.arccos(min(cosine))),max(push),min(returned),min(returned-.05*rates))
+
+
+def trim_screen(parts,grid,curve,flex,gravity=None):
     shaft = audit.center(parts,"C_spindle")
     pivot = audit.center(parts,"C_fulcrum")
     center = audit.bush_axis(parts)-pivot
@@ -186,6 +210,7 @@ def trim_screen(parts,grid,curve,flex):
     angular = (fits.mirror_arcmin+fits.observer_arcmin/(2*mag))*arcmin
     worst = [0.,0.]
     clearance,margin = np.inf,np.inf
+    adjusted_cases = []
     count = 0
     for eccentric in (.095,.100,.105):
         for setting in np.linspace(-trim.eccentric_limit_deg,trim.eccentric_limit_deg,9):
@@ -202,7 +227,10 @@ def trim_screen(parts,grid,curve,flex):
                         clearance = min(clearance,min(gap))
                         margin = min(margin,taper.direct.width/2-max(offset))
                         for solve in variations:
-                            actual = solve(phase)-zero+sign*angular
+                            turn = solve(phase)
+                            if gravity is not None:
+                                adjusted_cases.append(adjusted_loads(grid,phase,arm,turn,gravity))
+                            actual = turn-zero+sign*angular
                             for advance in (trim.preload-trim.adjust,trim.preload,trim.preload+trim.adjust):
                                 predicted,_ = adjusted.reflection(horizontal*np.exp(1j*actual),advance,shaft.imag,rf.base)
                                 assert np.isfinite(predicted).all() and np.all(np.diff(predicted)>0)
@@ -213,8 +241,40 @@ def trim_screen(parts,grid,curve,flex):
                                 worst[index] = max(worst[index],blur)
                                 count += 1
     assert clearance>.10 and margin>1
-    return {"neutral_mm":worst[0],"residual_mm":worst[1],"cases":count,"normal_allowance_mm":normal,
-            "min_park_gap_mm":clearance,"min_rod_edge_mm":margin,"within_limit":bool(max(worst)<lens.blur_limit)}
+    result = {"neutral_mm":worst[0],"residual_mm":worst[1],"cases":count,"normal_allowance_mm":normal,
+              "min_park_gap_mm":clearance,"min_rod_edge_mm":margin,"within_limit":bool(max(worst)<lens.blur_limit)}
+    if adjusted_cases:
+        force,pressure,push,returned,reserve = np.array(adjusted_cases).T
+        result["adjusted_drive"] = {"cases":len(force),"peak_normal_N":max(force),
+            "peak_roller_pressure_deg":max(pressure),"peak_push_N":max(push),
+            "minimum_return_N":min(returned),"return_with_extra_0.05_Nmm_N":min(reserve)}
+    return result
+
+
+def slim_screen(parts,grid,state,curve,results):
+    loads = results["loads"]
+    loads["preload_Nmm"] = taper.preload
+    loads["peak_normal_at_reference_preload_N"] = max(
+        (state.torque+taper.reference[4]-taper.preload+drive.friction_Nmm+loads["gravity_Nmm"]["mirror"])/state.arm)
+    trim_results = results["conditional_f4"]
+    peak = trim_results["adjusted_drive"]["peak_push_N"]
+    pickup = reverse_accuracy.pickup_screen(peak)
+    inertia = parts["C_rocker"].BoundingBox().zlen*(2*taper.web)**3/12
+    bend = peak*taper.length**3/(3*69000*inertia)
+    pickup["rocker_input_beam_mm"] = bend
+    pickup["input_budget_left_for_elbow_and_other_drift_mm"] -= bend
+    assert pickup["input_budget_left_for_elbow_and_other_drift_mm"]>0
+    results["pickup"] = pickup
+    trials = []
+    for width in (taper.stem_width-.25,taper.stem_width):
+        sample = parts if width==taper.stem_width else parts|{
+            "C_profile_cam":taper.blade(width).translate(((mirror+head_shift).real,(mirror+head_shift).imag,0))}
+        force,_ = load_screen(sample,state)
+        flex = compliance(sample,state,force)["combined_mm"]
+        stress = trim_screen(sample,grid,curve,1.5*flex)
+        trials.append({"width_mm":width,"flex_mm":flex,"residual_at_1.5x_flex_mm":stress["residual_mm"]})
+    assert trim_results["within_limit"] and trials[-1]["residual_at_1.5x_flex_mm"]<lens.blur_limit
+    results["blade_width_trials"] = trials
 
 
 def fit_screen(parts):
@@ -257,10 +317,12 @@ def evaluate():
     flex = compliance(parts,state,force)
     print(loads,flex,flush=True)
     curve,angles,checks = recover(parts,grid)
-    trim_results = trim_screen(parts,grid,curve,flex["combined_mm"])
+    trim_results = trim_screen(parts,grid,curve,flex["combined_mm"],loads["gravity_Nmm"] if taper.slim else None)
     results = {"positions":len(grid),"roller_on_mirror":swapped,"kinematics":checks,"loads":loads,
                "flex":flex,"conditional_f4":trim_results,"fits":fit_screen(parts),
                "pickup":reverse_accuracy.pickup_screen(loads["peak_push_N"])}
+    if taper.slim:
+        slim_screen(parts,grid,state,curve,results)
     print(json.dumps(trim_results,default=float))
     save("accuracy.json",results,folder)
     with (folder/"motion.csv").open("w",newline="") as stream:
