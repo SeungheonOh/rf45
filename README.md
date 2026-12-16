@@ -23,10 +23,11 @@ Check squareness on the bench before assembly. The nominal clearance over both c
 
 ## Shutter and infinity
 
-[Connector view](output/connector.png) · [Folded plate](output/order/step/A_pickup_plate.step) · [Bend drawing](output/order/step/A_pickup_plate.pdf) · [Seating and calibration](output/order/assembly.md#shutter-stack-and-infinity)
+[Chamber screw access](output/chamber_access.png) · [Connector view](output/connector.png) · [Folded plate](output/order/step/A_pickup_plate.step) · [Bend drawing](output/order/step/A_pickup_plate.pdf) · [Seating and calibration](output/order/assembly.md#shutter-stack-and-infinity)
 
 Both cells seat on the shutter, not on the plate. Adding material between the shutter and the helicoid moves the whole lens forward. The [Nikon 65/4 drawing, p. 8](https://www.galerie-photo.com/manuels/nikkor-lenses-for-large-format%20cameras.pdf#page=8) specifies 70.80 mm from the shutter shoulder to film. The separate [purchased adapter](https://www.ebay.com/itm/145732415424) replaces the old custom threaded board; the pickup plate has only a bore and two plain holes.
 
+- The lower edge of the pickup plate bends toward the lens. All four outer M4 buttons have a straight Ø7.6 × 100 mm approach with the lens and pushrod installed. The closest plate clearance is 4.83 mm; the grip straps limit the overall nominal margin to 0.83 mm. Check the actual driver and shutter controls before use.
 - Clamp: 1.50 estimated web + 1.50 connector = 3.00. The modeled retainer clears the rear cell by 0.50. The 5.00 estimated adapter rise is **not** its web thickness.
 - Register: 39.30 film to chamber front + 1.50 support + 1.50 grip + 5.00 flange + 17.00 helicoid + 5.00 rise + 1.50 connector = 70.80. The two [reimported stacks](output/checks/review.json) extend to 84.80. The support pad still locates the same finder; the cam does not change.
 - Hold the order pending the actual stop heights and optical test. The projection, thread fit, local web, ring and film seats are not verified. Update `mount.collapsed`, `mount.adapter`, `mount.plate` and the measured back datums before rebuilding.
@@ -37,7 +38,7 @@ Both cells seat on the shutter, not on the plate. Adding material between the sh
 
 The pickup is a 1.50 mm 304 strip with a single shop bend, an 8 mm slotted foot and a 6.20 mm rail. No pickup machining or threading. Two M2 × 10 socket screws and matched 2.00 shim stacks attach the strip to the folded connector. Confirm that the shop accepts the short bend line and roller edge. Vertical slots set contact height; equal stock shims set reach; the existing eccentric trims infinity. The cam, lever ratios, bracket and finder stay fixed.
 
-The [pickup screen](output/checks/accuracy.json) tests 7,392 bend and fit combinations **after squaring the bracket**, not a raw 1° bracket. It allows ±1° on the pickup, ±0.30 mm bracket placement, and ±0.40 mm pickup reach. Required vertical adjustment reaches 2.07 mm against 2.25 mm nominal. The 14 mm stroke loses at most 0.000175 mm to bracket pitch after zeroing. About 0.0044 mm remains in the input budget for edge variation, joint slip and unmodelled flex. Standard laser tolerances alone cannot guarantee the f/4 result; check a sample.
+The [pickup screen](output/checks/accuracy.json) tests 7,392 bend and fit combinations **after squaring the bracket**, not a raw 1° bracket. It allows ±1° on the pickup, ±0.30 mm bracket placement, and ±0.40 mm pickup reach. Required vertical adjustment reaches 2.07 mm against 2.25 mm nominal. The 14 mm stroke loses at most 0.000175 mm to bracket pitch after zeroing. About 0.0045 mm remains in the input budget for edge variation, joint slip and unmodelled flex. Standard laser tolerances alone cannot guarantee the f/4 result; check a sample.
 
 ## Drive
 
