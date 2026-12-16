@@ -1,5 +1,7 @@
 # TOYO / 65 — coupled optical finder
 
+**Front-pivot comparison** · [Watch both move](output/RF_relay/compare.mp4) · [Two arms](output/RF_front/README.md) · [Three arms, as sketched](output/RF_relay/README.md) · [Earlier rear pivot](output/RF_rear/README.md). Both front layouts use the same camera-right pickup, optics and register. Prefer the two-arm prototype: fewer joints, less cam load and more focus margin. These are measured-in-CAD studies only; the old order pack does **not** contain these parts.
+
 **Mirror-side pickup study:** [Comparison video](output/RF_reverse/compare.mp4) · [Toyo](output/RF_reverse/Toyo.step) · [Lomo](output/RF_reverse/Lomo.step) · [Layout, accuracy and limits](output/RF_reverse/README.md). This independently verified CAD variant moves the pickup from X−5 to +41, reverses the rocker and uses a longer stepped cam. It is not a replacement order pack.
 
 **Flared chamber + M3 full nuts:** [Toyo](output/M65_nuts/Toyo.step) · [Lomo](output/M65_nuts/Lomo.step) · [Joint section](output/M65_nuts/section.pdf) · [Illumination comparison](output/M65_nuts/illumination.html) · [Assembly, tapping and measurement holds](output/M65_nuts/README.md). The Ø3.4 fork and sleeve bores accept through screws, not tapped sheet. The purchased flange's flush seats, grip loading, register and light sealing still need physical checks. The versions below remain available for comparison.
