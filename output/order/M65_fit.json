@@ -1,0 +1,93 @@
+{
+  "units": "mm except volume (mm3) and clock angle (degrees)",
+  "status": "FIT STUDY ONLY - mounting hardware unresolved",
+  "study": {
+    "flange_OD": 82.0,
+    "flange_thickness": 5.0,
+    "thread_OD": 65.0,
+    "pitch": 1.0,
+    "bolt_PCD": 72.5,
+    "clock_deg": 45.0,
+    "clearance_hole": 4.5,
+    "barrel_OD": 82.0,
+    "rear_land_OD": 72.0,
+    "rear_land_height": 2.0,
+    "male_length": 4.0,
+    "male_bore": 59.0,
+    "pickup_floor": 41.5
+  },
+  "centers_xz": [
+    [
+      25.63262081801235,
+      25.632620818012345
+    ],
+    [
+      -25.632620818012345,
+      25.63262081801235
+    ],
+    [
+      -25.632620818012352,
+      -25.632620818012345
+    ],
+    [
+      25.63262081801234,
+      -25.632620818012352
+    ]
+  ],
+  "hole_center_offset_from_camera": [
+    2.999999999999999,
+    2.999999999999999,
+    3.0000000000000018,
+    3.0000000000000018
+  ],
+  "old_pattern_edge_margin_on_new_ring": -0.5,
+  "barrel_radial_cover_over_hole": 2.5,
+  "head_to_land_radial_margin": -3.75,
+  "old_head_intersection_at_new_sites_mm3": [
+    22.68835289599032,
+    22.688352895990416,
+    22.68835289599039,
+    22.688352895990374
+  ],
+  "old_grip_inner_edge_margin": -1.13,
+  "thread_envelope_engagement": 4.0,
+  "male_projection_past_ring": 0,
+  "assumed_rear_bore_f16_margin_near": -1.6337355018767532,
+  "axial_cases": [
+    {
+      "flange_thickness": 2.0,
+      "flange_rear_y": 49.8,
+      "chamber_front_y": 48.3,
+      "assumed_flange_to_shutter": 21.0,
+      "Toyo_box": 43.48,
+      "Lomo_box": 24.08,
+      "old_screw_reach": 5.0,
+      "old_throat_f16_radial_margin_near": 0.7410804376963966
+    },
+    {
+      "flange_thickness": 4.0,
+      "flange_rear_y": 47.8,
+      "chamber_front_y": 46.3,
+      "assumed_flange_to_shutter": 23.0,
+      "Toyo_box": 41.48,
+      "Lomo_box": 22.08,
+      "old_screw_reach": 3.0,
+      "old_throat_f16_radial_margin_near": -1.1581833205962013
+    },
+    {
+      "flange_thickness": 5.0,
+      "flange_rear_y": 46.8,
+      "chamber_front_y": 45.3,
+      "assumed_flange_to_shutter": 24.0,
+      "Toyo_box": 40.48,
+      "Lomo_box": 21.08,
+      "old_screw_reach": 2.0,
+      "old_throat_f16_radial_margin_near": -2.1078151997424968
+    }
+  ],
+  "infinity_original_pickup_intersection_mm3": 2.5360753809930463,
+  "infinity_trial_pickup_to_envelope": 0.5120464443756355,
+  "pickup_gap_over_stroke": 0.5120464443756355,
+  "near_original_pickup_intersection_mm3": 0.0,
+  "near_trial_pickup_to_envelope": 8.218626006041623
+}
