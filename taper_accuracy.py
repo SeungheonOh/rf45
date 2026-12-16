@@ -103,6 +103,7 @@ def recover(parts,grid):
     assert residual<.0001,residual
     curvature = np.gradient(np.unwrap(np.angle(tangent)))/abs(np.gradient(flank))
     assert min(1+radius*curvature)>0
+    arc_length = np.r_[0.,np.cumsum(abs(np.diff(flank)))]
     def curve(error):
         pitch = flank-1j*(radius+error)*tangent/abs(tangent)
         baseline = shaft-fulcrum
@@ -115,16 +116,23 @@ def recover(parts,grid):
             return PchipInterpolator(phase,turn,extrapolate=False)
         assert max(np.diff(abs(pitch)))<0
         polar = PchipInterpolator(abs(pitch)[::-1],np.unwrap(np.angle(pitch))[::-1],extrapolate=False)
-        def solve(phase):
+        def solve(phase,face_distance=False):
             vector = output*np.exp(1j*phase)-baseline
+            if face_distance:
+                return np.interp(abs(vector),polar.x,arc_length[::-1],left=np.nan,right=np.nan)
             return np.angle(vector*np.exp(-1j*polar(abs(vector))))
         return solve
-    assert max(abs(curve(0.)(angle)-motion(grid).theta))<1e-6
+    nominal = curve(0.)
+    assert max(abs(nominal(angle)-motion(grid).theta))<1e-6
     checks = {"first_contact_error_arcsec":peak,"edge_error_mm":deviation,
               "runout_stations":len(state.pitch[::4]),"full_runout_gap_error_mm":residual,
               "minimum_flank_radius_mm":min(1/abs(curvature))}
     if taper.slim:
         checks["roller_bend"] = bend_width(face,origin,flank,tangent)
+    if taper.straight:
+        reserve = nominal(angle[0],face_distance=True)
+        assert abs(reserve-.88)<.005,reserve
+        checks["infinity_face_mm"] = reserve
     return curve,measured,checks
 
 
@@ -234,6 +242,7 @@ def trim_screen(parts,grid,curve,flex,gravity=None):
     angular = (fits.mirror_arcmin+fits.observer_arcmin/(2*mag))*arcmin
     worst = [0.,0.]
     clearance,margin = np.inf,np.inf
+    minimum_face = np.inf
     adjusted_cases = []
     count = 0
     for eccentric in (.095,.100,.105):
@@ -252,6 +261,10 @@ def trim_screen(parts,grid,curve,flex,gravity=None):
                         margin = min(margin,taper.direct.width/2-max(offset))
                         for solve in variations:
                             turn = solve(phase)
+                            if taper.straight:
+                                reserve = solve(phase[0],face_distance=True)
+                                assert reserve>.66,reserve
+                                minimum_face = min(minimum_face,reserve)
                             if gravity is not None:
                                 adjusted_cases.append(adjusted_loads(grid,phase,arm,turn,gravity))
                             actual = turn-zero+sign*angular
@@ -272,6 +285,8 @@ def trim_screen(parts,grid,curve,flex,gravity=None):
         result["adjusted_drive"] = {"cases":len(force),"peak_normal_N":max(force),
             "peak_roller_pressure_deg":max(pressure),"peak_push_N":max(push),
             "minimum_return_N":min(returned),"return_with_extra_0.05_Nmm_N":min(reserve)}
+        if taper.straight:
+            result["adjusted_drive"]["minimum_infinity_face_mm"] = minimum_face
     return result
 
 
