@@ -24,6 +24,9 @@ aside{padding-top:3px}section{border-bottom:1px solid #d0d7d3;margin-bottom:17px
 b,.legend{font-weight:650}.row{display:flex;gap:6px;margin-top:8px}.row button{flex:1;padding:8px 4px}
 input[type=range]{width:100%;margin:12px 0 0;accent-color:#b35726;cursor:ew-resize}
 input[type=checkbox]{accent-color:#b35726;width:17px;height:17px;margin:0}
+#path.multiple{display:grid;grid-template-columns:repeat(6,1fr)}
+#path.multiple button{grid-column:span 2;padding:8px 4px}
+#path.multiple button:nth-last-child(-n+2){grid-column:span 3}
 .check{display:flex;gap:8px;align-items:center;margin:14px 0 7px;cursor:pointer}
 .upload input{position:absolute;opacity:0;width:1px;height:1px}.upload{position:relative}
 h2{margin:0 0 9px;font-size:19px;letter-spacing:-.04em}
@@ -76,7 +79,7 @@ footer{border-top:1px solid #c8cfcb;margin-top:15px;padding:14px 0;max-width:100
 </section>
 <section>
 <b>Hardware in the light path</b>
-<div class="row" id="path"><button data-value="installed">Full assembly</button><button data-value="original" hidden>Original</button><button data-value="helicoid">Helicoid only</button><button data-value="clear">None</button></div>
+<div class="row" id="path"><button data-value="installed">Full assembly</button><button data-value="split" hidden>Prior split</button><button data-value="original" hidden>Original</button><button data-value="helicoid">Helicoid only</button><button data-value="clear">None</button></div>
 <p class="note alert" id="trial" hidden>Clearance study only. Split mount assumes no inner fastener projects behind the sleeve. Its attachment is unresolved.</p>
 <label class="check"><input type="checkbox" id="natural"> Include estimated lens falloff</label>
 <div class="note" id="naturalInfo"></div>
@@ -375,6 +378,14 @@ async function start(){
         byId("trial").hidden=false;
         document.title="Toyo / 65 — Split mount comparison";
         document.querySelector(".brand").lastChild.textContent=" Mount comparison";
+    }
+    if(model.paths.includes("split")){
+        byId("path").classList.add("multiple");
+        byId("path").querySelector('[data-value="split"]').hidden=false;
+        byId("path").querySelector('[data-value="installed"]').textContent="Flare + nuts";
+        byId("trial").textContent="Flare + nuts includes the four M3 fasteners. Prior split has the narrower throat without inner fasteners. Original has four printed insert supports.";
+        byId("trial").classList.remove("alert");
+        settings.station=model.frames.findIndex(frame=>frame.focus===.7);
     }
     enable();
 }

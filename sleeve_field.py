@@ -58,6 +58,7 @@ def survey(variant,directory=folder):
         frame,holder,box = lomo,"L_Graflok_case","L_short_chamber"
     layers = {"holder":holder,"chamber":box,"sleeve":"A_light_sleeve",
               "flange":"A_female_M65x1_envelope","spigot":"A_male_M65x1_envelope"}
+    layers.update({name:name for name in parts if name.startswith("A_M3_")})
     blocks = {key:Obstruction(parts[name]) for key,name in layers.items()}
     corner = (frame.frame_width/2-.05,frame.frame_height/2-.05)
     for index in range(15):
@@ -84,6 +85,8 @@ def section(rows,directory=folder):
         page.drawString(left,A4[1]-top,text)
 
     title = "Ø82 SLEEVE" if directory==folder else "SPLIT PATTERNS"
+    if directory.name=="M65_nuts":
+        title = "FLARED SLEEVE + M3"
     label(42,39,f"TOYO   /   65      +      {title}     /     FIT STUDY",10,dark,True)
     label(42,70,"Where the Toyo corner loses light",22,dark,True)
     label(42,92,"Diagonal section through the +X, +Z corner. Film at left. Both f/16 bundles aim at the same film point.")
@@ -156,7 +159,10 @@ def section(rows,directory=folder):
             label(left,655,"Toyo",10,dark,True)
             label(left,675,"Lomo",10,dark,True)
     label(42,705,"Each point is 0.05 mm inside both gate edges. Counts span all four corners; they are not exposure values.",9)
-    label(42,720,"The chamber and sleeve each block all sampled Toyo corner rays at full travel. The fixed bore clips some too.",9)
+    if directory.name=="M65_nuts":
+        label(42,720,"The sleeve clips the near corners. M3 hardware off this section is included in the pupil counts.",9)
+    else:
+        label(42,720,"The chamber and sleeve each block all sampled Toyo corner rays at full travel. The fixed bore clips some too.",9)
     label(42,735,"The f/4 centre clears on both backs at every tested position. This does not predict full-field sharpness.",9)
     label(42,764,"Estimate only. Check actual corner illumination at both stops before cutting any parts.",11,red,True)
     label(42,787,"Source: Nikon Large Format Lenses, SW 65 mm f/4 drawing, p. 8. Exit pupil scaled to Ø4.15 at f/16.",9)

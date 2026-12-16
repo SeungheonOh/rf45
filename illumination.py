@@ -33,7 +33,7 @@ def export_meshes(directory,source=folder):
     from vtk.util.numpy_support import vtk_to_numpy
     parts = read_parts(source/"Toyo.step")
     extra = tuple(name for name in parts if name.startswith(
-        ("C_saddle","D_upper_arm","D_lower_arm","D_gap_seal","B_flange_insert","A_outer_gauge")))
+        ("C_saddle","D_upper_arm","D_lower_arm","D_gap_seal","B_flange_insert","A_outer_gauge","A_M3_")))
     for key in layers+(extra if source!=folder else ()):
         mesh = parts[key].Solids()[0].toVtkPolyData(.001,.045,True)
         vertices = vtk_to_numpy(mesh.GetPoints().GetData()).astype(np.float32)
@@ -196,20 +196,24 @@ def record(field,probes,illumination,corner_illumination):
     return result
 
 
-def baseline():
-    page = (folder/"illumination.html").read_text()
+def baseline(directory=folder):
+    page = (directory/"illumination.html").read_text()
     reference,_ = json.JSONDecoder().raw_decode(page.split("const model=",1)[1])
     assert reference["stops"]==list(stops) and reference["pitch"]==step
     old_maps = zlib.decompress(base64.b64decode(reference["maps"]))
-    values = np.frombuffer(old_maps,dtype=np.uint8).reshape(len(strokes),len(stops),2,reference["rows"],reference["cols"])
+    paths = reference.get("paths",cases)
+    assert paths[0]=="installed"
+    values = np.frombuffer(old_maps,dtype=np.uint8).reshape(len(strokes),len(stops),len(paths),reference["rows"],reference["cols"])
     return reference["frames"],values[:,:,0]
 
 
 def build_report(directory,target=folder):
     rows,frames,encoded = [],[],[]
-    compare = target!=folder
-    if compare:
-        original,old_maps = baseline()
+    prior_runs = {}
+    if target!=folder:
+        prior_runs["original"] = baseline()
+    if target.name=="M65_nuts":
+        prior_runs["split"] = baseline(OUT/"M65_split")
     for index,advance in enumerate(strokes):
         focus = None if not advance else round(subject(advance)/1000,5)
         distance = lens.pupil_at_infinity+advance
@@ -226,13 +230,13 @@ def build_report(directory,target=folder):
                              "extension_mm":frame["extension"],**numbers})
                 aperture[name] = numbers
                 encoded.append(np.rint(255*np.sqrt(field)).astype(np.uint8).tobytes())
-            if compare:
+            for name,(original,old_maps) in prior_runs.items():
                 prior = original[index]
                 assert prior["extension"]==frame["extension"] and prior["distance"]==distance
                 assert old_maps[index,position].shape==field.shape
-                aperture["original"] = prior["iris"][position]["installed"]
-                rows.append({"path":"original","f_number":stop,"distance_from_film_m":focus or "infinity",
-                             "extension_mm":frame["extension"],**aperture["original"]})
+                aperture[name] = prior["iris"][position]["installed"]
+                rows.append({"path":name,"f_number":stop,"distance_from_film_m":focus or "infinity",
+                             "extension_mm":frame["extension"],**aperture[name]})
                 encoded.append(old_maps[index,position].tobytes())
             frame["iris"].append(aperture)
         frames.append(frame)
@@ -242,7 +246,7 @@ def build_report(directory,target=folder):
         writer.writerows(rows)
     stats = {"stops":stops,"frames":frames,"cols":round(width/step),"rows":round(height/step),
              "pitch":step,"maps":base64.b64encode(zlib.compress(b"".join(encoded),9)).decode("ascii")}
-    stats["paths"] = [*cases,"original"] if compare else list(cases)
+    stats["paths"] = [*cases,*prior_runs]
     template = Path(__file__).with_name("illumination.html.in").read_text()
     assert template.count("OPTICAL_DATA")==1
     (target/"illumination.html").write_text(template.replace("OPTICAL_DATA",json.dumps(stats,separators=(",",":"))))

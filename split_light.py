@@ -17,7 +17,7 @@ from body import axial, bolt_sites
 from split_fit import folder, layout
 
 
-def comparison(directory,reserved):
+def corner_sheet(target,headings,advances,readings,footnote):
     page = Image.new("RGB",(1490,1270),"#f6f5f0")
     draw = ImageDraw.Draw(page)
     ink = "#193947"
@@ -26,26 +26,16 @@ def comparison(directory,reserved):
     label(46,38,"TOYO  /  65     +     MECHANICAL VIGNETTING     /     f/16",22)
     label(46,88,"How much of the upper-right corner is lost?",43)
     label(46,154,"24 x 14 mm crop. Darker means less light. Percentages are loss at the corner, not area of the image.",24)
-    for index,name in enumerate(("Original","Split mount","Split + rear clearance*")):
+    for index,name in enumerate(headings):
         label(176+index*433,222,name,29)
-    original,previous = optics.baseline()
     position = optics.stops.index(16)
     cols,rows = round(24/optics.step),round(14/optics.step)
-    film = optics.grid(optics.step).reshape(-1,round(optics.width/optics.step),3)[-rows:,-cols:].reshape(-1,3)
-    for row,advance in enumerate((optics.extension(1000),optics.extension(800),optics.travel)):
+    for row,advance in enumerate(advances):
         index = optics.strokes.index(advance)
         distance = round(optics.subject(advance)/1000,5)
-        case = reserved[index*len(optics.stops)+position]
-        assert case["distance_m"]==distance and case["f_number"]==16
-        with np.load(directory/f"grid_{index}.npz") as grid:
-            split = grid["maps"][0,position,-rows:,-cols:]
-        extra = optics.integrate(film,advance,512)[0,position].reshape(rows,cols)
         top = 276+row*291
         label(46,top+96,f"{distance:.3f} m",25)
-        prior = (previous[index,position,-rows:,-cols:]/255)**2
-        scenarios = [(original[index]["iris"][position]["installed"]["corner_loss_pct"],prior),
-                     (case["split_corner_loss_pct"],split),
-                     (case["reserve_corner_loss_pct"],extra)]
+        scenarios = readings(index,position,rows,cols)
         for column,(loss,field) in enumerate(scenarios):
             left = 176+433*column
             levels = np.rint(237*np.clip(field[::-1],0,1)**(1/2.2)).astype(np.uint8)
@@ -53,9 +43,28 @@ def comparison(directory,reserved):
             page.paste(patch,(left,top))
             draw.rectangle((left,top,left+383,top+223),outline="#bfcacb")
             label(left,top+238,f"{loss:.1f}%   lost",22)
-    label(46,1166,"* Four hypothetical 9.6 mm diameter envelopes projecting 4.3 mm behind the sleeve. Not in the CAD.",22,"#9e4a23")
+    label(46,1166,footnote,22,"#9e4a23")
     label(46,1210,"Same exposure. External hardware only. No measured lens falloff or internal lens clipping.",21)
-    page.save(folder/"corners.png")
+    page.save(target/"corners.png")
+
+
+def comparison(directory,reserved):
+    original,previous = optics.baseline()
+    points = optics.grid(optics.step).reshape(-1,round(optics.width/optics.step),3)
+    def readings(index,position,rows,cols):
+        advance = optics.strokes[index]
+        case = reserved[index*len(optics.stops)+position]
+        assert case["distance_m"]==round(optics.subject(advance)/1000,5) and case["f_number"]==16
+        with np.load(directory/f"grid_{index}.npz") as grid:
+            split = grid["maps"][0,position,-rows:,-cols:]
+        film = points[-rows:,-cols:].reshape(-1,3)
+        extra = optics.integrate(film,advance,512)[0,position].reshape(rows,cols)
+        prior = (previous[index,position,-rows:,-cols:]/255)**2
+        return [(original[index]["iris"][position]["installed"]["corner_loss_pct"],prior),
+                (case["split_corner_loss_pct"],split),(case["reserve_corner_loss_pct"],extra)]
+    corner_sheet(folder,("Original","Split mount","Split + rear clearance*"),
+                 (optics.extension(1000),optics.extension(800),optics.travel),readings,
+                 "* Four hypothetical 9.6 mm diameter envelopes projecting 4.3 mm behind the sleeve. Not in the CAD.")
 
 
 def projection_limit(radius,advance,stop):
