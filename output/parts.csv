@@ -20,7 +20,7 @@ A_outer_screw_2,common,reference,7.6,8.2,7.6,0.16162,trim
 A_outer_screw_3,common,reference,7.6,8.2,7.6,0.16162,trim
 A_pickup_nut_44,common,reference,4.619,1.6,4.0,0.01714,hardware
 A_pickup_nut_52,common,reference,4.619,1.6,4.0,0.01714,hardware
-A_pickup_plate,common,metal,99.409,10.5,96.809,7.03674,sleeve
+A_pickup_plate,common,metal,106.192,10.5,94.524,7.48836,sleeve
 A_pickup_screw_44,common,reference,3.8,12.0,3.8,0.05215,metal
 A_pickup_screw_52,common,reference,3.8,12.0,3.8,0.05215,metal
 A_pickup_shim_44_0,common,reference,5.0,0.5,5.0,0.00604,hardware

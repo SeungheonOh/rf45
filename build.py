@@ -233,6 +233,7 @@ def generate():
         print(label,len(camera),flush=True)
         render(camera,label+".png",(-.65,1,.33),(13,30,23),240,(1750,1350))
         if label=="Toyo":
+            render(camera,"chamber_access.png",(0,1,0),(9,45,8),128,(1570,1250))
             render(camera,"support.png",(.25,1,.29),(5,26,60),93,(1520,900))
             render(camera,"pickup.png",(.86,1,.47),(45,40,57),93,(1500,950))
             hardware = {key:part for key,part in camera.items() if key.startswith(("A_pickup","A_pushrod","A_M65_adapter","A_shutter_retainer"))}

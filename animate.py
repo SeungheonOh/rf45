@@ -139,14 +139,14 @@ def shot(actors,display,index,phase,ext):
         elif index==6:
             if name.startswith("B_"):
                 visible = phase<.49
-                shift[1] = -133*ease(phase,0,.46)
-                shift[2] = -260*ease(phase,.19,.49)
+                shift[1] = -133*ease(phase,.12,.42)
+                shift[2] = -260*ease(phase,.26,.49)
             elif name.startswith("L_"):
                 visible = phase>=.49
-                shift[1] = -133*(1-ease(phase,.58,.96))
+                shift[1] = -133*(1-ease(phase,.58,.88))
                 shift[2] = -260*(1-ease(phase,.49,.72))
             elif name.startswith("A_outer_screw"):
-                visible = False
+                shift[1] = 96*(ease(phase,0,.12)-ease(phase,.88,1))
         elif index==7:
             visible = not name.startswith("B_")
         actor.SetVisibility(bool(visible))
