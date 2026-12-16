@@ -344,20 +344,17 @@ def sheet_bend(tangent_y,tangent_z,inner,thickness,xmin,xmax,side=1):
 def fork_sections():
     thick = mount.strap
     bend_y,bend_z = neck_y-mount.bend_radius,69-mount.bend_radius
-    inside = mount.fork_inner
-    shift = mount.fork_offset
+    inside,outside = mount.fork_inner,mount.fork_outer
+    lower,upper = mount.crossbar_bottom,mount.crossbar_top
     back_edge = head_shift.imag-13
-    assert bend_z>53 and inside>12
-    web = (cq.Workplane("XZ",origin=(0,flange_y,0)).moveTo(-46,bend_z).lineTo(-46,0)
-           .threePointArc((0,-46),(46,0)).lineTo(46,bend_z).lineTo(inside,bend_z)
-           .lineTo(inside,53).lineTo(10,44).tangentArcPoint((-10,44),relative=False)
-           .lineTo(-inside,53).lineTo(-inside,bend_z).close().extrude(thick).val())
-    web = web.fillet(6,[edge for edge in web.Edges() if abs(edge.Center().z-53)<.01])
+    assert 0<lower<upper<bend_z and 12<inside<outside and outside>46
+    web = (cq.Workplane("XZ",origin=(0,flange_y,0)).moveTo(-46,lower).lineTo(-46,0)
+           .threePointArc((0,-46),(46,0)).lineTo(46,lower)
+           .lineTo(outside,lower).lineTo(outside,bend_z).lineTo(inside,bend_z)
+           .lineTo(inside,upper).lineTo(-inside,upper).lineTo(-inside,bend_z)
+           .lineTo(-outside,bend_z).lineTo(-outside,lower).close().extrude(thick).val())
     web = bolts(web.cut(axial(0,0,neck_y-1,flange_y+1,33.25)),neck_y-1,flange_y+1,mount.clearance_hole)
-    outline = [(inside,bend_y),(46,bend_y),(46+shift,head_shift.imag),
-               (46+shift,back_edge),(inside+shift,back_edge),(inside+shift,head_shift.imag)]
-    tongue = (cq.Workplane("XY",origin=(0,0,69)).polyline(outline).close()
-              .extrude(thick).edges("|Z and <Y").fillet(4).val())
+    tongue = rounded(block(inside,outside,back_edge,bend_y,69,69+thick),"|Z and <Y",4)
     return web,tongue,bend_y,bend_z
 
 
@@ -366,7 +363,7 @@ def fork_blank():
     allowance = math.pi/2*(mount.bend_radius+mount.bend_k*mount.strap)
     base = web.rotate((0,0,0),(1,0,0),90).translate((0,0,-neck_y))
     flat_y = -bend_z-allowance
-    reach = block(mount.fork_inner,46,flat_y,-bend_z,0,mount.strap)
+    reach = block(mount.fork_inner,mount.fork_outer,flat_y,-bend_z,0,mount.strap)
     panel = tongue.translate((0,flat_y-bend_y,-69)).fuse(reach)
     blank = base.fuse(panel,panel.mirror("YZ")).clean()
     holes = [site+head_shift+1j*(flat_y-bend_y) for site in wall_sites()]
@@ -375,7 +372,7 @@ def fork_blank():
 
 def bracket(add):
     web,tongue,bend_y,bend_z = fork_sections()
-    sweep = sheet_bend(bend_y,bend_z,mount.bend_radius,mount.strap,mount.fork_inner,46)
+    sweep = sheet_bend(bend_y,bend_z,mount.bend_radius,mount.strap,mount.fork_inner,mount.fork_outer)
     arm = sweep.fuse(tongue)
     metal = web.fuse(arm,arm.mirror("YZ")).clean()
     holes = [site+head_shift for site in wall_sites()]
