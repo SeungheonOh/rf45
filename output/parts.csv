@@ -7,6 +7,7 @@ A_M3_screw_0,common,reference,6.0,12.0,6.0,0.09904,hardware
 A_M3_screw_1,common,reference,6.0,12.0,6.0,0.09904,hardware
 A_M3_screw_2,common,reference,6.0,12.0,6.0,0.09904,hardware
 A_M3_screw_3,common,reference,6.0,12.0,6.0,0.09904,hardware
+A_M65_adapter,common,reference,69.0,8.5,69.0,8.75347,graphite
 A_female_M65x1_envelope,common,reference,82.0,5.0,82.0,9.45944,metal
 A_filter_rim,common,reference,67.0,0.45,67.0,0.05632,metal
 A_front_cell,common,reference,70.0,23.7,70.0,29.18761,lens
@@ -17,17 +18,19 @@ A_outer_screw_0,common,reference,7.6,8.2,7.6,0.16162,trim
 A_outer_screw_1,common,reference,7.6,8.2,7.6,0.16162,trim
 A_outer_screw_2,common,reference,7.6,8.2,7.6,0.16162,trim
 A_outer_screw_3,common,reference,7.6,8.2,7.6,0.16162,trim
-A_pickup_lensboard,common,metal,96.0,5.5,91.0,9.90743,sleeve
 A_pickup_nut_44,common,reference,4.619,1.6,4.0,0.01714,hardware
 A_pickup_nut_52,common,reference,4.619,1.6,4.0,0.01714,hardware
-A_pickup_screw_44,common,reference,3.8,8.0,3.8,0.02798,metal
-A_pickup_screw_52,common,reference,3.8,8.0,3.8,0.02798,metal
+A_pickup_plate,common,metal,99.409,10.5,96.809,7.03674,sleeve
+A_pickup_screw_44,common,reference,3.8,12.0,3.8,0.05215,metal
+A_pickup_screw_52,common,reference,3.8,12.0,3.8,0.05215,metal
 A_pickup_shim_44_0,common,reference,5.0,0.5,5.0,0.00604,hardware
 A_pickup_shim_44_1,common,reference,5.0,0.5,5.0,0.00604,hardware
 A_pickup_shim_44_2,common,reference,5.0,0.5,5.0,0.00604,hardware
+A_pickup_shim_44_3,common,reference,5.0,0.5,5.0,0.00604,hardware
 A_pickup_shim_52_0,common,reference,5.0,0.5,5.0,0.00604,hardware
 A_pickup_shim_52_1,common,reference,5.0,0.5,5.0,0.00604,hardware
 A_pickup_shim_52_2,common,reference,5.0,0.5,5.0,0.00604,hardware
+A_pickup_shim_52_3,common,reference,5.0,0.5,5.0,0.00604,hardware
 A_pickup_washer_44,common,reference,5.0,0.3,5.0,0.00475,metal
 A_pickup_washer_52,common,reference,5.0,0.3,5.0,0.00475,metal
 A_pushrod,common,metal,8.0,75.58,34.1,1.08486,metal
@@ -69,7 +72,7 @@ B_Toyo_B_stud_bottom,Toyo,reference,3.8,0.85,3.8,0.00881,hardware
 B_Toyo_B_stud_top,Toyo,reference,3.8,0.85,3.8,0.00881,hardware
 B_Toyo_frame,Toyo,reference,170.5,16.8,121.0,102.47274,ebony
 B_Toyo_septum,Toyo,reference,128.0,0.6,101.0,7.7568,metal
-B_dark_chamber,Toyo,print,166.0,51.68,136.0,335.06258,ivory
+B_dark_chamber,Toyo,print,166.0,47.18,136.0,300.87951,ivory
 B_flange_insert_0,Toyo,reference,4.6,5.0,4.6,0.02026,brass
 B_flange_insert_1,Toyo,reference,4.6,5.0,4.6,0.02026,brass
 B_flange_insert_2,Toyo,reference,4.6,5.0,4.6,0.02026,brass
@@ -169,7 +172,7 @@ C_pivot_foot_MR74,common,reference,7.0,7.0,2.0,0.05184,hardware
 C_pivot_upper_MR74,common,reference,7.0,7.0,2.0,0.05184,hardware
 C_profile_cam,common,metal,90.784,18.05,2.15,1.21367,cam
 C_rocker,common,metal,53.894,21.995,2.5,0.63071,arm
-C_saddle,common,metal,144.0,69.08,122.5,16.74117,saddle
+C_saddle,common,metal,144.0,64.58,122.5,16.40367,saddle
 C_shell_lower,common,print,192.0,35.0,20.0,62.37783,body
 C_shell_upper,common,print,192.0,35.0,20.0,92.15872,body
 C_spindle,common,reference,3.994,3.994,15.0,0.18686,hardware
@@ -222,4 +225,4 @@ L_lip_screw_1_-30,Lomo,reference,5.7,15.65,5.7,0.13489,metal
 L_lip_screw_1_30,Lomo,reference,5.7,15.65,5.7,0.13489,metal
 L_lower_spacer_-30,Lomo,reference,6.0,8.0,6.0,0.16185,metal
 L_lower_spacer_30,Lomo,reference,6.0,8.0,6.0,0.16185,metal
-L_short_chamber,Lomo,print,166.0,27.58,136.0,181.99353,ivory
+L_short_chamber,Lomo,print,166.0,23.08,136.0,141.12271,ivory
