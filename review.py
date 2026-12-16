@@ -1,0 +1,234 @@
+"""Check both exported cameras, assembly paths, fasteners and register."""
+from concurrent.futures import ProcessPoolExecutor
+import argparse
+import csv
+import json
+
+import numpy as np
+
+import audit
+import build
+import fastener_check
+import insert_check
+import linkage
+import mounting
+from body import axial, block, sleeve, layout
+from dry_seals import seal_check
+from mechanism import CFG, OUT, drive, head_shift, lomo, mirror, motion, rf, travel
+from mounting import floor, top
+
+
+checks = OUT/"checks"
+
+
+def save(name,report):
+    (checks/name).write_text(json.dumps(report,indent=2,default=float,allow_nan=False)+"\n")
+
+
+def table(name,head,rows):
+    with (OUT/"order"/name).open("w",newline="") as stream:
+        writer = csv.writer(stream,lineterminator="\n")
+        writer.writerow(head.split())
+        writer.writerows(rows)
+
+
+def solids(parts):
+    return {name:(part.Solids()[0],None,None) for name,part in parts.items()}
+
+
+def cameras():
+    first,second = [audit.read_parts(OUT/(name+".step")) for name in ("Toyo","Lomo")]
+    shared = set(first)&set(second)
+    for name in shared:
+        assert abs(first[name].Volume()-second[name].Volume())<1e-5,name
+        assert (first[name].Center()-second[name].Center()).Length<1e-5,name
+    assert all(name.startswith(("L_","B_")) for name in set(first)^set(second))
+    return first,second,shared
+
+
+def check_stations(extensions):
+    first,second,shared = cameras()
+    extra = {name:part for name,part in second.items() if name not in shared}
+    stations = []
+    margins = {}
+    for extension in extensions:
+        parts = linkage.pose(first,extension)
+        instant = {name:part for name,part in parts.items() if name in shared}|extra
+        def gap(one,two):
+            return round(parts[one].distance(parts[two]),6)
+        gaps = build.check_pin_lengths(solids(parts|extra))
+        for key,value in gaps.items():
+            margins[key] = min(value,margins.get(key,value))
+        assert gap("C_output_roller","C_profile_cam")<1e-5
+        stop = gap("C_park_stop","C_rocker")
+        if extension<=travel:
+            assert gap("C_input_roller","A_pushrod")<1e-5
+            assert gap("C_saddle","A_pushrod")>.3 and stop>.15
+        else:
+            assert stop<1e-5
+        data = {"extension_mm":extension,"stop_gap_mm":stop,"cap_gap_mm":gap("C_input_eccentric","C_profile_cam"),
+                "rear_wall_mm":parts["C_profile_cam"].BoundingBox().ymin-head_shift.imag+13.6}
+        data.update(fulcrum_blade_mm=gap("C_fulcrum","C_profile_cam"),
+                    rocker_shell_mm=gap("C_rocker","C_shell_lower"),
+                    blade_bridge_mm=gap("C_profile_cam","C_bearing_bridge"),
+                    blade_spring_bearing_mm=gap("C_profile_cam","C_mirror_upper_MR74"))
+        assert gap("C_torsion_return","C_mirror_foot_MR74")>.10
+        assert min(value for key,value in data.items() if key not in ("extension_mm","stop_gap_mm"))>.15,data
+        data["Toyo_pairs"] = build.overlap_check(solids(parts),extension)
+        data["additional_Lomo_pairs"] = build.overlap_check(solids(instant),extension,True)
+        print(data,flush=True)
+        stations.append(data)
+    return stations,margins
+
+
+def sweep():
+    extensions = np.append(np.linspace(0,travel,15),linkage.park)
+    stations,margins = [],{}
+    with ProcessPoolExecutor(max_workers=4) as workers:
+        for batch,gaps in workers.map(check_stations,np.array_split(extensions,4)):
+            stations.extend(batch)
+            for key,value in gaps.items():
+                margins[key] = min(value,margins.get(key,value))
+    assert np.allclose([row["extension_mm"] for row in stations],extensions)
+    save("motion.json",{"stations":stations,"pin_envelope_gaps_mm":margins})
+
+
+def access(parts):
+    rod = parts["A_pushrod"].BoundingBox()
+    board = parts["A_pickup_lensboard"].BoundingBox()
+    approach = board.ymax+rod.ylen
+    nose = block(rod.xmin,rod.xmax,rod.ymin,approach,floor,top)
+    foot = block(rod.xmin,rod.xmax,rod.ymax-drive.pickup_radius-3,approach,rod.zmin,top)
+    assert abs(parts["A_pushrod"].cut(nose,foot).Volume())<1e-5
+    radius = np.hypot(board.xmax,board.zmax)
+    clock = axial(0,0,board.ymin,approach,radius)
+    for path in [nose,foot,clock]:
+        for name,part in parts.items():
+            if linkage.group(name)=="linear":
+                continue
+            if not path.BoundingBox().wrapped.IsOut(part.BoundingBox().wrapped):
+                assert abs(path.intersect(part).Volume())<1e-5,("insertion",name)
+    return {"service_extension":travel,"board_swing_radius_mm":radius,"pickup_release":"straight forward, remove both M2 first"}
+
+
+def service(parts):
+    spec = CFG.flange
+    shoulder = parts["A_female_M65x1_envelope"].BoundingBox().ymax
+    base = shoulder+spec.rear_land_height
+    spindle = sleeve(shoulder-spec.male_length,shoulder,spec.thread_OD/2,spec.male_bore/2)
+    swept = spindle.fuse(sleeve(shoulder,base,spec.rear_land_OD/2,spec.male_bore/2),
+                         sleeve(base,base+150,spec.barrel_OD/2,spec.male_bore/2))
+    for name,part in parts.items():
+        if name.startswith("A_") and name not in ("A_female_M65x1_envelope","A_light_sleeve"):
+            continue
+        if not swept.BoundingBox().wrapped.IsOut(part.BoundingBox().wrapped):
+            assert abs(swept.intersect(part).Volume())<1e-5,name
+    top = parts["L_keeper_-1"].translate((0,0,2))
+    clash = {name:round(top.intersect(parts[name]).Volume(),4) for name in ("A_pushrod","C_saddle")}
+    lower = parts["L_keeper_1"].BoundingBox()
+    upper = parts["L_keeper_-1"].BoundingBox()
+    case = parts["L_Graflok_case"].BoundingBox()
+    rib = parts["L_Graflok_rib"].BoundingBox()
+    seat = case.ymax
+    lock = CFG.sleeve.lower_lock
+    drop = lock.drop
+    opening = upper.zmin-(case.zmax-drop)
+    assert opening>.35
+    def check_corridor(path,with_back):
+        for name,part in parts.items():
+            if name.startswith(("L_lip_screw_1_","L_lower_spacer_","L_keeper_1")):
+                continue
+            if not with_back and name.startswith("L_Graflok_"):
+                continue
+            if not path.BoundingBox().wrapped.IsOut(part.BoundingBox().wrapped):
+                assert abs(path.intersect(part).Volume())<1e-5,name
+    check_corridor(block(lower.xmin,lower.xmax,lower.ymin,lower.ymax,lower.zmin-drop,lower.zmax),True)
+    check_corridor(block(lower.xmin,lower.xmax,-100,lower.ymax,lower.zmin-drop,lower.zmax-drop),True)
+    for xpos in (-30,30):
+        spacer = parts[f"L_lower_spacer_{xpos}"].BoundingBox()
+        assert spacer.zmax<case.zmin-1 and abs(spacer.ylen-lock.length)<1e-5
+        check_corridor(block(spacer.xmin,spacer.xmax,-100,spacer.ymax,spacer.zmin-drop,spacer.zmax),True)
+    rear = min(part.BoundingBox().ymin for name,part in parts.items() if name.startswith("L_Graflok_"))
+    back = block(-lomo.width/2,lomo.width/2,rear,seat,case.zmin-drop,case.zmax)
+    slot = block(-52,52,seat-lomo.slot_setback-lomo.slot_width,seat-lomo.slot_setback,
+                 case.zmax-lomo.slot_depth,case.zmax+1)
+    sweep = back.cut(slot)
+    for name,part in parts.items():
+        if name.startswith("L_Graflok_") and name!="L_Graflok_rib":
+            assert abs(part.cut(sweep).Volume())<1e-5,name
+    check_corridor(sweep,False)
+    check_corridor(block(rib.xmin,rib.xmax,seat,rib.ymax,rib.zmin-drop,rib.zmax),False)
+    check_corridor(block(-lomo.width/2,lomo.width/2,-100,seat,case.zmin-drop,case.zmax-drop),False)
+    seal = parts["L_gate_seal"]
+    for offset in np.linspace(0,drop,8):
+        skin = seal.translate((0,-.05,offset)).intersect(block(-75,75,seat-.05,seat,-65,65))
+        assert skin.Volume()>1 and abs(skin.cut(parts["L_Graflok_case"]).Volume())<1e-5
+    return {"bare_helicoid_axial_envelope_clear_without_heads":True,
+            "upper_keeper_straight_lift_2mm_overlap_mm3":clash,
+            "keeper_route":"Keep upper lock fixed. Remove both bottom screws, lower strip and loose spacers. Slide the supported back down against its seat, then pull rearward.",
+            "case_drop_mm":drop,"upper_keeper_clearance_after_drop_mm":round(opening,4),
+            "sweeps_clear_with_compressed_seal":True,"seal_support_samples":8}
+
+
+def interfaces():
+    first,second,shared = cameras()
+    for label,parts,instant in [("Toyo",first,False),("Lomo",second,True)]:
+        camera = solids(parts)
+        report,closures = mounting.joint_checks(camera,"L_short_chamber" if instant else "B_dark_chamber")
+        report.update(mounting.outer_access(camera,layout))
+        report.update(seal_check(camera,layout,instant,closures))
+        if instant:
+            report.update(service(parts))
+        print(label,"mount and back checked",flush=True)
+        save(label+".json",report)
+
+
+def review():
+    (OUT/"order").mkdir(exist_ok=True)
+    first,second,shared = cameras()
+    near = linkage.pose(first,travel)
+    data = {"infinity":audit.cassette_access(first,0,10),
+            "close":audit.cassette_access(near,motion(travel).theta),
+            "pickup":access(near)}
+    settings = json.loads((audit.ROOT/"design.json").read_text())
+    for name,model in (("Toyo",first),("Lomo",second)):
+        origin = audit.center(model,"C_spindle")
+        assert abs(origin-mirror-head_shift)<1e-6 and abs(origin-audit.center(model,"C_cube")-rf.base)<1e-6
+        loaded = audit.read_parts(OUT/(name+"_near.step"))
+        expected = linkage.pose(model,travel)
+        assert loaded.keys()==expected.keys()
+        for key,part in loaded.items():
+            assert (part.Center()-expected[key].Center()).Length<1e-4,(name,key)
+        data[name] = audit.stack(model,loaded,settings,name=="Lomo")
+    parts = first|second
+    boxes = {name:solid.BoundingBox() for name,solid in parts.items()}
+    heads = []
+    for joint in fastener_check.joints:
+        names = sorted(name for name in parts if name.startswith(joint.prefix))
+        assert len(names)==joint.count,joint.prefix
+        heads.extend(fastener_check.check(joint,name,parts,boxes) for name in names)
+    data["head_approaches"] = [row[0] for row in heads]
+    table("screw_stacks.csv","part stage access head_OD head_height inset length stack reach spare_negative_is_through",heads)
+    gauges = insert_check.check(parts)
+    data["insert_gauges"] = len(gauges)
+    table("heatsets.csv","site print screw thread knurl_OD length pilot depth reach overlap floor_gap tool_OD full_boss X Y Z press_X press_Y press_Z",gauges)
+    cassette = audit.read_parts(OUT/"cassette.step")
+    mounted = {name:solid for name,solid in cassette.items() if not name.startswith(("C_yaw_","C_first_surface"))}
+    shell = first["C_shell_lower"]
+    offsets = [16,14,11,9,8,7,6,5,4,3,2,1.5,1,.5,.25,0]
+    print(len(heads),"heads;",len(mounted),"parts before mirror")
+    for offset in offsets:
+        for name,solid in mounted.items():
+            if solid.BoundingBox().zmax-offset>shell.BoundingBox().zmin:
+                assert abs(solid.translate((0,0,-offset)).intersect(shell).Volume())<1e-5,(offset,name)
+    data["insertion_offsets_mm"] = offsets
+    save("review.json",data)
+
+
+if __name__=="__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action",choices=["sweep","review","interfaces","all"],nargs="?",default="all")
+    selected = parser.parse_args().action
+    for action in (sweep,review,interfaces):
+        if selected in ("all",action.__name__):
+            action()

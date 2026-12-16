@@ -5,7 +5,7 @@ import cadquery as cq
 import trimesh
 
 import heatsets as heat
-from audit import OUT, read_parts
+from audit import OUT
 from body import block
 from fastener_check import joints
 from printcheck import assess
@@ -19,8 +19,8 @@ patterns = [
     ("C_fork_insert","C_fork_screw","C_shell_lower","M25",heat.below,heat.kit.M25.depth,4),
     ("B_rail_insert","B_guide","B_dark_chamber","M2",heat.rear,heat.guide_depth,4),
     ("L_lip_insert","L_lip_screw","L_short_chamber","M3",heat.rear,heat.kit.M3.depth,4),
-    ("B_flange_insert","A_bolt","B_dark_chamber","M4",heat.front,heat.kit.M4.depth,4),
-    ("L_flange_insert","A_bolt","L_short_chamber","M4",heat.front,heat.kit.M4.depth,4),
+    ("B_flange_insert","A_outer_screw","B_dark_chamber","M4",heat.front,heat.kit.M4.depth,4),
+    ("L_flange_insert","A_outer_screw","L_short_chamber","M4",heat.front,heat.kit.M4.depth,4),
 ]
 
 
@@ -80,7 +80,7 @@ def gauge(name,parts,host,thread,vector,depth,screw,joint):
             *[round(value,4) for value in origin.toTuple()],*vector]
 
 
-def check(parts,tapped_fork=()):
+def check(parts,tapped_fork=(2,3)):
     rows = []
     for prefix,fastener,host,thread,vector,depth,qty in patterns:
         joint = next(item for item in joints if item.prefix==fastener)
@@ -98,28 +98,3 @@ def check(parts,tapped_fork=()):
             del screws[screw]
             rows.append(gauge(name,parts,host,thread,vector,depth,screw,joint))
     return rows
-
-
-def main():
-    coupon()
-    parts = read_parts("camera_infinity.step") | read_parts("lomo_lightbox.step")
-    rows = check(parts)
-    with (folder/"heatsets.csv").open("w",newline="") as stream:
-        writer = csv.writer(stream,lineterminator="\n")
-        writer.writerow(["site","print","screw","thread","knurl_OD","length","pilot","depth","reach",
-                         "nominal_overlap","floor_gap","tool_OD_12mm","stock_twice_knurl_OD","X","Y","Z",
-                         "press_X","press_Y","press_Z"])
-        writer.writerows(rows)
-    print(len(rows),"seats, including both mutually exclusive chambers")
-    for name in ("B_dark_chamber","L_short_chamber"):
-        shape = cq.importers.importStep(str(OUT/"alternatives"/(name+"_relieved.step"))).val()
-        for row in rows:
-            if row[1]==name:
-                site,_,screw,thread = row[:4]
-                joint = next(item for item in joints if screw.startswith(item.prefix))
-                gauge(site,{**parts,name:shape},name,thread.replace(".",""),tuple(row[-3:]),row[7],screw,joint)
-        print(name,"relief verified")
-
-
-if __name__=="__main__":
-    main()

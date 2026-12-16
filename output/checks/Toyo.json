@@ -1,0 +1,72 @@
+{
+  "socket_OD_before_box_mm": 9,
+  "screw_projection_mm": 2.9,
+  "nut_height_mm": 2.4,
+  "head_recess_mm": 0.1,
+  "cell_radial_gap_mm": 1.5,
+  "spigot_clearance_mm": 0.4,
+  "dry_contact_radial_width_mm": 1.3,
+  "nut_corner_to_box_mm": 0.5246,
+  "nut_corner_to_mouth_mm": 0.3746,
+  "outer": [
+    {
+      "xz_mm": [
+        20,
+        41.42463035441596
+      ],
+      "head_to_strap_mm": 0.8289,
+      "barrel_radial_margin_mm": 1.2
+    },
+    {
+      "xz_mm": [
+        -20,
+        41.42463035441596
+      ],
+      "head_to_strap_mm": 1.2,
+      "barrel_radial_margin_mm": 1.2
+    },
+    {
+      "xz_mm": [
+        -20,
+        -41.42463035441596
+      ],
+      "head_to_strap_mm": 1.2,
+      "barrel_radial_margin_mm": 1.2
+    },
+    {
+      "xz_mm": [
+        20,
+        -41.42463035441596
+      ],
+      "head_to_strap_mm": 0.8289,
+      "barrel_radial_margin_mm": 1.2
+    }
+  ],
+  "clear_approach_diameter_mm": 7.6,
+  "approach_length_mm": 100,
+  "reach_mm": 4.5,
+  "pilot_floor_gap_mm": 2.0,
+  "air_connected_to_outside": {
+    "both_capped": false,
+    "rear_notch_0.10": true,
+    "rim_lift_0.10": true,
+    "without_nuts": true
+  },
+  "printed_supports": {
+    "outer_sites": 4,
+    "full_support_OD_mm": 8.9,
+    "depth_mm": 7.8,
+    "floor_mm": 1.3,
+    "continuous_stepped_wall": true
+  },
+  "rear_footprint_supported": true,
+  "gate_contact_mm2": 744.0,
+  "gate_squeeze_percent": 21.429,
+  "dark_slide_withdrawal_each_mm": 157.0,
+  "dark_slides_swept_clear": 2,
+  "holder_and_slide_direction": "-X",
+  "unloaded_rib_to_seal_mm": 0.425,
+  "spring_force_N": 11.9489,
+  "seal_force_target_max_N": 5.9745,
+  "average_pressure_target_max_kPa": 8.0302
+}
