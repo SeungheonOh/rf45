@@ -386,10 +386,9 @@ def load_screen(parts):
                      np.linspace(start_y,head_shift.imag,1001)[1:]+1j*level,complex(head_shift.imag-5,level)]
     mid = (stations[:-1]+stations[1:])/2
     rotation = force*(mid.real-loaded_y)*np.abs(np.diff(stations))/(drive.steel_modulus*bridge_inertia)
-    fraction = np.clip((start_y-mid.real)/reach,0,1)
-    slope = 30*mount.fork_offset/reach*(fraction*(1-fraction))**2
-    rotation *= 1+slope**2
-    min_width = width/(2*math.hypot(1,1.875*mount.fork_offset/reach))
+    slope = mount.fork_offset/reach
+    rotation[(mid.real<start_y)&(mid.real>head_shift.imag)] *= 1+slope**2
+    min_width = width/(2*math.hypot(1,slope))
     fork_gap = mount.fork_inner-abs(drive.tab_x+head_shift.real)-drive.tab_width/2
     assert min_width>drive.tab_width and fork_gap>0
     drift = np.sum(rotation*(71.75-mid.imag))
@@ -402,7 +401,8 @@ def load_screen(parts):
             "spring_est_rate_Nmm_rad":spring_rate,
             "uncorrected_wire_bending_MPa":spring_stress,
             "combined_bend_width_mm":width,"projected_leg_width_mm":min_width,
-            "fork_sweep_run_mm":reach,"fork_rod_lateral_gap_mm":fork_gap,
+            "fork_diagonal_run_mm":reach,"fork_splay_deg":math.degrees(math.atan(slope)),
+            "fork_rod_lateral_gap_mm":fork_gap,
             "curved_strip_pitch_deg":math.degrees(tilt),
             "curved_strip_shift_mm":drift,"grip_to_RF_housing_mm":head_gap,
             "grip_to_saddle_mm":min(parts[name][0].distance(parts["C_saddle"][0])

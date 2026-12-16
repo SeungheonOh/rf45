@@ -6,7 +6,7 @@ import cadquery as cq
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
 
-from mechanism import OUT, rf, drive, mount, cam_stations, motion
+from mechanism import OUT, rf, drive, mount, cam_stations, motion, neck_y, head_shift
 from body import wall_sites
 from cassette import posts
 from finder import fasteners, clamps, cover_right
@@ -298,7 +298,8 @@ def drawings():
     notes([
         ("01   /   One blank, one bend line",["Verify real flange. Ø4.50 through, four on Ø78.50 PCD",
         "at 45° + n × 90°. Deburr both sides. No welds.",
-        "Bend both legs rearward together, 90° inside R12.50."]),
+        "Bend both legs rearward together, 90° inside R12.50.",
+        f"Straight legs: {mount.fork_offset:g} out over {neck_y-mount.bend_radius-head_shift.imag:.2f} to each pad."]),
         ("02   /   Development is provisional",[f"K = {mount.bend_k:.2f}, allowance {flat:.3f}. Bend centre {-bend:.3f}",
         "from optical centre towards the pads. Use the shop's",
         "actual coupon deduction, not two separate corrections.",
@@ -307,10 +308,9 @@ def drawings():
         "4 × Ø2.70; countersink underside Ø5.10 × 90°.",
         "Keep heads flush. Check pad coplanarity and level",
         "under load; trim or shim before zeroing range."]),
-        ("04   /   Stack control",["Gauge thickness at clamped lands and measure assembled",
-        "register. Thickness error enters register directly.",
-        "No independent grip load on the finder. Verify rod",
-        "passage and freedom through the entire focus stroke."])])
+        ("04   /   Stack control",["Measure clamped gauge and assembled register.",
+        "Keep grip loads off the finder. Verify rod clearance",
+        "through the entire focus stroke."])])
     page.showPage()
     grip = json.loads((ORDER/"audit.json").read_text())["grip"]
     header(4,"Grip   /   cut two, flip one","D_upper_arm_stock.dxf    /    1.50 annealed 304    /    laser cut through only    /    no CNC or cosmetic treatment")
