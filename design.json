@@ -50,7 +50,9 @@
     "flange_OD": 82.0, "flange_thickness": 5.0, "thread_OD": 65.0, "pitch": 1.0,
     "bolt_PCD": 72.5, "clock_deg": 45.0, "clearance_hole": 4.5,
     "barrel_OD": 82.0, "rear_land_OD": 72.0, "rear_land_height": 2.0,
-    "male_length": 4.0, "male_bore": 59.0, "pickup_floor": 41.5
+    "male_length": 4.0, "male_bore": 59.0, "pickup_floor": 41.5,
+    "grip_inner_radius": 33.0, "twist_start": 47.0,
+    "seal_inner_axes": [42.75,37.75], "seal_outer_radius": 40.0
   },
   "stock_adapter": {
     "bore": 34.6, "outside": 69.0, "stand_off": 2.0, "web": 2.0, "skirt": 3.5

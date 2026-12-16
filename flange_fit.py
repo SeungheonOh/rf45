@@ -8,20 +8,15 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.pdfgen.canvas import Canvas
 
-from body import BUY, axial, block, bolt_sites, front, sleeve
+from body import BUY, MountLayout, axial, block, bolt_sites, front, reference, sleeve
 from build import assembly, overlap_check
 from mechanism import CFG, OUT, back, lens, lomo_seat, mount, ray_radius, travel
 from render import render
+from mount_study import fit_cameras
 
 
 trial = CFG.flange_study
 shoulder = lens.register-mount.plate-mount.collapsed
-
-
-def centers(spec):
-    for index in range(4):
-        angle = math.radians(spec.clock_deg+90*index)
-        yield spec.bolt_PCD/2*math.cos(angle),spec.bolt_PCD/2*math.sin(angle)
 
 
 def flange(spec):
@@ -29,7 +24,7 @@ def flange(spec):
     assert spec.thread_OD+spec.clearance_hole < spec.bolt_PCD < spec.flange_OD-spec.clearance_hole
     plate = sleeve(rear,shoulder,spec.flange_OD/2,spec.thread_OD/2)
     return plate.cut(*[axial(xpos,zpos,rear-1,shoulder+1,spec.clearance_hole/2)
-                       for xpos,zpos in centers(spec)])
+                       for xpos,zpos in bolt_sites(spec)])
 
 
 def knurl(start,end,radius):
@@ -57,8 +52,9 @@ def helicoid(spec):
 
 def stack(thickness):
     rear = shoulder-thickness
-    neck = rear-mount.strap
-    return {"flange_thickness":thickness,"flange_rear_y":rear,"chamber_front_y":neck,
+    grip_rear = rear-CFG.grip.arm_thickness
+    neck = grip_rear-mount.strap
+    return {"flange_thickness":thickness,"flange_rear_y":rear,"grip_rear_y":grip_rear,"chamber_front_y":neck,
             "assumed_flange_to_shutter":lens.register-rear,
             "Toyo_box":neck-back.film_depth,"Lomo_box":neck-lomo_seat,
             "old_screw_reach":mount.bolt_length-thickness-mount.strap-CFG.grip.arm_thickness,
@@ -71,10 +67,9 @@ def screen(spec):
     ring = flange(spec)
     barrel = helicoid(spec)
     assert ring.distance(barrel)<1e-6 and abs(ring.intersect(barrel).Volume())<1e-6
-    holes = list(centers(spec))
+    holes = list(bolt_sites(spec))
     offsets = [min(math.dist(site,old) for old in bolt_sites()) for site in holes]
-    head_start = shoulder+CFG.grip.arm_thickness
-    heads = [axial(xpos,zpos,head_start,head_start+mount.head_height,mount.head_OD/2)
+    heads = [axial(xpos,zpos,shoulder,shoulder+mount.head_height,mount.head_OD/2)
              for xpos,zpos in holes]
     checks = {"units":"mm except volume (mm3) and clock angle (degrees)","status":"FIT STUDY ONLY - mounting hardware unresolved",
               "study":vars(spec),"centers_xz":holes,
@@ -87,7 +82,7 @@ def screen(spec):
               "thread_envelope_engagement":min(spec.male_length,spec.flange_thickness),
               "male_projection_past_ring":max(0,spec.male_length-spec.flange_thickness),
               "assumed_rear_bore_f16_margin_near":spec.male_bore/2-ray_radius(shoulder-spec.male_length,travel),
-              "axial_cases":[stack(value) for value in dict.fromkeys([mount.flange_thickness,4.,spec.flange_thickness])]}
+              "axial_cases":[stack(value) for value in dict.fromkeys([4.,spec.flange_thickness])]}
     return ring,barrel,checks
 
 
@@ -127,7 +122,7 @@ def fit_sheet(spec,checks):
     for xpos,zpos in bolt_sites():
         circle(xpos,zpos,mount.clearance_hole,orange)
     page.setDash()
-    for xpos,zpos in centers(spec):
+    for xpos,zpos in bolt_sites(spec):
         circle(xpos,zpos,spec.clearance_hole,slate,1)
         line(58+xpos,94-zpos,64+xpos,94-zpos,slate)
         line(61+xpos,91-zpos,61+xpos,97-zpos,slate)
@@ -147,8 +142,8 @@ def fit_sheet(spec,checks):
     line(13,151,197,151,slate)
     label(13,160,"03    /    Register sensitivity   +   not cut dimensions",11,slate,True)
     label(13,168,"H = rear flange face to shutter seating shoulder with the board installed. Measure at both stops, not to the lens rim.")
-    label(13,174,"Body depth = 70.80 minus seated film depth, compressed fork and measured H at infinity. Do not add the thread twice.")
-    label(13,180,f"Examples assume {mount.collapsed:g} mm shoulder-to-face, {mount.plate:g} mm board and {mount.strap:g} mm fork. Grip straps outside the optical stack.",9,orange)
+    label(13,174,"Body depth = 70.80 minus seated film depth, fork, ONE grip sheet and H at infinity. The two roots sit side by side.")
+    label(13,180,f"Lens to back: helicoid, M65 flange, {CFG.grip.arm_thickness:g} mm grip layer, {mount.strap:g} mm RF fork, chamber. Measure compressed metal at each bolt.",9,orange)
     columns = (13,46,74,106,139,171)
     for index,row in enumerate([("Flange","H infinity","Toyo box","Lomo box","M4×10 reach","Throat gap")]+[
             tuple(f"{case[key]:.2f}" for key in ("flange_thickness","assumed_flange_to_shutter","Toyo_box","Lomo_box",
@@ -158,6 +153,7 @@ def fit_sheet(spec,checks):
         for left,value in zip(columns,row):
             label(left,top,value,9,ink if index else slate,index==0)
         line(13,top+2,197,top+2)
+    label(13,212,f"Assumed: {mount.collapsed:g} mm helicoid, {mount.plate:g} mm board, no extra shim. No screw selected: the old heads foul the helicoid shoulder.",8.6,orange)
     label(13,220,"Throat gap: old chamber radius minus estimated f/16 corner-ray radius at close focus. Negative means possible clipping.",8.6)
     label(13,232,"04    /    Check the covered fasteners with the helicoid off",11,slate,True)
     label(13,240,"Verify the head seat and thread engagement first. Then screw the helicoid on by hand; check full seating and free rotation.")
@@ -179,6 +175,7 @@ def study():
     assembly({"A_female_M65x1_envelope":(ring,BUY,"metal")},"M65_flange_fit")
     assembly(pair,"M65_seated_fit")
     envelope = axial(0,0,shoulder+trial.rear_land_height,shoulder+mount.collapsed,trial.barrel_OD/2)
+    fronts = {}
     for extension,label in [(0,"infinity"),(travel,"near")]:
         parts = pair.copy()
         def add(name,shape,kind,color):
@@ -190,6 +187,7 @@ def study():
         trimmed = rod.cut(block(-80,80,-80,120,0,trial.pickup_floor)).clean()
         assert len(trimmed.Solids())==1 and trimmed.isValid()
         parts["A_trial_pickup"] = trimmed,kind,color
+        fronts[extension] = parts
         checks[label+"_trial_pickup_to_envelope"] = trimmed.distance(envelope)
         assert checks[label+"_trial_pickup_to_envelope"]>0
         if not extension:
@@ -198,11 +196,15 @@ def study():
             assert min(gaps)>0
         overlap_check(parts,0)
         assembly(parts,"M65_front_fit_"+label)
-        if not extension:
-            render(parts,"M65_front_fit.png",(.97,.42,.25),(0,62,18),139,(1490,1140))
+    positions = stack(trial.flange_thickness)
+    root = positions["grip_rear_y"]
+    axis = reference.grip_axis+(root-reference.grip_rear)
+    layout = MountLayout(trial,positions["chamber_front_y"],root,trial.grip_inner_radius,trial.twist_start,axis)
+    checks["rear_grip"] = fit_cameras(fronts,layout)
     fit_sheet(trial,checks)
     path = OUT/"order"/"M65_fit.json"
     path.write_text(json.dumps(checks,indent=2,default=float)+"\n")
+    render(fronts[0],"M65_front_fit.png",(.97,.42,.25),(0,62,18),139,(1490,1140))
     exploded = {name:(part.translate((0,-40 if part is ring else 0,0)),kind,color)
                 for name,(part,kind,color) in pair.items()}
     render(exploded,"M65_exploded.png",(.97,-.82,.54),(0,35,0),105,(1450,980))

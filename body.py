@@ -194,6 +194,17 @@ def flange_bosses(layout=reference):
                               (xpos,layout.box_front-reach,zpos),(0,1,0)) for xpos,zpos in bolt_sites(layout.pattern)]
 
 
+def seal_groove(layout):
+    face = layout.box_front
+    if not hasattr(layout.pattern,"seal_inner_axes"):
+        return sleeve(face-.48,face+1,34.1,33.25)
+    horizontal,vertical = layout.pattern.seal_inner_axes
+    def oval(offset):
+        return (cq.Workplane("XZ",origin=(0,face+1,0))
+                .ellipse(horizontal+offset,vertical+offset).extrude(1.48).val())
+    return oval(.85).cut(oval(0))
+
+
 def chamber(depth,receiver,layout=reference):
     rail = back.rail_gap/2
     body = bell(depth,layout=layout)
@@ -209,7 +220,7 @@ def chamber(depth,receiver,layout=reference):
     body = body.cut(aperture, block(receiver.rib_x-receiver.groove_width/2,receiver.rib_x+receiver.groove_width/2,
                                      depth-1,depth+receiver.groove_depth,-rail,rail))
     seal = block(-65.5,65.5,depth-1,depth+1.1,-53,53).cut(block(-63,63,depth-2,depth+2,-50.5,50.5))
-    body = body.cut(seal, sleeve(neck_y-.48,neck_y+1,34.1,33.25))
+    body = body.cut(seal,seal_groove(layout))
     return body.cut(*[heat.pilot(heat.kit.M4,(xpos,neck_y,zpos),heat.front) for xpos,zpos in bolt_sites(layout.pattern)])
 
 

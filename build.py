@@ -15,7 +15,7 @@ from OCP.GProp import GProp_GProps
 from audit import audit, compare_source
 from holder import toyo_holder, slide_view, slide_check
 from graflok import graflok, graflok_bounds, exit_check
-from body import COLORS, BUY, CUT, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites, pin, turn_back
+from body import COLORS, BUY, CUT, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites, pin, turn_back, reference
 from finder import linkage, optics, platforms, finder_blank, plate_y, main_front, main_radius
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance, fixed_bore
 from mechanism import CFG, head_shift, lomo, lomo_seat, field_at, direct_path, folded_path, eye_plane, cam_hook, setup_hole
@@ -38,7 +38,7 @@ def inspect_source(path):
     (OUT/"source_audit.json").write_text(json.dumps(data,indent=2)+"\n")
 
 
-def scene(ext, fixed=None, instant=False):
+def scene(ext, fixed=None, instant=False, *, layout=reference, front_parts=None):
     parts = {} if fixed is None else fixed.copy()
 
     def add(name,shape,kind,color):
@@ -50,20 +50,26 @@ def scene(ext, fixed=None, instant=False):
 
     if fixed is None:
         if instant:
-            instant_back(add)
+            instant_back(add,layout)
             graflok(add)
         else:
-            lightbox(add)
+            lightbox(add,layout)
             toyo_holder(add)
-        bracket(add)
-        handgrip(add)
+        bracket(add,layout)
+        handgrip(add,layout)
         platforms(add)
         optics(add)
     else:
         for name in list(parts):
             if name.startswith(("A_","C_spindle","C_torsion","C_upper_spacer")) or group(name) != "static":
                 del parts[name]
-    front(add,ext)
+    if front_parts is None:
+        assert layout is reference
+        front(add,ext)
+    else:
+        for name,part in front_parts.items():
+            assert name.startswith("A_")
+            add(name,*part)
     linkage(add,ext)
     return parts
 
