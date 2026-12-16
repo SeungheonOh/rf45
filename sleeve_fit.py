@@ -142,6 +142,7 @@ def study():
     checks["sleeve_mm"] = {key:round(value,4) for key,value in gaps.items()}
     checks["corner_radial_margins_mm"] = field_check(layout)
     checks["scope"] = "Concentric geometry and capped air paths only. Negative corner margins mean possible clipping. No head selected, no physical fog or coverage test."
+    assemblies = {}
     for variant,instant in (("Toyo",False),("Lomo",True)):
         parts = scene(0,instant=instant,layout=layout,front_parts=fronts[0])
         parts.update(mount_seals(layout))
@@ -158,6 +159,8 @@ def study():
         export_part(box,boxname)
         assembly(parts,"M65_sleeve/"+variant)
         print(variant,checks[variant],flush=True)
+        assemblies[variant] = parts
+    for variant,parts in assemblies.items():
         views(parts,variant)
     (folder/"fit.json").write_text(json.dumps(checks,indent=2,default=vars)+"\n")
     return checks
