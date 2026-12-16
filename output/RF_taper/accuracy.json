@@ -1,0 +1,69 @@
+{
+  "positions": 1401,
+  "roller_on_mirror": false,
+  "kinematics": {
+    "first_contact_error_arcsec": 0.0008383910999526944,
+    "edge_error_mm": 1.0918194041246079e-07,
+    "runout_stations": 3001,
+    "full_runout_gap_error_mm": 8.387696812661716e-07,
+    "minimum_flank_radius_mm": 7.707278275407909
+  },
+  "loads": {
+    "gravity_Nmm": {
+      "mirror": 2.9593408384480773,
+      "rocker": 0.6198297616270063
+    },
+    "cam_length_mm": 11.802402756802762,
+    "arm_mm": [
+      24.917597111396134,
+      80.82767324330219
+    ],
+    "peak_normal_N": 0.7311065613092045,
+    "peak_rocker_angle_deg": 42.05783301047795,
+    "peak_mirror_angle_to_normal_deg": 73.94097016719319,
+    "peak_roller_pressure_deg": 42.05783301047795,
+    "peak_roller_side_N": 0.4897539398293267,
+    "peak_push_N": 0.33958183947300813,
+    "minimum_return_N": 0.03314412945025434,
+    "min_output_spin_rad_per_mm": 0.15733353329212024,
+    "extra_equal_bearing_drag_at_stall_Nmm": 0.13211120242770266,
+    "return_with_extra_0.05_Nmm_N": 0.02060010258455673
+  },
+  "flex": {
+    "blade_mm": 0.0018307164956939078,
+    "rocker_output_mm": 3.120750513352894e-05,
+    "axle_mm": 2.53666219855102e-05,
+    "combined_mm": 0.0018872906228129468
+  },
+  "conditional_f4": {
+    "neutral_mm": 0.03839612228032225,
+    "residual_mm": 0.04151959322026278,
+    "cases": 2916,
+    "normal_allowance_mm": 0.011887290622812947,
+    "min_park_gap_mm": 0.1852374404854693,
+    "min_rod_edge_mm": 2.7452944097215166,
+    "within_limit": true
+  },
+  "fits": {
+    "tool_radial_gap_mm": 0.1499999999999963,
+    "output_overlap_mm": 2.0,
+    "minimum_full_diameter_mm": {
+      "C_output_pin / C_rocker": 1.8600000999999935,
+      "C_output_pin / C_output_roller": 1.8400000000000176,
+      "C_spindle / C_profile_cam": 2.150000199999994,
+      "C_spindle / C_mirror_upper_MR74": 2.0,
+      "C_fulcrum / C_pivot_upper_MR74": 1.4000000000000057
+    },
+    "bridge_thickness_mm": 2.5,
+    "bridge_spacer_mm": 7.0,
+    "raised_land_to_bridge_mm": 4.099999999999994
+  },
+  "pickup": {
+    "tab_width_proxy_mm": 13.007176724112572,
+    "board_bend_mm": 0.007266482055391282,
+    "board_twist_at_tip_mm": 0.0013766490981051253,
+    "rail_buckling_proxy_N": 179.59969645406966,
+    "straight_compression_mm": 2.3340333022181412e-05,
+    "input_budget_left_for_elbow_and_other_drift_mm": 0.01633352851348141
+  }
+}
