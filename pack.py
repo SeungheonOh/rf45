@@ -9,6 +9,7 @@ from mechanism import OUT
 
 directory = OUT/"order"
 paired = {"D_upper_arm":"D_lower_arm","B_pull_1":"B_pull_-1","L_keeper_1":"L_keeper_-1"}
+flange_hold = {"A_pickup_lensboard","A_pushrod","B_dark_chamber","L_short_chamber","C_saddle","D_upper_arm"}
 assignments = {
     "D_upper_arm":("cut_DXF","Laser only","Verify flange, hand form opposite twists"),
     "C_saddle":("cut_DXF","Flat + four countersinks","Check swept outline, drawing p3, gauge and bend coupon"),
@@ -65,6 +66,8 @@ def main():
             source = directory/row[key]
             if process=="Loose metal" and name.startswith("C_") and name!="C_bezel":
                 check = "Hold for critical_fits.pdf approval and stock bearing checks"
+        if name in flange_hold:
+            check = "HOLD - M65_fit.pdf; old flange model. "+check
         add(name,row["system"],2 if name in paired else 1,process,stock,source,check,notes)
     assert sum(line[1] for line in lines)==len(routes)+1
     assert sum(path.suffix==".stl" for path in sources.values())==5
@@ -74,7 +77,7 @@ def main():
         writer = csv.writer(stream,lineterminator="\n")
         writer.writerow(["use","quantity","part","process","material","file_in_zip","drawing","before_order","route","sha256"])
         writer.writerows(lines)
-    notes = ["DIY.md","order_card.pdf","upload_list.csv","coupon.csv","heatsets.csv","hardware.csv","screw_stacks.csv","fasteners.md",
+    notes = ["DIY.md","order_card.pdf","M65_fit.pdf","M65_fit.json","upload_list.csv","coupon.csv","heatsets.csv","hardware.csv","screw_stacks.csv","fasteners.md",
              "pin_card.pdf","adjustment.pdf","adjustment.json","stock_drive.md","critical_fits.pdf",
              "grip_stations.csv","A_pickup_lensboard_thread.pdf","inspection_template.csv","cam_setup.csv",
              "adjusted_sweep.json","adjusted_sweep.csv","retention.json","jlc_quotes.csv"]

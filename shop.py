@@ -296,7 +296,7 @@ def drawings():
     mark(point,0,"Ø66.50",71+43j)
     text(41,65,"Dashed = bend centre. No etch or bend entities in DXF.",11,ACCENT,True)
     notes([
-        ("01   /   One blank, one bend line",["Verify real flange. Ø4.50 through, four on Ø78.50 PCD",
+        ("01   /   HOLD: see M65_fit.pdf",["Old hole map only. Ø4.50 through, four on Ø78.50 PCD",
         "at 45° + n × 90°. Deburr both sides. No welds.",
         f"Bend both legs rearward together, 90° inside R{mount.bend_radius:.2f}."]),
         ("02   /   Development is provisional",[f"K = {mount.bend_k:.2f}, allowance {flat:.3f}. Bend centre {-bend:.3f}",
@@ -321,7 +321,7 @@ def drawings():
     text(39,110,f"Neutral track  {grip['neutral_length_mm']:.3f}   /   provisional preform",13,INK,True)
     text(39,82,f"Peak calculated edge strain  {grip['peak_edge_strain_percent']:.2f}%   /   not pure bending",12,ACCENT)
     notes([
-        ("01   /   Order a single pattern twice",["DXF in mm, all holes through. Opposite-hand DXF is",
+        ("01   /   HOLD: see M65_fit.pdf",["Old DXF only, all holes through. Opposite-hand DXF is",
         "an alternative, not a second pair. Match the four-bolt",
         "map and head bearing first. Require burr-free edges."]),
         ("02   /   Fixture, do not freehand the holes",["Support the root on the flange pattern. Pin the end",
@@ -393,11 +393,11 @@ def drawings():
             "The rear glass vertex is NOT the shutter register."]),
         ("02   /   Measure, do not add overlapping threads",[
             "H = back face of four-hole flange to Copal shoulder with chosen",
-            "board seated. Nominal H = 2 + 17 + 2 = 21.00, then 35.00.",
+            "board seated. Old H = 21.00, then 35.00. See M65_fit.pdf.",
             "Measure H at both stops, verify true translation and no clocking.",
             "The two grip roots are on the front side, outside the optical sum.",
             "Gauge compressed fork thickness S on the actual bolts."]),
-        ("03   /   Chamber depth",[
+        ("03   /   HOLD: old chamber depths",[
             "D = 70.80 - seated film depth - H at infinity - S.",
             "Toyo: 4.82 + 43.48 + 1.50 + 21.00 = 70.80.",
             "Lomo: 24.22 + 24.08 + 1.50 + 21.00 = 70.80.",
@@ -407,7 +407,7 @@ def drawings():
             "Confirm register, retainer purchase, shutter controls and flange",
             "holes on the physical hardware first. Select print and compensate",
             "with the insert coupon. Owner heat-sets brass before optics.",
-            "Check the M4 x 10 stack, floor gap and seal lands on receipt.",
+            "M4 x 10 on hold. Verify recess, thread reach and seal lands.",
             "Proof-test grip and fork, measure register again after clamping."]),
         ("05   /   The two fronts",[
             "Use A_pickup_lensboard_thread.pdf with the integral 2 mm plate.",

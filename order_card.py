@@ -40,7 +40,7 @@ def card():
         line(35,83,title,25,ink,True)
         line(36,107,desc,10,dim)
         band(744,1,dim)
-        line(36,764,"PROTOTYPE     /     Loose parts only. No purchase or manual RFQ submitted.",9,dim,True)
+        line(36,764,"HOLD   /   Both chambers, fork, grip straps, front and flange screws: see M65_fit.pdf before ordering.",9,accent,True)
     def amount(row,kind="standard"):
         return Decimal(row[kind+"_USD"])
     prints = [row for row in rows if row["site"]=="JLC3DP"]

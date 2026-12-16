@@ -1,8 +1,8 @@
 system,qty,part,nominal_spec_mm,procurement_and_check
 common,1,taking lens and shutter,Nikkor-SW 65 f/4 on Copal 0,"Ø70 front; Ø54 rear; 67 long; M32.5 x 0.5; gauge actual collar and retainer"
 common,1,focusing unit,M65 x 1 translating 17 to 31,Only non-rotating pickup compatible; check thread hand clocking and stops
-common,1,flange,OD90 ID63.8 t2 4 holes on PCD78.5,Measure actual pattern before drilling
-common,4,flange screw,NBK SECS-M4-10 OD8 x 0.90 PH2,Bolt up before helicoid; 5.00 penetration; https://static.nbk1560.com/products/specialscrew/nedzicom/ornament/SECS/SECS-M4/SECS-M4-10/
+common,1,flange,Owned M65x1 female OD82 t5 study 4 M4 holes,HOLD - measure thickness and opposite centres; PCD72.5 estimated only; see M65_fit.pdf
+common,4,flange screw,HOLD - old M4 x 10 not suitable,Check recesses under helicoid before choosing a new screw; old head interferes in study
 per chamber,4,flange insert,M4 knurl OD5 x 5 heat-set,Pilot 4.6 x 6.50; proof test grip with dummy load
 common,2,pickup screw,DIN 965 M2 x 6 head OD3.8,Tap pickup not board; no shims
 common,2,grip screw,ISO 7380-1 M6 x 12 head OD10.5 x 3.3,Hex 4; 10.5 nominal penetration
