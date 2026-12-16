@@ -51,6 +51,7 @@
     "front_hex_key_clear_diameter": 1.0,
     "yaw_lift_checked_mm": 9,
     "setup_pin_checked": true,
+    "preinstalled_yaw_screw_backoff_mm": 0.35,
     "lid_off_V_driver_clear_diameter": 1.0,
     "H_key_at_infinity": true,
     "H_blade_clear_diameter_at_infinity": 4.3
@@ -59,6 +60,7 @@
     "front_hex_key_clear_diameter": 1.0,
     "yaw_lift_checked_mm": 9,
     "setup_pin_checked": false,
+    "preinstalled_yaw_screw_backoff_mm": 0.35,
     "lid_off_V_driver_clear_diameter": 1.0,
     "H_key_at_infinity": false,
     "H_blade_clear_diameter_at_infinity": null
