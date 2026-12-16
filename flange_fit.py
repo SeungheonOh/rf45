@@ -177,11 +177,12 @@ def fit_sheet(spec,checks):
     page.save()
 
 
-def study():
+def trial_fronts(export):
     ring,barrel,checks = screen(trial)
     pair = {"A_female_M65x1_envelope":(ring,BUY,"metal"),"A_male_M65x1_envelope":(barrel,BUY,"lens")}
-    assembly({"A_female_M65x1_envelope":(ring,BUY,"metal")},"M65_flange_fit")
-    assembly(pair,"M65_seated_fit")
+    if export:
+        assembly({"A_female_M65x1_envelope":(ring,BUY,"metal")},"M65_flange_fit")
+        assembly(pair,"M65_seated_fit")
     envelope = axial(0,0,shoulder+trial.rear_land_height,shoulder+mount.collapsed,trial.barrel_OD/2)
     fronts = {}
     for extension,label in [(0,"infinity"),(travel,"near")]:
@@ -203,7 +204,14 @@ def study():
             checks["pickup_gap_over_stroke"] = min(gaps)
             assert min(gaps)>0
         overlap_check(parts,0)
-        assembly(parts,"M65_front_fit_"+label)
+        if export:
+            assembly(parts,"M65_front_fit_"+label)
+    return pair,fronts,checks
+
+
+def study():
+    pair,fronts,checks = trial_fronts(export=True)
+    ring = pair["A_female_M65x1_envelope"][0]
     layout = trial_layout()
     checks["rear_grip"] = fit_cameras(fronts,layout)
     checks["seal_test_scope"] = "Rigid front: direct paths from side seams and nominal thread exit to film only. Rear: capped throat and holder. Not a fog test."
