@@ -7,6 +7,8 @@ import math
 import numpy as np
 from scipy.optimize import brentq
 
+from pins import pins
+
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "output"
 CFG = json.loads((ROOT / "design.json").read_text(), object_hook=lambda entries: SimpleNamespace(**entries))
@@ -14,6 +16,8 @@ lens, back, mount, rf, drive = CFG.taking, CFG.back, CFG.mount, CFG.finder, CFG.
 fits = CFG.fits
 cassette = CFG.cassette
 cam_hook = complex(*cassette.spring_cam)
+foot_hook = complex(*cassette.spring_foot)
+spring = drive.spring
 setup_hole = complex(*cassette.setup)
 fixed_bore = fits.shaft_seat
 lomo = CFG.lomo
@@ -79,6 +83,16 @@ roller_origin = complex(*drive.roller_origin)
 output = (roller_origin-pivot)*np.exp(1j*np.arcsin((pivot.imag-drive.input_y)/drive.input_arm))
 
 
+def return_load(theta):
+    anchor = cam_hook*np.exp(1j*theta)
+    pull = foot_hook-anchor
+    spacing = np.abs(pull)
+    length = spacing+pins["C_spring_cam_pin"].reference_od
+    tension = spring.initial+spring.rate*(length-spring.free)
+    moment_arm = (anchor.conjugate()*pull).imag/spacing
+    return SimpleNamespace(anchor=anchor,length=length,tension=tension,arm=moment_arm,torque=tension*moment_arm)
+
+
 def motion(ext):
     delta = lens.front_H_at_infinity + lens.f - mirror_film_y
     denom = lens.f**2 + ext * (delta + ext)
@@ -97,8 +111,7 @@ def motion(ext):
     contact = (lever-drive.roller*normal)*np.exp(-1j*theta)
     arm = (normal*lever.conjugate()).imag
     pressure = np.arccos(np.clip((normal*velocity.conjugate()).real/abs(velocity),-1,1))
-    close_angle = .5 * np.arctan2(rf.base * travel, lens.f**2 + travel * (delta + travel))
-    torque = drive.preload_Nmm + drive.rate_Nmm_per_rad * (close_angle - theta)
+    torque = return_load(theta).torque
     load = (torque + drive.friction_Nmm) / arm
     force = (torque + drive.friction_Nmm) * slope
     return SimpleNamespace(**locals())

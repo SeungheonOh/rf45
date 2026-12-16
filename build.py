@@ -89,7 +89,7 @@ def check_pin_lengths(parts, moving=False,inventory=pins):
             if any(getattr(bounds,axis+"min") > getattr(envelope,axis+"max")+1 or
                    getattr(bounds,axis+"max") < getattr(envelope,axis+"min")-1 for axis in "xyz"):
                 continue
-            if other=="C_flush_service_cover" and name in ("C_fulcrum","C_spindle","C_park_stop"):
+            if other=="C_flush_service_cover" and name in ("C_fulcrum","C_spindle","C_park_stop","C_spring_base_pin"):
                 continue
             gap = surface.distance(guard)
             assert gap > .099,(name,other,gap)
@@ -232,6 +232,9 @@ def generate():
         assembly(close,label+"_near",include)
         print(label,len(camera),flush=True)
         render(camera,label+".png",(-.65,1,.33),(13,30,23),240,(1750,1350))
+        if label=="Lomo":
+            receiver = {key:item for key,item in camera.items() if key.startswith("L_") and not key.startswith("L_Graflok_")}
+            render(receiver,"lomo_lip.png",(.66,-1,.58),(0,22,7),196,(1360,1090))
         if label=="Toyo":
             render(camera,"chamber_access.png",(0,1,0),(9,45,8),128,(1570,1250))
             render(camera,"support.png",(.25,1,.29),(5,26,60),93,(1520,900))
@@ -246,9 +249,13 @@ def generate():
             not name.startswith(("C_saddle","C_fork_screw"))}
     assembly(head,"finder")
     drive_parts = {name:item for name,item in head.items() if name in pins or name.startswith(
-        ("C_flush_service","C_rocker","C_input","C_output","C_park","C_profile","C_spindle","C_torsion",
+        ("C_flush_service","C_rocker","C_input","C_output","C_park","C_profile","C_spindle","C_spring","C_extension",
          "C_bearing","C_pivot","C_mirror","C_fulcrum","C_bridge","C_yaw","C_first_surface"))}
     assembly(drive_parts,"cassette")
+    carrier = {name:item for name,item in drive_parts.items() if name.startswith(("C_yaw","C_first_surface","C_spindle"))}
+    render(carrier,"mirror_holder.png",(1,-.3,.7),(88,-12,90),35,(1240,970))
+    underside = {name:item for name,item in drive_parts.items() if name.startswith(("C_spring","C_extension","C_profile","C_spindle","C_rocker"))}
+    render(underside,"extension.png",(.15,.5,-1),(74,-6,75),30,(1400,820))
     assembly({name:close[name] for name in drive_parts},"cassette_near")
     exposed = {name:item for name,item in drive_parts.items() if name!="C_bearing_bridge"}
     exposed["A_pushrod"] = parts["A_pushrod"]

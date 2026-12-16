@@ -12,7 +12,7 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
 
 from body import layout, support_sections, wall_sites
-from mechanism import OUT, drive, head_shift, mount, output, pivot
+from mechanism import CFG, OUT, drive, head_shift, mount, output, pivot
 from mounting import return_point, strip, strip_sections, top
 
 
@@ -88,7 +88,7 @@ def cards():
     label(372,421,"H BUSH    /    slot",10,orange,True)
     notes(535,121,"C_profile_cam   /   6061-T6",[
         "2.15 thick. Spindle Ø4 H7 at local (0, 0).",
-        "Setup Ø2.20 (-10, 11). Spring Ø1.30 (-5, 10).",
+        "Setup Ø2.20 (-10, 11). Spring Ø2 H7 (-5, 7).",
         "Hold working flank normal error within ±0.003",
         "after datum registration. Inspect cam_profile.csv.",
         "Continuous smooth edge; no rounding onto track.",
@@ -116,7 +116,7 @@ def cards():
         "Tap bosses M2.5 x 0.45 through. Check end relief.",
         "From above: Ø7 H7 x 1.70 deep; leave Ø6.20 ID lip.",
         "Stop Ø2 H7 (28.67622, 16.98357). Do not tap.",
-        "Setup Ø2.20 (65, 11). Foot Ø1.30 (72, -7.5).",
+        "Setup Ø2.20 (65, 11). Foot Ø2 H7 (52, 4.1).",
         "Countersinks from below per finished STEP."])
     notes(524,269,"C_bearing_bridge   /   304 stainless",[
         "2.50 thick. Four M2 x 0.40 through taps.",
@@ -125,11 +125,11 @@ def cards():
         "Leave Ø6.20 ID shoulders. Four 7.00 spacers.",
         "Hold 0.10 nominal axial relief above each bearing;",
         "locate to actual shaft axes before retaining ODs."])
-    notes(524,426,"C_yaw_carrier   /   7075-T651",[
-        "Unloaded geometry. Ø4 H7 spindle. Two separate",
-        "M1.6 x 0.35 taps: radial lock and vertical trim.",
-        "Preserve both narrow mirror lands and open gap.",
-        "Keep lock and V threads free of retaining compound."])
+    notes(524,426,"C_yaw_carrier   /   HP PA12 MJF",[
+        "Print unloaded. No taps. Open nut slots 3.55 x 1.80.",
+        "Clear the V seat and both nut paths of powder.",
+        "Use two DIN 934 M1.6 nuts, 3.20 AF x 1.30.",
+        "Gauge before bonding; do not force nuts or shaft."])
     label(31,502,f"Finder XY: rocker ({pivot.real:g}, {pivot.imag:g})  /  mirror (75, 0).",11,ink,True)
     label(31,525,"Assembled axis excursion allocation: 0.002 per pivot, under load.",10,muted)
     page.showPage()
@@ -159,7 +159,7 @@ def cards():
         "Laser only, 1.50 stock. Reverse the second blank. No CNC grip arms.",
         "Root pair Ø4.50. End Ø6.60. Twist opposite hands 90° on fixture.",
         "Use grip_stations.csv: upper strap and its width direction.",
-        f"Reflect Z for lower arm. Grip axis X 111, Y {layout.grip_axis:.2f}. Ends Z ±54.",
+        f"Reflect Z for lower arm. Grip axis X 111, Y {layout.grip_axis:.2f}. Ends Z ±{CFG.grip.length/2:g}.",
         "Neutral development is approximate: qualify a trial before cutting",
         "the pair. Keep the root plane flat and the screw heads clear."])
     page.save()

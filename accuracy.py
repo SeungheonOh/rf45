@@ -11,7 +11,7 @@ from scipy.interpolate import PchipInterpolator
 import audit
 import linkage
 from body import pin, support_sections
-from mechanism import OUT, arcmin, drive, fits, head_shift, lens, mag, mirror, motion, mount, output, pivot, rf, travel
+from mechanism import OUT, arcmin, drive, fits, head_shift, lens, mag, mirror, motion, mount, output, pivot, return_load, rf, spring, travel
 from mounting import pickup, return_point, strip, strip_sections
 from trim import compliance as carrier_compliance, trim
 
@@ -278,7 +278,7 @@ def load_screen(parts,state):
             continue
         center = mirror if group=="mirror" else pivot
         density = {"C_profile_cam":2.7,"C_rocker":2.81,"C_first_surface":2.5,
-                   "C_input_eccentric":2.81,"C_yaw_carrier":2.81}.get(name,7.85)
+                   "C_input_eccentric":2.81,"C_yaw_carrier":trim.density}.get(name,7.85)
         gravity[group] += 9.81e-6*part.Volume()*density*abs(audit.center(parts,name)-head_shift-center)
     drag = drive.friction_Nmm+gravity["mirror"]
     adverse = gravity["rocker"]*state.rate
@@ -348,17 +348,19 @@ def adjusted_loads(grid,phase,arm,turn,gravity):
     reach = (normal*lever.conjugate()).imag
     cosine = (velocity*normal.conjugate()).real/abs(velocity)
     assert min(reach)>0 and min(cosine)>0
-    spring = drive.preload_Nmm+drive.rate_Nmm_per_rad*(motion(travel).theta-turn)
+    torque = return_load(turn).torque
     drag = drive.friction_Nmm+gravity["mirror"]
-    force = (spring+drag)/reach
+    force = (torque+drag)/reach
     rocker = gravity["rocker"]*rate
-    push = (spring+drag)*slope+rocker
-    returned = (spring-drag)*slope-rocker
+    push = (torque+drag)*slope+rocker
+    returned = (torque-drag)*slope-rocker
     input_spin = -(arm*rotation).imag*rate/drive.roller-rate
     output_spin = abs(tangent)/drive.roller-rate+slope
     rates = 2*(rate+slope)+abs(input_spin)+abs(output_spin)
     assert min(output_spin)>0 and min(returned-.05*rates)>0
-    return (max(force),np.degrees(np.arccos(min(cosine))),max(push),min(returned),min(returned-.05*rates))
+    envelope = .05*torque*slope
+    return (max(force),np.degrees(np.arccos(min(cosine))),max(push),min(returned),min(returned-.05*rates),
+            min(returned-envelope-.05*rates),max(push+envelope))
 
 
 def trim_screen(parts,grid,curve,flex,gravity=None):
@@ -414,9 +416,12 @@ def trim_screen(parts,grid,curve,flex,gravity=None):
     result = {"neutral_mm":worst[0],"residual_mm":worst[1],"cases":count,"normal_allowance_mm":normal,
               "min_park_gap_mm":clearance,"min_rod_edge_mm":margin,"within_limit":bool(max(worst)<lens.blur_limit)}
     if adjusted_cases:
-        force,pressure,push,returned,reserve = np.array(adjusted_cases).T
+        force,pressure,push,returned,reserve,low_return,high_push = np.array(adjusted_cases).T
+        assert min(low_return)>0
         result["adjusted_drive"] = {"cases":len(force),"peak_normal_N":max(force),
             "peak_roller_pressure_deg":max(pressure),"peak_push_N":max(push),
+            "return_95_percent_spring_with_extra_drag_N":min(low_return),
+            "push_105_percent_spring_N":max(high_push),
             "minimum_return_N":min(returned),"return_with_extra_0.05_Nmm_N":min(reserve)}
         result["adjusted_drive"]["minimum_infinity_face_mm"] = minimum_face
     return result
@@ -424,7 +429,15 @@ def trim_screen(parts,grid,curve,flex,gravity=None):
 
 def stress_screen(parts,grid,curve,results):
     loads = results["loads"]
-    loads["preload_Nmm"] = drive.preload_Nmm
+    angles = motion(np.linspace(0,linkage.park,1450)).theta
+    load = return_load(angles)
+    assert min(load.arm)>0 and min(load.length)>spring.free and max(load.length)<spring.max_length
+    assert max(load.tension)<spring.max_load
+    error = max(abs(np.gradient(load.length,angles,edge_order=2)+load.arm))
+    assert error<1e-5
+    loads["spring"] = {"part":spring.part,"through_park":True,"length_mm":[min(load.length),max(load.length)],
+                       "force_N":[min(load.tension),max(load.tension)],"torque_Nmm":[min(load.torque),max(load.torque)],
+                       "arm_mm":[min(load.arm),max(load.arm)],"virtual_work_arm_error_mm":error}
     trim_results = results["conditional_f4"]
     peak = trim_results["adjusted_drive"]["peak_push_N"]
     pickup = pickup_screen(peak)
@@ -432,7 +445,10 @@ def stress_screen(parts,grid,curve,results):
     bend = peak*linkage.length**3/(3*69000*inertia)
     pickup["rocker_input_beam_mm"] = bend
     pickup["input_budget_left_for_elbow_and_other_drift_mm"] -= bend
-    assert pickup["input_budget_left_for_elbow_and_other_drift_mm"]>0
+    high = trim_results["adjusted_drive"]["push_105_percent_spring_N"]
+    leftover = pickup_screen(high)["input_budget_left_for_elbow_and_other_drift_mm"]-bend*high/peak
+    assert leftover>0
+    pickup["input_budget_left_at_105_percent_spring_mm"] = leftover
     results["pickup"] = pickup
     stress = trim_screen(parts,grid,curve,1.5*results["flex"]["combined_mm"])
     assert trim_results["within_limit"] and stress["within_limit"]
@@ -460,7 +476,7 @@ def fit_screen(parts):
         assert abs(spacer.BoundingBox().zlen-7)<1e-6
         assert max(cover.distance(spacer),bridge.distance(spacer))<1e-6
         assert abs(screw.BoundingBox().zmax-bridge.BoundingBox().zmax-.55)<1e-6
-    for site,radius,bore in [(linkage.cam_hook,1.7,.65),(linkage.setup_hole,2.2,1.1)]:
+    for site,radius,bore in [(linkage.cam_hook,2.1,fits.pin_seat/2),(linkage.setup_hole,2.2,1.1)]:
         land = pin(site+head_shift+mirror,linkage.bottom,linkage.top,radius)
         target = math.pi*(radius**2-bore**2)*(linkage.top-linkage.bottom)
         assert abs(land.intersect(parts["C_profile_cam"]).Volume()-target)<1e-5
@@ -486,9 +502,12 @@ def evaluate():
     (OUT/"checks"/"accuracy.json").write_text(json.dumps(results,indent=2,default=float,allow_nan=False)+"\n")
     with (OUT/"checks"/"motion.csv").open("w",newline="") as stream:
         writer = csv.writer(stream,lineterminator="\n")
-        writer.writerow("extension_mm mirror_deg rocker_deg effective_arm_mm normal_N rocker_pressure_deg mirror_pressure_deg".split())
+        payload = return_load(state.theta)
+        writer.writerow(("extension_mm mirror_deg rocker_deg effective_arm_mm normal_N rocker_pressure_deg mirror_pressure_deg "
+                         "spring_length_mm spring_force_N spring_arm_mm spring_torque_Nmm").split())
         for row in zip(grid,np.degrees(angles),np.degrees(state.phi),state.arm,force,np.degrees(state.pressure),
-                       np.degrees(np.arccos(np.clip(state.arm/abs(state.lever),-1,1)))):
+                       np.degrees(np.arccos(np.clip(state.arm/abs(state.lever),-1,1))),
+                       payload.length,payload.tension,payload.arm,payload.torque):
             writer.writerow([round(value,9) for value in row])
 
 

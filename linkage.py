@@ -94,7 +94,7 @@ def blade_edges(width):
 @lru_cache
 def blade():
     plate = extrude(blade_edges(drive.blade_width),bottom,top)
-    holes = [(0,fixed_bore/2),(cam_hook,.65),(setup_hole,1.1)]
+    holes = [(0,fixed_bore/2),(cam_hook,fits.pin_seat/2),(setup_hole,1.1)]
     return plate.cut(*[pin(site,76,80,radius) for site,radius in holes])
 
 
@@ -139,7 +139,9 @@ def linkage(add):
         dowel(add,"C_"+label+"_pin",center)
     add("C_profile_cam",swivel(blade(),mirror,state.theta),METAL,"cam")
     dowel(add,"C_spindle",mirror)
-    add("C_torsion_return",cassette.return_spring(state.theta),BUY,"spring")
+    dowel(add,"C_spring_base_pin",mirror+cassette.foot_hook)
+    dowel(add,"C_spring_cam_pin",mirror+cam_hook)
+    add("C_extension_return",cassette.return_spring(state.theta),BUY,"spring")
     mirror_stage(add,state.theta)
 
 
@@ -162,8 +164,10 @@ def cavity(body):
 
 
 def group(name):
-    if name=="C_torsion_return":
+    if name=="C_extension_return":
         return "spring"
+    if name=="C_spring_cam_pin":
+        return "mirror"
     if name.startswith(("A_pickup","A_M65_adapter","A_pushrod","A_translating","A_shutter","A_rear","A_front","A_filter")):
         return "linear"
     if name.startswith(("C_rocker","C_input","C_output")):

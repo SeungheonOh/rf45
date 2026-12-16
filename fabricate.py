@@ -46,14 +46,13 @@ routes = {
     "C_rocker":("7075-T651","2.50 finished; 4, 5, 2 H7; radial M1.6x0.35 at 51 degrees."),
     "C_input_eccentric":("7075-T651","Finish eccentric pin seat and screwdriver slot; no retaining compound on shank."),
     "C_saddle":("304 stainless",f"{mount.strap:.2f} sheet. Quote formed STEP with step/C_saddle.pdf. One shop bend 90° rearward R{mount.bend_radius:.2f} inside; four underside countersinks. DXF reference only."),
-    "C_yaw_carrier":("7075-T651","Free state. 4 H7; yaw lock and vertical M1.6x0.35 taps."),
     "D_cylindrical_grip":("wood","Turn grip; check end insert pilots."),
     "D_upper_arm":("304 stainless","1.50 annealed sheet, two laser blanks only. Hand form opposite twists."),
-    "L_keeper_-1":("304 stainless","1.50 sheet; deburr film side, check slots."),
+    "L_keeper_1":("304 stainless","Lower strip only. 1.50 sheet; deburr film side, check slots."),
     "B_gate_seal":("opaque foam","1.40 free, one unbroken rear seal per back."),
     "D_gap_seal_left":("opaque foam","1.80 free; install in gap only. Not a flange shim."),
 }
-pairs = {"D_upper_arm":"D_lower_arm","B_pull_-1":"B_pull_1","L_keeper_-1":"L_keeper_1"}
+pairs = {"D_upper_arm":"D_lower_arm","B_pull_-1":"B_pull_1"}
 routes["D_gap_seal_right"] = routes["D_gap_seal_left"]
 routes["L_gate_seal"] = routes["B_gate_seal"]
 
@@ -132,7 +131,8 @@ def printable(name,shape):
 
 def localize(name,shape):
     if name=="C_yaw_carrier":
-        return carrier(True).translate((0,0,-82.7))
+        shape = carrier(True)
+        return shape.translate((0,0,-shape.BoundingBox().zmin))
     if name.startswith("C_") and name!="C_saddle":
         shape = shape.translate((-head_shift.real,-head_shift.imag,0))
     if name in ("C_rocker","C_input_eccentric","C_profile_cam"):
@@ -172,7 +172,7 @@ def generate():
     assert parts.keys()==roles.keys()
     names = {name for name,row in roles.items() if row["role"]!="reference"}
     printable_names = {name for name in names if roles[name]["role"]=="print"}
-    assert printable_names=={"C_shell_lower","C_shell_upper","B_dark_chamber","L_short_chamber"}
+    assert printable_names=={"C_shell_lower","C_shell_upper","B_dark_chamber","L_short_chamber","C_yaw_carrier"}
     assert names-printable_names-set(pairs.values())=={key for key in routes if "seal" not in key}
     shapes = {name:localize(name,parts[name]) for name in routes.keys()|names}
     report = {"nylon":{}}
@@ -194,7 +194,7 @@ def generate():
     profiles = {"C_main_gasket":("Y",.5,rf.gasket_free),"C_aux_shim_low":("X",.25,rf.aux_gap),
                 "C_bezel":("Y",.2,rf.retainer_thickness),"C_window_surround":("Y",.6,1.2),
                 "C_eye_surround":("Y",.6,1.2),"B_pressure_frame":("Y",1.5,3),
-                "L_keeper_-1":("Y",.75,1.5)}
+                "L_keeper_1":("Y",.75,1.5)}
     for name,dims in profiles.items():
         blanks[name] = blank_section(shapes[name],*dims)
     for name in ("B_gate_seal","L_gate_seal"):
@@ -216,6 +216,8 @@ def generate():
             assert abs(shape.Volume()-other.Volume())<1e-4
         if name in printable_names:
             stock,notes = "PA12 MJF/SLS","Virgin pilots. Qualify inserts before printing housing."
+            if name=="C_yaw_carrier":
+                stock,notes = "PA12 HP MJF","Unloaded. Clear both open M1.6 nut slots and V seat of powder. No tapped holes. Dry-fit before bonding."
             path,report["nylon"][name] = printable(name,shape)
             reference = str(single_step(name,shape,STEP).relative_to(ORDER))
         elif name in blanks:

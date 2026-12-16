@@ -73,7 +73,13 @@ def check_stations(extensions):
                     rocker_shell_mm=gap("C_rocker","C_shell_lower"),
                     blade_bridge_mm=gap("C_profile_cam","C_bearing_bridge"),
                     blade_spring_bearing_mm=gap("C_profile_cam","C_mirror_upper_MR74"))
-        assert gap("C_torsion_return","C_mirror_foot_MR74")>.10
+        data.update(spring_to_cam_mm=gap("C_extension_return","C_profile_cam"),
+                    spring_to_cover_mm=gap("C_extension_return","C_flush_service_cover"),
+                    spring_to_rocker_mm=gap("C_extension_return","C_rocker"))
+        for anchor,stop_face in [("C_spring_base_pin","C_profile_cam"),("C_spring_cam_pin","C_flush_service_cover")]:
+            clearance = gap(anchor,stop_face)
+            assert .10<clearance<CFG.drive.spring.wire-.05,(anchor,clearance)
+            data[anchor+"_tip_gap_mm"] = clearance
         assert min(value for key,value in data.items() if key not in ("extension_mm","stop_gap_mm"))>.15,data
         data["Toyo_pairs"] = build.overlap_check(solids(parts),extension)
         data["additional_Lomo_pairs"] = build.overlap_check(solids(instant),extension,True)
@@ -92,6 +98,27 @@ def sweep():
                 margins[key] = min(value,margins.get(key,value))
     assert np.allclose([row["extension_mm"] for row in stations],extensions)
     save("motion.json",{"stations":stations,"pin_envelope_gaps_mm":margins})
+
+
+def spring_install(parts):
+    spring = parts["C_extension_return"]
+    seat = parts["C_flush_service_cover"].BoundingBox().zmin
+    pin_tip = parts["C_spring_cam_pin"].BoundingBox().zmin
+    lift = 3
+    assert pin_tip+lift>CFG.drive.spring.height+CFG.drive.spring.wire/2+.3
+    moving = ["C_spindle","C_profile_cam","C_spring_cam_pin"]
+    fixed = ["C_spring_base_pin","C_extension_return","C_flush_service_cover",
+             "C_mirror_foot_MR74","C_rocker","C_input_eccentric","C_output_roller"]
+    for offset in np.linspace(lift,0,13):
+        for name in moving:
+            raised = parts[name].translate((0,0,offset))
+            for key in fixed:
+                if not raised.BoundingBox().wrapped.IsOut(parts[key].BoundingBox().wrapped):
+                    assert abs(raised.intersect(parts[key]).Volume())<1e-5,(name,key,offset)
+    assert abs(spring.distance(parts["C_spring_cam_pin"]))<1e-4
+    assert abs(spring.distance(parts["C_spring_base_pin"]))<1e-4
+    assert abs(seat-70.5)<1e-5
+    return {"cam_drop_mm":lift,"samples":13,"eyes":"Held coplanar and stretched at infinity before lowering cam"}
 
 
 def access(parts,parked):
@@ -288,7 +315,7 @@ def review():
     (OUT/"order").mkdir(exist_ok=True)
     first,second,shared = cameras()
     near = linkage.pose(first,travel)
-    data = {"support":support_check(first|second),
+    data = {"support":support_check(first|second),"spring_install":spring_install(first),
             "infinity":audit.cassette_access(first,0,10),
             "close":audit.cassette_access(near,motion(travel).theta),
             "pickup":access(near,linkage.pose(first,linkage.park))}

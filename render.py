@@ -3,25 +3,31 @@ import numpy as np
 from vtk.util.numpy_support import vtk_to_numpy
 from PIL import Image
 from body import COLORS
-from mechanism import OUT, drive, head_shift, mirror
-from cassette import spring_path
+from mechanism import OUT, head_shift, spring
+from cassette import spring_eyes
 
 
-def spring_mesh(shape):
-    center = head_shift+mirror
-    offset = shape.BoundingBox().zmin-71.1
+def spring_mesh():
+    start,end = spring_eyes(0)
+    distance = abs(end-start)
+    axis = (end-start)/distance
+    radius = (spring.od-spring.wire)/2
+    eye = radius*np.exp(1j*np.linspace(.45,2*np.pi,64))
+    turns = np.linspace(0,56*np.pi,1121)
+    coil = np.linspace(2,distance-2,len(turns))+1j*radius*np.cos(turns)
+    flat = start+head_shift+axis*np.r_[eye,coil,distance-eye[::-1].conjugate()]
+    height = spring.height+np.r_[np.zeros(len(eye)),radius*np.sin(turns),np.zeros(len(eye))]
     points = vtk.vtkPoints()
-    path = spring_path(0).sample(600)[0]
     line = vtk.vtkCellArray()
-    line.InsertNextCell(len(path))
-    for sample in path:
-        line.InsertCellPoint(points.InsertNextPoint(center.real+sample.x,center.imag+sample.y,offset+sample.z))
-    axis = vtk.vtkPolyData()
-    axis.SetPoints(points)
-    axis.SetLines(line)
+    line.InsertNextCell(len(flat))
+    for point,level in zip(flat,height):
+        line.InsertCellPoint(points.InsertNextPoint(point.real,point.imag,level))
+    path = vtk.vtkPolyData()
+    path.SetPoints(points)
+    path.SetLines(line)
     tube = vtk.vtkTubeFilter()
-    tube.SetInputData(axis)
-    tube.SetRadius(drive.spring_wire/2)
+    tube.SetInputData(path)
+    tube.SetRadius(spring.wire/2)
     tube.SetNumberOfSides(24)
     tube.CappingOn()
     tube.Update()
@@ -46,8 +52,8 @@ def stage(parts,size,film=False):
     window.SetMultiSamples(0 if film else 4)
     window.AddRenderer(display)
     for name,(shape,_,color) in parts.items():
-        if name=="C_torsion_return":
-            mesh = spring_mesh(shape)
+        if name=="C_extension_return":
+            mesh = spring_mesh()
         else:
             mesh = shape.toVtkPolyData(.025,.16,True) if film else shape.toVtkPolyData(.003,.08,True)
         mesh.SetLines(vtk.vtkCellArray())

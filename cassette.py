@@ -1,16 +1,16 @@
-"""Metal finder support and loaded torsion spring. Coordinates in the finder frame."""
+"""Metal finder support and installed extension spring. Coordinates in the finder frame."""
+
 import math
 
 import cadquery as cq
 import fasteners
 import numpy as np
-from scipy.optimize import brentq
 
 from body import BUY, METAL, pin, ring, rounded, vertical_holes
-from mechanism import cam_hook, cassette, drive, fits, mirror, pivot, setup_hole
+from mechanism import cassette, drive, fits, foot_hook, mirror, pivot, return_load, setup_hole, spring
+from pins import pins
 
 posts = [complex(*point) for point in cassette.posts]
-foot_hook = complex(*cassette.spring_foot)
 axes = (pivot,mirror)
 deck = 72.5+cassette.spacer
 roof = deck+cassette.bridge
@@ -38,7 +38,7 @@ def seats(cover,axes=axes,posts=posts):
     cover = vertical_holes(cover,posts,70,73,1.12)
     for point in posts:
         cover = cover.cut(cq.Solid.makeCone(2.10,1.10,1,(point.real,point.imag,70.5)))
-    return cover.cut(pin(mirror+foot_hook,70,73,.65),pin(mirror+setup_hole,70,73,1.10))
+    return cover.cut(pin(mirror+foot_hook,70,73,fits.pin_seat/2),pin(mirror+setup_hole,70,73,1.10))
 
 
 def supports(add,axes=axes,posts=posts,outline=outline,lift=lift):
@@ -63,53 +63,22 @@ def lock_screw():
     return screw.cut(key.val())
 
 
-bottom_leg,top_leg,bend = 72.88,75.52,.75
+def spring_eyes(theta):
+    load = return_load(theta)
+    delta = load.anchor-foot_hook
+    axis = delta/abs(delta)
+    inset = (spring.eye_id-pins["C_spring_cam_pin"].reference_od)/2
+    return mirror+foot_hook+axis*inset,mirror+load.anchor-axis*inset
 
 
-def winding(theta,radius):
-    start = np.angle(foot_hook)-math.acos(radius/abs(foot_hook))
-    end = np.angle(cam_hook)+theta+math.acos(radius/abs(cam_hook))
-    swept = start-end+math.tau*(drive.spring_turns+1)
-    legs = sum(math.sqrt(abs(anchor)**2-radius**2) for anchor in (foot_hook,cam_hook))
-    length = legs+math.hypot(radius*swept,top_leg-bottom_leg)
-    return start,swept,legs,length
-
-
-def coil(theta):
-    length = winding(0,drive.spring_mean/2)[-1]
-    radius = brentq(lambda trial:winding(theta,trial)[-1]-length,3,5)
-    return (radius,*winding(theta,radius))
-
-
-def spring_path(theta,upper_tip=drive.spring_tip):
-    radius,start,swept,_,_ = coil(theta)
-    def point(center,height):
-        return cq.Vector(center.real,center.imag,height)
-    def leg(anchor,tangent,height,sign,tip):
-        axis = (tangent-anchor)/abs(tangent-anchor)
-        corner = anchor+bend*axis
-        first = point(anchor,tip)
-        second = point(anchor,height+sign*bend)
-        mid = point(anchor+axis*bend*(1-2**-.5),height+sign*bend*(1-2**-.5))
-        last = point(corner,height)
-        return [cq.Edge.makeLine(first,second),cq.Edge.makeThreePointArc(second,mid,last),
-                cq.Edge.makeLine(last,point(tangent,height))]
-    stations = np.linspace(0,1,257)
-    centers = radius*np.exp(1j*(start-swept*stations))
-    samples = [point(center,bottom_leg+fraction*(top_leg-bottom_leg))
-               for center,fraction in zip(centers,stations)]
-    helix = []
-    for index in range(0,len(samples)-1,16):
-        tangents = [point(-1j*centers[step]*swept,0 if step in (0,len(samples)-1) else top_leg-bottom_leg)
-                    for step in (index,index+16)]
-        helix.append(cq.Edge.makeSpline(samples[index:index+17],tangents=tangents))
-    lower = leg(foot_hook,centers[0],bottom_leg,-1,71.1)
-    upper = leg(cam_hook*np.exp(1j*theta),centers[-1],top_leg,1,upper_tip)
-    return cq.Wire.assembleEdges([*lower,*helix,*reversed(upper)])
-
-
-def return_spring(theta,upper_tip=drive.spring_tip):
-    path = spring_path(theta,upper_tip)
-    circle = cq.Wire.makeCircle(drive.spring_wire/2,(foot_hook.real,foot_hook.imag,71.1),(0,0,1))
-    wire = cq.Solid.sweep(circle,[],path,True,True)
-    return wire.translate((mirror.real,mirror.imag,0))
+def return_spring(theta):
+    start,end = spring_eyes(theta)
+    span = abs(end-start)
+    def eye(center):
+        return cq.Solid.makeTorus((spring.eye_id+spring.wire)/2,spring.wire/2,(center,0,0))
+    def bar(low,high,radius):
+        return cq.Solid.makeCylinder(radius,high-low,(low,0,0),(1,0,0))
+    coil = bar(1.85,span-1.85,spring.od/2)
+    envelope = coil.fuse(bar(1.41,2,spring.wire/2),bar(span-2,span-1.41,spring.wire/2),eye(0),eye(span))
+    return envelope.rotate((0,0,0),(0,0,1),np.degrees(np.angle(end-start))).translate(
+        (start.real,start.imag,spring.height))

@@ -1,11 +1,13 @@
 """Full-width mirror carrier and input roller adjustment. +Y faces glass; mm."""
 import math
 
+import cadquery as cq
 import numpy as np
 
-from body import BUY, METAL, axial, block, pin
+from body import BUY, PRINT, axial, block, pin
 from cassette import lock_screw
-from mechanism import CFG, cassette, drive, fixed_bore, mirror, rf
+from mechanism import CFG, cassette, drive, mirror, rf
+from pins import pins
 
 
 trim = CFG.trim
@@ -13,6 +15,8 @@ front = -rf.mirror_thickness-trim.pad
 back = front-trim.wall
 face = back-trim.gap
 rear = face-trim.web
+lock_stop = 5.45
+vertical_stop = rear+(trim.web-trim.slot_depth)/2
 
 
 def place(shape, angle=0):
@@ -26,7 +30,7 @@ def compliance(thickness=trim.wall):
     edge = np.maximum(trim.blend-stations,0)
     depth = thickness+2*(trim.blend-np.sqrt(trim.blend**2-edge**2))
     for location in trim.land_z:
-        depth += trim.pad*(abs(stations+trim.root_z-location)<.45)
+        depth += trim.pad*(abs(stations+trim.root_z-location)<.65)
     curvature = 12*(length-stations)/(trim.modulus*trim.width*depth**3)
     shear = 2.4*(1+trim.poisson)/(trim.modulus*trim.width*depth)
     def travel_at(height):
@@ -37,31 +41,52 @@ def compliance(thickness=trim.wall):
     return travel_at(trim.screw_z),post,lands
 
 
+def radial(shape):
+    return shape.rotate((0,0,0),(0,0,1),-45)
+
+
+def nut(low,height):
+    high = low+trim.nut_thickness
+    hexagon = (cq.Workplane("XZ",origin=(0,high,height)).polygon(6,2*trim.nut_af/math.sqrt(3))
+               .extrude(trim.nut_thickness).val().rotate((0,0,height),(0,1,height),90))
+    return hexagon.cut(axial(0,height,low-1,high+1,.8))
+
+
 def carrier(free):
     blade,post,lands = compliance()
     shifts = trim.preload*lands/(blade+post) if free else [0.,0.]
-    top = 98.7
+    top = 100
     root = trim.root_z
     half = trim.width/2
-    body = pin(0,82.7,root,8).fuse(block(-8.5,8.5,rear,-3,82.7,root),
-            block(-half,half,back-.6,front+.6,82.7,root),block(-8.5,8.5,rear,face,root,top),
+    body = pin(0,82.45,root,8).fuse(block(-8.5,8.5,rear,-3,82.45,root),
+            block(-half,half,back-.6,front+.6,82.45,root),block(-8.5,8.5,rear,face,root,top),
             block(-half,half,back,front,root,top)).clean()
     roots = [edge for edge in body.Edges() if edge.BoundingBox().xlen>23.9
              and abs(edge.Center().z-root)<1e-5 and min(abs(edge.Center().y-side) for side in (front,back))<1e-6]
     assert len(roots)==2
     body = body.fillet(trim.blend,roots)
     for level,shift in zip(trim.land_z,shifts):
-        body = body.fuse(block(-half,half,front,-rf.mirror_thickness-shift,level-.45,level+.45))
-    tap = axial(0,cassette.lock_height,0,9,.8).rotate((0,0,0),(0,0,1),-45)
-    body = body.clean().cut(pin(0,82,85.6,fixed_bore/2),tap)
-    return body.cut(axial(0,trim.screw_z,rear-1,face+.25,.8))
+        body = body.fuse(block(-half,half,front,-rf.mirror_thickness-shift,level-.65,level+.65))
+    boss = radial(block(-3.6,3.6,2.2,7,82.45,87.7)).cut(block(-12,12,-10,.45,root,90))
+    throat = pins["C_spindle"].reference_od/math.sqrt(2)
+    saddle = (cq.Workplane("XY",origin=(0,0,82)).polyline([(0,-throat),(2.4,2.4-throat),
+              (2.4,2.4),(-2.4,2.4),(-2.4,2.4-throat)]).close().extrude(3.7).val())
+    slot = trim.slot_width/2
+    bore = trim.clearance/2
+    key = block(-slot,slot,lock_stop-trim.slot_depth,lock_stop,82,cassette.lock_height+2.1)
+    pocket = block(-slot,slot,vertical_stop,vertical_stop+trim.slot_depth,trim.screw_z-2.1,top+1)
+    relief = block(-13,13,-11,11,82,83).cut(pin(0,81,84,8))
+    return body.fuse(boss).clean().cut(relief,radial(saddle),radial(key),pocket,
+        radial(axial(0,cassette.lock_height,0,9,bore)),axial(0,trim.screw_z,rear-1,face+.25,bore)).clean()
 
 
 def mirror_stage(add,theta):
     def mount(name,shape,kind=BUY,colour="hardware"):
         add(name,place(shape,theta),kind,colour)
-    mount("C_yaw_carrier",carrier(False),METAL,"sleeve")
-    mount("C_yaw_lock",lock_screw().rotate((0,0,0),(0,0,1),-45))
+    mount("C_yaw_carrier",carrier(False),PRINT,"sleeve")
+    mount("C_yaw_lock",radial(lock_screw()))
+    mount("C_yaw_lock_nut",radial(nut(lock_stop-trim.nut_thickness,cassette.lock_height)),BUY,"metal")
+    mount("C_yaw_V_nut",nut(vertical_stop,trim.screw_z),BUY,"metal")
     screw = lock_screw().rotate((0,0,0),(0,0,1),180)
     mount("C_yaw_V",screw.translate((0,back+drive.shaft/2-.003,trim.screw_z-cassette.lock_height)),BUY,"brass")
     width,height = rf.mirror_width/2,rf.mirror_height/2

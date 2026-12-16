@@ -12,7 +12,7 @@ from vtk.util.numpy_support import vtk_to_numpy
 from audit import read_parts
 from linkage import group
 from mechanism import OUT, back, head_shift, mirror, motion, pivot, travel
-from cassette import bottom_leg, top_leg
+from cassette import spring_eyes
 from render import aim, capture_frame, stage
 
 FPS = 24
@@ -115,7 +115,7 @@ def shot(actors,display,index,phase,ext):
         elif index in [3,4]:
             moving = group(name)
             visible = moving in ("rocker","mirror") or name.startswith(("C_spindle","C_park","C_fulcrum",
-                      "C_pivot","C_mirror","C_torsion","A_pushrod"))
+                      "C_pivot","C_mirror","C_spring","C_extension","A_pushrod"))
             if index==3:
                 visible |= moving=="linear" or name.startswith(("A_female","A_male","C_cube","C_NMN","C_L11191","C_L6008"))
             if moving=="linear":
@@ -186,11 +186,11 @@ def main():
         palette = {row["name"]:row["finish"] for row in csv.DictReader(stream)}
     parts = {name:(shape,None,palette[name]) for name,shape in assembled.items()}
     actors,display,window = stage(parts,VIEW,True)
-    wire = actors["C_torsion_return"].GetMapper().GetInput().GetPoints()
+    wire = actors["C_extension_return"].GetMapper().GetInput().GetPoints()
     vertices = vtk_to_numpy(wire.GetData())
-    axis = head_shift+mirror
-    offsets = vertices[:,0]+1j*vertices[:,1]-axis
-    winding = np.clip((vertices[:,2]-bottom_leg)/(top_leg-bottom_leg),0,1)
+    foot,tip = spring_eyes(0)
+    offsets = vertices[:,0]+1j*vertices[:,1]-(head_shift+foot)
+    fractions = np.clip(((offsets/(tip-foot)).real*abs(tip-foot)-2)/(abs(tip-foot)-4),0,1)
     if args.proof:
         sheet = Image.new("RGB",(1200,4*338))
     else:
@@ -204,7 +204,10 @@ def main():
         for phase in times:
             ext = travel*(ease(phase,.14 if index==4 else .05,.53)-ease(phase,.61,.99))
             if index in (3,4,5):
-                position = axis+offsets*np.exp(1j*winding*(motion(ext).theta if index!=5 else 0))
+                first,last = spring_eyes(motion(ext).theta if index!=5 else 0)
+                rotation = np.exp(1j*np.angle((last-first)/(tip-foot)))
+                stretch = last-first-rotation*(tip-foot)
+                position = head_shift+first+offsets*rotation+fractions*stretch
                 vertices[:,0],vertices[:,1] = position.real,position.imag
                 wire.Modified()
             shot(actors,display,index,phase,ext)

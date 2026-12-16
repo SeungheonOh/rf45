@@ -55,12 +55,20 @@ def cassette_access(parts,theta,setup_length=8):
     shaft = center(parts,"C_spindle")
     direction = complex(-np.sin(theta),np.cos(theta))
     start = shaft+7.1*direction
-    driver = cq.Solid.makeCylinder(.50,20,(start.real,start.imag,84.2),(direction.real,direction.imag,0))
+    driver = cq.Solid.makeCylinder(.50,20,(start.real,start.imag,parts["C_yaw_lock"].Center().z),(direction.real,direction.imag,0))
     for key in ("C_shell_lower","C_shell_upper","C_window_surround","C_yaw_carrier","C_first_surface"):
         assert abs(driver.intersect(parts[key]).Volume())<1e-6,key
     stage = [key for key in parts if key.startswith("C_yaw_") or key=="C_first_surface"]
     unlocked = parts["C_yaw_lock"].translate((.35*direction.real,.35*direction.imag,0))
     assert unlocked.distance(parts["C_spindle"])>.30
+    carrier = parts["C_yaw_carrier"]
+    assert carrier.distance(parts["C_spindle"])<1e-5
+    assert min(carrier.distance(parts["C_bridge_screw_"+str(index)]) for index in (2,3))>.3
+    for screw,sign in [("C_yaw_lock",-1),("C_yaw_V",1)]:
+        nut = parts[screw+"_nut"]
+        assert nut.distance(parts[screw])<1e-5 and nut.distance(carrier)<1e-5
+        for offset in np.linspace(0,6,13):
+            assert abs(nut.translate((0,0,sign*offset)).intersect(carrier).Volume())<1e-5,(screw,offset)
     for lift in (0,1,3,5,7,9):
         for key in stage:
             item = unlocked if key=="C_yaw_lock" else parts[key]
@@ -86,9 +94,11 @@ def cassette_access(parts,theta,setup_length=8):
         assert abs(slot.intersect(parts["C_shell_lower"]).Volume())<1e-6
         site = shaft+complex(*json.loads((ROOT/"design.json").read_text())["cassette"]["setup"])
         temporary = cq.Solid.makeCylinder(1,setup_length,(site.real,site.imag,69))
-        for key in ("C_flush_service_cover","C_profile_cam","C_torsion_return","C_rocker"):
+        for key in ("C_flush_service_cover","C_profile_cam","C_extension_return","C_rocker"):
             assert abs(temporary.intersect(parts[key]).Volume())<1e-6,key
     return {"front_hex_key_clear_diameter":1.0,"yaw_lift_checked_mm":9,"setup_pin_checked":not theta,
+            "open_nut_insertion":"Bare PA12 carrier: lock from below, vertical trim from above",
+            "insertion_samples_each":13,
             "preinstalled_yaw_screw_backoff_mm":.35,
             "lid_off_V_driver_clear_diameter":1.0,"H_key_at_infinity":not theta,
             "centered_probe_diameter_mm":4.30 if not theta else None,
