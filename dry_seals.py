@@ -162,6 +162,17 @@ def check_supports(box,layout):
     for start,end,inside,outside in bands:
         assert inside<outside and end>start
         assert abs(sleeve(start,end,outside,inside).cut(box).Volume())<1e-5
+    if layout.outer:
+        plane = layout.receiver_face
+        sites = layout.receiver_sites()
+        for xpos,zpos in sites:
+            pilot = heat.pilot(heat.kit.M4,(xpos,plane,zpos),heat.front)
+            core = axial(xpos,zpos,plane-mount.boss_depth,plane,heat.kit.M4.od-.05)
+            assert abs(core.cut(pilot,box).Volume())<1e-5
+            assert abs(pilot.intersect(box).Volume())<1e-5
+        return {"outer_sites":len(sites),"full_support_OD_mm":2*heat.kit.M4.od-.10,
+                "depth_mm":mount.boss_depth,"floor_mm":round(mount.boss_depth-heat.kit.M4.depth,3),
+                "continuous_stepped_wall":True}
     boss_min = spec.bolt_PCD/2-mount.boss_tip-mount.boss_depth*mount.boss_slope
     assert boss_min>lens.rear_cell_diameter/2
     passage = axial(0,0,face-.01,tip+.01,boss_min-.01)

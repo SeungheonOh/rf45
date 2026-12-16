@@ -24,10 +24,22 @@ class MountLayout:
     twist_start: float
     grip_axis: float
     baffle: SimpleNamespace | None = None
+    outer: SimpleNamespace | None = None
 
     @property
     def insert_face(self):
         return self.box_front-(self.baffle.rim_thickness if self.baffle else 0)
+
+    @property
+    def receiver_face(self):
+        return self.box_front if self.outer else self.insert_face
+
+    def receiver_sites(self):
+        if not self.outer:
+            return tuple(bolt_sites(self.pattern))
+        offset = self.outer.half_span
+        rise = math.sqrt((self.outer.bolt_PCD/2)**2-offset**2)
+        return ((offset,rise),(-offset,rise),(-offset,-rise),(offset,-rise))
 
     @property
     def fork_front(self):
@@ -176,7 +188,8 @@ def bell(depth,inset=0,layout=reference):
     count = len(outline)
     knots,stations = taper_stations()
     poles = TColgp_Array2OfPnt(1,count,1,len(stations))
-    radius = (46.5-inset)*3/(2+math.cos(math.tau/count))
+    land = layout.outer.land_radius if layout.outer else 46.5
+    radius = (land-inset)*3/(2+math.cos(math.tau/count))
     for index,rear in enumerate(outline):
         front = radius*complex(math.sin(index*math.tau/count),-math.cos(index*math.tau/count))
         for row,(fraction,blend) in enumerate(stations,1):
@@ -243,11 +256,14 @@ def raised_throat(body,aperture,layout):
     aperture = aperture.fuse(bore).clean()
     rim = [edge for edge in aperture.Edges() if edge.geomType()=="CIRCLE" and abs(edge.Center().y-start)<1e-5]
     assert len(rim)==1
-    aperture = aperture.fillet(blend,rim).cut(*rolled_bosses(layout)).clean()
-    shoulders = [edge for edge in aperture.Edges() if edge.geomType()=="BSPLINE" and
-                 edge.Center().y>start+min(collar.boss_roll/2,height)]
-    assert len(shoulders)==(8 if study else 4)
-    body = body.cut(aperture.fillet(collar.boss_blend,shoulders))
+    aperture = aperture.fillet(blend,rim)
+    if not layout.outer:
+        aperture = aperture.cut(*rolled_bosses(layout)).clean()
+        shoulders = [edge for edge in aperture.Edges() if edge.geomType()=="BSPLINE" and
+                     edge.Center().y>start+min(collar.boss_roll/2,height)]
+        assert len(shoulders)==(8 if study else 4)
+        aperture = aperture.fillet(collar.boss_blend,shoulders)
+    body = body.cut(aperture)
     if study:
         lands = [side for side in body.Faces() if side.geomType()=="PLANE" and abs(side.Center().y-start-height)<1e-5]
         assert len(lands)==1 and len(lands[0].innerWires())==1
@@ -290,12 +306,13 @@ def chamber(depth,receiver,layout=reference):
     if not layout.baffle:
         grooves.append(seal_groove(layout))
     body = body.cut(*grooves)
-    return body.cut(*[heat.pilot(heat.kit.M4,(xpos,neck_y,zpos),heat.front) for xpos,zpos in bolt_sites(layout.pattern)])
+    return body.cut(*[heat.pilot(heat.kit.M4,(xpos,layout.receiver_face,zpos),heat.front)
+                      for xpos,zpos in layout.receiver_sites()])
 
 
 def chamber_inserts(add,prefix,layout):
-    for index,(xpos,zpos) in enumerate(bolt_sites(layout.pattern)):
-        insert = heat.installed(heat.kit.M4,(xpos,layout.insert_face,zpos),heat.front)
+    for index,(xpos,zpos) in enumerate(layout.receiver_sites()):
+        insert = heat.installed(heat.kit.M4,(xpos,layout.receiver_face,zpos),heat.front)
         add(f"{prefix}_flange_insert_{index}",insert,BUY,"brass")
 
 
@@ -469,13 +486,17 @@ def fork_sections(layout=reference):
     shift = mount.fork_offset
     back_edge = head_shift.imag-13
     assert bend_z>53 and inside>12
-    web = (cq.Workplane("XZ",origin=(0,flange_y,0)).moveTo(-46,bend_z).lineTo(-46,0)
-           .threePointArc((0,-46),(46,0)).lineTo(46,bend_z).lineTo(inside,bend_z)
+    drop = layout.outer.web_drop if layout.outer else 0
+    web = (cq.Workplane("XZ",origin=(0,flange_y,0)).moveTo(-46,bend_z).lineTo(-46,-drop)
+           .threePointArc((0,-46-drop),(46,-drop)).lineTo(46,bend_z).lineTo(inside,bend_z)
            .lineTo(inside,53).lineTo(10,44).tangentArcPoint((-10,44),relative=False)
            .lineTo(-inside,53).lineTo(-inside,bend_z).close().extrude(thick).val())
     web = web.fillet(6,[edge for edge in web.Edges() if abs(edge.Center().z-53)<.01])
     web = bolts(web.cut(axial(0,0,neck_y-1,flange_y+1,33.25)),neck_y-1,flange_y+1,
                 layout.pattern.clearance_hole,layout.pattern)
+    if layout.outer:
+        web = web.cut(*[axial(xpos,zpos,neck_y-1,flange_y+1,layout.outer.clearance_hole/2)
+                        for xpos,zpos in layout.receiver_sites()])
     def edge(root):
         return [(root+(shift if index>=3 else 0),bend_y+(head_shift.imag-bend_y)*index/5)
                 for index in range(6)]
