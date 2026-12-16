@@ -185,7 +185,7 @@ def main():
     mounts = {name:part for name,part in parts.items() if name.startswith(("D_","C_saddle","A_bolt","A_M65"))}
     render(mounts,"mounts.png",(.65,1,.57),(38,44,22),204,(1700,1350))
     render(parts,"strap_detail.png",(.32,1,.28),(35,51.8,32),58,(1420,940))
-    render(parts,"fork_detail.png",(.62,1,.64),(-22,28,69),57,(1500,980))
+    render(parts,"fork_detail.png",(.62,1,.64),(-43,27,65),75,(1500,980))
     render(parts,"finder_junction.png",(-.70,1,.18),(-62,6,66),80,(1380,1050))
     render(instant,"lomo_junction.png",(-.70,1,.18),(-62,6,66),80,(1380,1050))
     render({"C_saddle":parts["C_saddle"]},"saddle.png",(-.55,1,.95),(0,22,22),185,(1200,1200))
