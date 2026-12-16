@@ -83,7 +83,7 @@ def check(joint,name,parts,boxes):
     bounds = boxes[name]
     width = bounds.xlen
     length = getattr(bounds,axis+"len")-joint.rise
-    extra = 2 if joint.prefix=="C_fork_screw" and int(name.split("_")[-1])>=2 else 0
+    extra = 2 if joint.prefix=="C_fork_screw" and int(name.split("_")[-1])>=2 and name.replace("screw","insert") in parts else 0
     if name.startswith("L_lip_screw_1_"):
         spacer = "L_lower_spacer_"+name.split("_")[-1]
         if spacer in parts:

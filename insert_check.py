@@ -80,12 +80,16 @@ def gauge(name,parts,host,thread,vector,depth,screw,joint):
             *[round(value,4) for value in origin.toTuple()],*vector]
 
 
-def check(parts):
+def check(parts,tapped_fork=()):
     rows = []
     for prefix,fastener,host,thread,vector,depth,qty in patterns:
         joint = next(item for item in joints if item.prefix==fastener)
         names = sorted(name for name in parts if name.startswith(prefix))
         screws = {key:solid.BoundingBox().center for key,solid in parts.items() if key.startswith(fastener)}
+        if prefix=="C_fork_insert":
+            for index in tapped_fork:
+                del screws[f"C_fork_screw_{index}"]
+                qty -= 1
         assert len(names)==len(screws)==qty,prefix
         direction = cq.Vector(vector)
         for name in names:

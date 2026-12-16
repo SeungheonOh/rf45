@@ -108,9 +108,9 @@ def overlap_check(parts, ext, extra_only=False):
     return checks
 
 
-def check_pin_lengths(parts, moving=False):
+def check_pin_lengths(parts, moving=False,inventory=pins):
     margins = {}
-    for name,stock in pins.items():
+    for name,stock in inventory.items():
         if moving and name not in ("C_input_pin","C_output_pin"):
             continue
         center = parts[name][0].Center()

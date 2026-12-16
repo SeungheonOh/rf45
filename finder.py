@@ -39,8 +39,8 @@ def skin(bottom,top,extra=0):
     return rounded(block(-47-extra,cover_right+extra,rf.rear+1.4-extra,rf.front-1.25+extra,bottom,top),"|Z",3+extra)
 
 
-def dowel(add, name, center):
-    spec = pins[name]
+def dowel(add, name, center,stock=pins):
+    spec = stock[name]
     shape = pin(center,*spec.ends(),spec.reference_od/2)
     add(name,bevel(shape,"%Circle",.30),BUY,"hardware")
 
@@ -59,7 +59,10 @@ def platforms(add,layout=None):
         access = seats(access.cut(layout.opening()),(fulcrum,mirror),layout.posts)
         supports(add,(fulcrum,mirror),layout.posts,layout.bridge)
     access = vertical_holes(access,sites,69,74,1.12)
-    access = vertical_holes(access,wall_sites(),69,74,1.35)
+    tapped = getattr(layout,"tapped",())
+    access = vertical_holes(access,[site for site in wall_sites() if site not in tapped],69,74,1.35)
+    for site in tapped:
+        access = access.fuse(pin(site,72.4,75.4,2.6)).clean().cut(pin(site,70,76,1.25))
     access = vertical_holes(access,studs,69,74,1.15)
     for center in sites+studs[2:]:
         access = access.cut(cq.Solid.makeCone(2.1,1.1,1,(center.real,center.imag,70.5)))
@@ -76,10 +79,11 @@ def platforms(add,layout=None):
             add(f"C_{label}_{side}_MR74",ring(center,start,start+2,3.5,drive.shaft/2),BUY,"hardware")
     dowel(add,"C_fulcrum",fulcrum)
     for index,site in enumerate(wall_sites()):
-        base = 70.5 if site.real < -47 else 72.5
-        insert = heat.installed(heat.kit.M25,heat.vertical(site,base),heat.below)
-        screw = stock.countersunk(2.5,6 if site.real < -47 else 8,2.55)
-        add(f"C_fork_insert_{index}",insert,BUY,"brass")
+        if site not in tapped:
+            base = 70.5 if site.real < -47 else 72.5
+            insert = heat.installed(heat.kit.M25,heat.vertical(site,base),heat.below)
+            add(f"C_fork_insert_{index}",insert,BUY,"brass")
+        screw = stock.countersunk(2.5,6 if site.real < -47 or site in tapped else 8,2.55)
         add(f"C_fork_screw_{index}",screw.translate((site.real,site.imag,69)),BUY,"metal")
 
 
@@ -218,6 +222,8 @@ def housing(layout=None):
     body = standard_bay(body) if layout is None else layout.cavity(body)
     sites,studs = (fasteners,clamps) if layout is None else (layout.sites,layout.studs)
     for site in wall_sites():
+        if site in getattr(layout,"tapped",()):
+            continue
         base = 70.5 if site.real < -47 else 72.5
         body = body.cut(heat.pilot(heat.kit.M25,heat.vertical(site,base),heat.below))
     body = body.cut(*[heat.pilot(heat.kit.M2,heat.vertical(site,72.5),heat.below) for site in sites])

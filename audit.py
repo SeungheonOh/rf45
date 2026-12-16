@@ -71,8 +71,8 @@ def cassette_access(parts,theta):
     for key in stage+["C_shell_lower"]:
         assert abs(tool.intersect(parts[key]).Volume())<1e-6,("V",key)
     if not theta:
-        shaft_to_end = center(parts,"C_input_pin")-center(parts,"C_fulcrum")
-        forward = 1j*np.sign(shaft_to_end.real)*shaft_to_end/abs(shaft_to_end)
+        lock_axis = center(parts,"C_input_H")-bush_axis(parts)
+        forward = lock_axis/abs(lock_axis)
         direction = (forward.real,forward.imag,0)
         start = parts["C_input_H"].Center()+cq.Vector(*direction)*1.75
         tool = cq.Solid.makeCylinder(.50,34,start,direction)
@@ -92,7 +92,7 @@ def cassette_access(parts,theta):
             "H_blade_clear_diameter_at_infinity":4.30 if not theta else None}
 
 
-def drive_gaps(parts):
+def drive_gaps(parts,pins=pins,input_face=.35):
     def circles(name,axis):
         return sorted({round(2*edge.radius(),6) for edge in parts[name].Edges()
                        if edge.geomType()=="CIRCLE" and abs(xy(edge.arcCenter())-axis)<1e-5})
@@ -130,7 +130,7 @@ def drive_gaps(parts):
         land(pin,seat,2.35)
         assert base(pin)<base(roller) and top(pin)>top(roller)
         clearance = base("C_rocker")-top(roller) if side=="input" else base(roller)-top("C_rocker")
-        target = .35 if side=="input" else .65
+        target = input_face if side=="input" else .65
         record(side+"_face",clearance,target-.05,target+.05)
         surface = "A_pushrod" if side=="input" else "C_profile_cam"
         record(side+"_overlap",min(top(surface),top(roller))-max(base(surface),base(roller)),1.90,2.05)
@@ -353,7 +353,7 @@ def stack(far,near,settings,instant):
     }.items()}
 
 
-def forward_check(far,near,instant,perimeter_path=OUT/"cam_1to1.dxf",boundary=None):
+def forward_check(far,near,instant,perimeter_path=OUT/"cam_1to1.dxf",boundary=None,stock=pins,input_face=.35):
     settings = json.loads((ROOT/"design.json").read_text())
     taking = settings["taking"]
     focal = taking["f"]
@@ -418,7 +418,7 @@ def forward_check(far,near,instant,perimeter_path=OUT/"cam_1to1.dxf",boundary=No
         "drive_insertion_at_infinity":insertion_check(far),
         "front_tool_at_infinity":cassette_access(far,0),
         "front_tool_at_near":cassette_access(near,sweep),
-        "fit_gaps_infinity_mm":drive_gaps(far),"fit_gaps_near_mm":drive_gaps(near),
+        "fit_gaps_infinity_mm":drive_gaps(far,stock,input_face),"fit_gaps_near_mm":drive_gaps(near,stock,input_face),
         "optical_mount_infinity":glass_gaps(far,settings["finder"]),
         "optical_mount_near":glass_gaps(near,settings["finder"]),
         "samples":len(results),"rod_stroke_mm":stroke,"measured_arms_mm":[abs(follower),abs(arm)],
