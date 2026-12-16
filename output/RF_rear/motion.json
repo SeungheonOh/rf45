@@ -1,0 +1,184 @@
+{
+  "stations": [
+    {
+      "extension_mm": 0.0,
+      "Toyo_pairs": 500,
+      "additional_Lomo_pairs": 85,
+      "spring_to_bearing_mm": 0.147056,
+      "eccentric_to_cam_mm": 0.59121,
+      "park_stop_mm": 4.568303,
+      "fulcrum_to_cam_mm": 11.105665,
+      "pickup_to_fork_mm": 0.35,
+      "pickup_to_rocker_mm": 0.2
+    },
+    {
+      "extension_mm": 1.0,
+      "Toyo_pairs": 89,
+      "additional_Lomo_pairs": 3,
+      "spring_to_bearing_mm": 0.149696,
+      "eccentric_to_cam_mm": 1.438389,
+      "park_stop_mm": 4.294532,
+      "fulcrum_to_cam_mm": 9.955828,
+      "pickup_to_fork_mm": 0.35,
+      "pickup_to_rocker_mm": 0.2
+    },
+    {
+      "extension_mm": 2.0,
+      "Toyo_pairs": 88,
+      "additional_Lomo_pairs": 3,
+      "spring_to_bearing_mm": 0.152136,
+      "eccentric_to_cam_mm": 2.136997,
+      "park_stop_mm": 4.014675,
+      "fulcrum_to_cam_mm": 8.895622,
+      "pickup_to_fork_mm": 0.35,
+      "pickup_to_rocker_mm": 0.2
+    },
+    {
+      "extension_mm": 3.0,
+      "Toyo_pairs": 86,
+      "additional_Lomo_pairs": 3,
+      "spring_to_bearing_mm": 0.154393,
+      "eccentric_to_cam_mm": 2.750513,
+      "park_stop_mm": 3.728645,
+      "fulcrum_to_cam_mm": 7.918839,
+      "pickup_to_fork_mm": 0.35,
+      "pickup_to_rocker_mm": 0.2
+    },
+    {
+      "extension_mm": 4.0,
+      "Toyo_pairs": 83,
+      "additional_Lomo_pairs": 3,
+      "spring_to_bearing_mm": 0.156479,
+      "eccentric_to_cam_mm": 3.315668,
+      "park_stop_mm": 3.436345,
+      "fulcrum_to_cam_mm": 7.019434,
+      "pickup_to_fork_mm": 0.35,
+      "pickup_to_rocker_mm": 0.2
+    },
+    {
+      "extension_mm": 5.0,
+      "Toyo_pairs": 82,
+      "additional_Lomo_pairs": 3,
+      "spring_to_bearing_mm": 0.158407,
+      "eccentric_to_cam_mm": 3.856828,
+      "park_stop_mm": 3.137666,
+      "fulcrum_to_cam_mm": 6.191654,
+      "pickup_to_fork_mm": 0.35,
+      "pickup_to_rocker_mm": 0.2
+    },
+    {
+      "extension_mm": 6.0,
+      "Toyo_pairs": 70,
+      "additional_Lomo_pairs": 3,
+      "spring_to_bearing_mm": 0.16019,
+      "eccentric_to_cam_mm": 4.391912,
+      "park_stop_mm": 2.832482,
+      "fulcrum_to_cam_mm": 5.430109,
+      "pickup_to_fork_mm": 0.35,
+      "pickup_to_rocker_mm": 0.2
+    },
+    {
+      "extension_mm": 7.0,
+      "Toyo_pairs": 68,
+      "additional_Lomo_pairs": 3,
+      "spring_to_bearing_mm": 0.161841,
+      "eccentric_to_cam_mm": 4.935105,
+      "park_stop_mm": 2.520658,
+      "fulcrum_to_cam_mm": 4.729804,
+      "pickup_to_fork_mm": 0.35,
+      "pickup_to_rocker_mm": 0.2
+    },
+    {
+      "extension_mm": 8.0,
+      "Toyo_pairs": 68,
+      "additional_Lomo_pairs": 3,
+      "spring_to_bearing_mm": 0.163369,
+      "eccentric_to_cam_mm": 5.498171,
+      "park_stop_mm": 2.202039,
+      "fulcrum_to_cam_mm": 4.086147,
+      "pickup_to_fork_mm": 0.35,
+      "pickup_to_rocker_mm": 0.2
+    },
+    {
+      "extension_mm": 9.0,
+      "Toyo_pairs": 62,
+      "additional_Lomo_pairs": 3,
+      "spring_to_bearing_mm": 0.164785,
+      "eccentric_to_cam_mm": 6.091065,
+      "park_stop_mm": 1.876454,
+      "fulcrum_to_cam_mm": 3.494907,
+      "pickup_to_fork_mm": 0.35,
+      "pickup_to_rocker_mm": 0.2
+    },
+    {
+      "extension_mm": 10.0,
+      "Toyo_pairs": 63,
+      "additional_Lomo_pairs": 3,
+      "spring_to_bearing_mm": 0.166099,
+      "eccentric_to_cam_mm": 6.722135,
+      "park_stop_mm": 1.543714,
+      "fulcrum_to_cam_mm": 2.952102,
+      "pickup_to_fork_mm": 0.35,
+      "pickup_to_rocker_mm": 0.2
+    },
+    {
+      "extension_mm": 11.0,
+      "Toyo_pairs": 63,
+      "additional_Lomo_pairs": 3,
+      "spring_to_bearing_mm": 0.167317,
+      "eccentric_to_cam_mm": 7.398103,
+      "park_stop_mm": 1.203843,
+      "fulcrum_to_cam_mm": 2.45372,
+      "pickup_to_fork_mm": 0.35,
+      "pickup_to_rocker_mm": 0.2
+    },
+    {
+      "extension_mm": 12.0,
+      "Toyo_pairs": 62,
+      "additional_Lomo_pairs": 3,
+      "spring_to_bearing_mm": 0.168449,
+      "eccentric_to_cam_mm": 8.123961,
+      "park_stop_mm": 0.860079,
+      "fulcrum_to_cam_mm": 1.994877,
+      "pickup_to_fork_mm": 0.35,
+      "pickup_to_rocker_mm": 0.2
+    },
+    {
+      "extension_mm": 13.0,
+      "Toyo_pairs": 63,
+      "additional_Lomo_pairs": 3,
+      "spring_to_bearing_mm": 0.169501,
+      "eccentric_to_cam_mm": 8.902939,
+      "park_stop_mm": 0.513628,
+      "fulcrum_to_cam_mm": 1.568086,
+      "pickup_to_fork_mm": 0.35,
+      "pickup_to_rocker_mm": 0.2
+    },
+    {
+      "extension_mm": 14.0,
+      "Toyo_pairs": 62,
+      "additional_Lomo_pairs": 3,
+      "spring_to_bearing_mm": 0.17048,
+      "eccentric_to_cam_mm": 9.736623,
+      "park_stop_mm": 0.164724,
+      "fulcrum_to_cam_mm": 1.166487,
+      "pickup_to_fork_mm": 0.35,
+      "pickup_to_rocker_mm": 0.2
+    },
+    {
+      "extension_mm": 14.47,
+      "Toyo_pairs": 46,
+      "additional_Lomo_pairs": 0,
+      "spring_to_bearing_mm": 0.170916,
+      "eccentric_to_cam_mm": 10.147455,
+      "park_stop_mm": 0.0,
+      "fulcrum_to_cam_mm": 0.986097
+    }
+  ],
+  "pin_envelope_gaps_mm": {
+    "C_input_pin / C_saddle": 0.15,
+    "C_output_pin / C_flush_service_cover": 0.15,
+    "C_fulcrum / C_shell_lower": 0.75,
+    "C_spindle / C_first_surface": 0.3
+  }
+}
