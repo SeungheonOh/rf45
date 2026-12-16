@@ -46,5 +46,7 @@ Toyo,4,pressure pads,14 x 7 x 1 seated,Compliant non-marking; thickness includes
 Instax,1,instant back,LomoGraflok Instax Wide landscape,Measure setback slots housing and ejection envelope
 Instax,4,keeper screw,ISO 7380-1 M3 x 6 OD5.7 x 1.65 hex 2,Verify head access actual thread and bottom clearance
 Instax,4,keeper insert,M3 knurl OD4.2 x 4 heat-set,Pilot 4 x 5.30; seat flush
-per chamber,1,light seal set,2.5 x 1.1 rear groove and 0.85 x 0.48 front groove,Fit compliant opaque stock flush to hard lands under load
+per chamber,1,dry rear frame,Ø82 study only - 1.40 free x 1.10 seated,One unbroken soft opaque frame with eight integral tabs; see dry_seals.pdf and check force
+per chamber,1,dry throat ring,Ø82 study only - OD63.20 ID61.20 x 2.00 free,HOLD - confirm spigot end and recess before cutting; replace on any twist or permanent set
+common,1,dry grip shield pair,Ø82 study only - 1.80 free x 1.50 seated,Soft opaque foam only in strap gaps; no foam under hard seats; not the primary seal
 common,1,assembly supplies,shim film matte black flock and suitable adhesives,Test adhesion thickness opacity outgassing and edge compatibility on scrap

@@ -6,6 +6,8 @@ All CAD dimensions in mm. Not a release for production. The assembly uses **one*
 
 ## Get comparable prices
 
+The [dry seal patterns](dry_seals.pdf) are DIY sheet templates for the Ø82 study, **not** a revision of the old print or metal files. See [seating and fog tests](DIY.md#dry-light-seals). Keep all three DXFs out of metal orders.
+
 **Supply scope: loose finished parts; no cosmetic treatment.** Owner dry-fits and retains stock pins and bearings, heat-sets brass, bends metal and assembles the camera. Order deburred metal with final holes, threads and seats. No threads in the plastic prints. No RF preassembly or custom pins. No customer drilling, tapping, turning, reaming or lapping. Select one chamber variant per back. CAD colours identify parts only.
 
 **Grip (hold):** after updating the mount, cut [the upper pattern](02_cut_mm/D_upper_arm_stock.dxf) twice at 1:1 on 1.50 annealed 304. Flip one over for the lower side; the lower file is its mirror, not another pair. All three through holes are present. No shop forming and **no CNC on the arms**. [Fixture stations](grip_stations.csv) tabulate neutral length, unformed X/Z and installed upper X/Y/Z plus unit width vector. For the lower pair member negate Z components. Fixture the holes, support the lands and check springback before using the camera. The strip is not developable without strain: the estimate is about 3.88% peak longitudinal edge stretch. This is a test pattern, not a guarantee of hand-forming accuracy.
