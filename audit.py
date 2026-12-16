@@ -72,14 +72,15 @@ def cassette_access(parts,theta):
         assert abs(tool.intersect(parts[key]).Volume())<1e-6,("V",key)
     if not theta:
         shaft_to_end = center(parts,"C_input_pin")-center(parts,"C_fulcrum")
-        forward = -1j*shaft_to_end/abs(shaft_to_end)
+        forward = 1j*np.sign(shaft_to_end.real)*shaft_to_end/abs(shaft_to_end)
         direction = (forward.real,forward.imag,0)
         start = parts["C_input_H"].Center()+cq.Vector(*direction)*1.75
         tool = cq.Solid.makeCylinder(.50,34,start,direction)
         for key in ("C_shell_lower","C_rocker","C_input_H","A_pushrod","C_flush_service_cover","C_saddle"):
             assert abs(tool.intersect(parts[key]).Volume())<1e-6,("H",key)
         axis = bush_axis(parts)
-        slot = cq.Solid.makeCylinder(2.15,20,(axis.real,axis.imag,78.15))
+        cap = parts["C_input_eccentric"].BoundingBox().zmax
+        slot = cq.Solid.makeCylinder(2.15,20,(axis.real,axis.imag,cap+.05))
         assert abs(slot.intersect(parts["C_shell_lower"]).Volume())<1e-6
         site = shaft+complex(*json.loads((ROOT/"design.json").read_text())["cassette"]["setup"])
         temporary = cq.Solid.makeCylinder(1,8,(site.real,site.imag,69))
@@ -352,7 +353,7 @@ def stack(far,near,settings,instant):
     }.items()}
 
 
-def forward_check(far,near,instant):
+def forward_check(far,near,instant,perimeter_path=OUT/"cam_1to1.dxf",boundary=None):
     settings = json.loads((ROOT/"design.json").read_text())
     taking = settings["taking"]
     focal = taking["f"]
@@ -368,15 +369,18 @@ def forward_check(far,near,instant):
     stroke = near["A_shutter"].BoundingBox().ymin-far["A_shutter"].BoundingBox().ymin
     assert abs(stroke-taking["travel"]) < 1e-6
     assert abs(near["A_pushrod"].BoundingBox().ymin-rod.ymin-stroke) < 1e-6
-    rim = edges(far)
-    drawing = ezdxf.readfile(OUT/"cam_1to1.dxf")
-    perimeter = drawing.modelspace().query("LWPOLYLINE")[0]
-    assert perimeter.closed
-    points = np.array([complex(*coords) for coords in perimeter.get_points("xy")])
-    drawing_error = match_edges(rim,np.column_stack((points,np.roll(points,-1))))
+    read_edges = edges if boundary is None else boundary
+    rim = read_edges(far)
+    drawing_error = None
+    if perimeter_path is not None:
+        drawing = ezdxf.readfile(perimeter_path)
+        perimeter = drawing.modelspace().query("LWPOLYLINE")[0]
+        assert perimeter.closed
+        points = np.array([complex(*coords) for coords in perimeter.get_points("xy")])
+        drawing_error = match_edges(rim,np.column_stack((points,np.roll(points,-1))))
     normal = front_normal(far)
     sweep = np.angle(front_normal(near)/normal)
-    clock_error = match_edges(rim*np.exp(1j*sweep),edges(near))
+    clock_error = match_edges(rim*np.exp(1j*sweep),read_edges(near))
     direct = (center(far,"C_L6008_blank")-splitter)
     direct /= abs(direct)
     incoming = (shaft-splitter)/abs(shaft-splitter)
@@ -384,7 +388,7 @@ def forward_check(far,near,instant):
     results = []
     for forward in np.linspace(0,stroke,1401):
         height = rod.ymin+forward-input_radius-pivot.imag
-        pin = complex(-np.sqrt(abs(follower)**2-height**2),height)
+        pin = complex(np.copysign(np.sqrt(abs(follower)**2-height**2),follower.real),height)
         assert rod.xmin < (pivot+pin).real < rod.xmax
         output = pivot+arm*pin/follower
         angle = first_contact(output-shaft,rim,radius)

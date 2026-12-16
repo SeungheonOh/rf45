@@ -21,18 +21,18 @@ outline = [(35,18),(35,1),(53,-1),(62,-9.5),(79,-9.5),
            (85,-3),(85,10.5),(62,10.5),(46,18)]
 
 
-def bridge(bottom,top):
+def bridge(bottom,top,outline=outline):
     plate = cq.Workplane("XY",origin=(0,0,bottom)).polyline(outline).close().extrude(top-bottom).val()
     return rounded(plate,"|Z",2.7)
 
 
-def pocket():
+def pocket(outline=outline,posts=posts):
     rim = cq.Workplane("XY",origin=(0,0,72)).polyline(outline).close().offset2D(.5)
     space = rim.extrude(roof+.45-72).val()
     return space.fuse(*[pin(point,72,70.5+cassette.bolt+.65,2.6) for point in posts])
 
 
-def seats(cover):
+def seats(cover,axes=axes,posts=posts):
     cover = vertical_holes(cover,axes,70,73,cassette.shoulder_id/2)
     cover = vertical_holes(cover,axes,foot_z,73,fits.bearing_seat/2)
     cover = vertical_holes(cover,posts,70,73,1.12)
@@ -41,8 +41,8 @@ def seats(cover):
     return cover.cut(pin(mirror+foot_hook,70,73,.65),pin(mirror+setup_hole,70,73,1.10))
 
 
-def supports(add):
-    plate = vertical_holes(bridge(deck,roof),axes,deck-1,roof+1,cassette.shoulder_id/2)
+def supports(add,axes=axes,posts=posts,outline=outline):
+    plate = vertical_holes(bridge(deck,roof,outline),axes,deck-1,roof+1,cassette.shoulder_id/2)
     plate = vertical_holes(plate,axes,deck-1,roof-cassette.upper_lip,cassette.upper_seat/2)
     plate = vertical_holes(plate,posts,deck-1,roof+1,1)
     add("C_bearing_bridge",plate,METAL,"metal")

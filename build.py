@@ -38,7 +38,7 @@ def inspect_source(path):
     (OUT/"source_audit.json").write_text(json.dumps(data,indent=2)+"\n")
 
 
-def scene(ext, fixed=None, instant=False, *, layout=reference, front_parts=None):
+def scene(ext, fixed=None, instant=False, *, layout=reference, front_parts=None, finder_layout=None):
     parts = {} if fixed is None else fixed.copy()
 
     def add(name,shape,kind,color):
@@ -57,8 +57,8 @@ def scene(ext, fixed=None, instant=False, *, layout=reference, front_parts=None)
             toyo_holder(add)
         bracket(add,layout)
         handgrip(add,layout)
-        platforms(add)
-        optics(add)
+        platforms(add,finder_layout)
+        optics(add,finder_layout)
     else:
         for name in list(parts):
             if name.startswith(("A_","C_spindle","C_torsion","C_upper_spacer")) or group(name) != "static":
@@ -70,7 +70,10 @@ def scene(ext, fixed=None, instant=False, *, layout=reference, front_parts=None)
         for name,part in front_parts.items():
             assert name.startswith("A_")
             add(name,*part)
-    linkage(add,ext)
+    if finder_layout is None:
+        linkage(add,ext)
+    else:
+        finder_layout.linkage(add,ext)
     return parts
 
 

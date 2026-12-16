@@ -45,25 +45,33 @@ def dowel(add, name, center):
     add(name,bevel(shape,"%Circle",.30),BUY,"hardware")
 
 
-def platforms(add):
+def platforms(add,layout=None):
+    if layout is None:
+        sites,studs,fulcrum,stop = fasteners,clamps,pivot,park_pin()
+    else:
+        sites,studs,fulcrum,stop = layout.sites,layout.studs,layout.pivot,layout.stop()
     access = skin(70.5,72.5)
-    opening = block(drive.tab_x-6,drive.tab_x+6,drive.input_y-4,rf.front+1,69,74)
-    access = seats(access.cut(opening))
-    supports(add)
-    access = vertical_holes(access,fasteners,69,74,1.12)
+    if layout is None:
+        opening = block(drive.tab_x-6,drive.tab_x+6,drive.input_y-4,rf.front+1,69,74)
+        access = seats(access.cut(opening))
+        supports(add)
+    else:
+        access = seats(access.cut(layout.opening()),(fulcrum,mirror),layout.posts)
+        supports(add,(fulcrum,mirror),layout.posts,layout.bridge)
+    access = vertical_holes(access,sites,69,74,1.12)
     access = vertical_holes(access,wall_sites(),69,74,1.35)
-    access = vertical_holes(access,clamps,69,74,1.15)
-    for center in fasteners+clamps[2:]:
+    access = vertical_holes(access,studs,69,74,1.15)
+    for center in sites+studs[2:]:
         access = access.cut(cq.Solid.makeCone(2.1,1.1,1,(center.real,center.imag,70.5)))
-    add("C_flush_service_cover",access.cut(pin(park_pin(),69,74,fits.pin_seat/2)),METAL,"body")
-    for label,sites,length,base in [("cover",fasteners,5,72.5),("clamp",clamps,25,axis)]:
-        for index,site in enumerate(sites):
+    add("C_flush_service_cover",access.cut(pin(stop,69,74,fits.pin_seat/2)),METAL,"body")
+    for label,pattern,length,base in [("cover",sites,5,72.5),("clamp",studs,25,axis)]:
+        for index,site in enumerate(pattern):
             insert = heat.installed(heat.kit.M2,heat.vertical(site,base),heat.below)
             add(f"C_{label}_insert_{index}",insert,BUY,"brass")
             screw = stock.countersunk(2,length,2.1)
             add(f"C_{label}_screw_{index}",screw.translate((site.real,site.imag,70.5)),BUY,"hardware")
-    dowel(add,"C_park_stop",park_pin())
-    for label,center in [("pivot",pivot),("mirror",mirror)]:
+    dowel(add,"C_park_stop",stop)
+    for label,center in [("pivot",fulcrum),("mirror",mirror)]:
         for side,start in [("foot",foot_z),("upper",upper_z)]:
             add(f"C_{label}_{side}_MR74",ring(center,start,start+2,3.5,drive.shaft/2),BUY,"hardware")
     dowel(add,"C_fulcrum",pivot)
@@ -189,9 +197,8 @@ def finder_blank():
     return rounded(case,">Y or <Y",rf.edge_radius)
 
 
-def housing():
-    body = finder_blank()
-    body = body.cut(skin(69,72.5,.12),planar(bay,72,79),pocket(),pin(mirror,77,83,3.5+fits.pocket_relief))
+def standard_bay(body):
+    body = body.cut(planar(bay,72,79),pocket())
     body = body.cut(block(drive.tab_x-6,drive.tab_x+6,17,rf.front+1,69,73.35))
     body = body.cut(block(-21.8,-19.2,17,rf.front+1,72,74.35),
                     axial(-20.5,74.35,17,rf.front+1,1.30))
@@ -203,13 +210,20 @@ def housing():
         body = body.cut(rounded(block(xmin,xmax,near_edge,rf.front-2,81.5,108),"|Z",radius))
     for xmin,xmax in [(-51,-41),(-33,20),(28,54)]:
         body = body.cut(rounded(block(xmin,xmax,rf.rear+1.8,-9,81.5,108),"|Z",1.8))
+    return body
+
+
+def housing(layout=None):
+    body = finder_blank().cut(skin(69,72.5,.12),pin(mirror,77,83,3.5+fits.pocket_relief))
+    body = standard_bay(body) if layout is None else layout.cavity(body)
+    sites,studs = (fasteners,clamps) if layout is None else (layout.sites,layout.studs)
     for site in wall_sites():
         base = 70.5 if site.real < -47 else 72.5
         body = body.cut(heat.pilot(heat.kit.M25,heat.vertical(site,base),heat.below))
-    body = body.cut(*[heat.pilot(heat.kit.M2,heat.vertical(site,72.5),heat.below) for site in fasteners])
-    body = vertical_holes(body,clamps,64,axis,1.15)
-    body = body.cut(*[heat.pilot(heat.kit.M2,heat.vertical(site,axis),heat.below,heat.clamp_depth) for site in clamps])
-    for center in clamps[:2]:
+    body = body.cut(*[heat.pilot(heat.kit.M2,heat.vertical(site,72.5),heat.below) for site in sites])
+    body = vertical_holes(body,studs,64,axis,1.15)
+    body = body.cut(*[heat.pilot(heat.kit.M2,heat.vertical(site,axis),heat.below,heat.clamp_depth) for site in studs])
+    for center in studs[:2]:
         body = body.cut(cq.Solid.makeCone(2.1,1.1,1,(center.real,center.imag,70.5)))
     body = body.cut(block(left-cube_x/2-.05,left+cube_x/2+.05,eye_plane,beam+cube_y/2+.25,
                           axis-cube_z/2-.1,axis+cube_z/2+.1))
@@ -231,7 +245,7 @@ def housing():
     return body.clean()
 
 
-def optics(add):
+def optics(add,layout=None):
     splitter = block(left-cube_x/2,left+cube_x/2,beam-cube_y/2,beam+cube_y/2,axis-cube_z/2,axis+cube_z/2)
     add("C_cube",splitter,BUY,"glass")
     add("C_L6008_blank",main_profile(False),BUY,"glass")
@@ -239,7 +253,7 @@ def optics(add):
     add("C_NMN_blank",cross(beam,axis,aux_start,aux_end,rf.aux_OD/2),BUY,"glass")
     faceplate(add)
     surrounds(add)
-    body = housing()
+    body = housing(layout)
     for label,low,high in [("lower",65,axis),("upper",axis,112)]:
         half = body.intersect(block(left-26,right+26,-37,45,low,high))
         add("C_shell_"+label,half,PRINT,"body")
