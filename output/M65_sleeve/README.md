@@ -8,6 +8,20 @@
 
 [Toyo cutaway](Toyo_cutaway.png) · [Lomo cutaway](Lomo_cutaway.png) · [Installed detail](detail.png) · [Loose sleeve](sleeve.png)
 
+[Assembly review](review.md) · [Corner coverage section](field.pdf) · [Ray counts](field.csv) · [Drive audit](review.json) · [Interference sweep](motion.json)
+
+## Lomo bottom release
+
+![Exploded lower strip, spacers and screws, with the back pulled rearward](Lomo_release.png)
+
+Use the matching short chamber in this directory. Earlier drawings with two integral feet and **four** short screws do not apply. The top strip (`L_keeper_-1` after the back rotation) stays on the camera. The bottom strip is `L_keeper_1`. The image separates loose parts for clarity; it is not a removal trajectory.
+
+1. Fit both pairs of M3 heat-sets before the back. Verify the lower pair sit flush or just below the receiver face, not proud in the sliding path. Each pilot is Ø4 × 5.3 deep for assumed Ø4.2 × 4 inserts. Two local bosses retain material in the tapered wall. Install the top strip **before** the fork and pickup with two M3 × 6 buttons.
+2. Leave the top screws tight. Support the back with the slide in, ejection slot down and rib left. Put the rib into the groove with the back 3.5 mm below its seated position. Maintain even seating pressure and slide upward into the upper keeper. Do not drag across a lifted gasket.
+3. Hold one **unthreaded** 8 mm spacer against each hole on the chamber side of the lower strip. Slip the strip and spacers upward from below, then fit the screws. Use two [RAF M0537-3-SS](https://www.mwcomponents.com/shop/m0537-3-ss) or dimensionally verified equivalents (Ø6 outside, Ø3.2 through). Two [ISO 7380-1 M3 × 14 buttons](https://www.accu.co.uk/socket-button-screws/8105-SSB-M3-14-A2) with 2 mm hex replace the two lower M3 × 6 screws. 14 − 1.5 − 8 = 4.5 mm nominal reach, 0.8 mm to the pilot floor. These are **not** the four M4 front screws.
+4. **Remove from below:** support the back, insert the dark slide and remove just the two long screws. Catch the spacers. Slide the bottom strip down clear of the slot, then pull it rearward. Keep the back flat against the seat, slide it down 3.5 mm, then pull straight back. No finder, pickup or top strip removal. Reverse for installation.
+5. The 8 mm setback is an estimate. Measure both slot shoulders and both spacer lengths. Too short can crush the back; too long lets the back rock and unloads the gasket. Stop if it binds. Verify loaded film depth, even pressure, slide travel, rib clearance, gasket retention and control clearance on your physical Graflok. Check again after several removals. Allow 100 mm below the exit and follow the back's manual for detachment and ejection.
+
 ## What changed
 
 - One opaque metal part: a turned profile with four plain Ø4.50 holes at 45° on the **estimated** Ø72.50 circle. Ø80 × 1.20 rim, Ø58 outside / Ø57 clear tube. Confirm the shop can hold the 0.50 wall round after releasing it from the fixture. No M65 thread on this part. Do not print this thin tube as part of the housing.
@@ -27,6 +41,6 @@
 
 The sleeve creates an overlapping light path, not a contact seal against the moving lens. With ideal mating faces and the optical openings capped, the CAD air test isolates the cavity. A 0.10 mm rim lift or rear notch connects it to the outside. This does not model scattered light, thread reliefs or print opacity. Compare capped-lens exposures to a dark control, illuminating each seam with the slide withdrawn. Cycle focus and grip load; repeat after reseating on both Toyo faces and the Lomo back. Reject any added fog.
 
-**Check the Toyo corners on ground glass at full extension.** At f/16 the simple exit-pupil estimate gives −4.67 mm radial margin at the recessed throat versus −3.53 at the earlier throat; the tube entrance gives −3.01. Negative means possible clipping, not a measurement of lost image height. Lomo has positive nominal circular margins at f/16. These estimates exclude local bosses and the real lens prescription. Verify coverage before committing to either print.
+**Toyo coverage is on hold.** The [section and counts](field.pdf) show the chamber blocking all sampled corner rays at f/16 from 7 mm extension. The sleeve also obstructs the near corners independently. Lomo passes this geometric screen. Neither result is a measurement of illumination. See [test procedure and optical assumptions](review.md).
 
-Regenerate from the repository root with `.venv/bin/python sleeve_fit.py`. Parameters are in `design.json` under `sleeve_study` and `flange_study`. This does not replace the historical files in the purchasing bundles.
+Regenerate from the repository root with `.venv/bin/python sleeve_fit.py`. Parameters are in `design.json` under `sleeve_study` and `flange_study`. Re-run the [additional checks](review.md#reproduction) after changing the geometry. This does not replace the historical files in the purchasing bundles.

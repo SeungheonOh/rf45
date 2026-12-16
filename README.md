@@ -2,6 +2,8 @@
 
 **Latest Ø82 assembly — recessed four-bolt sleeve:** [Toyo STEP](output/M65_sleeve/Toyo.step) · [Lomo STEP](output/M65_sleeve/Lomo.step) · [Metal sleeve](output/M65_sleeve/A_light_sleeve.step) · [Sections](output/M65_sleeve/section.pdf) · [Fit and assembly notes](output/M65_sleeve/README.md). The sleeve enters the fixed bore by 4 mm. Use only the matching chambers in that folder.
 
+**Do not order yet.** [Full assembly review](output/M65_sleeve/review.md) · [Corner ray section](output/M65_sleeve/field.pdf) · [Lomo bottom release](output/M65_sleeve/Lomo_release.png). The Toyo chamber blocks all sampled f/16 corner rays from 7 mm extension. Both cameras still need the covered flange screw seats resolved and physical film, focus and fog tests. The latest Lomo keeps the top strip fixed and uses a removable lower strip with two loose spacers.
+
 **M65 mounting hold:** The [previous Ø82 fit study](#m65-flange-fit-study) has no removable sleeve. The older production files still show the Ø90 × 2 flange. Its holes break out of the listed Ø82 rim. Do not order either chamber, the fork, grip straps, pickup, board or flange fasteners yet. [1:1 measurement sheet](output/order/M65_fit.pdf)
 
 **Current build:** left-entry Toyo with right stop; Lomo exit down. Use the revised seats and spring. [Loaded focus cross-check](output/order/stock_drive.md#adjusted-sweep): the smooth machining STEP predicts 0.04660 mm with matched pickup, up to 0.04971 mm with residual error against a 0.050 mm target. No hardware measurements are on file. Start with the coupon and measured flange, holder, back and spring checks, not a complete order.

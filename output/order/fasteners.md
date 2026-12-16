@@ -1,5 +1,7 @@
 # Toyo / 65 · screws and installation order
 
+**Not the latest sleeve stack.** The 2 mm reach and four M3 × 6 keepers below belong to earlier studies. For the [recessed sleeve and bottom-release Lomo](../M65_sleeve/README.md), the old M4 × 10 reaches only 0.80 mm from an unrecessed seat and the heads still foul. The top keeper takes two M3 × 6; the lower keeper takes two M3 × 14 with two Ø6 × Ø3.2 × 8 loose spacers. No front M4 screw is approved.
+
 **Step 6 is on hold.** The four M4 checks are for the old Ø90 × 2 reference only. On the [Ø82 × 5 trial](M65_fit.pdf) the helicoid covers all four holes; the old heads foul the estimated shoulder even if fitted first. With both 1.5 sheets, M4 × 10 has only 2 mm nominal reach. Do not buy those screws or use the old hole coordinates. Measure both faces, recesses and seating heights before changing the stack.
 
 Dimensions in mm. [Underside screw map, p.3](pin_card.pdf#page=3) · [Shopping list](hardware.csv) · [42 head and length checks](screw_stacks.csv) · [Adjusters](stock_drive.md#bench-adjustment). Counts cover one common front, RF, grip and **both** receiver options. Use only one receiver at a time. The 42 headed screws are 34 common plus four per back. The three headless locks/adjusters are separate. No cut-to-length screws, pivot machining or shop assembly of the drive.
