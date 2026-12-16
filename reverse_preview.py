@@ -1,6 +1,7 @@
 """Same-scale top view of both working linkages with covers and bridge removed."""
 import math
 import subprocess
+from functools import partial
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -11,7 +12,7 @@ from body import block
 from build import group
 from mechanism import OUT, head_shift, mirror, motion, pivot, travel
 from render import aim, capture_frame, stage
-from reverse_drive import folder, pivot as new_pivot, stroke
+from reverse_drive import crossed, folder, pivot as new_pivot, rear, stroke
 
 
 view = (1280,450)
@@ -22,7 +23,7 @@ def exposed(path):
     selected = {}
     for name,solid in parts.items():
         if name in ("A_trial_pickup","A_pushrod"):
-            selected["A_pushrod"] = solid.intersect(block(-50,60,-24,17,68,74)),None,"metal"
+            selected["A_pushrod"] = solid.intersect(block(-50,80,-24,17,68,74)),None,"metal"
         elif group(name)=="rocker":
             selected[name] = solid,None,"arm" if name=="C_rocker" else "hardware"
         elif group(name)=="mirror":
@@ -51,7 +52,10 @@ def move(scene,solution,fulcrum,extension):
 
 
 def main():
-    old,new = exposed(OUT/"M65_nuts/Toyo.step"),exposed(folder/"Toyo.step")
+    baseline = "RF_reverse" if rear else "M65_nuts"
+    old,new = exposed(OUT/baseline/"Toyo.step"),exposed(folder/"Toyo.step")
+    before = (old,partial(stroke,geometry=crossed),crossed[0],"Crossed") if rear else (old,motion,pivot,"Original")
+    after = (new,stroke,new_pivot,"Rear cam" if rear else "Reversed")
     encoder = subprocess.Popen(["ffmpeg","-loglevel","error","-y","-f","rawvideo","-pix_fmt","rgb24",
             "-s","1600x900","-r","24","-i","-","-c:v","libx264","-threads","4","-crf","17",
             "-pix_fmt","yuv420p","-movflags","+faststart",str(folder/"compare.mp4")],stdin=subprocess.PIPE)
@@ -59,7 +63,7 @@ def main():
         extension = travel*(ease(phase,.06,.48)-ease(phase,.57,.97))
         canvas = Image.new("RGB",(1600,900),"#192F3F")
         pen = ImageDraw.Draw(canvas)
-        for row,(scene,model,center,title) in enumerate([(old,motion,pivot,"Original"),(new,stroke,new_pivot,"Reversed")]):
+        for row,(scene,model,center,title) in enumerate([before,after]):
             offset = 450*row
             state = model(extension)
             canvas.paste(move(scene,model,center,extension),(320,offset))
@@ -71,13 +75,16 @@ def main():
             label(182,"Lens travel   /   Mirror turn",17,"#B7CDDC")
             label(235,f"X  {state.pickup.real+head_shift.real:+.2f} mm",25)
             label(270,"Input roller",17,"#B7CDDC")
-            label(324,f"{state.arm:05.2f} mm",30,"#F4C079",True)
-            label(365,"Effective cam arm",17,"#B7CDDC")
+            metric = f"{np.degrees(state.pressure):05.2f}°" if rear else f"{state.arm:05.2f} mm"
+            label(324,metric,30,"#F4C079",True)
+            label(365,"Pressure angle" if rear else "Effective cam arm",17,"#B7CDDC")
             pen.rectangle((32,offset+415,287,offset+419),fill="#476074")
             pen.rectangle((32,offset+415,32+255*extension/travel,offset+419),fill="#F4C079")
         pen.line((0,449,1600,449),fill="#648296",width=2)
         if frame==0:
             canvas.save(folder/"compare.png")
+        if rear and frame==120:
+            canvas.save(folder/"compare_near.png")
         encoder.stdin.write(canvas.tobytes())
     encoder.stdin.close()
     assert encoder.wait()==0
