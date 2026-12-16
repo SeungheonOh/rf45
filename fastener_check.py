@@ -84,6 +84,12 @@ def check(joint,name,parts,boxes):
     width = bounds.xlen
     length = getattr(bounds,axis+"len")-joint.rise
     extra = 2 if joint.prefix=="C_fork_screw" and int(name.split("_")[-1])>=2 else 0
+    if name.startswith("L_lip_screw_1_"):
+        spacer = "L_lower_spacer_"+name.split("_")[-1]
+        if spacer in parts:
+            extra = boxes[spacer].ylen
+            assert parts[spacer].distance(parts[seat(name)])<1e-5
+            assert parts[spacer].distance(parts["L_short_chamber"])<1e-5
     assert abs(width-joint.head)<1e-5 and abs(length-joint.length-extra)<1e-5,name
     face = bounds.center+direction*(length/2-joint.rise/2+joint.inset)
     approach = cq.Solid.makeCylinder(width/2,40,face+direction*.001,direction)

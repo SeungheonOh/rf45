@@ -119,6 +119,16 @@ def views(parts,variant):
         assert opened.isValid() and 0<opened.Volume()<solid.Volume()
         section[name] = opened,kind,color
     render(section,folder/(variant+"_cutaway.png"),(-1,.68,.36),(15,34,24),253,(1960,1480))
+    if variant=="Lomo":
+        offsets = {"L_Graflok_":(0,-35,-CFG.sleeve_study.lower_lock.drop),
+                   "L_keeper_1":(0,-22,-34),"L_lower_spacer_":(0,-13,-34),"L_lip_screw_1_":(0,-47,-34)}
+        released = {}
+        for name,(part,kind,color) in parts.items():
+            for prefix,move in offsets.items():
+                if name.startswith(prefix):
+                    part = part.translate(move)
+            released[name] = part,kind,color
+        render(released,folder/"Lomo_release.png",(-.90,-1,-.52),(0,12,-4),290,(1740,1380))
     if variant=="Toyo":
         section_sheet(parts,folder/"section.pdf")
         render(section,folder/"detail.png",(-1,.32,.14),(-33,49,1),50,(1560,1090))

@@ -357,20 +357,30 @@ def instant_back(add,layout=reference):
     body = chamber(lomo_seat,lomo,layout)
     shoulder = lomo_seat-lomo.slot_setback
     for side in [-1,1]:
+        lock = layout.baffle.lower_lock if layout.baffle and side==1 else None
         edge = lomo.height/2+side*lomo.outer_center_z
         assert 59 <= edge <= 61
-        foot_z = sorted([side*(edge+.6),side*67.8])
-        foot = block(-38,38,shoulder,lomo_seat,*foot_z)
-        body = body.fuse(foot)
+        if lock:
+            assert lock.length==lomo.slot_setback and lock.spacer_OD>lock.spacer_ID>3
+        else:
+            foot_z = sorted([side*(edge+.6),side*67.8])
+            body = body.fuse(block(-38,38,shoulder,lomo_seat,*foot_z))
         lip_z = sorted([side*(edge-lomo.slot_depth+.7),side*67.5])
         keeper = bevel(rounded(block(-37,37,shoulder-1.5,shoulder,*lip_z),"|Y",1.75),"<Y",.24)
         for xpos in [-30,30]:
-            site = (xpos,shoulder,64.3*side)
+            site = (xpos,lomo_seat if lock else shoulder,64.3*side)
+            if lock:
+                boss = axial(xpos,site[2],lomo_seat,lomo_seat+heat.kit.M3.depth+1.5,3.6)
+                boss = cq.Workplane(obj=boss).edges(">Y").fillet(.85).val()
+                body = body.fuse(boss).clean()
+                spacer = sleeve(shoulder,lomo_seat,lock.spacer_OD/2,lock.spacer_ID/2)
+                add(f"L_lower_spacer_{xpos}",spacer.translate((xpos,0,site[2])),BUY,"metal")
             body = body.cut(heat.pilot(heat.kit.M3,site,heat.rear))
             keeper = keeper.cut(axial(xpos,64.3*side,shoulder-2,shoulder+1,1.7))
             insert = heat.installed(heat.kit.M3,site,heat.rear)
             add(f"L_lip_insert_{side}_{xpos}",insert,BUY,"brass")
-            add(f"L_lip_screw_{side}_{xpos}",fasteners.along_y(fasteners.button(3,6),xpos,shoulder-1.5,64.3*side),BUY,"metal")
+            screw = fasteners.button(3,lock.screw if lock else 6)
+            add(f"L_lip_screw_{side}_{xpos}",fasteners.along_y(screw,xpos,shoulder-1.5,64.3*side),BUY,"metal")
         add("L_keeper_%d"%side,keeper,METAL,"saddle")
     add("L_short_chamber",body.clean(),PRINT,"ivory")
 
