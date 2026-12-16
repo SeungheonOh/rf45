@@ -40,6 +40,8 @@ output = (roller_origin-pivot)*np.exp(1j*np.arcsin(pivot.imag/length)) if slim e
 preload = 10.75 if slim else reference[4]
 tip = -2+3.25j
 park = travel+.49
+infinity_overrun = .80 if straight else drive.overrun
+profile_grid = cam_stations(infinity_overrun)[::5]
 web = 1.9 if slim else 2.1
 stem_width = 4.75
 spring_tip = 78.65
@@ -87,7 +89,7 @@ def lock(part):
 
 
 def working():
-    samples = stroke(np.array([-drive.overrun,travel+drive.overrun]))
+    samples = stroke(np.array([-infinity_overrun,travel+drive.overrun]))
     angles = samples.phi if swapped else samples.theta
     first,last = samples.contact
     start,end = samples.tangent*np.exp(-1j*angles)/abs(samples.tangent)
@@ -100,9 +102,8 @@ def extrude(contour,low,high):
     edges = []
     for kind,points in contour:
         if kind=="profile":
-            grid = cam_stations()[::5]
-            vertices = list(map(vector,stroke(grid).contact))
-            edge = cq.Edge.makeSpline(vertices,parameters=grid.tolist())
+            vertices = list(map(vector,stroke(profile_grid).contact))
+            edge = cq.Edge.makeSpline(vertices,parameters=profile_grid.tolist())
         elif kind=="offset":
             path,entry,exit_axis = points
             tangents = [cq.Vector(axis.real,axis.imag,0) for axis in (entry,exit_axis)]
@@ -124,7 +125,7 @@ def extrude(contour,low,high):
 
 def roller_bend(width,lower):
     first,last,start,end = working()
-    state = stroke(cam_stations()[::5])
+    state = stroke(profile_grid)
     direction = state.tangent*np.exp(-1j*state.theta)/abs(state.tangent)
     outside = state.contact+1j*width*direction
     tip_edges = [
@@ -330,6 +331,8 @@ def generate():
             render(exposed,folder/"open.png",(.12,-.53,1),(44,-8,76),65,(1890,940))
             if slim:
                 detail = {name:item for name,item in exposed.items() if not name.startswith("C_bridge_")}
+                if straight:
+                    render(detail,folder/"infinity.png",(0,-.22,1),(9.6,-8.9,77.9),14.5,(1600,900))
                 middle = pose({name:item[0] for name,item in detail.items()},travel/2)
                 render({name:(solid,*detail[name][1:]) for name,solid in middle.items()},
                        folder/"roller.png",(0,-.29,1),(12,-7,76),27,(1600,900))

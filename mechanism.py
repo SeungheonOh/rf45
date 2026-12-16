@@ -111,8 +111,8 @@ def sweep_curve(start,handle,control,end,segments):
             3*along**2*backtrack*control+along**3*end)
 
 
-def cam_stations():
-    limits = [-drive.overrun,0,travel,travel+drive.overrun]
+def cam_stations(infinity_overrun=drive.overrun):
+    limits = [-infinity_overrun,0,travel,travel+drive.overrun]
     samples = [np.linspace(start,end,math.ceil((end-start)/.04),endpoint=False)
                for start,end in zip(limits,limits[1:])]
     return np.concatenate([*samples,[limits[-1]]])
