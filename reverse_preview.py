@@ -12,7 +12,7 @@ from body import block
 from build import group
 from mechanism import OUT, head_shift, mirror, motion, pivot, travel
 from render import aim, capture_frame, stage
-from reverse_drive import crossed, folder, pivot as new_pivot, rear, stroke
+from reverse_drive import back_lane, crossed, folder, front, pivot as new_pivot, rear, stroke
 
 
 view = (1280,450)
@@ -52,10 +52,13 @@ def move(scene,solution,fulcrum,extension):
 
 
 def main():
-    baseline = "RF_reverse" if rear else "M65_nuts"
+    baseline = "RF_rear" if front else "RF_reverse" if rear else "M65_nuts"
     old,new = exposed(OUT/baseline/"Toyo.step"),exposed(folder/"Toyo.step")
     before = (old,partial(stroke,geometry=crossed),crossed[0],"Crossed") if rear else (old,motion,pivot,"Original")
     after = (new,stroke,new_pivot,"Rear cam" if rear else "Reversed")
+    if front:
+        before = (old,partial(stroke,geometry=back_lane),back_lane[0],"Rear pivot")
+        after = (new,stroke,new_pivot,"Front pivot")
     encoder = subprocess.Popen(["ffmpeg","-loglevel","error","-y","-f","rawvideo","-pix_fmt","rgb24",
             "-s","1600x900","-r","24","-i","-","-c:v","libx264","-threads","4","-crf","17",
             "-pix_fmt","yuv420p","-movflags","+faststart",str(folder/"compare.mp4")],stdin=subprocess.PIPE)
@@ -76,8 +79,13 @@ def main():
             label(235,f"X  {state.pickup.real+head_shift.real:+.2f} mm",25)
             label(270,"Input roller",17,"#B7CDDC")
             metric = f"{np.degrees(state.pressure):05.2f}°" if rear else f"{state.arm:05.2f} mm"
+            caption = "Pressure angle" if rear else "Effective cam arm"
+            if front:
+                tangent = state.tangent*np.exp(-1j*state.theta)
+                metric = f"{np.degrees(np.arcsin(abs(tangent.imag)/abs(tangent))):05.2f}°"
+                caption = "Face slope   /   cam frame"
             label(324,metric,30,"#F4C079",True)
-            label(365,"Pressure angle" if rear else "Effective cam arm",17,"#B7CDDC")
+            label(365,caption,17,"#B7CDDC")
             pen.rectangle((32,offset+415,287,offset+419),fill="#476074")
             pen.rectangle((32,offset+415,32+255*extension/travel,offset+419),fill="#F4C079")
         pen.line((0,449,1600,449),fill="#648296",width=2)

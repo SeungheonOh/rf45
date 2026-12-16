@@ -10,7 +10,8 @@ import adjusted
 import audit
 from build import group
 from mechanism import (arcmin, drive, fits, head_shift, lens, mag, mirror, motion, mount, travel)
-from reverse_drive import (back_lane, checks, crossed, folder, pivot, stop_land, stroke, tab, rear, selected,
+from reverse_drive import (back_lane, checks, crossed, folder, pivot, stop_land, stroke, tab, front, rear, selected,
+                           rear_contour, front_contour,
                            width as rod_width)
 from reverse_fit import floor, top, pickup, layout, cap_z
 from body import pin, ring
@@ -38,7 +39,8 @@ def rolling(parts,geometry):
     gravity = loads(parts,geometry[0])
     rocker_rate = 1/(geometry[1]*np.cos(state.phi))
     input_spin = -np.tan(state.phi)/drive.roller-rocker_rate
-    output_spin = state.slope-abs(state.tangent)/drive.roller-rocker_rate
+    sense = np.sign(geometry[3].imag)
+    output_spin = state.slope-sense*abs(state.tangent)/drive.roller-rocker_rate
     rates = abs(input_spin)+abs(output_spin)+2*rocker_rate+2*state.slope
     drag = drive.friction_Nmm+gravity["mirror"]
     resisted = state.torque+drag
@@ -49,16 +51,29 @@ def rolling(parts,geometry):
     tangent = np.gradient(state.pitch)
     curvature = np.gradient(np.unwrap(np.angle(tangent)))/abs(tangent)
     direction = np.degrees(np.angle(state.tangent/1j)-state.theta)
+    slope = np.degrees(np.arcsin(abs(np.cos(np.radians(direction)))))
     return {"close_preload_Nmm":geometry[-1],"pressure_max_deg":np.degrees(max(state.pressure)),
+            "working_face_from_horizontal_deg_at_stops":list(slope[[0,-1]]),
+            "min_return_with_extra_0.05_Nmm_per_bearing_N":min(returned-.05*rates),
             "mean_pressure_deg":np.mean(np.degrees(state.pressure)),
-            "working_flank_min_radius_mm":min(abs(1/curvature+drive.roller)),
+            "working_flank_min_radius_mm":min(abs(1/curvature+sense*drive.roller)),
             "flank_from_local_forward_deg_at_stops":list(direction[[0,-1]]),
             "peak_roller_normal_N":max(normal),"peak_roller_transverse_N":max(normal*np.sin(state.pressure)),
             "peak_push_N":max(resisted*state.slope+adverse),"min_return_N":min(returned),
             "additional_equal_drag_per_bearing_at_stall_Nmm":min(returned/rates),
             "min_pitch_speed_mm_per_mm":min(abs(state.tangent)),
-            "input_bearing_reversals":int(np.count_nonzero(np.diff(np.sign(input_spin)))),
-            "output_bearing_reversals":int(np.count_nonzero(np.diff(np.sign(output_spin))))}
+            "input_bearing_reversals":int(np.count_nonzero(np.diff(np.sign(input_spin[abs(input_spin)>1e-9])))),
+            "output_bearing_reversals":int(np.count_nonzero(np.diff(np.sign(output_spin[abs(output_spin)>1e-9]))))}
+
+
+def rise_angle(geometry,outline):
+    points = stroke(np.array([0.,travel]),geometry).contact
+    controls, = [data for kind,data in outline(points,1,1) if kind=="bezier" and
+                 len(data)==4 and min(data.real)>-35 and abs(data[-1].imag-data[0].imag)>18]
+    first,middle,last = np.diff(controls)
+    fraction = np.linspace(0.,1.,1001)
+    tangent = first*(1-fraction)**2+2*middle*fraction*(1-fraction)+last*fraction**2
+    return max(np.degrees(np.arctan2(abs(tangent.imag),abs(tangent.real))))
 
 
 def cover_check(parts):
@@ -128,7 +143,7 @@ def section_screen(parts,state,normal_force):
     modulus = 69000.
     moment = []
     sections = []
-    for station in np.arange(-69. if rear else -80.,-2.,.25):
+    for station in np.arange(-77. if front else -69. if rear else -80.,-2.,.25):
         first,second = boundary.T
         active = (first.real<=station)!=(second.real<=station)
         left = first[active]
@@ -162,10 +177,12 @@ def pitch_fits(parts):
         profile.D1(float(parameter),position,derivative)
         values.append((complex(position.X(),position.Y())-origin,complex(derivative.X(),derivative.Y())))
     flank,tangent = np.array(values).T
-    direction = 1j*tangent/abs(tangent)
+    direction = np.sign(selected[3].imag)*1j*tangent/abs(tangent)
     radius = parts["C_output_roller"].BoundingBox().xlen/2
     def pitch(delta):
         locus = flank+(radius+delta)*direction
+        if front:
+            locus = locus[::-1]
         assert min(np.diff(abs(locus)))>0
         return PchipInterpolator(abs(locus),np.unwrap(np.angle(locus)),extrapolate=False)
     discrepancy = max(abs(flank-stroke(parameters).contact))
@@ -256,17 +273,27 @@ def adjusted_loads(parts,geometry):
 def evaluate():
     parts = read("cassette")
     result,grid,nominal_angles,ideal,force,flex = adjusted_loads(parts,selected)
-    result.update(checks(rim(parts)[:,0]))
+    result.update(checks(rim(parts)))
     if rear:
         baseline = audit.read_parts(folder.parent/"RF_reverse/cassette.step")
-        same_spring = back_lane[:-1]+(drive.preload_Nmm,)
+        same_spring = selected[:-1]+(drive.preload_Nmm,)
         result["original_preload"] = adjusted_loads(parts,same_spring)[0]
         result["rolling"] = {"crossed":rolling(baseline,crossed),
-                             "rear_original_spring":rolling(parts,same_spring),
-                             "rear_lighter_preload":rolling(parts,back_lane)}
+                             "original_spring":rolling(parts,same_spring),
+                             "lighter_preload":rolling(parts,selected)}
+        if front:
+            earlier = rolling(audit.read_parts(folder.parent/"RF_rear/cassette.step"),back_lane)
+            current = result["rolling"]["lighter_preload"]
+            result["rolling"]["rear"] = earlier
+            current["passive_rise_peak_deg"] = rise_angle(selected,front_contour)
+            earlier["passive_rise_peak_deg"] = rise_angle(back_lane,rear_contour)
+            assert current["passive_rise_peak_deg"]<earlier["passive_rise_peak_deg"]
+            assert current["min_return_with_extra_0.05_Nmm_per_bearing_N"]>0
+            assert current["peak_roller_transverse_N"]<.20 and current["output_bearing_reversals"]==0
+            assert current["additional_equal_drag_per_bearing_at_stall_Nmm"]>earlier["additional_equal_drag_per_bearing_at_stall_Nmm"]
         result["cover"] = cover_check(read("Toyo"))
     save("accuracy.json",result,folder)
-    original = stroke(grid,crossed) if rear else motion(grid)
+    original = stroke(grid,back_lane if front else crossed) if rear else motion(grid)
     with (folder/"motion.csv").open("w",newline="") as stream:
         writer = csv.writer(stream,lineterminator="\n")
         writer.writerow("extension_mm mirror_deg rocker_deg input_camera_x input_camera_y output_camera_x output_camera_y old_effective_mm new_effective_mm pressure_deg normal_N cam_flex_proxy_mm".split())

@@ -10,7 +10,7 @@ import sleeve_review
 import split_fit
 from body import axial, block
 from mechanism import drive, travel
-from reverse_drive import folder, rear, park_extra
+from reverse_drive import folder, front, rear, park_extra
 from reverse_fit import floor, top, pose, nut_fit, stock
 
 
@@ -29,10 +29,15 @@ def rim(parts):
         profile = edge._geomAdaptor()
         end = profile.LastParameter()
         steps = 760 if abs(end-travel-drive.overrun)<1e-5 else 120
+        if front and edge.Length()>35:
+            steps = 1200
         grid = np.linspace(profile.FirstParameter(),end,steps+1 if edge.geomType()!="LINE" else 2)
         points = [complex(value.X(),value.Y())-shaft for value in map(profile.Value,grid)]
         segments.extend(zip(points,points[1:]))
-    assert len(segments)==(760+8*120 if rear else 760+5*120+1)
+    if not front:
+        assert len(segments)==(760+8*120 if rear else 760+5*120+1)
+    else:
+        assert len(segments)>=760+7*120 and len(face.outerWire().Edges())==8
     return np.array(segments)
 
 

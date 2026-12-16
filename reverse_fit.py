@@ -17,7 +17,7 @@ from body import BUY, METAL, axial, block, pin, ring, rounded, sleeve
 from mechanism import (cam_hook, cam_stations, drive, fits, fixed_bore, head_shift, lens,
                        mirror, mount, rf, setup_hole, travel)
 from reverse_drive import (contour, folder, input_length, input_y, output, pivot,
-                           rear, stop, stop_land, stroke, tab, width)
+                           front, rear, stop, stop_land, stroke, tab, width)
 from trim import mirror_stage, trim
 
 
@@ -41,11 +41,17 @@ if rear:
               (58,3.7),(66,-13),(79,-13),(85,-3),(85,10.5),(23,10.5)]
     sites = [*finder.fasteners[:3],-26-5j,-24+15j,*finder.fasteners[5:]]
     studs[4] = 24+15.6j
+if front:
+    lock_rotation = 45
+    posts[:2] = [-14-7j,3+15.5j]
+    bridge = [(-17.5,-11),(-9,-11),(2,1),(30,4),(54,4),(66,-13),
+              (79,-13),(85,-3),(85,10.5),(31,10.5),(18,18.3),(-17.5,18.3)]
+    studs[4] = 52+14.6j
 
 
 def opening():
-    span = width/2+2
-    return block(tab-span,tab+span,input_y-3.6,rf.front+1,69,73.45)
+    span = width/2+(1.1 if front else 2)
+    return block(tab-span,tab+span,input_y-(3.05 if front else 3.6),rf.front+1,69,73.45)
 
 
 def lock_axis(part):
@@ -59,11 +65,13 @@ def cavity(body):
     if rear:
         bay = [-20-13.3j,80-13.3j,85-10j,85+12j,72+18.8j,27.2+18.8j,27.2+12.4j,
                20.8+12.4j,20.8+18.8j,-20+18.8j]
+    if front:
+        bay = [-20-13.6j,80-13.6j,85-10j,85+12j,72+18.8j,-20+18.8j]
     body = body.cut(finder.planar(bay,72,79.15),cassette.pocket(bridge,posts),opening())
     center = pivot+start*stroke(0).axis
     access = lock_axis(axial(start,74.35,4,35,1.15))
     body = body.cut(pin(center,78,91,2.9),finder.swivel(access,pivot,stroke(0).phi))
-    for xmin,xmax in [(-51,-19),(-16,20),(28 if rear else 23,53)]:
+    for xmin,xmax in [(-51,-19),(-16,20),(28 if rear else 23,48 if front else 53)]:
         body = body.cut(rounded(block(xmin,xmax,11.8,rf.front-2,83.5,108),"|Z",2.8))
     for xmin,xmax in [(-51,-41),(-23,20),(28,54)]:
         body = body.cut(rounded(block(xmin,xmax,rf.rear+1.8,-9,83.5,108),"|Z",1.8))
@@ -115,7 +123,9 @@ def rocker():
             .bezier([(25,-4.85),(24,-2.6),(16,-2.6)],includeCurrent=True)
             .bezier([(9,-2.6),(8,-4.6),(0,-4.6)],includeCurrent=True)
             .close().extrude(upper-lower).val())
-    if rear:
+    if front:
+        beam = tangent_link(0,4.6,start,4.05,lower,upper)
+    elif rear:
         beam = (cq.Workplane("XY",origin=(0,0,lower)).moveTo(0,4.6)
                 .bezier([(9,4.6),(14,7.8),(26,7.8)],includeCurrent=True)
                 .bezier([(36,7.8),(39,4.05),(start,4.05)],includeCurrent=True)
@@ -167,7 +177,7 @@ def pickup():
     if rear:
         root = (cq.Workplane("XZ",origin=(0,face,0)).moveTo(6,30)
                 .bezier([(30,32),(44,56),(rod_x,56)],includeCurrent=True)
-                .threePointArc((rod_x+3.5355,54.5355),(right,51)).lineTo(right,43)
+                .threePointArc((rod_x+width/2**1.5,56-width/2+width/2**1.5),(right,56-width/2)).lineTo(right,43)
                 .bezier([(right,34),(44,29),(31,8)],includeCurrent=True)
                 .lineTo(6,30).close().extrude(mount.plate).val())
     board = axial(0,0,plate,face,35).fuse(root).clean()
