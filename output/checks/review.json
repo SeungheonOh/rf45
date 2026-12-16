@@ -5,9 +5,14 @@
       2.75
     ],
     "centered_width_mm": 50,
+    "web_radius_mm": 52,
+    "radial_overhang_mm": {
+      "B_dark_chamber": 1.0,
+      "L_short_chamber": 1.0
+    },
     "shoulder_end_curvature_per_mm": [
       0,
-      0.021739130434782608
+      0.019230769230769232
     ],
     "pad_countersinks": 4,
     "clamp_tool_OD4.6_edge_margin_mm": [
