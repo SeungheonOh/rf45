@@ -92,6 +92,14 @@ def extrude(contour,low,high):
             grid = cam_stations()[::5]
             vertices = list(map(vector,stroke(grid).contact))
             edge = cq.Edge.makeSpline(vertices,parameters=grid.tolist())
+        elif kind=="offset":
+            path,entry,exit_axis = points
+            tangents = [cq.Vector(axis.real,axis.imag,0) for axis in (entry,exit_axis)]
+            edge = cq.Edge.makeSpline(list(map(vector,path)),tangents=tangents)
+        elif kind=="nose":
+            center,axis,radius = points
+            edge = cq.Edge.makeEllipse(radius,.60*radius,vector(center),
+                xdir=(axis.real,axis.imag,0),angle1=0,angle2=180)
         elif kind=="arc":
             edge = cq.Edge.makeThreePointArc(*map(vector,points))
         elif kind=="line":
@@ -103,8 +111,34 @@ def extrude(contour,low,high):
     return cq.Solid.extrudeLinear(wire,[],(0,0,high-low))
 
 
-def narrow_blade(width):
+def roller_bend(width,lower):
     first,last,start,end = working()
+    hook_radius,return_radius = 3.25,9.5
+    hook = last-1j*hook_radius*end
+    span = hook_radius+return_radius
+    join = np.exp(-1j*math.acos((lower.imag+return_radius-hook.imag)/span))
+    root = hook+1j*span*join
+    throat = root-1j*return_radius
+    def arc(center,initial,final):
+        middle = center+(initial-center)*np.exp(.5j*np.angle((final-center)/(initial-center)))
+        return ("arc",[initial,middle,final])
+    state = stroke(cam_stations()[::5])
+    direction = state.tangent*np.exp(-1j*state.theta)/abs(state.tangent)
+    outside = state.contact+1j*width*direction
+    outer_join = hook+1j*(hook_radius+width)*join
+    inner_join = hook+1j*hook_radius*join
+    bend = [
+        arc(root,throat+1j*width,outer_join),
+        arc(hook,outer_join,outside[-1]),
+        ("offset",[outside[::-1],-end,-start]),
+        ("nose",[first+1j*start*width/2,1j*start,width/2]),
+        ("profile",[]),
+        arc(hook,last,inner_join),
+        arc(root,inner_join,throat)]
+    return throat,bend
+
+
+def narrow_blade(width):
     lower = 3.3j
     upper = lower+1j*width
     radius = 4.6
@@ -113,20 +147,15 @@ def narrow_blade(width):
     crown = -9.5+13.45j
     heel = -15+lower
     neck = -20+upper
-    shoulder = -65+upper
-    throat = -66+lower
-    brow = -79.25+15.65j
+    throat,bend = roller_bend(width,lower)
     return [
         ("line",[throat,heel]),
         ("curve",[heel,heel+6,base-.95j*base,base]),
         ("arc",[base,-1j*radius,turn]),
         ("curve",[turn,turn+5j*turn/radius,crown+7,crown]),
         ("curve",[crown,crown-4,neck+5,neck]),
-        ("line",[neck,shoulder]),
-        ("curve",[shoulder,shoulder-7,brow+7.2,brow]),
-        ("curve",[brow,brow-8,-94+7j,-92+1j,first-2.3*start,first]),
-        ("profile",[]),
-        ("curve",[last,last+4.65*end,throat-6.5,throat])]
+        ("line",[neck,throat+1j*width]),
+        *bend]
 
 
 def blade_edges(width=stem_width):
@@ -283,6 +312,11 @@ def generate():
             exposed = {name:item for name,item in drive_parts.items() if name!="C_bearing_bridge"}
             exposed["A_pushrod"] = parts["A_pushrod"]
             render(exposed,folder/"open.png",(.12,-.53,1),(44,-8,76),65,(1890,940))
+            if slim:
+                detail = {name:item for name,item in exposed.items() if not name.startswith("C_bridge_")}
+                middle = pose({name:item[0] for name,item in detail.items()},travel/2)
+                render({name:(solid,*detail[name][1:]) for name,solid in middle.items()},
+                       folder/"roller.png",(0,-.29,1),(12,-7,76),27,(1600,900))
         render(parts,folder/(variant+".png"),(-.65,1,.33),(13,30,23),240,(1750,1350))
 
 
