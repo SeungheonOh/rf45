@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toyo / 65 — Film illumination</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#172f3c;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1220px;margin:auto;padding:20px 28px}
+header,.spread,nav,.meter{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #c8cfcb;padding-bottom:15px}
+.brand{display:flex;align-items:center;gap:14px;font-size:19px;font-weight:650;letter-spacing:-.035em}
+.badge{font:700 15px monospace;letter-spacing:.04em;background:#193947;color:#fff;padding:6px 10px;border-radius:3px}
+.note,.meter,footer{font-size:13px;color:#526774}.meter{gap:8px;flex-wrap:wrap;min-height:34px}
+nav{justify-content:flex-start;flex-wrap:wrap;gap:6px}
+button,.upload,select{font:inherit;font-size:14px;font-weight:550;cursor:pointer;border:1px solid #bfcacb;background:#fff;color:#1e404e;border-radius:6px;padding:8px 12px}
+button:hover,.upload:hover,select:hover{border-color:#3b636f}
+button[aria-pressed=true]{color:white;background:#234657;border-color:#234657}
+button:focus-visible,.upload:focus-within{outline:2px solid #ce7030;outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(326px,1fr);gap:26px;padding-top:20px}
+.frame{background:#152a33;padding:13px;border-radius:5px;margin:12px 0 4px}
+canvas{display:block;width:100%;height:auto}#field{cursor:crosshair;touch-action:pan-y}
+aside{padding-top:3px}section{border-bottom:1px solid #d0d7d3;margin-bottom:17px;padding-bottom:18px}
+b,.legend{font-weight:650}.row{display:flex;gap:6px;margin-top:8px}.row button{flex:1;padding:8px 4px}
+input[type=range]{width:100%;margin:12px 0 0;accent-color:#b35726;cursor:ew-resize}
+input[type=checkbox]{accent-color:#b35726;width:17px;height:17px;margin:0}
+.check{display:flex;gap:8px;align-items:center;margin:14px 0 7px;cursor:pointer}
+.upload input{position:absolute;opacity:0;width:1px;height:1px}.upload{position:relative}
+h2{margin:0 0 9px;font-size:19px;letter-spacing:-.04em}
+.stat{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0}
+.stat output{white-space:nowrap;font-size:18px;font-weight:630}
+#corner{color:#ad4e21}.alert{color:#964018;margin-top:8px;font-weight:550}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.095em;font-weight:700}
+footer{border-top:1px solid #c8cfcb;margin-top:15px;padding:14px 0;max-width:100%}
+#series{padding-top:20px}#overview{grid-template-columns:repeat(4,1fr);gap:10px 14px;display:grid}
+.tile{padding:0;background:none;border:0;border-radius:0;text-align:left;color:#1d3948}
+.tile canvas{border:1px solid #a8b4b8}.tile:hover canvas{outline:2px solid #b35726}
+.tile .spread{margin:2px 0;line-height:1.2;font-size:13px}
+#series h2{font-size:25px;margin-bottom:0}
+.intro{margin:4px 0 12px;font-size:14px}
+.preset{gap:6px;margin:5px 0 8px}.preset button{background:transparent;border:0;padding:4px;color:#415d67;font-size:13px}
+.preset button:hover{text-decoration:underline}
+@media(max-width:840px){main{padding:14px}.layout{display:block}aside{margin-top:11px}#overview{grid-template-columns:repeat(2,1fr)}.brand{font-size:16px;gap:8px}.badge{font-size:12px;white-space:nowrap}.frame{padding:7px}nav button,.upload{font-size:13px;padding:7px}.meter{font-size:12px}header{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><span class="badge">TOYO / 65</span> Film illumination</div>
+<nav><button id="sheet" hidden>Save comparison</button><button id="toggle">Compare distances</button></nav>
+</header>
+<div id="single">
+<div class="layout">
+<div>
+<nav id="mode" aria-label="Test subject">
+<button data-value="flat" aria-pressed="true">Uniform field</button>
+<button data-value="scene">Test scene</button>
+<button data-value="loss">Stop map</button>
+<label class="upload">Your photo<input id="photo" type="file" accept="image/*"></label>
+<button id="save">Save PNG</button>
+</nav>
+<div class="frame"><canvas id="field" width="960" height="760" aria-label="Simulated 120 by 95 mm negative"></canvas></div>
+<div class="meter"><span id="info">Preparing ray maps…</span><span id="probe">Move over the frame to measure</span></div>
+</div>
+<aside>
+<section>
+<div class="spread"><b>Distance from film</b><select id="distance" aria-label="Focus distance"></select></div>
+<input type="range" id="focus" min="0" step="1" aria-label="Focus from infinity to closest">
+<div class="spread preset" id="preset"></div>
+<div class="note" id="extension"></div>
+</section>
+<section>
+<b>Aperture</b>
+<div class="row" id="iris"><button data-value="4">f/4</button><button data-value="11">f/11</button><button data-value="16">f/16</button></div>
+<div class="alert note" id="wide" hidden>At f/4 Nikon rates a 110 mm image circle at infinity. The 153 mm diagonal extends beyond that rating. Actual corners may be much darker.</div>
+</section>
+<section>
+<b>Hardware in the light path</b>
+<div class="row" id="path"><button data-value="installed">Full assembly</button><button data-value="helicoid">Helicoid only</button><button data-value="clear">None</button></div>
+<label class="check"><input type="checkbox" id="natural"> Include estimated lens falloff</label>
+<div class="note" id="naturalInfo"></div>
+</section>
+<h2 id="reportTitle">Mechanical loss</h2>
+<div class="stat">Corner loss <output id="corner"></output></div>
+<div class="stat">Frame-average loss <output id="average"></output></div>
+<div class="stat">Area losing ≥1 stop <output id="half"></output></div>
+<div class="stat">Area losing ≥99% <output id="black"></output></div>
+<div class="note" id="explain"></div>
+</aside>
+</div>
+</div>
+<div id="series" hidden>
+<div class="spread"><h2 id="caption"></h2><span class="eyebrow">120 × 95 mm · 4 × 5</span></div>
+<div class="intro" id="description"></div>
+<div id="overview"></div>
+</div>
+<footer>Nikkor-SW 65 mm f/4 · Recessed sleeve · Estimated Ø59 mm fixed bore. Centre exposure held constant. Light only: no blur, focus breathing, film curve or measured lens shading. Corners sampled 0.05 mm inside the gate. The darkest spot can be farther along the edge. Full assembly includes the helicoid. Photos stay in this browser.</footer>
+</main>
+<script>
+"use strict";
+const model=OPTICAL_DATA;
+const byId=name=>document.getElementById(name);
+const canvas=byId("field");
+const context=canvas.getContext("2d");
+const preview=document.createElement("canvas");
+preview.width=canvas.width;preview.height=canvas.height;
+const source=preview.getContext("2d",{willReadFrequently:true});
+const frameSize=model.rows*model.cols;
+const settings={mode:"flat",stop:16,station:model.frames.findIndex(frame=>frame.focus===1),path:"installed",natural:false};
+let maps,photo,texture,attenuation;
+const decode=Float64Array.from({length:256},(_,code)=>code<=10?code/3294.6:((code/255+.055)/1.055)**2.4);
+const encode=Uint8ClampedArray.from({length:65536},(_,code)=>255*(code/65535<=.0031308?12.92*code/65535:1.055*(code/65535)**(1/2.4)-.055));
+const percent=amount=>amount>0&&amount<.01?"<0.01%":amount<100&&amount>99.99?">99.99%":amount.toFixed(amount>=10?1:2)+"%";
+const stops=value=>value==null?"no rays":value.toFixed(2)+" stops";
+const focusText=frame=>frame.focus==null?"∞":frame.focus.toFixed(frame.focus<.48?3:2)+" m";
+function landscape(){
+    const brush=source;
+    let seed=721;
+    function random(){seed=seed*16807%2147483647;return seed/2147483647}
+    function gradient(start,end,colors){
+        const blend=brush.createLinearGradient(0,start,0,end);
+        colors.forEach((color,index)=>blend.addColorStop(index/(colors.length-1),color));
+        brush.fillStyle=blend;brush.fillRect(0,start,960,end-start);
+    }
+    function polygon(points,color){
+        brush.fillStyle=color;brush.beginPath();
+        for(const [across,down] of points)brush.lineTo(across,down);
+        brush.closePath();brush.fill();
+    }
+    gradient(0,446,["#84b9d8","#e6edf0","#ffe3bb"]);
+    const glow=brush.createRadialGradient(661,196,30,661,196,208);
+    glow.addColorStop(0,"#fff2c5aa");glow.addColorStop(1,"#ffede000");
+    brush.fillStyle=glow;brush.fillRect(0,0,960,430);
+    brush.fillStyle="#fffbed";brush.beginPath();brush.arc(661,196,43,0,7);brush.fill();
+    for(let band=0;band<4;band++){
+        const points=[[0,452]];
+        for(let across=0;across<=960;across++){
+            const edge=Math.abs(across-546)/550;
+            const down=346+band*31-90*edge+32*Math.sin(across*.016+band*3.7)+13*Math.cos(across*.038+band)+4*Math.cos(across*.124+band*3)+random()*4;
+            points.push([across,down]);
+        }
+        points.push([960,452]);
+        polygon(points,["#b6bcc1","#879ea8","#607f8c","#365b6d"][band]);
+    }
+    gradient(446,760,["#bdd0d2","#f8d8b0","#81a9bf"]);
+    for(let mark=0;mark<3200;mark++){
+        const down=446+314*random();
+        const across=random()*960;
+        brush.fillStyle=Math.abs(across-661)<(down-420)*random()*.51?"#fffbd1aa":(mark%3?"#446a801e":"#fffce852");
+        brush.fillRect(across,down,(down-400)*random()*.13,.5+random()*1.4);
+    }
+    for(let index=0;index<56;index++){
+        const across=random()*340,base=449+random()*15;
+        const size=(1-across/500)*(24+108*random());
+        polygon([[across-size/6,base],[across,base-size],[across+size/6,base]],"#244650");
+    }
+    polygon([[0,415],[290,435],[414,461],[473,465],[452,475],[198,492],[0,510]],"#253f49");
+    polygon([[289,458],[332,421],[376,454]],"#9a432e");
+    brush.fillStyle="#f7e7c5";brush.fillRect(299,450,69,15);
+    polygon([[361,459],[377,317],[401,317],[420,463]],"#fff4dc");
+    polygon([[397,318],[401,318],[420,463],[403,461]],"#c3b8a3");
+    polygon([[371,369],[408,369],[412,399],[368,399]],"#b64232");
+    brush.fillStyle="#273e48";brush.fillRect(370,312,39,8);brush.fillRect(376,289,27,23);
+    brush.fillRect(384,441,10,20);
+    brush.fillStyle="#ffc262";brush.fillRect(380,293,18,13);
+    polygon([[369,290],[390,273],[411,290]],"#93321e");
+    for(let index=0;index<8;index++){
+        const across=116+random()*212,down=115+random()*108;
+        brush.strokeStyle="#274455";brush.lineWidth=1.5;brush.beginPath();
+        brush.moveTo(across-8,down);brush.quadraticCurveTo(across-2,down,across,down+4);
+        brush.quadraticCurveTo(across+3,down-2,across+8,down-1);brush.stroke();
+    }
+}
+function setTarget(){
+    if(settings.mode==="scene")landscape();
+    else if(settings.mode==="photo"&&photo){
+        const scale=Math.max(960/photo.width,760/photo.height);
+        source.fillStyle="#ddd";source.fillRect(0,0,960,760);
+        source.drawImage(photo,(960-photo.width*scale)/2,(760-photo.height*scale)/2,photo.width*scale,photo.height*scale);
+    }else{source.fillStyle="#eaeaea";source.fillRect(0,0,960,760)}
+    texture=source.getImageData(0,0,960,760).data;
+}
+function heat(value){
+    const colors=[[235,239,235],[117,181,178],[29,96,117],[243,171,77],[194,73,43],[34,24,30]];
+    const level=Math.min(4.99999,-Math.log2(value));
+    const index=Math.floor(level),fraction=level-index;
+    return colors[index].map((channel,slot)=>channel*(1-fraction)+colors[index+1][slot]*fraction);
+}
+const palette=Array.from({length:4097},(_,index)=>heat(index/4096));
+function simulate(station,stop,target,stats){
+    const frame=model.frames[station],position=model.stops.indexOf(stop);
+    const iris=frame.iris[position],entry=iris[settings.path];
+    const base=((station*model.stops.length+position)*2+Number(settings.path==="helicoid"))*frameSize;
+    const output=target.createImageData(960,760),pixels=output.data;
+    const distance2=frame.distance**2,radius2=iris.radius**2;
+    let sum=0,half=0,black=0;
+    if(stats)attenuation=new Float32Array(frameSize);
+    for(let down=0;down<model.rows;down++){
+        for(let across=0;across<model.cols;across++){
+            const at=down*model.cols+across;
+            let value=entry?(maps[base+at]/255)**2:1;
+            if(settings.natural){
+                const delta=distance2+((across+.5)**2+(down+.5)**2)*model.pitch**2-radius2;
+                const root=Math.sqrt(delta**2+4*distance2*radius2);
+                value*=2*distance2*(distance2+radius2)/(root*(root+delta));
+            }
+            if(stats)attenuation[at]=value;
+            sum+=value;half+=Number(value<=.5);black+=Number(value<=.01);
+            const tint=settings.mode==="loss"?palette[Math.round(value*4096)]:null;
+            const right=480+across,left=479-across,upper=379-down,lower=380+down;
+            for(const pixel of [upper*960+right,upper*960+left,lower*960+right,lower*960+left]){
+                const offset=pixel*4;
+                for(let channel=0;channel<3;channel++){
+                    pixels[offset+channel]=tint?tint[channel]:encode[Math.round(decode[texture[offset+channel]]*value*65535)];
+                }
+                pixels[offset+3]=255;
+            }
+        }
+    }
+    target.putImageData(output,0,0);
+    const corner=entry?(settings.natural?entry.combined_corner_loss_pct:entry.corner_loss_pct):settings.natural?100*(1-2**-iris.installed.lens_est_corner_ev):0;
+    const lossEV=entry?(settings.natural?entry.combined_corner_ev:entry.corner_ev):settings.natural?iris.installed.lens_est_corner_ev:0;
+    return {corner,lossEV,average:entry?(settings.natural?entry.combined_mean_loss_pct:entry.frame_mean_loss_pct):100*(1-sum/frameSize),
+            half:entry?(settings.natural?entry.combined_one_stop_area_pct:entry.one_stop_area_pct):100*half/frameSize,
+            black:entry?(settings.natural?entry.combined_near_black_area_pct:entry.near_black_area_pct):100*black/frameSize};
+}
+function redraw(){
+    if(!maps)return;
+    const frame=model.frames[settings.station];
+    byId("distance").value=byId("focus").value=settings.station;
+    byId("extension").textContent=frame.extension.toFixed(2)+" mm extension   /   "+(70.8+frame.extension).toFixed(2)+" mm register";
+    byId("wide").hidden=settings.stop!==4;
+    byId("naturalInfo").textContent=settings.natural?"Approximate uniform exit pupil, not measured Nikon data.":"Only hardware shadows. Compare against an unobstructed lens at the same film point.";
+    byId("reportTitle").textContent=settings.natural?"Estimated loss vs centre":"Added mechanical loss";
+    byId("info").textContent=settings.mode==="loss"?"0 / 1 / 2 / 3 / 4 / 5+ stops · white / teal / blue / amber / rust / black":"120 × 95 mm   /   "+focusText(frame)+"   /   f/"+settings.stop;
+    byId("probe").textContent="Move over the frame to measure";
+    byId("natural").checked=settings.natural;
+    for(const [key,value] of Object.entries({mode:settings.mode,iris:settings.stop,path:settings.path})){
+        for(const item of byId(key).querySelectorAll("button[data-value]")){
+            item.setAttribute("aria-pressed",String(item.dataset.value===String(value)));
+        }
+    }
+    const result=simulate(settings.station,settings.stop,context,true);
+    byId("corner").textContent=percent(result.corner)+" · "+stops(result.lossEV);
+    byId("average").textContent=percent(result.average);
+    byId("half").textContent=percent(result.half);
+    byId("black").textContent=percent(result.black);
+    byId("explain").textContent=settings.natural?"All values include the lens estimate. The legend and stop map use the same centre exposure.":"Area is a fraction of the full negative. Average is the mean of local loss, not the loss at every point.";
+}
+function choose(station){
+    settings.station=Number(station);redraw();
+}
+function compare(show){
+    byId("single").hidden=show;byId("series").hidden=!show;
+    byId("sheet").hidden=!show;
+    byId("toggle").textContent=show?"Single frame":"Compare distances";
+    const overview=byId("overview");
+    overview.replaceChildren();
+    if(!show){redraw();return}
+    byId("caption").textContent=({installed:"Full assembly",helicoid:"Helicoid alone",clear:"No hardware"})[settings.path]+(settings.natural?" · with estimated lens falloff":" · mechanical loss only");
+    byId("description").textContent="Below each frame: corner loss in stops and area losing at least one stop. Select a frame to inspect it. At f/4, actual lens shading outside the rated circle is unknown.";
+    for(const stop of [4,11,16]){
+        for(const focus of [null,1.5,1,model.frames.at(-1).focus]){
+            const index=model.frames.findIndex(frame=>frame.focus===focus);
+            const tile=document.createElement("button");
+            tile.className="tile";
+            const image=document.createElement("canvas");
+            image.width=960;image.height=760;
+            const reading=simulate(index,stop,image.getContext("2d"),false);
+            tile.innerHTML='<div class="spread"><b>f/'+stop+'</b><span>'+focusText(model.frames[index])+'</span></div>';
+            tile.append(image);
+            const detail=document.createElement("div");detail.className="spread";
+            detail.innerHTML="<span>"+(reading.lossEV==null?"No corner rays":stops(reading.lossEV))+"</span><span>"+percent(reading.half)+" of frame</span>";
+            tile.append(detail);
+            tile.onclick=()=>{settings.stop=stop;settings.station=index;compare(false)};
+            overview.append(tile);
+        }
+    }
+}
+function download(image,name){
+    const link=document.createElement("a");
+    link.download=name+".png";
+    link.href=image.toDataURL();link.click();
+}
+function saveSheet(){
+    const sheet=document.createElement("canvas");
+    sheet.width=1816;sheet.height=1410;
+    const page=sheet.getContext("2d");
+    const ink="#193947";
+    function textAt(left,baseline,text,size,bold=false,color=ink){
+        page.font=(bold?"600 ":"400 ")+size+"px -apple-system,BlinkMacSystemFont,sans-serif";
+        page.fillStyle=color;page.fillText(text,left,baseline);
+    }
+    page.fillStyle="#f6f5f0";page.fillRect(0,0,sheet.width,sheet.height);
+    textAt(44,52,"TOYO  /  65     +     "+byId("caption").textContent,34,true);
+    textAt(44,91,"Per frame: loss at the extreme corner (left) and area losing at least one stop (right). Centre exposure held constant.",23);
+    const tiles=[...byId("overview").children];
+    page.imageSmoothingQuality="high";
+    tiles.forEach((tile,index)=>{
+        const column=index%4,row=Math.floor(index/4);
+        const left=44+446*column,top=175+385*row;
+        const details=tile.querySelectorAll("span");
+        if(!row)textAt(left,148,details[0].textContent,30,true);
+        const label=tile.querySelector("b").textContent;
+        textAt(left,top+10,label,22,true);
+        page.drawImage(tile.querySelector("canvas"),left,top+20,390,309);
+        page.strokeStyle="#9faaa9";page.strokeRect(left+.5,top+20.5,389,308);
+        const ratio=details[2].textContent;
+        textAt(left,top+354,details[1].textContent,21,true);
+        page.textAlign="right";textAt(left+390,top+354,ratio,21);page.textAlign="left";
+    });
+    textAt(44,1364,"120 × 95 mm gate   /   Nikkor-SW 65 mm f/4   /   Ø59 mm assumed bore   /   distances from the film plane",21,true);
+    textAt(44,1393,"Geometry estimate only. Lens-internal clipping is unknown, especially at f/4. No corner rays means no sampled light at that point.",20);
+    download(sheet,"Toyo-"+settings.path+(settings.natural?"-lens":"-mechanical"));
+}
+function enable(){
+    for(const [index,frame] of model.frames.entries()){
+        byId("distance").add(new Option(focusText(frame),index));
+        if([null,3,1.5,1,.7,model.frames.at(-1).focus].includes(frame.focus)){
+            const button=document.createElement("button");
+            button.textContent=focusText(frame);
+            button.onclick=()=>choose(index);
+            byId("preset").append(button);
+        }
+    }
+    byId("focus").max=model.frames.length-1;
+    byId("focus").oninput=event=>choose(event.target.value);
+    byId("distance").onchange=event=>choose(event.target.value);
+    byId("natural").onchange=event=>{settings.natural=event.target.checked;redraw()};
+    for(const key of ["iris","mode","path"]){
+        for(const button of byId(key).querySelectorAll("button[data-value]")){
+            button.onclick=()=>{
+                if(key==="iris")settings.stop=Number(button.dataset.value);
+                else settings[key]=button.dataset.value;
+                if(key==="mode")setTarget();
+                redraw();
+            };
+        }
+    }
+    byId("photo").onchange=async event=>{
+        const file=event.target.files[0];
+        if(!file)return;
+        try{
+            const loaded=await createImageBitmap(file);
+            if(photo)photo.close();
+            photo=loaded;settings.mode="photo";setTarget();redraw();
+        }catch(error){byId("probe").textContent="Cannot load this image. Try a JPEG or PNG."}
+        event.target.value="";
+    };
+    byId("save").onclick=()=>download(canvas,"Toyo-"+settings.path+"-f"+settings.stop+"-"+settings.station);
+    byId("sheet").onclick=saveSheet;
+    canvas.onpointermove=event=>{
+        const box=canvas.getBoundingClientRect();
+        const horizontal=(event.clientX-box.left)/box.width-.5;
+        const vertical=(event.clientY-box.top)/box.height-.5;
+        const across=Math.min(model.cols-1,Math.floor(Math.abs(horizontal)*960));
+        const down=Math.min(model.rows-1,Math.floor(Math.abs(vertical)*760));
+        const value=attenuation[down*model.cols+across];
+        byId("probe").textContent=(horizontal*120).toFixed(1)+", "+(-vertical*95).toFixed(1)+" mm · "+percent(100*(1-value))+" lost · "+stops(value>0?-Math.log2(value):null);
+    };
+    canvas.onpointerleave=()=>byId("probe").textContent="Move over the frame to measure";
+    byId("toggle").onclick=()=>compare(byId("series").hidden);
+    setTarget();redraw();
+    if(location.hash==="#compare")compare(true);
+}
+async function start(){
+    const raw=Uint8Array.from(atob(model.maps),character=>character.charCodeAt(0));
+    const expanded=new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate"));
+    maps=new Uint8Array(await new Response(expanded).arrayBuffer());
+    if(maps.length!==model.frames.length*model.stops.length*2*frameSize)throw Error("Incomplete maps");
+    enable();
+}
+start().catch(error=>{byId("info").textContent="Open in a current desktop browser: "+error.message});
+</script>
+</body>
+</html>
