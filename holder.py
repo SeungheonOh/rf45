@@ -1,5 +1,5 @@
 import cadquery as cq
-from body import BUY, axial, block, bevel, rounded, slotted_head
+from body import BUY, axial, block, bevel, rounded, slotted_head, left_entry
 from mechanism import back
 
 front = back.film_depth
@@ -19,6 +19,7 @@ def panel(left_edge,right_edge,low,high,height,radius):
 
 
 def toyo_holder(add):
+    add = left_entry(add)
     chassis = panel(back.holder_left,exit_x,mid,front,half,1.6)
     gate = block(-back.frame_width/2,back.frame_width/2,mid-1,front+1,-back.frame_height/2,back.frame_height/2)
     chamber = block(-64,64,mid-1,.15,-50.5,50.5)
@@ -75,7 +76,7 @@ def toyo_holder(add):
 
 
 def slide_view(parts,travel):
-    return {name:(shape.translate((travel,0,0)) if name.startswith("B_Toyo_A_slide") else shape,kind,color)
+    return {name:(shape.translate((-travel,0,0)) if name.startswith("B_Toyo_A_slide") else shape,kind,color)
             for name,(shape,kind,color) in parts.items() if name.startswith("B_Toyo_")}
 
 
@@ -83,11 +84,12 @@ def slide_check(parts):
     for side in ["A","B"]:
         prefix = "B_Toyo_"+side+"_slide"
         moving = [shape for name,(shape,_,_) in parts.items() if name.startswith(prefix)]
-        travel = exit_x+1-min(shape.BoundingBox().xmin for shape in moving)
+        assert parts[prefix+"_pull"][0].BoundingBox().xmax < -exit_x
+        travel = exit_x+1+max(shape.BoundingBox().xmax for shape in moving)
         for shape in moving:
             box = shape.BoundingBox()
-            path = block(box.xmin,box.xmax+travel,box.ymin,box.ymax,box.zmin,box.zmax)
+            path = block(box.xmin-travel,box.xmax,box.ymin,box.ymax,box.zmin,box.zmax)
             for name,(fixed,_,_) in parts.items():
                 if not name.startswith(prefix) and fixed.BoundingBox().ymin<box.ymax and fixed.BoundingBox().ymax>box.ymin:
                     assert abs(path.intersect(fixed).Volume())<1e-6,name
-    return {"dark_slide_withdrawal_each_mm":travel,"dark_slides_swept_clear":2}
+    return {"dark_slide_withdrawal_each_mm":travel,"dark_slides_swept_clear":2,"holder_and_slide_direction":"-X"}

@@ -23,9 +23,9 @@ CHAPTERS = [
     (6,"Front cell","Ø37 negative","Compliant gasket","Four M2 screws"),
     (4,"Coupling","Push-only pickup","Infinity pushes in","Spring follows out"),
     (7,"Focus track","Roller and cam","Lens extension","Mirror rotation"),
-    (7,"Sheet film","Double dark slide","Lift  /  slide  /  seat","Withdraw dark slide"),
+    (7,"Sheet film","Double dark slide","Lift  /  slide  /  seat","Pull slide to the left"),
     (6,"Instax Wide","Swap the chamber","19.4 mm shorter","Same lens register"),
-    (4,"LomoGraflok","Instax Wide back","99 × 62 mm gate","Rear faces aligned")]
+    (4,"LomoGraflok","Instax Wide back","99 × 62 mm gate","Exit facing down")]
 TOTAL = sum(item[0] for item in CHAPTERS)
 
 
@@ -74,7 +74,7 @@ def ease(value,start,end):
 def shot(actors,display,index,phase,ext):
     spread = ease(phase,.03,.42)-ease(phase,.64,.99)
     focus = motion(ext)
-    opening = 1-ease(phase,.35,.53)
+    opening = 1-ease(phase,.41,.54)
     lift = back.frame_lift*opening
     load = 1-ease(phase,.04,.41)
     draw = ease(phase,.56,.76)-ease(phase,.8,.99)
@@ -120,7 +120,7 @@ def shot(actors,display,index,phase,ext):
                 angle = focus.theta
         elif index==5:
             if name.startswith("B_Toyo_"):
-                shift[0] = 172*load+(135*draw if name.startswith("B_Toyo_A_slide") else 0)
+                shift[0] = -172*load-(157*draw if name.startswith("B_Toyo_A_slide") else 0)
                 shift[1] = -(back.frame_lift+back.rib_height)/2*opening
             elif name.startswith(("B_pressure","B_pull","B_pad")):
                 shift[1] = -lift
@@ -158,7 +158,7 @@ def shot(actors,display,index,phase,ext):
     elif index==4:
         aim(display,(.03,-.42+.29*phase,1),(41,2,76),97)
     elif index==5:
-        aim(display,(.22,-1,.41),(27+66*load+49*draw,25,12),260+92*load+51*draw)
+        aim(display,(-.22,-1,.41),(7-85*load-77*draw,25,12),260+110*load+90*draw)
     elif index==6:
         aim(display,(-1,-.29,.21),(0,27-39*spread,11),260+57*spread)
     else:

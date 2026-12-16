@@ -14,8 +14,8 @@ from OCP.GProp import GProp_GProps
 
 from audit import audit, compare_source
 from holder import toyo_holder, slide_view, slide_check
-from graflok import graflok, graflok_bounds
-from body import COLORS, BUY, CUT, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites, pin
+from graflok import graflok, graflok_bounds, exit_check
+from body import COLORS, BUY, CUT, lightbox, bracket, front, grip, handgrip, instant_back, block, axial, bolt_sites, pin, turn_back
 from finder import linkage, optics, platforms, finder_blank, plate_y, main_front, main_radius
 from mechanism import OUT, outline, drive, mount, travel, back, lens, neck_y, ray_radius, verify, motion, pivot, mirror, rf, park_pin, clearance, fixed_bore
 from mechanism import CFG, head_shift, lomo, lomo_seat, field_at, direct_path, folded_path, eye_plane, cam_hook, setup_hole
@@ -221,7 +221,7 @@ def loading_pose(first):
             station = solid.BoundingBox().ymax-lift
             solid = solid.cut(block(-80,80,station,station+lift+1,-80,80))
         elif name.startswith("B_Toyo_"):
-            solid = solid.translate((85,-shift,0))
+            solid = solid.translate((-85,-shift,0))
         lifted[name] = solid,kind,color
     return lifted
 
@@ -236,13 +236,14 @@ def loading_check(first,opened):
     path = block(back.holder_left,300,rear-shift,seat-shift,-height,height)
     for low,high in [(seat,seat+back.rib_height),(rear-back.rib_height,rear)]:
         path = path.fuse(block(start,300,low-shift,high-shift,-58.5,58.5))
+    path = turn_back(path)
     for name,(shape,_,_) in opened.items():
         if not name.startswith("B_Toyo_") and shape.BoundingBox().ymin<seat:
             assert abs(shape.intersect(path).Volume())<1e-5, name
     holder = first["B_Toyo_frame"][0]
     chamber = first["B_dark_chamber"][0]
-    assert holder.translate((-.1,0,0)).intersect(chamber).Volume()>20
-    assert holder.translate((1,0,0)).intersect(chamber).Volume()>20
+    assert holder.translate((.1,0,0)).intersect(chamber).Volume()>20
+    assert holder.translate((-1,0,0)).intersect(chamber).Volume()>20
     for offset in np.linspace(0,shift,6):
         assert holder.translate((0,-offset,0)).intersect(chamber).Volume()<1e-5
     rate = back.spring_shear*back.spring_wire**4/(8*back.spring_mean**3*back.spring_turns)
@@ -418,6 +419,7 @@ def main():
     instant = scene(0,instant=True)
     alternative = {key:part for key,part in instant.items() if key.startswith("L_")}
     result = checks(first,instant)
+    result.update(exit_check(instant))
     opened = loading_pose(first)
     result.update(loading_check(first,opened))
     result.update(slide_check(first))

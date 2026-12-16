@@ -1,5 +1,5 @@
 import cadquery as cq
-from body import BUY, block, bevel, axial, rounded, taper, cross
+from body import BUY, block, bevel, axial, rounded, taper, cross, left_entry, turn_back
 from mechanism import lomo, lomo_seat
 
 rear = lomo_seat-lomo.depth
@@ -9,11 +9,43 @@ low = lomo.outer_center_z-lomo.height/2
 high = low+lomo.height
 
 
+def register_rib():
+    return block(lomo.rib_x-lomo.rib_width/2,lomo.rib_x+lomo.rib_width/2,
+                 lomo_seat,lomo_seat+lomo.rib_height,-lomo.rib_length/2,lomo.rib_length/2)
+
+
 def graflok_bounds():
-    return block(left,right,rear,lomo_seat,low,high)
+    return turn_back(block(left,right,rear,lomo_seat,low,high).fuse(register_rib()))
+
+
+def exit_check(parts):
+    slot = parts["L_Graflok_exit"][0].BoundingBox()
+    case = parts["L_Graflok_case"][0].BoundingBox()
+    assert case.zmin < slot.zmin < case.zmin+6 and slot.xlen>lomo.sheet_width
+    run = lomo.sheet_length+14
+    path = block(slot.xmin-2,slot.xmax+2,slot.ymin-1,slot.ymax+1,case.zmin-run,case.zmin)
+    pull = parts["L_Graflok_pull"][0].BoundingBox()
+    assert pull.xmax<0
+    slide = block(pull.xmin-180,pull.xmax,pull.ymin,pull.ymax,pull.zmin,pull.zmax)
+    for name,(solid,_,_) in parts.items():
+        if name.startswith("L_Graflok_"):
+            continue
+        if solid.BoundingBox().zmin < case.zmin:
+            assert abs(solid.intersect(path).Volume())<1e-6,("print",name)
+        if solid.BoundingBox().xmin < pull.xmax:
+            assert abs(solid.intersect(slide).Volume())<1e-6,("pull",name)
+    rib = parts["L_Graflok_rib"][0]
+    chamber = parts["L_short_chamber"][0]
+    gap = (lomo.groove_width-lomo.rib_width)/2
+    assert gap>0 and lomo.groove_depth>lomo.rib_height
+    for side in [-1,1]:
+        assert rib.translate((side*(gap+.1),0,0)).intersect(chamber).Volume()>1
+    return {"lomo_exit_direction":"-Z","lomo_clear_run_below_case_mm":run,
+            "lomo_external_pull_sweep_minus_X_mm":180,"lomo_rib_each_side_mm":gap}
 
 
 def graflok(add):
+    add = left_entry(add)
     def part(label,shape,color):
         add("L_Graflok_"+label,shape,BUY,color)
 
@@ -31,6 +63,7 @@ def graflok(add):
     slot = cq.Workplane("XY",origin=(-14,base+15,high-5)).slot2D(112,4.2).extrude(6).val()
     case = case.cut(opening,slot)
     part("case",case,"slide")
+    part("rib",register_rib(),"slide")
     part("exit",cq.Workplane("XY",origin=(-14,base+15,high-5)).slot2D(111.9,4.1).extrude(.4).val(),"notch")
     door = rounded(block(left+3,bevel_start-1,rear,base,low+3,high-3),"|Y",3)
     door = rounded(door,"<Y",1.25)

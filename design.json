@@ -26,7 +26,9 @@
     "film_shift": 19.4, "depth": 50.0, "width": 186.0, "height": 120.0,
     "frame_width": 99.0, "frame_height": 62.0, "outer_center_x": 0.0,
     "outer_center_z": 0.0, "slot_depth": 3.5, "slot_width": 2.8,
-    "slot_setback": 8.0, "rib_x": 70.0, "groove_width": 4.2, "groove_depth": 2.2
+    "slot_setback": 8.0, "rib_x": 70.0, "groove_width": 4.2, "groove_depth": 2.2,
+    "rib_width": 3.2, "rib_height": 1.8, "rib_length": 110.0,
+    "sheet_width": 108.0, "sheet_length": 86.0
   },
   "heatsets": {
     "M2":  {"thread":2.0, "pitch":0.40, "length":3.0, "od":3.2, "pilot":2.9, "depth":4.0},

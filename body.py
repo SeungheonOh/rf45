@@ -31,6 +31,16 @@ def block(xmin, xmax, ymin, ymax, zmin, zmax):
     return cq.Solid.makeBox(xmax-xmin, ymax-ymin, zmax-zmin, (xmin, ymin, zmin))
 
 
+def turn_back(solid):
+    return solid.rotate((0,0,0),(0,1,0),180)
+
+
+def left_entry(add):
+    def placed(name,solid,kind,color):
+        add(name,turn_back(solid),kind,color)
+    return placed
+
+
 def pin(center, low, high, radius):
     return cq.Solid.makeCylinder(float(radius), high-low, (float(center.real), float(center.imag), low))
 
@@ -182,6 +192,7 @@ def chamber_inserts(add,prefix):
 
 
 def lightbox(add):
+    add = left_entry(add)
     chamber_inserts(add,"B")
     depth = back.film_depth
     rear = depth - back.holder_thickness
@@ -233,6 +244,7 @@ def lightbox(add):
 
 
 def instant_back(add):
+    add = left_entry(add)
     chamber_inserts(add,"L")
     body = chamber(lomo_seat,lomo)
     shoulder = lomo_seat-lomo.slot_setback
