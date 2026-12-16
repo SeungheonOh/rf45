@@ -17,8 +17,8 @@ from mechanism import CFG, OUT, drive, lens, lomo, travel
 folder = OUT/"M65_sleeve"
 
 
-def load(variant):
-    parts = audit.read_parts(folder/(variant+".step"))
+def load(variant,directory=folder):
+    parts = audit.read_parts(directory/(variant+".step"))
     parts["A_pushrod"] = parts.pop("A_trial_pickup")
     assert "A_light_sleeve" in parts and "A_bolt_0" not in parts
     assert all(len(part.Solids())==1 and part.isValid() for part in parts.values())
@@ -44,12 +44,12 @@ def pose(fixed,extension):
     return build.scene(extension,fixed,front_parts=front)
 
 
-def save(name,report):
-    (folder/name).write_text(json.dumps(report,indent=2,default=float,allow_nan=False)+"\n")
+def save(name,report,directory=folder):
+    (directory/name).write_text(json.dumps(report,indent=2,default=float,allow_nan=False)+"\n")
 
 
-def sweep():
-    toyo,lomo = solids(load("Toyo")),solids(load("Lomo"))
+def sweep(directory=folder):
+    toyo,lomo = solids(load("Toyo",directory)),solids(load("Lomo",directory))
     common = set(toyo)&set(lomo)
     assert all(name.startswith(("B_","L_")) for name in set(toyo)^set(lomo))
     for name in common:
@@ -77,7 +77,7 @@ def sweep():
         stations.append(station)
     save("motion.json",{"shared_solids":len(common),"pin_envelope_gaps_below_1mm":margins,
                         "scope":"Nominal pairs after bounding box rejection. Moving groups only after zero. Park removes the linear group.",
-                        "stations":stations})
+                        "stations":stations},directory)
 
 
 def hardware(parts):
