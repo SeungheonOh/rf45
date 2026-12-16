@@ -4,7 +4,9 @@
 
 ![Reference above and slim redesign below at infinity](compare.png)
 
-The **gold rocker** carries both wheels. Its straight sections are 3.80 mm wide with R3.5 transitions into the three pads. The **bronze-colored mirror blade** has a straight 4.75 mm web between the contact curve and the hub. The input eccentric is now accessible beside that web, without a hole through it. Stock thickness stays 2.50 mm for the rocker and 2.15 mm for the blade. The two solids together drop from 3,819 to 1,955 mm³ (−48.8%). Colors identify the parts; the calculations assume aluminum alloys, not solid bronze.
+The **gold rocker** carries both wheels. Its straight sections are 3.80 mm wide with R3.5 transitions into the three pads. The **bronze-colored mirror blade** continues its 4.75 mm web around the [roller end](roller.png). The spring and setup holes at the spindle are unchanged. The input eccentric is accessible beside the web. Stock thickness stays 2.50 mm for the rocker and 2.15 mm for the blade. The two solids together drop from 3,819 to 1,954 mm³ (−48.8%). Colors identify the parts; the calculations assume aluminum alloys, not solid bronze.
+
+The outside edge follows the roller contact curve at a normal offset of 4.75 mm. The exported STEP matches that offset within 0.001 mm at 601 samples. Two tangent pairs of concentric arcs (R3.25/R8 and R9.5/R4.75) carry the same width into the straight stem. The short elliptical end leaves 0.716 mm rear clearance at park. A full semicircle would hit the wall. The working roller face has not changed.
 
 ## What changed in the drive
 
@@ -17,7 +19,7 @@ The pivot moved 2.75 mm toward the mirror and 0.25 mm toward the lens. The exter
 | Selected close preload | 12 N·mm | 10.75 N·mm |
 | Peak normal load at selected preload | 0.731 N | 0.577 N |
 | Peak roller pressure angle | 42.06° | 34.64° |
-| Peak transverse load at roller | 0.490 N | 0.328 N |
+| Peak transverse load at roller | 0.490 N | 0.327 N |
 | Peak mirror-side normal-to-velocity angle | 73.94° | 71.38° |
 | Peak pushrod effort | 0.340 N | 0.291 N |
 | Minimum return, extra 0.05 N·mm drag per bearing | 0.0206 N | 0.0225 N |
@@ -42,7 +44,7 @@ In local finder XY, the pivot is (7.25, 13.50), the spindle (75, 0), and the int
 The pivot sweep balanced the two peaks rather than minimizing just one. At the same modeled mirror torque, pivot Y = 13.50 and input radius = 45.25 − pivot X, a pivot at X 6 and roller starting at (−8, 1.5) gave 31.54° but 0.648 N. Pivot X 8 with roller (−11, 1.5) gave 0.534 N but 38.48°. Those two alternatives are kinematic comparisons only, not checked assemblies.
 
 - The working edge is reconstructed from the STEP. First contact stays monotonic at 1,401 stations and agrees with the target within 0.001 arcsecond numerically. The full perimeter is checked at 3,001 positions including runout. This measures numerical agreement, not manufacturing accuracy.
-- The 69 GPa section model estimates 0.01085 mm combined blade, output arm and pin deflection. With 50% more deflection, the 4.75 mm blade predicts 0.04853 mm blur versus 0.04964 mm for 4.50 mm. That extra margin is why the web is not narrower. The input beam estimate consumes 0.00681 mm of the existing 0.025 mm pickup budget, leaving about 0.01070 mm after board and rod estimates. Joint slip, edge wear, localized deformation and shell flexibility require physical checks.
+- The 69 GPa section model estimates 0.01084 mm combined blade, output arm and pin deflection. With 50% more deflection, the 4.75 mm blade predicts 0.04852 mm blur versus 0.04962 mm for 4.50 mm. That extra margin is why the web is not narrower. The input beam estimate consumes 0.00680 mm of the existing 0.025 mm pickup budget, leaving about 0.01071 mm after board and rod estimates. Joint slip, edge wear, localized deformation and shell flexibility require physical checks.
 - The [adjustment screen](accuracy.json) includes 2,916 optical combinations and 972 drive combinations across the stroke. Eccentric variation, play, residual setting and normal offsets raise the calculated peaks to 0.584 N and 34.87° rounded up. Return stays above 0.022 N with the extra bearing drag. The screen assumes 1 N·mm mirror friction, adverse gravity moments, smooth offset errors and the earlier fit and observer allowances. It does not cover arbitrary profile waviness or bearing seizure.
 
 ## Assembly and bench checks
