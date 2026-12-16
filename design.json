@@ -118,7 +118,7 @@
       "skirt_ID": 60,
       "skirt_height": 3.5
     },
-    "return_angle": 60,
+    "return_angle": 61.5,
     "return_start": 17.5,
     "return_end": 77,
     "return_tangent": 35,
@@ -136,7 +136,7 @@
     "center_x": 111,
     "forward_offset": 20.55,
     "diameter": 36,
-    "length": 108,
+    "length": 130,
     "arm_thickness": 1.5,
     "strap_width": 14,
     "root_height": 29,

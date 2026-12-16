@@ -163,9 +163,9 @@ def connector(flat=False):
     base = (cq.Workplane("XZ",origin=(0,face,0)).moveTo(0,tangent)
             .lineTo(start-3,tangent).lineTo(start-3,tangent-1.5)
             .threePointArc((start-1.5,tangent-3),(start,tangent-1.5))
-            .lineTo(start,tangent).lineTo(end,tangent).lineTo(end,17)
-            .threePointArc((end-10+math.sqrt(50),17-math.sqrt(50)),(end-10,7))
-            .bezier([(48,7),(tangent,4),(tangent,0)],includeCurrent=True)
+            .lineTo(start,tangent).lineTo(end,tangent).lineTo(end,25)
+            .threePointArc((end-7+math.sqrt(24.5),25-math.sqrt(24.5)),(end-7,18))
+            .bezier([(54,18),(tangent,3),(tangent,0)],includeCurrent=True)
             .threePointArc((0,-tangent),(0,tangent)).close().extrude(gauge).val())
     if flat:
         allowance = math.pi/2*(radius+mount.bend_k*gauge)
