@@ -24,6 +24,8 @@ def limits(system):
     maximum("flange_bolt_head_OD",mount.head_OD,"Check full footprint after forming")
     maximum("flange_bolt_head_height",mount.head_height,"Check drive style and ring access")
     maximum("covered_head_interference",0,"Worst overlap with helicoid at all four installed heads; verify full seating against bare flange datum")
+    maximum("spigot_end_failure",0,"Verify continuous fixed flat over whole ring, no foam shear, unchanged seating and no intrusion at any focus")
+    maximum("dry_mount_failure",0,"Both contact traces unbroken after grip loading and refitting; check barrel, board, threads and blind pilots")
     add("M4_penetration",4.7,5.3,"Actual length minus stack. Verify useful thread, floor clearance and pullout")
     for key,spec in vars(CFG.heatsets).items():
         if (key=="M3" and system=="Toyo"):
@@ -95,10 +97,15 @@ def limits(system):
     maximum("cube_to_aux_gap_error",.03,"Absolute deviation from 0.50 measured at edge spacer")
     for variant in (["Toyo","Lomo"] if system=="both" else [system]):
         if variant=="Toyo":
+            maximum("Toyo_seal_preload_fraction",.5,"Measured rear gasket force at seated depth divided by measured available spring force")
             maximum("Toyo_slide_binding",0,"Enter 0 only after both slides fully withdraw left and holder enters left, seats against right stop and releases freely")
         else:
             maximum("Lomo_exit_blocked",0,"Enter 0 only after checking 100 mm clear below actual exit, including support; detach before ejection per manual")
             maximum("Lomo_seat_failure",0,"Enter 0 only after testing rib, keeper engagement, loaded retention, left pull and controls")
+        for joint in ("throat","gate"):
+            add(variant+"_"+joint+"_compression_pct",10,30,"100 x (1 - seated gap / free thickness); check every point and continuous contact")
+        maximum(variant+"_light_leak",0,"0 only after capped-lens fog test vs dark control, loaded grip, focus sweep, reseat and repeat; both Toyo faces")
+        maximum(variant+"_seal_lift",0,"0 only if rear witness is continuous without lifting the hard lands; test repeated seating with seals")
         add(variant+"_seated_depth",1,40,"Loaded film to holder seating face; for Lomo INCLUDE the spacer equivalent once")
         add(variant+"_body_depth",10,60,"Finished shoulder spacing, excluding fork and grip sheet")
         for label in ("infinity","near"):

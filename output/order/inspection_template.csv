@@ -9,6 +9,8 @@ M65_board_face_parallelism,,0,0.01,Check shutter seating land relative to helico
 flange_bolt_head_OD,,0,8.0,Check full footprint after forming
 flange_bolt_head_height,,0,0.9,Check drive style and ring access
 covered_head_interference,,0,0,Worst overlap with helicoid at all four installed heads; verify full seating against bare flange datum
+spigot_end_failure,,0,0,"Verify continuous fixed flat over whole ring, no foam shear, unchanged seating and no intrusion at any focus"
+dry_mount_failure,,0,0,"Both contact traces unbroken after grip loading and refitting; check barrel, board, threads and blind pilots"
 M4_penetration,,4.7,5.3,"Actual length minus stack. Verify useful thread, floor clearance and pullout"
 M2_insert_od,,3.15,3.25,Measure actual brass over knurls before making coupons
 M2_insert_length,,2.95,3.05,Confirm hardware length against CAD
@@ -106,7 +108,12 @@ drive_max_N,,0,0.35,"Peak along rod, N; verify real spring and both legs"
 main_passage_clearance,,0.1,0.3,Measured radial clearance of front-loaded lens; verify gasket contact on rim
 cube_to_PCX_gap_error,,0,0.03,Absolute deviation from 0.25 measured at flat
 cube_to_aux_gap_error,,0,0.03,Absolute deviation from 0.50 measured at edge spacer
+Toyo_seal_preload_fraction,,0,0.5,Measured rear gasket force at seated depth divided by measured available spring force
 Toyo_slide_binding,,0,0,"Enter 0 only after both slides fully withdraw left and holder enters left, seats against right stop and releases freely"
+Toyo_throat_compression_pct,,10,30,100 x (1 - seated gap / free thickness); check every point and continuous contact
+Toyo_gate_compression_pct,,10,30,100 x (1 - seated gap / free thickness); check every point and continuous contact
+Toyo_light_leak,,0,0,"0 only after capped-lens fog test vs dark control, loaded grip, focus sweep, reseat and repeat; both Toyo faces"
+Toyo_seal_lift,,0,0,0 only if rear witness is continuous without lifting the hard lands; test repeated seating with seals
 Toyo_seated_depth,,1,40,Loaded film to holder seating face; for Lomo INCLUDE the spacer equivalent once
 Toyo_body_depth,,10,60,"Finished shoulder spacing, excluding fork and grip sheet"
 Toyo_infinity_loaded_error,,0,0.04,"Max absolute axial error at centre and four corners, all re-seats, grip loaded"
@@ -114,6 +121,10 @@ Toyo_near_loaded_error,,0,0.04,"Max absolute axial error at centre and four corn
 Toyo_f4_blur,,0,0.05,Worst additional on-axis blur over full bidirectional range on film
 Lomo_exit_blocked,,0,0,"Enter 0 only after checking 100 mm clear below actual exit, including support; detach before ejection per manual"
 Lomo_seat_failure,,0,0,"Enter 0 only after testing rib, keeper engagement, loaded retention, left pull and controls"
+Lomo_throat_compression_pct,,10,30,100 x (1 - seated gap / free thickness); check every point and continuous contact
+Lomo_gate_compression_pct,,10,30,100 x (1 - seated gap / free thickness); check every point and continuous contact
+Lomo_light_leak,,0,0,"0 only after capped-lens fog test vs dark control, loaded grip, focus sweep, reseat and repeat; both Toyo faces"
+Lomo_seal_lift,,0,0,0 only if rear witness is continuous without lifting the hard lands; test repeated seating with seals
 Lomo_seated_depth,,1,40,Loaded film to holder seating face; for Lomo INCLUDE the spacer equivalent once
 Lomo_body_depth,,10,60,"Finished shoulder spacing, excluding fork and grip sheet"
 Lomo_infinity_loaded_error,,0,0.04,"Max absolute axial error at centre and four corners, all re-seats, grip loaded"
