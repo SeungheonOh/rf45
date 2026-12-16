@@ -1,12 +1,14 @@
 """Check stock head envelopes and axial approach corridors using reimported STEP."""
 import csv
+import math
 from dataclasses import dataclass
 
 import cadquery as cq
 
 from audit import read_parts, OUT
+from body import block, axial
 import heatsets as heat
-from mechanism import mount
+from mechanism import mount, drive
 
 
 @dataclass(frozen=True)
@@ -112,7 +114,31 @@ def check(joint,name,parts,boxes):
             (width,joint.rise,joint.inset,length,stack,reach,spare)]]
 
 
+def pickup_access():
+    parts = read_parts("camera_near.step")
+    rod = parts["A_pushrod"].BoundingBox()
+    board = parts["A_pickup_lensboard"].BoundingBox()
+    face = board.ymax-mount.plate
+    assert abs(face-rod.ymax)<1e-5
+    approach = face+rod.ylen
+    bar = block(rod.xmin,rod.xmax,rod.ymin,approach,rod.zmax-drive.pickup_thickness,rod.zmax)
+    root = block(rod.xmin,rod.xmax,face-drive.pickup_radius-3,approach,rod.zmin,rod.zmax)
+    assert abs(parts["A_pushrod"].cut(bar,root).Volume())<1e-5
+    radius = math.hypot(max(abs(board.xmin),abs(board.xmax)),max(abs(board.zmin),abs(board.zmax)))
+    clocking = axial(0,0,face,approach,radius)
+    boxes = {name:solid.BoundingBox().wrapped for name,solid in parts.items()}
+    for path in (bar,root,clocking):
+        bounds = path.BoundingBox().wrapped
+        for name,solid in parts.items():
+            if name.startswith(("A_pickup","A_front","A_rear","A_filter","A_shutter","A_pushrod")):
+                continue
+            if not bounds.IsOut(boxes[name]):
+                assert abs(solid.intersect(path).Volume())<1e-5,("pickup insertion",name)
+    assert abs(parts["A_pushrod"].intersect(clocking).Volume())<1e-5
+
+
 def main():
+    pickup_access()
     parts = read_parts("camera_infinity.step") | read_parts("lomo_lightbox.step")
     boxes = {key:shape.BoundingBox() for key,shape in parts.items()}
     rows = []
@@ -127,7 +153,7 @@ def main():
         writer.writerow(["part","install_stage","access_from","head_OD","external_height","inset",
                          "nominal_length","stack","penetration","depth_left_negative_is_through"])
         writer.writerows(rows)
-    print(f"{len(rows)} fitted heads: STEP widths, lengths, seat contacts, 40 mm axial approaches and tapped pilot lands checked")
+    print(f"{len(rows)} fitted heads: STEP widths, lengths, seats, 40 mm approaches, pilot lands, rod insertion and board rotation checked")
 
 
 if __name__=="__main__":

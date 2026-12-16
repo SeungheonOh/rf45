@@ -55,6 +55,7 @@ output_axial_overlap,,1.9,2.05,Measure usable contact band on mating surface at 
 output_roller_face_gap,,0.6,0.7,Roller to rocker face; no end rubbing
 output_roller_residual,,0,0.003,"Effective loaded radius, play and pin creep combined after refit; includes runout"
 cam_flank,,0,0.003,"Max normal error to refitted curve, registered to mounted shaft; both band edges"
+cam_blend_contact,,0,0,Enter 0 only after checking that neither end blend lifts the follower off the working flank through park
 rocker_seat_gap,,0.002,0.02,"H7 hole minus dowel OD; retain without slip, yaw screw after alignment"
 cam_seat_gap,,0.002,0.02,"H7 hole minus dowel OD; retain without slip, yaw screw after alignment"
 park_stop_seat_gap,,0.002,0.02,"H7 hole minus dowel OD; retain without slip, yaw screw after alignment"
@@ -81,6 +82,7 @@ bridge_screw_projection,,0.5,1.35,Past bridge; check shell clearance and full ta
 countersink_proud,,0,0,Largest positive projection of all countersunk heads; enter zero if all flush or recessed
 spring_tail_engagement,,1,2,Minimum engagement of both bent tails at all angles
 spring_coil_clearance,,0.015,0.5,Smallest interturn or face clearance under working load
+spring_bearing_clearance,,0.05,0.5,"Minimum wire to lower mirror bearing, including legs, from infinity through park"
 lock_screw_recess,,0.5,1.5,Measure after tightening from front; verify no creep at infinity
 spindle_projection,,0.1,0.6,Shaft below cover; check clearance with actual back installed
 rocker_lower_clearance,,0.2,0.55,Rocker underside to pivot foot MR74; no rub over travel
@@ -103,11 +105,14 @@ drive_max_N,,0,0.35,"Peak along rod, N; verify real spring and both legs"
 main_passage_clearance,,0.1,0.3,Measured radial clearance of front-loaded lens; verify gasket contact on rim
 cube_to_PCX_gap_error,,0,0.03,Absolute deviation from 0.25 measured at flat
 cube_to_aux_gap_error,,0,0.03,Absolute deviation from 0.50 measured at edge spacer
+Toyo_slide_binding,,0,0,"Enter 0 only after both slides fully withdraw left and holder enters left, seats against right stop and releases freely"
 Toyo_seated_depth,,1,40,Loaded film to holder seating face; for Lomo INCLUDE the spacer equivalent once
 Toyo_body_depth,,10,60,"Finished shoulder spacing, excluding fork"
 Toyo_infinity_loaded_error,,0,0.04,"Max absolute axial error at centre and four corners, all re-seats, grip loaded"
 Toyo_near_loaded_error,,0,0.04,"Max absolute axial error at centre and four corners, all re-seats, grip loaded"
 Toyo_f4_blur,,0,0.05,Worst additional on-axis blur over full bidirectional range on film
+Lomo_exit_blocked,,0,0,"Enter 0 only after checking 100 mm clear below actual exit, including support; detach before ejection per manual"
+Lomo_seat_failure,,0,0,"Enter 0 only after testing rib, keeper engagement, loaded retention, left pull and controls"
 Lomo_seated_depth,,1,40,Loaded film to holder seating face; for Lomo INCLUDE the spacer equivalent once
 Lomo_body_depth,,10,60,"Finished shoulder spacing, excluding fork"
 Lomo_infinity_loaded_error,,0,0.04,"Max absolute axial error at centre and four corners, all re-seats, grip loaded"

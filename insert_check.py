@@ -85,9 +85,13 @@ def check(parts):
     for prefix,fastener,host,thread,vector,depth,qty in patterns:
         joint = next(item for item in joints if item.prefix==fastener)
         names = sorted(name for name in parts if name.startswith(prefix))
-        assert len(names)==qty,prefix
+        screws = {key:solid.BoundingBox().center for key,solid in parts.items() if key.startswith(fastener)}
+        assert len(names)==len(screws)==qty,prefix
+        direction = cq.Vector(vector)
         for name in names:
-            screw = name.replace(prefix,fastener)
+            site = parts[name].Center()
+            screw, = [key for key,center in screws.items() if (center-site).cross(direction).Length<1e-5]
+            del screws[screw]
             rows.append(gauge(name,parts,host,thread,vector,depth,screw,joint))
     return rows
 
