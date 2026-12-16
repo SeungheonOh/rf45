@@ -1,5 +1,6 @@
 """Same-scale top view of both working linkages with covers and bridge removed."""
 import math
+import json
 import subprocess
 import sys
 from functools import partial
@@ -15,6 +16,7 @@ from mechanism import OUT, head_shift, mirror, motion, pivot, travel
 from render import aim, capture_frame, stage
 from reverse_drive import back_lane, crossed, folder, front, pivot as new_pivot, rear, stroke
 import relay
+import taper
 
 
 view = (1280,450)
@@ -43,11 +45,11 @@ def exposed(path):
     return actors,window,display
 
 
-def move(scene,solution,fulcrum,extension):
+def move(scene,solution,fulcrum,extension,grouping=group):
     actors,window,display = scene
     state = solution(extension)
     for name,actor in actors.items():
-        moving = relay.group(name) if solution is relay.stroke else group(name)
+        moving = relay.group(name) if solution is relay.stroke else grouping(name)
         if moving=="linear":
             actor.SetPosition(0,extension,0)
         elif moving in ("rocker","mirror","relay"):
@@ -61,11 +63,18 @@ def move(scene,solution,fulcrum,extension):
 
 def main():
     sketch = "--relay" in sys.argv
+    blades = "--taper" in sys.argv
     destination = relay.folder if sketch else folder
     baseline = "RF_rear" if front else "RF_reverse" if rear else "M65_nuts"
     if sketch:
         assert front,"Use --front --relay to compare the two front-pivot layouts"
         baseline = "RF_front"
+    if blades:
+        assert front and taper.swapped and not sketch,"Use --front --taper --swap"
+        destination = taper.folder
+        baseline = "RF_taper"
+        gravity = [json.loads((path/"accuracy.json").read_text())["loads"]["gravity_Nmm"]["mirror"]
+                   for path in (OUT/baseline,destination)]
     old,new = exposed(OUT/baseline/"Toyo.step"),exposed(destination/"Toyo.step")
     before = (old,partial(stroke,geometry=crossed),crossed[0],"Crossed") if rear else (old,motion,pivot,"Original")
     after = (new,stroke,new_pivot,"Rear cam" if rear else "Reversed")
@@ -75,6 +84,9 @@ def main():
     if sketch:
         before = (old,stroke,new_pivot,"Two arms")
         after = (new,relay.stroke,relay.pivot,"Three arms")
+    if blades:
+        before = (old,partial(taper.stroke,exchange=False),taper.pivot,"Rod arm")
+        after = (new,taper.stroke,taper.pivot,"Mirror arm")
     encoder = subprocess.Popen(["ffmpeg","-loglevel","error","-y","-f","rawvideo","-pix_fmt","rgb24",
             "-s","1600x900","-r","24","-i","-","-c:v","libx264","-threads","4","-crf","17",
             "-pix_fmt","yuv420p","-movflags","+faststart",str(destination/"compare.mp4")],stdin=subprocess.PIPE)
@@ -85,14 +97,22 @@ def main():
         for row,(scene,model,center,title) in enumerate([before,after]):
             offset = 450*row
             state = model(extension)
-            canvas.paste(move(scene,model,center,extension),(320,offset))
+            if blades and row:
+                fade = ease(phase,.49,.56)-ease(phase,.95,.99)
+                scene[0]["C_profile_cam"].GetProperty().SetOpacity(1-.68*fade)
+            grouping = taper.group if blades and row else group
+            canvas.paste(move(scene,model,center,extension,grouping),(320,offset))
             def label(level,text,size,color="#F4F4EC",bold=False):
                 pen.text((32,level+offset),text,font=font(size,bold),fill=color)
-            label(31,"TOYO   /   65      0"+str(row+1),17,"#B7CDDC",True)
+            heading = "ROLLER ON" if blades else "TOYO   /   65      0"+str(row+1)
+            label(31,heading,17,"#B7CDDC",True)
             label(73,title,38,bold=True)
             label(146,f"{extension:05.2f} mm   /   {np.degrees(state.theta):05.2f}°",24)
             label(182,"Lens travel   /   Mirror turn",17,"#B7CDDC")
-            if sketch:
+            if blades:
+                label(235,"Mirror arm" if row==0 else "Rod arm",24)
+                label(270,"Carries shaped cam face",17,"#B7CDDC")
+            elif sketch:
                 label(235,"Direct drive" if row==0 else "Reversing lever",24)
                 label(270,"Contact left of pivot" if row==0 else "Teal   /   intermediate link",17,"#B7CDDC")
             else:
@@ -100,7 +120,10 @@ def main():
                 label(270,"Input roller",17,"#B7CDDC")
             metric = f"{np.degrees(state.pressure):05.2f}°" if rear else f"{state.arm:05.2f} mm"
             caption = "Pressure angle" if rear else "Effective cam arm"
-            if sketch:
+            if blades:
+                metric = f"{state.load+gravity[row]/state.arm:.3f} N"
+                caption = "Cam load   /   gravity bound"
+            elif sketch:
                 metric = f"{state.arm:05.2f} mm"
                 caption = "Effective mirror arm"
             elif front:
@@ -116,8 +139,10 @@ def main():
             canvas.save(destination/"compare.png")
         if rear and frame==120:
             canvas.save(destination/"compare_near.png")
-        if sketch and frame==65:
+        if (sketch or blades) and frame==65:
             canvas.save(destination/"compare_mid.png")
+        if blades and frame==177:
+            canvas.save(destination/"compare_contact.png")
         encoder.stdin.write(canvas.tobytes())
     encoder.stdin.close()
     assert encoder.wait()==0
