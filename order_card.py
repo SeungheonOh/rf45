@@ -133,7 +133,7 @@ def card():
         "M2 depth: cover / bezel 4.00, Toyo guide 4.65, upper clamps 5.90. Coupon uses 4.00.",
         "Require no proud metal, no flash, a free screw tail and at least 0.30 floor clearance after setting.",
         "The coupon does not qualify chamber strength. Proof-test the grip and Lomo keeper seats separately.",
-        "Chamber = 70.80 minus loaded film setback, compressed fork and flange-face to shutter shoulder.",
+        "Chamber = 70.80 minus loaded film setback, fork, one grip sheet and flange-face to shutter shoulder.",
         "Measure the four-hole pattern and both stops. Check 14 mm translation without front rotation.",
         "Confirm the actual spring, roller contact and film-plane focus. Set locked H and infinity yaw together",
         "using a second near target. Recheck after closing, from both directions. See DIY.md for the full sequence."]):

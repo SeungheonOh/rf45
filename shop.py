@@ -395,12 +395,12 @@ def drawings():
             "H = back face of four-hole flange to Copal shoulder with chosen",
             "board seated. Old H = 21.00, then 35.00. See M65_fit.pdf.",
             "Measure H at both stops, verify true translation and no clocking.",
-            "The two grip roots are on the front side, outside the optical sum.",
-            "Gauge compressed fork thickness S on the actual bolts."]),
-        ("03   /   HOLD: old chamber depths",[
-            "D = 70.80 - seated film depth - H at infinity - S.",
-            "Toyo: 4.82 + 43.48 + 1.50 + 21.00 = 70.80.",
-            "Lomo: 24.22 + 24.08 + 1.50 + 21.00 = 70.80.",
+            "Grip roots sit behind the flange, ahead of the fork.",
+            "Measure compressed fork S and one grip sheet G at the bolts."]),
+        ("03   /   HOLD: study only, no cut dimensions",[
+            "D = 70.80 - seated film depth - H at infinity - S - G.",
+            "Toyo: 4.82 + 38.98 + 1.50 + 1.50 + 24.00 = 70.80.",
+            "Lomo: 24.22 + 19.58 + 1.50 + 1.50 + 24.00 = 70.80.",
             "No second 19.40 spacer. Check at five points, both stops, both",
             "Toyo faces. Loaded error ±0.040 total, not per part."]),
         ("04   /   Critical order",[
