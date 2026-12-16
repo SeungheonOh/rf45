@@ -39,7 +39,7 @@
         "height_change_mm": -0.3,
         "nearest_back_gap_mm": {
           "B_dark_chamber": 0.0,
-          "L_short_chamber": 0.4587
+          "L_short_chamber": 0.2919
         }
       },
       {
@@ -55,7 +55,7 @@
         "height_change_mm": -0.3,
         "nearest_back_gap_mm": {
           "B_dark_chamber": 0.4736,
-          "L_short_chamber": 0.6309
+          "L_short_chamber": 0.5831
         }
       },
       {
@@ -68,10 +68,17 @@
       }
     ]
   },
+  "spring_install": {
+    "cam_drop_mm": 3,
+    "samples": 13,
+    "eyes": "Held coplanar and stretched at infinity before lowering cam"
+  },
   "infinity": {
     "front_hex_key_clear_diameter": 1.0,
     "yaw_lift_checked_mm": 9,
     "setup_pin_checked": true,
+    "open_nut_insertion": "Bare PA12 carrier: lock from below, vertical trim from above",
+    "insertion_samples_each": 13,
     "preinstalled_yaw_screw_backoff_mm": 0.35,
     "lid_off_V_driver_clear_diameter": 1.0,
     "H_key_at_infinity": true,
@@ -87,6 +94,8 @@
     "front_hex_key_clear_diameter": 1.0,
     "yaw_lift_checked_mm": 9,
     "setup_pin_checked": false,
+    "open_nut_insertion": "Bare PA12 carrier: lock from below, vertical trim from above",
+    "insertion_samples_each": 13,
     "preinstalled_yaw_screw_backoff_mm": 0.35,
     "lid_off_V_driver_clear_diameter": 1.0,
     "H_key_at_infinity": false,
@@ -98,7 +107,7 @@
     "board_swing_radius_mm": 85.76583070555611,
     "nut_tool_OD_mm": 7,
     "shutter_lever_envelope_radius_mm": 39.1,
-    "plate_to_lever_envelope_mm": 1.1531054702616146,
+    "plate_to_lever_envelope_mm": 1.1531054702611272,
     "pickup_release": "Remove M2 hardware and shims; clear roller, lower, shift right then forward.",
     "release_forward_mm": 0.62,
     "lower_mm": 2.6,
@@ -211,12 +220,10 @@
     "B_guide_-55_1",
     "B_guide_55_-1",
     "B_guide_55_1",
-    "L_lip_screw_-1_-30",
-    "L_lip_screw_-1_30",
     "L_lip_screw_1_-30",
     "L_lip_screw_1_30"
   ],
-  "insert_gauges": 36,
+  "insert_gauges": 34,
   "insertion_offsets_mm": [
     16,
     14,

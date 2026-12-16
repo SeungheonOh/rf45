@@ -9,8 +9,13 @@
       "rocker_shell_mm": 0.9,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 524,
-      "additional_Lomo_pairs": 85
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 5.097969,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 536,
+      "additional_Lomo_pairs": 72
     },
     {
       "extension_mm": 1.0,
@@ -21,7 +26,12 @@
       "rocker_shell_mm": 0.9,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 82,
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 4.293125,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 85,
       "additional_Lomo_pairs": 3
     },
     {
@@ -33,7 +43,12 @@
       "rocker_shell_mm": 0.9,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 72,
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 3.594795,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 75,
       "additional_Lomo_pairs": 3
     },
     {
@@ -45,7 +60,12 @@
       "rocker_shell_mm": 0.9,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 71,
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 3.020279,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 74,
       "additional_Lomo_pairs": 3
     },
     {
@@ -57,7 +77,12 @@
       "rocker_shell_mm": 0.9,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 67,
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 2.587908,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 70,
       "additional_Lomo_pairs": 3
     },
     {
@@ -69,7 +94,12 @@
       "rocker_shell_mm": 0.9,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 65,
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 2.314145,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 68,
       "additional_Lomo_pairs": 3
     },
     {
@@ -81,7 +111,12 @@
       "rocker_shell_mm": 0.9,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 62,
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 2.209772,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 65,
       "additional_Lomo_pairs": 3
     },
     {
@@ -93,7 +128,12 @@
       "rocker_shell_mm": 0.9,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 62,
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 2.276594,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 65,
       "additional_Lomo_pairs": 3
     },
     {
@@ -105,7 +145,12 @@
       "rocker_shell_mm": 0.9,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 62,
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 2.506396,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 65,
       "additional_Lomo_pairs": 3
     },
     {
@@ -117,7 +162,12 @@
       "rocker_shell_mm": 0.9,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 56,
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 2.882827,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 59,
       "additional_Lomo_pairs": 3
     },
     {
@@ -129,7 +179,12 @@
       "rocker_shell_mm": 0.9,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 56,
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 3.385114,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 59,
       "additional_Lomo_pairs": 3
     },
     {
@@ -141,7 +196,12 @@
       "rocker_shell_mm": 0.9,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 56,
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 3.991777,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 59,
       "additional_Lomo_pairs": 3
     },
     {
@@ -153,7 +213,12 @@
       "rocker_shell_mm": 0.9,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 55,
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 4.683162,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 58,
       "additional_Lomo_pairs": 3
     },
     {
@@ -165,7 +230,12 @@
       "rocker_shell_mm": 0.9,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 55,
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 5.442616,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 58,
       "additional_Lomo_pairs": 3
     },
     {
@@ -177,7 +247,12 @@
       "rocker_shell_mm": 0.749187,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 55,
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 6.256693,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 58,
       "additional_Lomo_pairs": 3
     },
     {
@@ -189,7 +264,12 @@
       "rocker_shell_mm": 0.257593,
       "blade_bridge_mm": 0.3,
       "blade_spring_bearing_mm": 0.3,
-      "Toyo_pairs": 39,
+      "spring_to_cam_mm": 0.6875,
+      "spring_to_cover_mm": 0.6875,
+      "spring_to_rocker_mm": 6.672238,
+      "C_spring_base_pin_tip_gap_mm": 0.2,
+      "C_spring_cam_pin_tip_gap_mm": 0.2,
+      "Toyo_pairs": 42,
       "additional_Lomo_pairs": 0
     }
   ],
@@ -199,6 +279,8 @@
     "C_output_pin / C_shell_lower": 0.32,
     "C_park_stop / C_shell_lower": 0.61,
     "C_park_stop / C_saddle": 0.3224,
+    "C_spring_base_pin / C_saddle": 0.2,
+    "C_spring_cam_pin / C_flush_service_cover": 0.15,
     "C_fulcrum / C_saddle": 0.4,
     "C_spindle / C_first_surface": 0.3
   }

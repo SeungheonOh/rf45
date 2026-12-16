@@ -15,7 +15,7 @@
         41.42463035441596
       ],
       "head_to_strap_mm": 0.8289,
-      "path_to_plate_mm": 4.8256,
+      "path_to_plate_mm": 5.9884,
       "path_to_strap_mm": 0.8289,
       "nearest_obstacle": "D_upper_arm",
       "clearance_mm": 0.8289,
@@ -85,11 +85,9 @@
   "lomo_external_pull_sweep_minus_X_mm": 180,
   "lomo_rib_each_side_mm": 0.5,
   "bare_helicoid_axial_envelope_clear_without_heads": true,
-  "upper_keeper_straight_lift_2mm_overlap_mm3": {
-    "A_pushrod": 0.0,
-    "C_saddle": 36.06
-  },
-  "keeper_route": "Keep upper lock fixed. Remove both bottom screws, lower strip and loose spacers. Slide the supported back down against its seat, then pull rearward.",
+  "printed_lip_engagement_mm": 2.8,
+  "printed_lip_roof_z_mm": 68.0,
+  "keeper_route": "Integral top lip. Remove both bottom screws, lower strip and loose spacers. Slide the supported back down against its seat, then pull rearward.",
   "case_drop_mm": 3.5,
   "upper_keeper_clearance_after_drop_mm": 0.7,
   "sweeps_clear_with_compressed_seal": true,

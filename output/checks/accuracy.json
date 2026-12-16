@@ -16,7 +16,7 @@
   },
   "loads": {
     "gravity_Nmm": {
-      "mirror": 1.3051703945400075,
+      "mirror": 1.24221523399424,
       "rocker": 0.43168894821653214
     },
     "cam_length_mm": 11.856167396058924,
@@ -24,40 +24,62 @@
       46.87391186446043,
       72.75834794967999
     ],
-    "peak_normal_N": 0.3266902139632035,
+    "peak_normal_N": 0.31101716862764855,
     "peak_rocker_angle_deg": 56.62034189971584,
     "peak_mirror_angle_to_normal_deg": 53.87192781018645,
     "peak_roller_pressure_deg": 56.62034189971584,
-    "peak_roller_side_N": 0.15290894696288193,
-    "peak_push_N": 0.28752799589727324,
-    "minimum_return_N": 0.03684750358200578,
+    "peak_roller_side_N": 0.13306906286860767,
+    "peak_push_N": 0.27448674834035314,
+    "minimum_return_N": 0.027399128804636803,
     "min_output_spin_rad_per_mm": 0.2242696615978735,
-    "extra_equal_bearing_drag_at_stall_Nmm": 0.10536219764540108,
-    "return_with_extra_0.05_Nmm_N": 0.019361391672107646,
-    "preload_Nmm": 10.75
+    "extra_equal_bearing_drag_at_stall_Nmm": 0.07834540046929284,
+    "return_with_extra_0.05_Nmm_N": 0.009913016894738669,
+    "spring": {
+      "part": "LE 014A 03 M",
+      "through_park": true,
+      "length_mm": [
+        19.107540753829618,
+        20.22711452355431
+      ],
+      "force_N": [
+        1.3263443420239458,
+        1.6008414388850456
+      ],
+      "torque_Nmm": [
+        9.059535304289764,
+        12.336376116592186
+      ],
+      "arm_mm": [
+        6.83045497104115,
+        7.706182396917604
+      ],
+      "virtual_work_arm_error_mm": 1.4241447221507997e-07
+    }
   },
   "flex": {
-    "blade_mm": 0.010698991340401249,
-    "rocker_output_mm": 0.0005663995845639076,
-    "axle_mm": 1.1334910124634164e-05,
-    "combined_mm": 0.01127672583508979
+    "blade_mm": 0.010183424494329685,
+    "rocker_output_mm": 0.0005392264217708846,
+    "axle_mm": 1.0791114955190117e-05,
+    "combined_mm": 0.01073344203105576
   },
   "conditional_f4": {
-    "neutral_mm": 0.04398845002522492,
-    "residual_mm": 0.04710872055686264,
+    "neutral_mm": 0.04374803310210552,
+    "residual_mm": 0.04686840731931479,
     "cases": 2916,
-    "normal_allowance_mm": 0.021276725835089792,
+    "normal_allowance_mm": 0.02073344203105576,
     "min_park_gap_mm": 0.20478549974836335,
     "min_rod_edge_mm": 1.3176165481119768,
     "within_limit": true,
     "adjusted_drive": {
       "cases": 972,
-      "peak_normal_N": 0.3291221371005996,
-      "peak_roller_pressure_deg": 56.75796561181544,
-      "peak_push_N": 0.289436220015744,
-      "minimum_return_N": 0.03667550778091103,
-      "return_with_extra_0.05_Nmm_N": 0.019172094480873442,
-      "minimum_infinity_face_mm": 0.8081167411386946
+      "peak_normal_N": 0.31347993779411687,
+      "peak_roller_pressure_deg": 56.757545867704536,
+      "peak_push_N": 0.2764319786370633,
+      "return_95_percent_spring_with_extra_drag_N": 0.006987455380471207,
+      "push_105_percent_spring_N": 0.2874660527786451,
+      "minimum_return_N": 0.027232937374422797,
+      "return_with_extra_0.05_Nmm_N": 0.009726170963515562,
+      "minimum_infinity_face_mm": 0.8090429864817064
     }
   },
   "fits": {
@@ -76,19 +98,19 @@
   },
   "pickup": {
     "connector_force_only_mm": {
-      "1 mm flat": 0.06831919047944132,
-      "1.5 mm flat": 0.020273060143672594,
-      "1.5 mm folded": 0.007607692563319572
+      "1 mm flat": 0.07680636648893835,
+      "1.5 mm flat": 0.022814374189749773,
+      "1.5 mm folded": 0.008891497898156759
     },
     "connector_min_sheet_mm": 1.45,
     "connector_root_radius_mm": 20,
     "strip_gravity_moment_Nmm": 2.4116074627569803,
-    "tab_width_proxy_mm": 19.93733273490474,
-    "board_bend_mm": 0.0054600265213101415,
-    "board_twist_at_tip_mm": 0.004308809945140978,
+    "tab_width_proxy_mm": 14.081160402375733,
+    "board_bend_mm": 0.0056727225870373795,
+    "board_twist_at_tip_mm": 0.005902124256147995,
     "rail_buckling_proxy_N": 125.059777395049,
-    "straight_compression_mm": 1.3065149282492954e-05,
-    "upright_bending_proxy_mm": 0.007011047779436311,
+    "straight_compression_mm": 1.2478137902546128e-05,
+    "upright_bending_proxy_mm": 0.006842016546442473,
     "sheet_mass_g": 8.602940097217612,
     "adjustment": {
       "cases": 7392,
@@ -119,8 +141,9 @@
       "pad_gap_bound_mm": 0.064436402721613,
       "opening_roof_gap_bound_mm": 0.31443640272162726
     },
-    "input_budget_left_for_elbow_and_other_drift_mm": 0.004475672689087296,
-    "rocker_input_beam_mm": 0.0035563811969242954
+    "input_budget_left_for_elbow_and_other_drift_mm": 0.0029990671912983,
+    "rocker_input_beam_mm": 0.0033965945623528203,
+    "input_budget_left_at_105_percent_spring_mm": 0.0023276557988548404
   },
-  "residual_at_1.5x_flex_mm": 0.04974402735656343
+  "residual_at_1.5x_flex_mm": 0.049376876885192246
 }
