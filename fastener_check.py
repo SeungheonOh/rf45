@@ -28,8 +28,8 @@ joints = [
     Joint("C_fork_screw",4,"-z",4.7,0,6,1.5,heat.kit.M25.depth,"before chamber",.05),
     Joint("C_bezel_screw",4,"+y",3.8,0,4,1.5,heat.kit.M2.depth,"before chamber",.10),
     Joint("A_outer_screw",4,"+y",7.6,2.2,CFG.outer.button_length,mount.strap,heat.kit.M4.depth,"before helicoid"),
-    Joint("A_pickup_screw",2,"+y",3.8,0,CFG.pickup.screw,mount.plate+CFG.pickup.shim+mount.strap+CFG.pickup.washer,
-          CFG.pickup.nut_depth,"front",.10),
+    Joint("A_pickup_screw",2,"+y",3.8,2,CFG.pickup.screw,mount.plate+CFG.pickup.shim+mount.strap+CFG.pickup.washer,
+          CFG.pickup.nut_depth,"front"),
     Joint("D_upper_screw",1,"+z",10.5,3.3,12,1.5,13,"grip"),
     Joint("D_lower_screw",1,"-z",10.5,3.3,12,1.5,13,"grip"),
     Joint("B_guide",4,"-y",5,2,17.8,14,heat.guide_depth,"Toyo"),
@@ -63,7 +63,7 @@ def seat(name):
     if name.startswith("C_bezel"):
         return "C_bezel"
     if name.startswith("A_pickup"):
-        return "A_pickup_lensboard"
+        return "A_pickup_plate"
     if name.startswith("A_outer_screw"):
         return "C_saddle"
     if name.startswith("D_"):

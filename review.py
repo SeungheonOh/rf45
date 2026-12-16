@@ -96,7 +96,7 @@ def sweep():
 
 def access(parts,parked):
     rod = parts["A_pushrod"].BoundingBox()
-    board = parts["A_pickup_lensboard"].BoundingBox()
+    board = parts["A_pickup_plate"].BoundingBox()
     approach = board.ymax+rod.ylen
     knee = rod.ymax-CFG.mount.bend_radius-CFG.mount.strap
     release,lower,side = .62,2.60,12
@@ -107,7 +107,7 @@ def access(parts,parked):
             if not bounds.IsOut(part.BoundingBox().wrapped):
                 assert abs(path.intersect(part).Volume())<1e-5,("pickup access",name)
     fixed = {name:part for name,part in parts.items()
-             if name!="A_pushrod" and (not name.startswith("A_pickup_") or name=="A_pickup_lensboard")}
+             if name!="A_pushrod" and (not name.startswith("A_pickup_") or name=="A_pickup_plate")}
     for level in CFG.pickup.levels:
         nut = parts[f"A_pickup_nut_{level}"].BoundingBox()
         clear(axial(nut.center.x,level,nut.ymin-18,nut.ymin,3.5),fixed)

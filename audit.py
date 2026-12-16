@@ -128,6 +128,34 @@ def first_contact(lever, rim, radius):
     return min(angles[angles>=np.radians(-1)])
 
 
+def shutter_mount(assembly,settings,extension):
+    stock = settings["mount"]
+    adapter = stock["adapter"]
+    def part(name):
+        return assembly["A_"+name]
+    def size(name):
+        return part(name).BoundingBox()
+    shoulder = size("shutter").ymin
+    base = size("female_M65x1_envelope").ymax
+    face = size("translating_sleeve").ymax
+    ring = size("shutter_retainer")
+    plate = part("pickup_plate")
+    board = part("M65_adapter")
+    probe = cq.Solid.makeCylinder(.25,20,(0,shoulder-12,-19),(0,1,0))
+    at_bore = board.intersect(probe).BoundingBox()
+    tab = plate.intersect(probe).BoundingBox()
+    assert np.allclose([face-base,at_bore.ymax-face,at_bore.ylen,tab.ylen],
+                       [stock["collapsed"]+extension,adapter["rise"],adapter["web"],stock["plate"]],atol=.0001)
+    assert np.allclose([tab.ymax,tab.ymin,at_bore.ymin,size("shutter_stem").ymin],
+                       [shoulder,at_bore.ymax,ring.ymax,size("rear_cell").ymax],atol=.0001)
+    assert board.distance(part("translating_sleeve"))<.0001
+    gap = ring.ymin-size("rear_cell").ymax
+    assert gap>0 and abs(gap-part("rear_cell").distance(part("shutter_retainer")))<.0001
+    assert abs(shoulder-base-(stock["collapsed"]+extension+adapter["rise"]+stock["plate"]))<.0001
+    return {"seated_adapter_rise":at_bore.ymax-face,"adapter_web":at_bore.ylen,"connector":tab.ylen,
+            "clamped_total":shoulder-ring.ymax,"ring_to_cell":gap,"helicoid_base_to_shutter":shoulder-base}
+
+
 def stack(far,near,settings,instant):
     def bounds(name):
         return far[name].BoundingBox()
@@ -165,7 +193,9 @@ def stack(far,near,settings,instant):
         assert abs(front_vertex+lens["front_focus"]-lens["f"]-extension-lens["front_H_at_infinity"])<.001
         assert abs(rear_vertex-lens["rear_vertex"]-extension)<.001
         assert abs(rear_vertex+lens["exit_from_rear_glass"]-extension-lens["pupil_at_infinity"])<.001
-        assert abs(shoulder-assembly["A_pickup_lensboard"].BoundingBox().ymax)<.001
+        stack_dims = shutter_mount(assembly,settings,extension)
+        if not extension:
+            infinity = stack_dims
     rear_face = back_rear
     assert abs(head.xmin-box.xmin)<.001
     assert abs(film)<.001 and abs(register-lens["register"])<.001
@@ -181,9 +211,10 @@ def stack(far,near,settings,instant):
     ring = bounds("A_female_M65x1_envelope")
     assert abs(ring.ymax-box.ymax-nominal["strap"]-flange_stack)<.001
     assert abs(bounds("A_light_sleeve").ymin-box.ymax+settings["sleeve"]["rim_thickness"])<.001
-    summed = seat+box.ymax-seat_y+nominal["strap"]+flange_stack+nominal["collapsed"]+nominal["plate"]
+    summed = seat+box.ymax-seat_y+nominal["strap"]+flange_stack+nominal["collapsed"]+nominal["adapter"]["rise"]+nominal["plate"]
     assert abs(summed-register)<.001
     return {name:round(number,5) for name,number in {
+        **infinity,"helicoid_base_to_shutter_near":stack_dims["helicoid_base_to_shutter"],
         "emulsion_to_seat":seat,"box_seat_to_front":box.ymax-seat_y,
         "back_plus_box":box.ymax-rear_face,"rear_to_infinity_shutter_flange":flange-rear_face,
         "shutter_to_emulsion_infinity":register,"shutter_to_emulsion_near":near_flange-film,

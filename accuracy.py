@@ -105,32 +105,45 @@ def pickup_adjustment():
             "outer_race_height_margin_mm":wheel,"pad_gap_bound_mm":lower,"opening_roof_gap_bound_mm":upper}
 
 
-def pickup_screen(force):
-    thickness = mount.plate
-    axis = complex(drive.tab_x+head_shift.real,48.)
-    pieces = pickup()
-    board = pieces["A_pickup_lensboard"][0]
-    front = max((face for face in board.Faces() if abs(face.Center().y-lens.register)<.01),key=lambda part:part.Area())
+def tab_flex(board,force,thickness,moment,folded=True):
+    axis = complex(drive.tab_x+head_shift.real,np.mean(strip.levels))
     direction = axis/abs(axis)
+    front = max((face for face in board.Faces() if face.geomType()=="PLANE" and abs(face.Center().y-lens.register)<.01),
+                key=lambda part:part.Area())
     outline = np.array([complex(point.x,point.z)/direction for point in front.outerWire().sample(.002)[0]])
     right = np.roll(outline,-1)
+    holes = [complex(axis.real,level)/direction for level in strip.levels]
+    rotate = np.exp(1j*math.radians(mount.return_angle))/direction
+    fold = [((along+1j*across)*rotate).real for along in (mount.return_start,mount.return_end)
+            for across in (mount.return_tangent,mount.return_tangent+mount.bend_radius+mount.plate)]
+    low,high = max(fold[:2]),min(fold[2:])
+    lip = mount.return_height-mount.bend_radius
+    spacing = mount.bend_radius+(thickness+lip)/2
     widths,bend,shear = [],[],[]
-    for station in np.arange(35.125,abs(axis),.25):
+    for station in np.arange(20.125,max(hole.real for hole in holes),.25):
         active = (outline.real<station)!=(right.real<station)
         left = outline[active]
         line = right[active]-left
-        span = (left+line*(station-left.real)/line.real).imag
-        assert len(span)==2
-        holes = sum(2*math.sqrt(max(0,2.15**2-(station-(complex(drive.tab_x+head_shift.real,level)/direction).real)**2))
-                    for level in strip.levels)
-        net = np.ptp(span)-holes
+        spans = np.sort((left+line*(station-left.real)/line.real).imag).reshape(-1,2)
+        span = max(spans,key=np.ptp)
+        removed = sum(2*math.sqrt(max(0,1.1**2-(station-hole.real)**2)) for hole in holes)
+        net = np.ptp(span)-removed
         widths.append(net)
-        arm = complex(drive.tab_x+head_shift.real,strip.center_z)/direction-station-1j*np.mean(span)
-        bend.append((arm.real+2.7*direction.real)**2/(net*thickness**3/12))
-        shear.append((abs(arm.imag)+2.7*direction.imag)**2/((net-.63*thickness)*thickness**3/3))
-    width = min(widths)
-    bending = force*sum(bend)*.25/drive.steel_modulus
-    twisting = force*sum(shear)*.25/75000
+        arm = complex(axis.real,strip.center_z)/direction-station-1j*np.mean(span)
+        inertia = net*thickness**3/12
+        if folded and low<station<high:
+            inertia += thickness*(lip**3/12+net*lip/(net+lip)*spacing**2)
+        lever = arm.real+2.7*direction.real
+        bend.append(lever*(force*lever+moment*direction.imag)/inertia)
+        offset = abs(arm.imag)+2.7*direction.imag
+        shear.append(offset*(force*offset+moment*direction.real)/((net-.63*thickness)*thickness**3/3))
+    assert min(widths)>2
+    return min(widths),sum(bend)*.25/drive.steel_modulus,sum(shear)*.25/75000
+
+
+def pickup_screen(force):
+    pieces = pickup()
+    board = pieces["A_pickup_plate"][0]
     adjustment = pickup_adjustment()
     gauge = mount.strap-adjustment["gauge_bound_mm"]
     section = (strip.rail_width-.2)*gauge
@@ -142,10 +155,17 @@ def pickup_screen(force):
     buckling = math.pi**2*drive.steel_modulus*rod_inertia/(2*run)**2
     compression = force*run/(drive.steel_modulus*section)
     weight = rod.Volume()*7.93e-6*9.81
-    moment = weight*(rod.BoundingBox().ymax-rod.Center().y)
+    moment = weight*(lens.register-rod.Center().y)
+    width,bending,twisting = tab_flex(board,force,mount.plate-.05,moment)
+    samples = {}
+    for thickness,folded in [(1,False),(mount.plate,False),(mount.plate,True)]:
+        _,flex,twist = tab_flex(board,force,thickness,0,folded)
+        samples[f"{thickness:g} mm {'folded' if folded else 'flat'}"] = flex+twist
     upright = ((force+weight)*leg**3/3+moment*leg**2/2)/(drive.steel_modulus*upright_inertia)
     available = fits.input_error-bending-twisting-compression-upright-adjustment["tilt_travel_error_mm"]
-    return {"tab_width_proxy_mm":width,"board_bend_mm":bending,"board_twist_at_tip_mm":twisting,
+    return {"connector_force_only_mm":samples,"connector_min_sheet_mm":mount.plate-.05,
+            "connector_root_radius_mm":20,"strip_gravity_moment_Nmm":moment,
+            "tab_width_proxy_mm":width,"board_bend_mm":bending,"board_twist_at_tip_mm":twisting,
             "rail_buckling_proxy_N":buckling,"straight_compression_mm":compression,
             "upright_bending_proxy_mm":upright,"sheet_mass_g":weight/9.81*1000,"adjustment":adjustment,
             "input_budget_left_for_elbow_and_other_drift_mm":available}
