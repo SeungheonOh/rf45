@@ -175,7 +175,7 @@ def main():
     render(open_view,"register.png",(.74,-1,.52),(0,32,6),230,(1600,1450))
     opened = {key:value for key,value in loading_pose(parts).items() if key.startswith("B_")}
     render(opened,"toyo_loading.png",(-.37,-1,.38),(-53,14,0),220,(2000,1280))
-    render(slide_view(parts,84),"toyo_holder.png",(.38,1,.44),(-55,0,0),176,(1900,1130))
+    render(slide_view(parts,84,"B"),"toyo_holder.png",(-.38,-1,.44),(-55,0,0),176,(1900,1130))
     exploded = {}
     for key,(solid,kind,color) in parts.items():
         if key.startswith("C_") and not key.startswith(("C_saddle","C_fork_screw")):

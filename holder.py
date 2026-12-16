@@ -75,8 +75,8 @@ def toyo_holder(add):
         add("B_Toyo_B_"+name,reverse(shape),BUY,"ebony" if name=="slide_index" else color)
 
 
-def slide_view(parts,travel):
-    return {name:(shape.translate((-travel,0,0)) if name.startswith("B_Toyo_A_slide") else shape,kind,color)
+def slide_view(parts,travel,side="A"):
+    return {name:(shape.translate((-travel,0,0)) if name.startswith("B_Toyo_"+side+"_slide") else shape,kind,color)
             for name,(shape,kind,color) in parts.items() if name.startswith("B_Toyo_")}
 
 
