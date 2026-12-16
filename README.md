@@ -1,5 +1,7 @@
 # TOYO / 65 — coupled optical finder
 
+**Mirror-side pickup study:** [Comparison video](output/RF_reverse/compare.mp4) · [Toyo](output/RF_reverse/Toyo.step) · [Lomo](output/RF_reverse/Lomo.step) · [Layout, accuracy and limits](output/RF_reverse/README.md). This independently verified CAD variant moves the pickup from X−5 to +41, reverses the rocker and uses a longer stepped cam. It is not a replacement order pack.
+
 **Flared chamber + M3 full nuts:** [Toyo](output/M65_nuts/Toyo.step) · [Lomo](output/M65_nuts/Lomo.step) · [Joint section](output/M65_nuts/section.pdf) · [Illumination comparison](output/M65_nuts/illumination.html) · [Assembly, tapping and measurement holds](output/M65_nuts/README.md). The Ø3.4 fork and sleeve bores accept through screws, not tapped sheet. The purchased flange's flush seats, grip loading, register and light sealing still need physical checks. The versions below remain available for comparison.
 
 **Split-pattern bracket · clearance study only:** [Toyo](output/M65_split/Toyo.step) · [Lomo](output/M65_split/Lomo.step) · [Both bolt patterns](output/M65_split/mount.png) · [Before / after simulator](output/M65_split/illumination.html) · [Results and limits](output/M65_split/README.md). Moving the chamber inserts to Ø92 clears the modeled 1 m f/16 corner if the inner fasteners stay within the stack. The original Ø4.5 grip holes remain open; no inner retention has been selected. The four-bolt files below are the saved baseline.
