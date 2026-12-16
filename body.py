@@ -56,10 +56,10 @@ class MountLayout:
         return self.grip_rear+self.grip_face-self.grip_axis
 
 
-shoulder = lens.register-mount.plate-mount.collapsed
+shoulder = lens.register-mount.plate-mount.adapter.rise-mount.collapsed
 grip_rear = shoulder-CFG.flange.flange_thickness-grip.arm_thickness
 layout = MountLayout(CFG.flange,grip_rear-mount.strap,grip_rear,CFG.flange.grip_inner_radius,
-                     CFG.flange.twist_start,grip.center_y,CFG.sleeve,CFG.outer,CFG.retention)
+                     CFG.flange.twist_start,grip_rear+grip.arm_thickness/2+grip.forward_offset,CFG.sleeve,CFG.outer,CFG.retention)
 
 PRINT = "print"
 CUT = "cut"
@@ -222,6 +222,12 @@ def raised_throat(body,aperture,layout):
     slope = (rear_radius-spec.chamber_radius)/run
     open_bore = cq.Solid.makeCone(spec.chamber_radius,spec.chamber_radius+slope*length,
                                  length,(0,start,0),(0,-1,0))
+    support_end = layout.box_front-mount.boss_depth
+    for xpos,zpos in layout.receiver_sites():
+        support = axial(xpos,zpos,support_end-.85,start+.1,spec.support_radius+.1)
+        if aperture.intersect(support).Volume()>1e-6:
+            relief = cq.Workplane(obj=support).edges("<Y").fillet(.8).val()
+            aperture = aperture.cut(relief)
     recess = axial(0,0,start,layout.box_front+1,pocket)
     return body.cut(aperture,open_bore,recess).clean()
 

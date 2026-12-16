@@ -164,7 +164,7 @@ def cavity(body):
 def group(name):
     if name=="C_torsion_return":
         return "spring"
-    if name.startswith(("A_pickup","A_pushrod","A_translating","A_shutter","A_rear","A_front","A_filter")):
+    if name.startswith(("A_pickup","A_M65_adapter","A_pushrod","A_translating","A_shutter","A_rear","A_front","A_filter")):
         return "linear"
     if name.startswith(("C_rocker","C_input","C_output")):
         return "rocker"

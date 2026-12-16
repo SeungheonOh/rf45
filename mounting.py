@@ -4,7 +4,7 @@ import math
 import cadquery as cq
 
 import fasteners
-from body import BUY, METAL, axial, bolt_sites, bolts, layout, sheet_bend, shoulder, sleeve
+from body import BUY, METAL, axial, block, bolt_sites, bolts, layout, sheet_bend, shoulder, sleeve
 from mechanism import CFG, drive, head_shift, lens, mount, travel
 from nikkor import nikkor
 
@@ -138,18 +138,49 @@ def pickup_blank():
     return base.fuse(link,flat).clean(),allowance
 
 
+def adapter():
+    stock = mount.adapter
+    face = lens.register-mount.plate
+    seat = face-stock.rise
+    assert 0<stock.web<stock.rise and lens.rear_cell_diameter<stock.skirt_ID<mount.moving_ID
+    rim = sleeve(seat,face,stock.outside/2,stock.bore/2)
+    thread = axial(0,0,seat-stock.skirt_height,seat,mount.moving_ID/2)
+    return rim.fuse(thread).cut(axial(0,0,seat-stock.skirt_height-1,face-stock.web,stock.skirt_ID/2)).clean()
+
+
+def connector(flat=False):
+    start,end = mount.return_start,mount.return_end
+    tangent = mount.return_tangent
+    radius = mount.bend_radius
+    face = lens.register
+    gauge = mount.plate
+    back = face-gauge
+    base = (cq.Workplane("XZ",origin=(0,face,0)).moveTo(0,tangent)
+            .lineTo(start-3,tangent).lineTo(start-3,tangent-1.5)
+            .threePointArc((start-1.5,tangent-3),(start,tangent-1.5))
+            .lineTo(start,tangent).lineTo(end,tangent).lineTo(end,25)
+            .threePointArc((end-10+math.sqrt(50),25-math.sqrt(50)),(end-10,15))
+            .bezier([(48,15),(tangent,7),(tangent,0)],includeCurrent=True)
+            .threePointArc((0,-tangent),(0,tangent)).close().extrude(gauge).val())
+    if flat:
+        allowance = math.pi/2*(radius+mount.bend_k*gauge)
+        span = mount.return_height-radius+allowance
+        edge = block(start,end,back,face,tangent,tangent+span)
+    else:
+        turn = sheet_bend(face+radius,tangent,radius,gauge,start,end).mirror("XZ",(0,face+radius,0))
+        lip = block(start,end,face+radius,face+mount.return_height,tangent+radius,tangent+radius+gauge)
+        edge = turn.fuse(lip)
+    plate = base.fuse(edge).clean().rotate((0,0,0),(0,1,0),-mount.return_angle)
+    cutters = [axial(0,0,back-1,face+1,mount.copal_bore/2)]
+    cutters.extend(axial(rod_x,level,back-1,face+1,1.1) for level in strip.levels)
+    plate = plate.cut(*cutters)
+    return plate.rotate((0,0,0),(1,0,0),90).translate((0,0,-back)) if flat else plate
+
+
 def pickup():
     face = lens.register
     plate = face-mount.plate
     right = rod_x+width/2
-    root = (cq.Workplane("XZ",origin=(0,face,0)).moveTo(6,30)
-            .bezier([(30,32),(44,56),(rod_x,56)],includeCurrent=True)
-            .threePointArc((rod_x+width/2**1.5,56-width/2+width/2**1.5),(right,56-width/2)).lineTo(right,43)
-            .bezier([(right,34),(44,29),(31,8)],includeCurrent=True)
-            .lineTo(6,30).close().extrude(mount.plate).val())
-    board = axial(0,0,plate,face,35).fuse(root).clean()
-    board = board.cut(axial(0,0,plate-1,face+1,mount.copal_bore/2))
-    board = board.fuse(sleeve(plate-mount.skirt_height,plate,mount.moving_ID/2,mount.skirt_ID/2))
     foot,rail,bend_y,bend_z = strip_sections()
     corner = sheet_bend(bend_y,bend_z,mount.bend_radius,mount.strap,rod_x-width/2,right)
     rod = foot.fuse(corner,rail).clean()
@@ -159,8 +190,6 @@ def pickup():
     assert abs(count*.5-strip.shim)<1e-6
     parts = {}
     for level in strip.levels:
-        seat = cq.Solid.makeCone(1.1,2.15,1.05,(rod_x,face-1.05,level),(0,1,0))
-        board = board.cut(axial(rod_x,level,plate-1,face+1,1.1),seat)
         for index in range(count):
             high = plate-index*.5
             shim = sleeve(high-.5,high,2.5,1.55).translate((rod_x,0,level))
@@ -170,9 +199,10 @@ def pickup():
                .extrude(strip.nut_depth).val().cut(axial(rod_x,level,nut_face-strip.nut_depth-1,nut_face+1,1)))
         parts[f"A_pickup_washer_{level}"] = washer,BUY,"metal"
         parts[f"A_pickup_nut_{level}"] = nut,BUY,"hardware"
-        screw = fasteners.countersunk(2,strip.screw,2.15)
+        screw = fasteners.cylinder(1.9,-2,0).fuse(fasteners.cylinder(1,0,strip.screw))
+        screw = fasteners.recess(screw,-2,"hex",1.5,1)
         parts[f"A_pickup_screw_{level}"] = fasteners.along_y(screw,rod_x,face,level,-1),BUY,"metal"
-    parts["A_pickup_lensboard"] = board.clean(),METAL,"sleeve"
+    parts["A_pickup_plate"] = connector(),METAL,"sleeve"
     parts["A_pushrod"] = rod.clean(),METAL,"metal"
     return parts
 
@@ -181,7 +211,8 @@ def front(add):
     for name,part in (fittings()|buttons()|pickup()).items():
         add(name,*part)
     add("A_male_M65x1_envelope",helicoid(pattern),BUY,"lens")
-    plate = lens.register-mount.plate
+    add("A_M65_adapter",adapter(),BUY,"graphite")
+    plate = lens.register-mount.plate-mount.adapter.rise
     add("A_translating_sleeve",sleeve(plate-16,plate,mount.moving_OD/2,mount.moving_ID/2),BUY,"sleeve")
     nikkor(add,lens.register)
 
@@ -200,16 +231,20 @@ def outer_access(parts,layout):
         assert button.distance(fork)<1e-5
         head = axial(xpos,zpos,plane,plane+2.2,3.8)
         path = axial(xpos,zpos,plane+.001,plane+100,3.8)
+        blocked = []
         for name,(solid,_,_) in parts.items():
             if solid is button or path.BoundingBox().wrapped.IsOut(solid.BoundingBox().wrapped):
                 continue
-            assert abs(path.intersect(solid).Volume())<1e-5,(name,index)
+            if abs(path.intersect(solid).Volume())>=1e-5:
+                assert name=="A_pickup_plate" and index==0,(name,index)
+                blocked.append(name)
         gap = head.distance(arm)
         assert gap>.5
-        sites.append({"xz_mm":[xpos,zpos],"head_to_strap_mm":round(gap,4),
+        sites.append({"xz_mm":[xpos,zpos],"head_to_strap_mm":round(gap,4),"installed_obstruction":blocked,
                       "barrel_radial_margin_mm":round(layout.outer.bolt_PCD/2-3.8-layout.pattern.barrel_OD/2,4)})
     reach = layout.outer.button_length-mount.strap
-    return {"outer":sites,"clear_approach_diameter_mm":7.6,"approach_length_mm":100,
+    return {"outer":sites,"access_stage":"Pushrod and loaded M65 adapter removed; helicoid may stay.",
+            "clear_approach_diameter_mm":7.6,"approach_length_mm":100,
             "reach_mm":reach,"pilot_floor_gap_mm":CFG.heatsets.M4.depth-reach}
 
 

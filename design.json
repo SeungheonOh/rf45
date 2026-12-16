@@ -109,7 +109,20 @@
   },
   "mount": {
     "collapsed": 17,
-    "plate": 2,
+    "plate": 1.5,
+    "adapter": {
+      "rise": 5,
+      "web": 1.5,
+      "outside": 69,
+      "bore": 34.6,
+      "skirt_ID": 60,
+      "skirt_height": 3.5
+    },
+    "return_angle": 20,
+    "return_start": 20,
+    "return_end": 77,
+    "return_tangent": 35,
+    "return_height": 9,
     "strap": 1.5,
     "bend_radius": 1.25,
     "support_width": 50,
@@ -117,13 +130,11 @@
     "boss_depth": 7.8,
     "moving_ID": 64,
     "moving_OD": 68,
-    "copal_bore": 34.8,
-    "skirt_ID": 57,
-    "skirt_height": 3.5
+    "copal_bore": 34.8
   },
   "grip": {
     "center_x": 111,
-    "center_y": 66.6,
+    "forward_offset": 20.55,
     "diameter": 36,
     "length": 108,
     "arm_thickness": 1.5,
@@ -240,11 +251,11 @@
     "slot_width": 2.3,
     "slot_length": 6.8,
     "levels": [44,52],
-    "shim": 1.5,
-    "shim_min": 0.70,
-    "shim_max": 2.25,
+    "shim": 2,
+    "shim_min": 1.1,
+    "shim_max": 2.9,
     "shim_step": 0.05,
-    "screw": 8,
+    "screw": 10,
     "washer": 0.3,
     "nut_depth": 1.6,
     "nut_af": 4

@@ -23,7 +23,7 @@ def crown(vertex,edge,diameter,base):
             .threePointArc((radius/2,mid),(0,vertex)).close().revolve(360,(0,0),(0,1)).val())
 
 
-def nikkor(add,face,web=mount.plate):
+def nikkor(add,face):
     def part(name,shape,color):
         add("A_"+name,shape.translate((0,face,0)),"reference",color)
 
@@ -31,7 +31,8 @@ def nikkor(add,face,web=mount.plate):
     front = lens.front_projection
     assert abs(front-rear-67)<1e-6
     assert abs(lens.register+rear+.5-lens.rear_vertex)<1e-6
-    assert web+2.2 <= 5.7
+    web = mount.plate+mount.adapter.web
+    assert web+2.2 < 5.7
     part("shutter_stem",turned([(13,-5.7),(16.25,-5.7),(16.25,-.8),(17.3,-.8),(17.3,0),(13,0)]),"metal")
     part("shutter_retainer",band(-web-2.2,-web,16.3,20.5),"notch")
     part("shutter",turned([(12,0),(20,0),(20,.7),(28.6,.7),(29.3,1.4),(29.3,12.7),
