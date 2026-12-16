@@ -70,9 +70,9 @@ def main():
         assert front,"Use --front --relay to compare the two front-pivot layouts"
         baseline = "RF_front"
     if blades:
-        assert front and (taper.swapped or taper.slim) and not sketch,"Use --front --taper with --swap or --slim"
+        assert front and (taper.swapped or taper.slim) and not sketch,"Specify the front taper variant"
         destination = taper.folder
-        baseline = "RF_taper"
+        baseline = "RF_short" if taper.straight else "RF_taper"
         gravity = [json.loads((path/"accuracy.json").read_text())["loads"]["gravity_Nmm"]["mirror"]
                    for path in (OUT/baseline,destination)]
     old,new = exposed(OUT/baseline/"Toyo.step"),exposed(destination/"Toyo.step")
@@ -87,6 +87,12 @@ def main():
     if blades:
         before = (old,partial(stroke,geometry=taper.reference),taper.reference[0],"Before" if taper.slim else "Rod arm")
         after = (new,taper.stroke,taper.pivot,"Slim arms" if taper.slim else "Mirror arm")
+        if taper.straight:
+            axis = np.exp(1j*np.arcsin(taper.slim_pivot.imag/taper.slim_length))
+            output = (taper.slim_origin-taper.slim_pivot)*axis
+            previous = (taper.slim_pivot,taper.slim_length,0.,output,taper.preload)
+            before = (old,partial(stroke,geometry=previous),taper.slim_pivot,"Short bend")
+            after = (new,taper.stroke,taper.pivot,"Straight")
     encoder = subprocess.Popen(["ffmpeg","-loglevel","error","-y","-f","rawvideo","-pix_fmt","rgb24",
             "-s","1600x900","-r","24","-i","-","-c:v","libx264","-threads","4","-crf","17",
             "-pix_fmt","yuv420p","-movflags","+faststart",str(destination/"compare.mp4")],stdin=subprocess.PIPE)
