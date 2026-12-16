@@ -50,7 +50,7 @@ B_Toyo_B_stud_bottom,reference,3.8,0.85,3.8,0.0088,0,hardware
 B_Toyo_B_stud_top,reference,3.8,0.85,3.8,0.0088,0,hardware
 B_Toyo_frame,reference,170.5,16.8,121.0,102.4727,0,ebony
 B_Toyo_septum,reference,128.0,0.6,101.0,7.7568,0,metal
-B_dark_chamber,print,166.0,56.18,136.0,347.4848,378720,ivory
+B_dark_chamber,print,166.0,56.18,136.0,347.4848,379116,ivory
 B_flange_insert_0,reference,4.6,5.0,4.6,0.0203,0,brass
 B_flange_insert_1,reference,4.6,5.0,4.6,0.0203,0,brass
 B_flange_insert_2,reference,4.6,5.0,4.6,0.0203,0,brass
@@ -64,8 +64,8 @@ B_pad_-55_1,reference,14.0,1.0,7.0,0.098,0,seal
 B_pad_55_-1,reference,14.0,1.0,7.0,0.098,0,seal
 B_pad_55_1,reference,14.0,1.0,7.0,0.098,0,seal
 B_pressure_frame,metal,134.0,3.0,135.4,23.8111,5632,rail
-B_pull_-1,metal,6.4,6.5,60.0,2.3801,18626,rail
-B_pull_1,metal,6.4,6.5,60.0,2.3801,18626,rail
+B_pull_-1,metal,6.4,6.5,60.0,2.3801,18664,rail
+B_pull_1,metal,6.4,6.5,60.0,2.3801,18664,rail
 B_rail_insert_-55_-1,reference,2.9,3.0,2.9,0.0104,0,brass
 B_rail_insert_-55_1,reference,2.9,3.0,2.9,0.0104,0,brass
 B_rail_insert_55_-1,reference,2.9,3.0,2.9,0.0104,0,brass
@@ -155,7 +155,7 @@ C_saddle,metal,146.0,73.58,116.5,13.4853,15624,saddle
 C_shell_lower,print,192.0,35.0,20.0,67.6939,55530,body
 C_shell_upper,print,192.0,35.0,20.0,87.3855,33838,body
 C_spindle,reference,3.994,3.994,15.0,0.1869,0,hardware
-C_torsion_return,reference,9.42,18.12,6.4,0.0351,0,spring
+C_torsion_return,reference,9.57,18.12,6.4,0.0362,0,spring
 C_window_surround,metal,34.3,1.2,18.3,0.2213,1472,brass
 C_yaw_V,reference,4.667,4.667,1.6,0.0094,0,brass
 C_yaw_carrier,metal,19.985,19.985,16.0,1.7988,3166,sleeve
@@ -184,6 +184,7 @@ L_Graflok_power,reference,1.9,12.0,9.0,0.1692,0,ebony
 L_Graflok_power_dot,reference,0.11,2.44,2.44,0.0005,0,hardware
 L_Graflok_power_flag,reference,0.45,17.0,9.0,0.061,0,switch
 L_Graflok_pull,reference,6.0,5.0,86.0,2.5431,0,ebony
+L_Graflok_rib,reference,3.2,1.8,110.0,0.6336,0,slide
 L_flange_insert_0,reference,4.6,5.0,4.6,0.0203,0,brass
 L_flange_insert_1,reference,4.6,5.0,4.6,0.0203,0,brass
 L_flange_insert_2,reference,4.6,5.0,4.6,0.0203,0,brass
@@ -198,4 +199,4 @@ L_lip_screw_-1_-30,reference,5.7,7.65,5.7,0.0783,0,metal
 L_lip_screw_-1_30,reference,5.7,7.65,5.7,0.0783,0,metal
 L_lip_screw_1_-30,reference,5.7,7.65,5.7,0.0783,0,metal
 L_lip_screw_1_30,reference,5.7,7.65,5.7,0.0783,0,metal
-L_short_chamber,print,166.0,32.08,136.0,219.888,126508,ivory
+L_short_chamber,print,166.0,32.08,136.0,219.888,126458,ivory
