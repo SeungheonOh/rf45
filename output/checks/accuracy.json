@@ -48,7 +48,7 @@
     "cases": 2916,
     "normal_allowance_mm": 0.021276725835089792,
     "min_park_gap_mm": 0.20478549974836335,
-    "min_rod_edge_mm": 2.2176165481119767,
+    "min_rod_edge_mm": 1.3176165481119768,
     "within_limit": true,
     "adjusted_drive": {
       "cases": 972,
@@ -78,9 +78,40 @@
     "tab_width_proxy_mm": 13.007176724112572,
     "board_bend_mm": 0.006193449868192553,
     "board_twist_at_tip_mm": 0.0011733610721409082,
-    "rail_buckling_proxy_N": 179.59969645406966,
-    "straight_compression_mm": 1.9893695653255928e-05,
-    "input_budget_left_for_elbow_and_other_drift_mm": 0.014056914167088987,
+    "rail_buckling_proxy_N": 125.059777395049,
+    "straight_compression_mm": 1.3065149282492954e-05,
+    "upright_bending_proxy_mm": 0.006747471874820696,
+    "sheet_mass_g": 8.602940097217612,
+    "adjustment": {
+      "cases": 7392,
+      "bracket_pitch_limit_deg": 0.2864765102770745,
+      "pickup_pitch_limit_deg": 1,
+      "corridor_clearances_mm": {
+        "C_saddle": 0.1848,
+        "C_flush_service_cover": 1.5,
+        "C_shell_lower": 0.2844,
+        "C_rocker": 0.2925
+      },
+      "corridor_half_width_allowance_mm": 0.5,
+      "bracket_position_bound_mm": 0.3,
+      "pickup_reach_bound_mm": 0.4,
+      "pickup_height_bound_mm": 0.3,
+      "gauge_bound_mm": 0.05,
+      "mid_travel_center_setting_mm": 0.08,
+      "slot_half_stroke_mm": 2.25,
+      "max_vertical_adjustment_mm": 2.0903779969736718,
+      "ideal_matched_shim_range_mm": [
+        0.7377403505852108,
+        2.2496720180257572
+      ],
+      "coarse_residual_mm": 0.025,
+      "min_eccentric_authority_mm": 0.02650077361471635,
+      "tilt_travel_error_mm": 0.00017499671881848755,
+      "outer_race_height_margin_mm": 0.10968004047504548,
+      "pad_gap_bound_mm": 0.064436402721613,
+      "opening_roof_gap_bound_mm": 0.31443640272162726
+    },
+    "input_budget_left_for_elbow_and_other_drift_mm": 0.007141274119820568,
     "rocker_input_beam_mm": 0.0035563811969242954
   },
   "residual_at_1.5x_flex_mm": 0.04974402735656343

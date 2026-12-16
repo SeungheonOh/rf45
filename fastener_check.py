@@ -19,7 +19,6 @@ class Joint:
     depth: float
     stage: str
     inset: float = 0
-    pilot: str = ""
 
 
 joints = [
@@ -29,7 +28,8 @@ joints = [
     Joint("C_fork_screw",4,"-z",4.7,0,6,1.5,heat.kit.M25.depth,"before chamber",.05),
     Joint("C_bezel_screw",4,"+y",3.8,0,4,1.5,heat.kit.M2.depth,"before chamber",.10),
     Joint("A_outer_screw",4,"+y",7.6,2.2,CFG.outer.button_length,mount.strap,heat.kit.M4.depth,"before helicoid"),
-    Joint("A_pickup_screw",2,"+y",3.8,0,6,2,5.8,"front",.10,"A_pushrod"),
+    Joint("A_pickup_screw",2,"+y",3.8,0,CFG.pickup.screw,mount.plate+CFG.pickup.shim+mount.strap+CFG.pickup.washer,
+          CFG.pickup.nut_depth,"front",.10),
     Joint("D_upper_screw",1,"+z",10.5,3.3,12,1.5,13,"grip"),
     Joint("D_lower_screw",1,"-z",10.5,3.3,12,1.5,13,"grip"),
     Joint("B_guide",4,"-y",5,2,17.8,14,heat.guide_depth,"Toyo"),
@@ -102,14 +102,15 @@ def check(joint,name,parts,boxes):
     reach = length+joint.inset-stack
     depth = 4.9 if name.startswith("C_fork_screw") and name.replace("screw","insert") not in parts else joint.depth
     spare = depth-reach
-    if joint.pilot:
-        entry = face-direction*(stack+.005)
-        def cylinder(radius):
-            return cq.Solid.makeCylinder(radius,reach-.01,entry,-direction)
-        land = cylinder(1.35).cut(cylinder(.83))
-        missing = land.cut(parts[joint.pilot]).Volume()
-        assert missing<1e-5,(name,joint.pilot,missing)
-    if joint.prefix=="C_bridge_screw":
+    if joint.prefix=="A_pickup_screw":
+        level = name.split("_")[-1]
+        shims = sorted(key for key in parts if key.startswith(f"A_pickup_shim_{level}_"))
+        stack_names = [contact,*shims,"A_pushrod",f"A_pickup_washer_{level}",f"A_pickup_nut_{level}"]
+        for first,second in zip(stack_names,stack_names[1:]):
+            assert parts[first].distance(parts[second])<1e-5,(first,second)
+        assert abs(boxes[stack_names[-1]].ymin-bounds.ymin+spare)<1e-5
+        assert -spare-(CFG.pickup.shim_max-CFG.pickup.shim)>=.4-1e-6
+    elif joint.prefix=="C_bridge_screw":
         assert .5<=-spare<=1.35
     else:
         assert spare>=.20-1e-6,(name,spare)

@@ -15,7 +15,7 @@ import linkage
 import mounting
 from body import axial, block, sleeve, layout, pin, support_sections, wall_sites
 from dry_seals import seal_check
-from mechanism import CFG, OUT, drive, head_shift, lomo, mirror, motion, rf, travel
+from mechanism import CFG, OUT, head_shift, lomo, mirror, motion, rf, travel
 from mounting import floor, top
 
 
@@ -94,22 +94,35 @@ def sweep():
     save("motion.json",{"stations":stations,"pin_envelope_gaps_mm":margins})
 
 
-def access(parts):
+def access(parts,parked):
     rod = parts["A_pushrod"].BoundingBox()
     board = parts["A_pickup_lensboard"].BoundingBox()
     approach = board.ymax+rod.ylen
-    nose = block(rod.xmin,rod.xmax,rod.ymin,approach,floor,top)
-    foot = block(rod.xmin,rod.xmax,rod.ymax-drive.pickup_radius-3,approach,rod.zmin,top)
-    assert abs(parts["A_pushrod"].cut(nose,foot).Volume())<1e-5
+    knee = rod.ymax-CFG.mount.bend_radius-CFG.mount.strap
+    release,lower,side = .62,2.60,12
+    assert linkage.park-travel<release<CFG.pickup.shim_min
+    def clear(path,targets):
+        bounds = path.BoundingBox().wrapped
+        for name,part in targets.items():
+            if not bounds.IsOut(part.BoundingBox().wrapped):
+                assert abs(path.intersect(part).Volume())<1e-5,("pickup access",name)
+    fixed = {name:part for name,part in parts.items()
+             if name!="A_pushrod" and (not name.startswith("A_pickup_") or name=="A_pickup_lensboard")}
+    for level in CFG.pickup.levels:
+        nut = parts[f"A_pickup_nut_{level}"].BoundingBox()
+        clear(axial(nut.center.x,level,nut.ymin-18,nut.ymin,3.5),fixed)
+    obstacles = {name:parked.get(name,part) for name,part in fixed.items()}
+    for start,bottom in ((rod.ymin,floor),(knee,rod.zmin)):
+        clear(block(rod.xmin,rod.xmax,start,rod.ymax+release,bottom,top),fixed)
+        clear(block(rod.xmin,rod.xmax,start+release,rod.ymax+release,bottom-lower,top),obstacles)
+        clear(block(rod.xmin,rod.xmax+side,start+release,rod.ymax+release,bottom-lower,top-lower),obstacles)
+        clear(block(rod.xmin+side,rod.xmax+side,start+release,approach,bottom-lower,top-lower),obstacles)
     radius = np.hypot(board.xmax,board.zmax)
     clock = axial(0,0,board.ymin,approach,radius)
-    for path in [nose,foot,clock]:
-        for name,part in parts.items():
-            if linkage.group(name)=="linear":
-                continue
-            if not path.BoundingBox().wrapped.IsOut(part.BoundingBox().wrapped):
-                assert abs(path.intersect(part).Volume())<1e-5,("insertion",name)
-    return {"service_extension":travel,"board_swing_radius_mm":radius,"pickup_release":"straight forward, remove both M2 first"}
+    clear(clock,{name:part for name,part in obstacles.items() if linkage.group(name)!="linear"})
+    return {"service_extension":travel,"board_swing_radius_mm":radius,"nut_tool_OD_mm":7,
+            "pickup_release":"Remove M2 hardware and shims; clear roller, lower, shift right then forward.",
+            "release_forward_mm":release,"lower_mm":lower,"right_mm":side}
 
 
 def service(parts):
@@ -240,7 +253,7 @@ def support_check(parts):
             "web_radius_mm":radius,"radial_overhang_mm":overlap,
             "shoulder_end_curvature_per_mm":[0,1/radius],"pad_countersinks":len(seats),
             "clamp_tool_OD4.6_edge_margin_mm":clearance,
-            "pad_screen":"Solid pad envelope vs both backs. Zero gap means possible interference. No pickup tolerance release.",
+            "pad_screen":"Solid pad envelope vs both backs. Zero gap means possible interference. Pickup adjustment is evaluated separately in accuracy.json.",
             "bench_max_rise_over_50_mm":.25,"samples":samples}
 
 
@@ -264,7 +277,7 @@ def review():
     data = {"support":support_check(first|second),
             "infinity":audit.cassette_access(first,0,10),
             "close":audit.cassette_access(near,motion(travel).theta),
-            "pickup":access(near)}
+            "pickup":access(near,linkage.pose(first,linkage.park))}
     settings = json.loads((audit.ROOT/"design.json").read_text())
     for name,model in (("Toyo",first),("Lomo",second)):
         origin = audit.center(model,"C_spindle")

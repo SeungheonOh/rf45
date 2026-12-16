@@ -23,7 +23,7 @@
       1.52,
       29.0303
     ],
-    "pad_screen": "Solid pad envelope vs both backs. Zero gap means possible interference. No pickup tolerance release.",
+    "pad_screen": "Solid pad envelope vs both backs. Zero gap means possible interference. Pickup adjustment is evaluated separately in accuracy.json.",
     "bench_max_rise_over_50_mm": 0.25,
     "samples": [
       {
@@ -96,7 +96,11 @@
   "pickup": {
     "service_extension": 14,
     "board_swing_radius_mm": 82.80700467593306,
-    "pickup_release": "straight forward, remove both M2 first"
+    "nut_tool_OD_mm": 7,
+    "pickup_release": "Remove M2 hardware and shims; clear roller, lower, shift right then forward.",
+    "release_forward_mm": 0.62,
+    "lower_mm": 2.6,
+    "right_mm": 12
   },
   "Toyo": {
     "emulsion_to_seat": 4.82,

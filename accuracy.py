@@ -10,9 +10,9 @@ from scipy.interpolate import PchipInterpolator
 
 import audit
 import linkage
-from body import pin
+from body import pin, support_sections
 from mechanism import OUT, arcmin, drive, fits, head_shift, lens, mag, mirror, motion, mount, output, pivot, rf, travel
-from mounting import pickup, floor, top
+from mounting import pickup, strip, strip_sections
 from trim import compliance as carrier_compliance, trim
 
 
@@ -33,10 +33,83 @@ def reflection(horizontal,advance,position,base):
     return extension,np.arcsin(vertical)/arcmin
 
 
+def pickup_corridor(nose,spread,half_height):
+    parts = audit.read_parts(OUT/"Toyo.step")
+    reach = head_shift.imag+rf.front+.1
+    span = strip.rail_width/2+.5
+    center = strip.center_z
+    def gauge(start):
+        end = half_height+(reach-start)*spread
+        corners = [(start,center-half_height),(start,center+half_height),(reach,center+end),(reach,center-end)]
+        return (cq.Workplane("YZ",origin=(drive.tab_x+head_shift.real-span,0,0))
+                .polyline(corners).close().extrude(2*span).val())
+    rail = gauge(nose-.10)
+    key_parts = {"C_saddle","C_rocker","C_shell_lower","C_flush_service_cover"}
+    targets = {name:part for name,part in parts.items() if name.startswith("C_") and name!="C_input_roller"
+               and (name in key_parts or not rail.BoundingBox().wrapped.IsOut(part.BoundingBox().wrapped))}
+    moving = {name:part for name,part in parts.items() if linkage.group(name)=="rocker" and name!="C_input_roller"}
+    gaps = {}
+    for extension in np.linspace(0,travel,15):
+        tube = gauge(nose+extension-.10)
+        obstacles = linkage.pose(moving,extension) if extension else targets|moving
+        for name,part in obstacles.items():
+            if name in key_parts or not tube.BoundingBox().wrapped.IsOut(part.BoundingBox().wrapped):
+                gap = tube.distance(part)
+                assert gap>.02,(name,extension,gap)
+                gaps[name] = round(min(gap,gaps.get(name,np.inf)),4)
+    assert key_parts<=gaps.keys()
+    return gaps
+
+
+def pickup_adjustment():
+    _,_,bend_y,bend_z = support_sections()
+    _,_,leg_y,leg_z = strip_sections()
+    nose = head_shift.imag+drive.input_y+drive.roller
+    height = strip.center_z
+    pitch = np.arctan(.25/50)
+    angle = np.radians(1)
+    middle = travel/2
+    support,rail,seat_y,seat_z,cut_y,cut_z,gauge = np.meshgrid(
+        np.linspace(-pitch,pitch,11),np.linspace(-angle,angle,21),[-.30,.30],[-.30,.30],
+        [-.40,.40],[-.30,.30],[mount.strap-.05,mount.strap+.05],indexing="ij")
+    edge = gauge/2*abs(np.sin(rail-support))
+    station = nose+middle+edge-bend_y
+    target_y = bend_y+seat_y+station*np.cos(support)-(height-bend_z)*np.sin(support)
+    target_z = bend_z+seat_z+station*np.sin(support)+(height-bend_z)*np.cos(support)
+    raw_y = leg_y+middle+cut_y+(nose-leg_y)*np.cos(rail)-(height-leg_z)*np.sin(rail)
+    raw_z = leg_z+cut_z+(nose-leg_y)*np.sin(rail)+(height-leg_z)*np.cos(rail)
+    required = strip.shim+raw_y-target_y
+    selected = np.clip(np.round(required/strip.shim_step)*strip.shim_step,strip.shim_min,strip.shim_max)
+    coarse = max(strip.shim_step/2,np.max(abs(required-selected)))
+    setting = np.radians(trim.eccentric_limit_deg)
+    axis = motion(0).axis
+    fine = min(abs((.095*axis*(1-np.exp(sign*1j*setting))).imag) for sign in [-1,1])
+    stroke = (strip.slot_length-strip.slot_width)/2
+    shift = np.max(abs(target_z-raw_z))
+    assert shift<stroke-.1 and coarse<fine,(shift,stroke,coarse,fine)
+    drift = travel*(1-math.cos(pitch))
+    center_error = .08+(middle+coarse)*math.sin(pitch)
+    half = (mount.strap+.05)/2/math.cos(angle+pitch)
+    run = (head_shift.imag+rf.front-nose+.1)*math.tan(angle+pitch)
+    wheel = 1-half-center_error
+    lower = height-70.5-half-center_error-run
+    upper = 73.45-height-half-center_error-run
+    assert min(wheel,lower,upper)>.05,(wheel,lower,upper)
+    corridor = pickup_corridor(nose,math.tan(angle+pitch),half+center_error+.03)
+    return {"cases":required.size,"bracket_pitch_limit_deg":np.degrees(pitch),"pickup_pitch_limit_deg":1,
+            "corridor_clearances_mm":corridor,"corridor_half_width_allowance_mm":.50,
+            "bracket_position_bound_mm":.30,"pickup_reach_bound_mm":.40,"pickup_height_bound_mm":.30,
+            "gauge_bound_mm":.05,"mid_travel_center_setting_mm":.08,"slot_half_stroke_mm":stroke,
+            "max_vertical_adjustment_mm":shift,"ideal_matched_shim_range_mm":[required.min(),required.max()],
+            "coarse_residual_mm":coarse,"min_eccentric_authority_mm":fine,"tilt_travel_error_mm":drift,
+            "outer_race_height_margin_mm":wheel,"pad_gap_bound_mm":lower,"opening_roof_gap_bound_mm":upper}
+
+
 def pickup_screen(force):
     thickness = mount.plate
     axis = complex(drive.tab_x+head_shift.real,48.)
-    board = pickup()["A_pickup_lensboard"][0]
+    pieces = pickup()
+    board = pieces["A_pickup_lensboard"][0]
     front = max((face for face in board.Faces() if abs(face.Center().y-lens.register)<.01),key=lambda part:part.Area())
     direction = axis/abs(axis)
     outline = np.array([complex(point.x,point.z)/direction for point in front.outerWire().sample(.002)[0]])
@@ -49,22 +122,33 @@ def pickup_screen(force):
         span = (left+line*(station-left.real)/line.real).imag
         assert len(span)==2
         holes = sum(2*math.sqrt(max(0,2.15**2-(station-(complex(drive.tab_x+head_shift.real,level)/direction).real)**2))
-                    for level in (44,52))
+                    for level in strip.levels)
         net = np.ptp(span)-holes
         widths.append(net)
-        arm = complex(drive.tab_x+head_shift.real,71.85)/direction-station-1j*np.mean(span)
+        arm = complex(drive.tab_x+head_shift.real,strip.center_z)/direction-station-1j*np.mean(span)
         bend.append((arm.real+2.7*direction.real)**2/(net*thickness**3/12))
         shear.append((abs(arm.imag)+2.7*direction.imag)**2/((net-.63*thickness)*thickness**3/3))
     width = min(widths)
     bending = force*sum(bend)*.25/drive.steel_modulus
     twisting = force*sum(shear)*.25/75000
-    section = (drive.tab_width-.8)*(top-floor)
-    rod_inertia = section*(top-floor)**2/12
-    buckling = math.pi**2*drive.pickup_modulus*rod_inertia/(2*70)**2
-    compression = force*70/(drive.pickup_modulus*section)
+    adjustment = pickup_adjustment()
+    gauge = mount.strap-adjustment["gauge_bound_mm"]
+    section = (strip.rail_width-.2)*gauge
+    rod_inertia = section*gauge**2/12
+    upright_inertia = (drive.tab_width-strip.slot_width-.3)*gauge**3/12
+    leg = strip.center_z-max(strip.levels)+2
+    rod = pieces["A_pushrod"][0]
+    run = rod.BoundingBox().ylen+1
+    buckling = math.pi**2*drive.steel_modulus*rod_inertia/(2*run)**2
+    compression = force*run/(drive.steel_modulus*section)
+    weight = rod.Volume()*7.93e-6*9.81
+    moment = weight*(rod.BoundingBox().ymax-rod.Center().y)
+    upright = ((force+weight)*leg**3/3+moment*leg**2/2)/(drive.steel_modulus*upright_inertia)
+    available = fits.input_error-bending-twisting-compression-upright-adjustment["tilt_travel_error_mm"]
     return {"tab_width_proxy_mm":width,"board_bend_mm":bending,"board_twist_at_tip_mm":twisting,
             "rail_buckling_proxy_N":buckling,"straight_compression_mm":compression,
-            "input_budget_left_for_elbow_and_other_drift_mm":fits.input_error-bending-twisting-compression}
+            "upright_bending_proxy_mm":upright,"sheet_mass_g":weight/9.81*1000,"adjustment":adjustment,
+            "input_budget_left_for_elbow_and_other_drift_mm":available}
 
 
 def top_face(solid):
@@ -289,7 +373,7 @@ def trim_screen(parts,grid,curve,flex,gravity=None):
                         gap = (boss/forward).imag-radius-linkage.web
                         offset = abs((arm*forward+fulcrum-head_shift).real-drive.tab_x)
                         clearance = min(clearance,min(gap))
-                        margin = min(margin,drive.tab_width/2-max(offset))
+                        margin = min(margin,strip.rail_width/2-max(offset))
                         for solve in variations:
                             turn = solve(phase)
                             reserve = solve(phase[0],face_distance=True)
