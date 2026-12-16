@@ -113,6 +113,13 @@
   "near_original_pickup_intersection_mm3": 0.0,
   "near_trial_pickup_to_envelope": 8.218626006041623,
   "baffle": {
+    "lower_lock": {
+      "spacer_OD": 6.0,
+      "spacer_ID": 3.2,
+      "length": 8.0,
+      "screw": 14.0,
+      "drop": 3.5
+    },
     "rim_radius": 40.0,
     "rim_thickness": 1.2,
     "pocket_clearance": 0.25,
@@ -242,7 +249,7 @@
     }
   },
   "Lomo": {
-    "solids": 153,
+    "solids": 155,
     "mount": {
       "grip_axis_y": 66.59999999999998,
       "grip_to_helicoid": 1.118033988749893,
@@ -250,7 +257,7 @@
       "bolt_paths": 4,
       "fork_to_pickup": 8.999999999999998
     },
-    "back_pairs": 62,
+    "back_pairs": 66,
     "seal": {
       "air_connected_to_outside": {
         "both_capped": false,
@@ -270,7 +277,7 @@
         "smallest_flag_xyz_mm": null,
         "smallest_flag_mm": null,
         "watertight": true,
-        "triangles": 442042
+        "triangles": 478410
       },
       "rear_footprint_supported": true,
       "gate_contact_mm2": 744.0,
