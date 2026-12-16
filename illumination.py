@@ -28,11 +28,13 @@ layers = ("B_Toyo_frame","B_dark_chamber","A_light_sleeve","A_female_M65x1_envel
 cases = ("installed","helicoid")
 
 
-def export_meshes(directory):
+def export_meshes(directory,source=folder):
     from audit import read_parts
     from vtk.util.numpy_support import vtk_to_numpy
-    parts = read_parts(folder/"Toyo.step")
-    for key in layers:
+    parts = read_parts(source/"Toyo.step")
+    extra = tuple(name for name in parts if name.startswith(
+        ("C_saddle","D_upper_arm","D_lower_arm","D_gap_seal","B_flange_insert","A_outer_gauge")))
+    for key in layers+(extra if source!=folder else ()):
         mesh = parts[key].Solids()[0].toVtkPolyData(.001,.045,True)
         vertices = vtk_to_numpy(mesh.GetPoints().GetData()).astype(np.float32)
         faces = vtk_to_numpy(mesh.GetPolys().GetData()).reshape(-1,4)
@@ -44,9 +46,11 @@ def load_scene(directory):
     global scene,barrel
     scene,barrel = rtcore_scene.EmbreeScene(),rtcore_scene.EmbreeScene()
     for key in layers:
-        with np.load(directory/(key+".npz")) as mesh:
+        assert (directory/(key+".npz")).exists()
+    for path in sorted(directory.glob("[ABCD]_*.npz")):
+        with np.load(path) as mesh:
             mesh_construction.TriangleMesh(scene,mesh["points"],mesh["faces"])
-            if key=="A_male_M65x1_envelope":
+            if path.stem=="A_male_M65x1_envelope":
                 mesh_construction.TriangleMesh(barrel,mesh["points"],mesh["faces"])
 
 
@@ -108,9 +112,9 @@ def compute(index,directory,spacing=step,rings=512):
           f"mean {maps[0,position].mean():.4f}   half or less {(maps[0,position]<=.5).mean():.4f}",flush=True)
 
 
-def run(directory,jobs):
+def run(directory,jobs,source=folder):
     directory.mkdir(parents=True,exist_ok=True)
-    export_meshes(directory)
+    export_meshes(directory,source)
     with ProcessPoolExecutor(max_workers=jobs,initializer=load_scene,initargs=(directory,)) as pool:
         tasks = [pool.submit(compute,index,directory) for index in range(len(strokes))]
         for task in tasks:
@@ -124,10 +128,10 @@ def natural(horizontal,vertical,distance,stop):
     return 2*distance**2*(radius**2+distance**2)/(root*(root+offset))
 
 
-def verify(directory):
+def verify(directory,source=folder):
     load_scene(directory)
-    with (folder/"field.csv").open() as source:
-        checks = [row for row in csv.DictReader(source) if row["back"]=="Toyo" and row["f_number"]=="16"]
+    with (source/"field.csv").open() as stream:
+        checks = [row for row in csv.DictReader(stream) if row["back"]=="Toyo" and row["f_number"]=="16"]
     largest_change = 0.
     for row in checks:
         advance = float(row["extension_mm"])
@@ -192,8 +196,20 @@ def record(field,probes,illumination,corner_illumination):
     return result
 
 
-def build_report(directory):
+def baseline():
+    page = (folder/"illumination.html").read_text()
+    reference,_ = json.JSONDecoder().raw_decode(page.split("const model=",1)[1])
+    assert reference["stops"]==list(stops) and reference["pitch"]==step
+    old_maps = zlib.decompress(base64.b64decode(reference["maps"]))
+    values = np.frombuffer(old_maps,dtype=np.uint8).reshape(len(strokes),len(stops),2,reference["rows"],reference["cols"])
+    return reference["frames"],values[:,:,0]
+
+
+def build_report(directory,target=folder):
     rows,frames,encoded = [],[],[]
+    compare = target!=folder
+    if compare:
+        original,old_maps = baseline()
     for index,advance in enumerate(strokes):
         focus = None if not advance else round(subject(advance)/1000,5)
         distance = lens.pupil_at_infinity+advance
@@ -210,17 +226,26 @@ def build_report(directory):
                              "extension_mm":frame["extension"],**numbers})
                 aperture[name] = numbers
                 encoded.append(np.rint(255*np.sqrt(field)).astype(np.uint8).tobytes())
+            if compare:
+                prior = original[index]
+                assert prior["extension"]==frame["extension"] and prior["distance"]==distance
+                assert old_maps[index,position].shape==field.shape
+                aperture["original"] = prior["iris"][position]["installed"]
+                rows.append({"path":"original","f_number":stop,"distance_from_film_m":focus or "infinity",
+                             "extension_mm":frame["extension"],**aperture["original"]})
+                encoded.append(old_maps[index,position].tobytes())
             frame["iris"].append(aperture)
         frames.append(frame)
-    with (folder/"illumination.csv").open("w",newline="") as stream:
+    with (target/"illumination.csv").open("w",newline="") as stream:
         writer = csv.DictWriter(stream,fieldnames=list(rows[0]),lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     stats = {"stops":stops,"frames":frames,"cols":round(width/step),"rows":round(height/step),
              "pitch":step,"maps":base64.b64encode(zlib.compress(b"".join(encoded),9)).decode("ascii")}
+    stats["paths"] = [*cases,"original"] if compare else list(cases)
     template = Path(__file__).with_name("illumination.html.in").read_text()
     assert template.count("OPTICAL_DATA")==1
-    (folder/"illumination.html").write_text(template.replace("OPTICAL_DATA",json.dumps(stats,separators=(",",":"))))
+    (target/"illumination.html").write_text(template.replace("OPTICAL_DATA",json.dumps(stats,separators=(",",":"))))
 
 
 def main():

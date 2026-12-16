@@ -76,7 +76,8 @@ footer{border-top:1px solid #c8cfcb;margin-top:15px;padding:14px 0;max-width:100
 </section>
 <section>
 <b>Hardware in the light path</b>
-<div class="row" id="path"><button data-value="installed">Full assembly</button><button data-value="helicoid">Helicoid only</button><button data-value="clear">None</button></div>
+<div class="row" id="path"><button data-value="installed">Full assembly</button><button data-value="original" hidden>Original</button><button data-value="helicoid">Helicoid only</button><button data-value="clear">None</button></div>
+<p class="note alert" id="trial" hidden>Clearance study only. Split mount assumes no inner fastener projects behind the sleeve. Its attachment is unresolved.</p>
 <label class="check"><input type="checkbox" id="natural"> Include estimated lens falloff</label>
 <div class="note" id="naturalInfo"></div>
 </section>
@@ -190,7 +191,7 @@ const palette=Array.from({length:4097},(_,index)=>heat(index/4096));
 function simulate(station,stop,target,stats){
     const frame=model.frames[station],position=model.stops.indexOf(stop);
     const iris=frame.iris[position],entry=iris[settings.path];
-    const base=((station*model.stops.length+position)*2+Number(settings.path==="helicoid"))*frameSize;
+    const base=((station*model.stops.length+position)*model.paths.length+model.paths.indexOf(settings.path))*frameSize;
     const output=target.createImageData(960,760),pixels=output.data;
     const distance2=frame.distance**2,radius2=iris.radius**2;
     let sum=0,half=0,black=0;
@@ -257,7 +258,7 @@ function compare(show){
     const overview=byId("overview");
     overview.replaceChildren();
     if(!show){redraw();return}
-    byId("caption").textContent=({installed:"Full assembly",helicoid:"Helicoid alone",clear:"No hardware"})[settings.path]+(settings.natural?" · with estimated lens falloff":" · mechanical loss only");
+    byId("caption").textContent=byId("path").querySelector('[data-value="'+settings.path+'"]').textContent+(settings.natural?" · with estimated lens falloff":" · mechanical loss only");
     byId("description").textContent="Below each frame: corner loss in stops and area losing at least one stop. Select a frame to inspect it. At f/4, actual lens shading outside the rated circle is unknown.";
     for(const stop of [4,11,16]){
         for(const focus of [null,1.5,1,model.frames.at(-1).focus]){
@@ -367,7 +368,14 @@ async function start(){
     const raw=Uint8Array.from(atob(model.maps),character=>character.charCodeAt(0));
     const expanded=new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate"));
     maps=new Uint8Array(await new Response(expanded).arrayBuffer());
-    if(maps.length!==model.frames.length*model.stops.length*2*frameSize)throw Error("Incomplete maps");
+    if(maps.length!==model.frames.length*model.stops.length*model.paths.length*frameSize)throw Error("Incomplete maps");
+    if(model.paths.includes("original")){
+        byId("path").querySelector('[data-value="original"]').hidden=false;
+        byId("path").querySelector('[data-value="installed"]').textContent="Split mount";
+        byId("trial").hidden=false;
+        document.title="Toyo / 65 — Split mount comparison";
+        document.querySelector(".brand").lastChild.textContent=" Mount comparison";
+    }
     enable();
 }
 start().catch(error=>{byId("info").textContent="Open in a current desktop browser: "+error.message});

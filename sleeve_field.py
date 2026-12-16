@@ -50,8 +50,8 @@ def trace(blocks,film,extension,stop):
     return {"clear":clear,"samples":samples,**hits}
 
 
-def survey(variant):
-    parts = read_parts("M65_sleeve/"+variant+".step")
+def survey(variant,directory=folder):
+    parts = read_parts(directory/(variant+".step"))
     if variant=="Toyo":
         frame,holder,box = back,"B_Toyo_frame","B_dark_chamber"
     else:
@@ -72,8 +72,8 @@ def survey(variant):
                        "x_mm":round(film[0],4),"z_mm":round(film[2],4),**result}
 
 
-def section(rows):
-    page = Canvas(str(folder/"field.pdf"),pagesize=A4,invariant=True)
+def section(rows,directory=folder):
+    page = Canvas(str(directory/"field.pdf"),pagesize=A4,invariant=True)
     page.setTitle("TOYO / 65   |   Corner clearance")
     dark,red,teal = "#193548","#B12735","#007B76"
     def label(left,top,text,size=10,color=dark,bold=False):
@@ -83,11 +83,12 @@ def section(rows):
         page.setFillColor(HexColor(color))
         page.drawString(left,A4[1]-top,text)
 
-    label(42,39,"TOYO   /   65      +      Ø82 SLEEVE     /     FIT STUDY",10,dark,True)
+    title = "Ø82 SLEEVE" if directory==folder else "SPLIT PATTERNS"
+    label(42,39,f"TOYO   /   65      +      {title}     /     FIT STUDY",10,dark,True)
     label(42,70,"Where the Toyo corner loses light",22,dark,True)
     label(42,92,"Diagonal section through the +X, +Z corner. Film at left. Both f/16 bundles aim at the same film point.")
     label(42,109,"Dashed centre lines continue through obstructions to show which parts would still clip the beam.")
-    parts = read_parts("M65_sleeve/Toyo.step")
+    parts = read_parts(directory/"Toyo.step")
     corner = (back.frame_width/2-.05,back.frame_height/2-.05)
     radius = math.hypot(*corner)
     angle = math.degrees(math.atan2(corner[1],corner[0]))
@@ -163,16 +164,16 @@ def section(rows):
     page.save()
 
 
-def main():
+def main(directory=folder):
     rows = []
     for variant in ("Toyo","Lomo"):
-        readings = list(survey(variant))
+        readings = list(survey(variant,directory))
         blocked = [row for row in readings if not row["clear"]]
         print(variant,len(blocked),"fields with zero sampled rays;",min(row["clear"] for row in readings),
               "minimum clear of",samples)
         rows.extend(readings)
-    section(rows)
-    with (folder/"field.csv").open("w",newline="") as stream:
+    section(rows,directory)
+    with (directory/"field.csv").open("w",newline="") as stream:
         writer = csv.DictWriter(stream,fieldnames=list(rows[0]),lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
