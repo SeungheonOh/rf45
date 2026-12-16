@@ -1,4 +1,5 @@
 """Check the right-angle relay study from its exported camera solids."""
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 import json
 import sys
@@ -24,12 +25,12 @@ def cameras():
     return first,second,shared
 
 
-def sweep():
+def check_stations(extensions):
     first,second,shared = cameras()
     extra = {name:part for name,part in second.items() if name not in shared}
     stations = []
     margins = {}
-    for extension in [*np.linspace(0,travel,15),relay.park]:
+    for extension in extensions:
         parts = relay.pose(first,extension)
         instant = {name:part for name,part in parts.items() if name in shared}|extra
         def gap(one,two):
@@ -54,6 +55,18 @@ def sweep():
         data["additional_Lomo_pairs"] = build.overlap_check(sleeve_review.solids(instant),extension,True,relay.group)
         print(data,flush=True)
         stations.append(data)
+    return stations,margins
+
+
+def sweep():
+    extensions = np.append(np.linspace(0,travel,15),relay.park)
+    stations,margins = [],{}
+    with ProcessPoolExecutor(max_workers=4) as workers:
+        for batch,gaps in workers.map(check_stations,np.array_split(extensions,4)):
+            stations.extend(batch)
+            for key,value in gaps.items():
+                margins[key] = min(value,margins.get(key,value))
+    assert np.allclose([row["extension_mm"] for row in stations],extensions)
     sleeve_review.save("motion.json",{"stations":stations,"pin_envelope_gaps_mm":margins},relay.folder)
 
 

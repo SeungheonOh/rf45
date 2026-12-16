@@ -20,13 +20,13 @@ from trim import mirror_stage, trim
 
 
 folder = OUT/"RF_relay"
-pivot = -7+13.1j
-relay = 13+2j
-length = 52.
+pivot = -17.7+12.6j
+relay = 19-.55j
+length = 62.7
 boss = length+trim.eccentricity
-rear_web,front_web = 2.85,2.05
-reach = 10.8
-tip = 15.6*np.exp(-27j*np.pi/180)
+rear_web,front_web = 2.70,2.05
+reach = 14.05
+tip = 11.27*np.exp(-27.55j*np.pi/180)
 park = travel+.47
 stock = direct.stock | {"C_relay_axle":Dowel(4,15,83.7,True),
                         "C_transfer_pin":Dowel(2,8,81.10,True),
@@ -126,10 +126,11 @@ def linkage(add,extension):
     mirror_stage(add,state.theta)
 
 
-left = [(-18,-10),(-10,-10),(-2,7),(-2,18.3),(-18,18.3)]
+left = [(-23,1),(-12,-10),(-6,-10),(-6,18.1),(-23,18.1)]
 right = [(54,4),(66,-13),(79,-13),(85,-3),(85,10.5),(54,10.5)]
-middle = [(-1.5,-12.5),(18,-12.5),(18,7.2),(8,7.2),(-1.5,-5)]
-posts = [-14-7j,-15+15j,70-9.65j,82+6.8j,2-9j,14-9j]
+middle = [(-1.5,-12.5),(24,-12.5),(24,5),(11,5),(-1.5,-5)]
+posts = [-10-7j,-18+3.8j,70-9.65j,82+6.8j,2-9j,17-9j]
+sites = [*direct.sites[:3],-27-5j,-27+15j,*direct.sites[5:]]
 
 
 def support(add,cover):
@@ -155,13 +156,13 @@ def support(add,cover):
 def cavity(body):
     state = stroke(0)
     driver = lock(axial(boss,74.35,4,35,1.15))
-    return direct.cavity(body,False).cut(block(-19,32,-13.6,18.75,72,81.47),
+    return direct.cavity(body,False).cut(block(-23.5,34,-13.6,18.75,72,81.8),
              cassette.pocket(left,posts[:2]),cassette.pocket(right,posts[2:4]),
-             block(-2,18.5,-13,7.7,72,84.4),*[pin(site,72,85,2.6) for site in posts[4:]],
+             block(-2,24.5,-13,5.5,72,84.4),*[pin(site,72,85,2.6) for site in posts[4:]],
              pin(pivot+boss*state.axis,78,91,2.9),finder.swivel(driver,pivot,state.phi))
 
 
-layout = SimpleNamespace(pivot=pivot,sites=direct.sites,studs=direct.studs,opening=direct.opening,
+layout = SimpleNamespace(pivot=pivot,sites=sites,studs=direct.studs,opening=direct.opening,
                          cavity=cavity,linkage=linkage,stop=stop,tapped=direct.layout.tapped,support=support)
 
 

@@ -1,4 +1,5 @@
 """Independent STEP contact solution, plus a first-order drag and trim comparison."""
+import csv
 import json
 import math
 
@@ -8,7 +9,7 @@ import adjusted
 import audit
 import relay
 import reverse_accuracy as direct
-from mechanism import arcmin, drive, fits, head_shift, lens, mag, motion, rf, travel
+from mechanism import arcmin, drive, fits, lens, mag, motion, rf, travel
 from reverse_review import rim
 from sleeve_review import save
 from trim import trim
@@ -81,6 +82,32 @@ def effort(parts,state):
             "input_error_per_0.01mm_transfer_mm":max(.01/(primary*state.along))}
 
 
+def support_screen(parts,state,rolling):
+    lands = {}
+    for axle,seats in (("C_relay_axle",("C_relay_foot_MR74","C_reverser","C_relay_upper_MR74")),
+                       ("C_output_pin",("C_output_roller","C_reverser")),
+                       ("C_transfer_pin",("C_transfer_roller","C_reverser"))):
+        stock = relay.stock[axle]
+        low,high = stock.full_land()
+        solid = parts[axle].BoundingBox()
+        assert np.allclose(stock.ends(),[solid.zmin,solid.zmax])
+        for seat in seats:
+            bounds = parts[seat].BoundingBox()
+            overlap = min(bounds.zmax,high)-max(bounds.zmin,low)
+            assert overlap>=(1.70 if seat=="C_reverser" else 1.80)-1e-6
+            lands[axle+" / "+seat] = round(overlap,5)
+    board = direct.pickup_screen(rolling["peak_push_N"])
+    inertia = 2.5*(relay.front_web+relay.rear_web)**3/12
+    rocker = rolling["peak_push_N"]*relay.length*(relay.length-min(state.along))**2/(3*69000*inertia)
+    diameter = relay.stock["C_transfer_pin"].min_od
+    span = parts["C_reverser"].BoundingBox().zmin-parts["C_transfer_roller"].Center().z
+    tip = rolling["peak_transfer_normal_N"]*span**3/(3*drive.steel_modulus*math.pi*diameter**4/64)
+    residual = board["input_budget_left_for_elbow_and_other_drift_mm"]-rocker
+    residual -= tip*rolling["input_error_per_0.01mm_transfer_mm"]/.01
+    return {"full_diameter_land_mm":lands,"board":board,"rocker_flex_estimate_mm":rocker,
+            "transfer_pin_flex_estimate_mm":tip,"input_budget_remaining_mm":residual}
+
+
 def accuracy(parts):
     grid = np.linspace(0,travel,1401)
     ideal = relay.stroke(grid)
@@ -94,7 +121,7 @@ def accuracy(parts):
     assert discrepancy<.05 and min(np.diff(angles))>0
     pitch,flank_error = direct.pitch_fits(parts,relay.stroke,1)
     base = pitch(0.)
-    flex,web = direct.section_screen(parts,ideal,force,-51.)
+    flex,web = direct.section_screen(parts,ideal,force,min(ideal.contact.real))
     profile_error = fits.cam_error+fits.follower_error+2*fits.axis_excursion
     curves = [pitch(sign*(profile_error+max(flex))) for sign in (-1,1)]
     upstream = fits.axis_excursion+fits.input_error
@@ -102,6 +129,9 @@ def accuracy(parts):
     spindle = audit.center(parts,"C_spindle")
     horizontal = audit.front_normal(parts)
     length = abs(audit.bush_axis(parts)-audit.center(parts,"C_fulcrum"))
+    stop = audit.center(parts,"C_park_stop")-audit.center(parts,"C_fulcrum")
+    stop_radius = parts["C_park_stop"].BoundingBox().xlen/2
+    min_stop,min_edge = np.inf,np.inf
     worst = [0.,0.]
     count = 0
     for eccentric in (.095,.100,.105):
@@ -114,6 +144,11 @@ def accuracy(parts):
                     zero = np.angle(lever*np.exp(-1j*base(abs(lever))))
                     for sign in (-1,1):
                         phase = np.arcsin((height+grid+sign*upstream)/abs(arm))-np.angle(arm)
+                        forward = np.exp(1j*phase)
+                        gap = (stop/forward).imag-stop_radius-relay.front_web
+                        lateral = abs((arm*forward+relay.pivot).real-relay.direct.tab)
+                        min_stop = min(min_stop,min(gap))
+                        min_edge = min(min_edge,relay.direct.width/2-max(lateral))
                         for offset in (-profile_error,profile_error):
                             output = solve(phase,offset)
                             for curve in curves:
@@ -128,11 +163,20 @@ def accuracy(parts):
                                     index = int(residual!=0)
                                     worst[index] = max(worst[index],blur)
                                     count += 1
+    assert min_stop>.10 and min_edge>1
+    supports = support_screen(parts,ideal,rolling)
+    with (relay.folder/"motion.csv").open("w",newline="") as stream:
+        writer = csv.writer(stream,lineterminator="\n")
+        writer.writerow("extension_mm rocker_deg relay_deg mirror_deg arm_mm pressure_deg normal_N cam_flex_mm".split())
+        for row in zip(grid,np.degrees(ideal.phi),np.degrees(ideal.beta),np.degrees(angles),ideal.arm,
+                       np.degrees(ideal.pressure),force,flex):
+            writer.writerow([round(value,9) for value in row])
     return {"rolling":rolling,"nominal_STEP_max_arcsec":discrepancy,"positions":len(grid),
+            "supports":supports,"trimmed_stop_gap_mm":min_stop,"trimmed_pickup_edge_mm":min_edge,
             "STEP_flank_error_mm":flank_error,"working_web_min_mm":web,"peak_cam_flex_mm":max(flex),
             "calibrated_cases":count,"transfer_normal_allowance_mm":profile_error,
             "matched_conditional_f4_mm":worst[0],"residual_conditional_f4_mm":worst[1],
-            "meets_conditional_limit":bool(max(worst)<lens.blur_limit)}
+            "meets_conditional_limit":bool(max(worst)<lens.blur_limit and supports["input_budget_remaining_mm"]>0)}
 
 
 if __name__=="__main__":
