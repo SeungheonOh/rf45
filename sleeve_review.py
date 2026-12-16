@@ -120,31 +120,49 @@ def service(parts):
             assert abs(swept.intersect(part).Volume())<1e-5,name
     top = parts["L_keeper_-1"].translate((0,0,2))
     clash = {name:round(top.intersect(parts[name]).Volume(),4) for name in ("A_pushrod","C_saddle")}
-    lift = np.linspace(0,4.4,441)
-    angle = np.radians(12+9*lift)
-    clear = lomo.height/2+.20
-    for side in (-1,1):
-        plate = parts[f"L_keeper_{-side}"].BoundingBox()
-        inner = min(abs(plate.zmin),abs(plate.zmax))
-        height,thickness = plate.zlen,plate.ylen
-        lower = inner+lift[:-1]-thickness*np.sin(angle[1:])
-        upper = inner+lift[1:]+height*np.cos(angle[:-1])
-        depth = .15+np.maximum(clear-inner-lift[:-1],0)*np.tan(angle[1:])+thickness/np.cos(angle[1:])
-        assert min(lower)>lomo.height/2-lomo.slot_depth and lower[-1]>clear
-        assert max(upper)<68.45 and inner+height<68.45 and max(depth)<lomo.slot_width
-        for start,end,rear in ((lomo.height/2-lomo.slot_depth,clear,plate.ymax-lomo.slot_width),
-                               (clear,68.45,-100)):
-            low,high = sorted((side*start,side*end))
-            path = block(plate.xmin,plate.xmax,rear,plate.ymax,low,high)
-            for name,part in parts.items():
-                if name.startswith(("L_lip_screw","L_keeper")):
-                    continue
-                if not path.BoundingBox().wrapped.IsOut(part.BoundingBox().wrapped):
-                    assert abs(path.intersect(part).Volume())<1e-5,(side,name)
+    lower = parts["L_keeper_1"].BoundingBox()
+    upper = parts["L_keeper_-1"].BoundingBox()
+    case = parts["L_Graflok_case"].BoundingBox()
+    rib = parts["L_Graflok_rib"].BoundingBox()
+    seat = case.ymax
+    lock = CFG.sleeve_study.lower_lock
+    drop = lock.drop
+    opening = upper.zmin-(case.zmax-drop)
+    assert opening>.35
+    def check_corridor(path,with_back):
+        for name,part in parts.items():
+            if name.startswith(("L_lip_screw_1_","L_lower_spacer_","L_keeper_1")):
+                continue
+            if not with_back and name.startswith("L_Graflok_"):
+                continue
+            if not path.BoundingBox().wrapped.IsOut(part.BoundingBox().wrapped):
+                assert abs(path.intersect(part).Volume())<1e-5,name
+    check_corridor(block(lower.xmin,lower.xmax,lower.ymin,lower.ymax,lower.zmin-drop,lower.zmax),True)
+    check_corridor(block(lower.xmin,lower.xmax,-100,lower.ymax,lower.zmin-drop,lower.zmax-drop),True)
+    for xpos in (-30,30):
+        spacer = parts[f"L_lower_spacer_{xpos}"].BoundingBox()
+        assert spacer.zmax<case.zmin-1 and abs(spacer.ylen-lock.length)<1e-5
+        check_corridor(block(spacer.xmin,spacer.xmax,-100,spacer.ymax,spacer.zmin-drop,spacer.zmax),True)
+    rear = min(part.BoundingBox().ymin for name,part in parts.items() if name.startswith("L_Graflok_"))
+    back = block(-lomo.width/2,lomo.width/2,rear,seat,case.zmin-drop,case.zmax)
+    slot = block(-52,52,seat-lomo.slot_setback-lomo.slot_width,seat-lomo.slot_setback,
+                 case.zmax-lomo.slot_depth,case.zmax+1)
+    sweep = back.cut(slot)
+    for name,part in parts.items():
+        if name.startswith("L_Graflok_") and name!="L_Graflok_rib":
+            assert abs(part.cut(sweep).Volume())<1e-5,name
+    check_corridor(sweep,False)
+    check_corridor(block(rib.xmin,rib.xmax,seat,rib.ymax,rib.zmin-drop,rib.zmax),False)
+    check_corridor(block(-lomo.width/2,lomo.width/2,-100,seat,case.zmin-drop,case.zmax-drop),False)
+    seal = parts["L_gate_seal"]
+    for offset in np.linspace(0,drop,8):
+        skin = seal.translate((0,-.05,offset)).intersect(block(-75,75,seat-.05,seat,-65,65))
+        assert skin.Volume()>1 and abs(skin.cut(parts["L_Graflok_case"]).Volume())<1e-5
     return {"bare_helicoid_axial_envelope_clear_without_heads":True,
             "upper_keeper_straight_lift_2mm_overlap_mm3":clash,
-            "keeper_route":"Support back, remove screws. Pull 0.15 rearward. Tilt outer edge 12 deg rearward about the inner front edge, then add 9 deg/mm over 4.4 mm outward. Withdraw rearward.",
-            "both_keeper_corridors_clear_nominal":True}
+            "keeper_route":"Keep upper lock fixed. Remove both bottom screws, lower strip and loose spacers. Slide the supported back down against its seat, then pull rearward.",
+            "case_drop_mm":drop,"upper_keeper_clearance_after_drop_mm":round(opening,4),
+            "sweeps_clear_with_compressed_seal":True,"seal_support_samples":8}
 
 
 def review(source):

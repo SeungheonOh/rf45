@@ -554,7 +554,10 @@
       "A_pushrod": 7.4268,
       "C_saddle": 15.3162
     },
-    "keeper_route": "Support back, remove screws. Pull 0.15 rearward. Tilt outer edge 12 deg rearward about the inner front edge, then add 9 deg/mm over 4.4 mm outward. Withdraw rearward.",
-    "both_keeper_corridors_clear_nominal": true
+    "keeper_route": "Keep upper lock fixed. Remove both bottom screws, lower strip and loose spacers. Slide the supported back down against its seat, then pull rearward.",
+    "case_drop_mm": 3.5,
+    "upper_keeper_clearance_after_drop_mm": 0.7,
+    "sweeps_clear_with_compressed_seal": true,
+    "seal_support_samples": 8
   }
 }
