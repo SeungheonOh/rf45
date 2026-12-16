@@ -151,7 +151,7 @@ C_pivot_foot_MR74,reference,7.0,7.0,2.0,0.0518,0,hardware
 C_pivot_upper_MR74,reference,7.0,7.0,2.0,0.0518,0,hardware
 C_profile_cam,metal,33.25,23.45,2.8,0.6763,4796,cam
 C_rocker,metal,76.065,21.754,2.5,1.1531,5132,arm
-C_saddle,metal,146.0,73.58,116.5,13.4853,15624,saddle
+C_saddle,metal,146.0,73.58,116.5,13.4853,13992,saddle
 C_shell_lower,print,192.0,35.0,20.0,67.6939,55530,body
 C_shell_upper,print,192.0,35.0,20.0,87.3855,33838,body
 C_spindle,reference,3.994,3.994,15.0,0.1869,0,hardware
