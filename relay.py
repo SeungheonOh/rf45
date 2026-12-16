@@ -2,6 +2,7 @@
 from functools import lru_cache
 from types import SimpleNamespace
 import math
+import sys
 
 import cadquery as cq
 import numpy as np
@@ -166,7 +167,8 @@ layout = SimpleNamespace(pivot=pivot,sites=sites,studs=direct.studs,opening=dire
                          cavity=cavity,linkage=linkage,stop=stop,tapped=direct.layout.tapped,support=support)
 
 
-def generate():
+def generate(views_only=False):
+    from render import render
     assert front,"Use python relay.py --front"
     folder.mkdir(exist_ok=True)
     front_parts = direct.base()
@@ -175,13 +177,33 @@ def generate():
         variant = "Lomo" if instant else "Toyo"
         parts = build.scene(0,instant=instant,layout=body.layout,front_parts=front_parts,finder_layout=layout)
         parts.update(body.mount_seals(body.layout)|body.back_seal(body.layout,instant))
-        build.assembly(parts,folder.name+"/"+variant)
+        if not views_only:
+            build.assembly(parts,folder.name+"/"+variant)
+        render(parts,folder/(variant+".png"),(-.65,1,.33),(13,30,23),240,(1750,1350))
         if not instant:
             drive_parts = {name:item for name,item in parts.items() if name.startswith("C_") and
                            (name in stock or name.startswith(("C_flush_service","C_rocker","C_input","C_transfer",
                             "C_output","C_relay","C_reverser","C_park","C_profile","C_spindle","C_torsion",
                             "C_bearing","C_pivot","C_mirror","C_fulcrum","C_bridge","C_yaw","C_first_surface")))}
-            build.assembly(drive_parts,folder.name+"/cassette")
+            if not views_only:
+                build.assembly(drive_parts,folder.name+"/cassette")
+            near = pose({name:item[0] for name,item in drive_parts.items()},travel)
+            build.assembly({name:(solid,*drive_parts[name][1:]) for name,solid in near.items()},
+                           folder.name+"/cassette_near")
+            exposed = {name:item for name,item in drive_parts.items() if not name.startswith("C_bearing_bridge")}
+            exposed["A_pushrod"] = parts["A_pushrod"]
+            render(exposed,folder/"open.png",(.12,-.53,1),(47,-8,76),65,(1890,940))
+            layers = {}
+            for name,(solid,kind,color) in drive_parts.items():
+                height = {"rocker":8,"relay":25,"mirror":16,"spring":10}.get(group(name),0)
+                if name.startswith("C_bearing_bridge") or "_upper_MR74" in name:
+                    height = 40
+                if name=="C_relay_axle":
+                    height = 25
+                if name.startswith(("C_yaw","C_first_surface")):
+                    height = 56
+                layers[name] = solid.translate((0,0,height)),kind,"mirror" if name=="C_reverser" else color
+            render(layers,folder/"layers.png",(.18,-1,.68),(40,-8,108),108,(1920,1100))
         print(variant,len(parts))
 
 
@@ -215,4 +237,4 @@ def pose(parts,extension):
 
 
 if __name__=="__main__":
-    generate()
+    generate("--views" in sys.argv)
