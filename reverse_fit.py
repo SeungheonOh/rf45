@@ -60,17 +60,18 @@ def lock_axis(part):
     return part.rotate((start,0,0),(start,0,1),lock_rotation)
 
 
-def cavity(body):
+def cavity(body,standard_support=True):
     bay = [-22-13.3j,34.7-13.3j,34.7-1.5j,53-1.5j,61-10j,85-10j,85+12j,72+18.55j,-22+18.55j]
     if rear:
         bay = [-20-13.3j,80-13.3j,85-10j,85+12j,72+18.8j,27.2+18.8j,27.2+12.4j,
                20.8+12.4j,20.8+18.8j,-20+18.8j]
     if front:
         bay = [-20-13.6j,80-13.6j,85-10j,85+12j,72+18.8j,-20+18.8j]
-    body = body.cut(finder.planar(bay,72,79.15),cassette.pocket(bridge,posts),opening())
-    center = pivot+start*stroke(0).axis
-    access = lock_axis(axial(start,74.35,4,35,1.15))
-    body = body.cut(pin(center,78,91,2.9),finder.swivel(access,pivot,stroke(0).phi))
+    body = body.cut(finder.planar(bay,72,79.15),opening())
+    if standard_support:
+        center = pivot+start*stroke(0).axis
+        access = lock_axis(axial(start,74.35,4,35,1.15))
+        body = body.cut(cassette.pocket(bridge,posts),pin(center,78,91,2.9),finder.swivel(access,pivot,stroke(0).phi))
     for xmin,xmax in [(-51,-19),(-16,20),(28 if rear else 23,48 if front else 53)]:
         body = body.cut(rounded(block(xmin,xmax,11.8,rf.front-2,83.5,108),"|Z",2.8))
     for xmin,xmax in [(-51,-41),(-23,20),(28,54)]:
@@ -83,13 +84,13 @@ def vector(value):
 
 
 @lru_cache
-def cam():
+def cam(outline=contour,solution=stroke):
     boundary = []
-    for kind,points in contour():
+    for kind,points in outline():
         vertices = list(map(vector,points))
         if kind=="working":
             stations = cam_stations()[::5]
-            edge = cq.Edge.makeSpline(list(map(vector,stroke(stations).contact)),parameters=stations.tolist())
+            edge = cq.Edge.makeSpline(list(map(vector,solution(stations).contact)),parameters=stations.tolist())
         elif kind=="bezier":
             edge = cq.Edge.makeBezier(vertices)
         elif kind=="arc":
@@ -137,10 +138,11 @@ def rocker():
             pin(output,72,76,fits.pin_seat/2),pin(0,72,76,fixed_bore/2),lock_axis(axial(start,74.35,1.5,7,.8)))
 
 
-def eccentric():
-    cap = pin(start,73.2,75.6,trim.eccentric_shank/2).fuse(pin(start,75.6,cap_z,3.2))
-    return cap.cut(pin(input_length,73,79,fits.pin_seat/2),
-                   block(start-4,start+4,1.35,2.15,cap_z-.65,cap_z+.1))
+def eccentric(length=input_length):
+    center = length+trim.eccentricity
+    cap = pin(center,73.2,75.6,trim.eccentric_shank/2).fuse(pin(center,75.6,cap_z,3.2))
+    return cap.cut(pin(length,73,79,fits.pin_seat/2),
+                   block(center-4,center+4,1.35,2.15,cap_z-.65,cap_z+.1))
 
 
 def linkage(add,ext):

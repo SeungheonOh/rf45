@@ -89,14 +89,14 @@ def group(name):
     return "static"
 
 
-def overlap_check(parts, ext, extra_only=False):
+def overlap_check(parts, ext, extra_only=False, grouping=group):
     bounds = {key:part[0].BoundingBox() for key,part in parts.items()}
     checks = 0
     for index,(name,(shape,_,_)) in enumerate(parts.items()):
         for other in list(parts)[:index]:
             if extra_only and not (name.startswith("L_") or other.startswith("L_")):
                 continue
-            if ext and group(name)==group(other):
+            if ext and grouping(name)==grouping(other):
                 continue
             first,second = bounds[name],bounds[other]
             if any(min(getattr(first,axis+"max"),getattr(second,axis+"max")) -

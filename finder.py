@@ -55,6 +55,8 @@ def platforms(add,layout=None):
         opening = block(drive.tab_x-6,drive.tab_x+6,drive.input_y-4,rf.front+1,69,74)
         access = seats(access.cut(opening))
         supports(add)
+    elif hasattr(layout,"support"):
+        access = layout.support(add,access.cut(layout.opening()))
     else:
         access = seats(access.cut(layout.opening()),(fulcrum,mirror),layout.posts)
         supports(add,(fulcrum,mirror),layout.posts,layout.bridge)

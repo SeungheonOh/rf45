@@ -20,16 +20,20 @@ from sleeve_review import save
 from trim import trim
 
 
-def loads(parts,fulcrum=pivot):
+def loads(parts,fulcrum=pivot,intermediate=None):
     torques = {"mirror":0.,"rocker":0.}
+    axes = {"mirror":mirror,"rocker":fulcrum}
+    if intermediate is not None:
+        torques["relay"] = 0.
+        axes["relay"] = intermediate.relay
     densities = {"C_profile_cam":2.7,"C_yaw_carrier":2.81,"C_first_surface":2.5,
                  "C_rocker":2.81,"C_input_eccentric":2.81}
     for name,shape in parts.items():
-        kind = group(name)
+        kind = group(name) if intermediate is None else intermediate.group(name)
         if kind not in torques:
             continue
         mass = shape.Volume()*densities.get(name,7.85)*1e-6
-        anchor = mirror if kind=="mirror" else fulcrum
+        anchor = axes[kind]
         torques[kind] += mass*9.81*abs(audit.center(parts,name)-head_shift-anchor)
     return torques
 
@@ -138,12 +142,14 @@ def pickup_screen(force):
             "input_budget_left_for_elbow_and_other_drift_mm":fits.input_error-bending-twisting-compression}
 
 
-def section_screen(parts,state,normal_force):
+def section_screen(parts,state,normal_force,start=None):
     boundary = rim(parts)
     modulus = 69000.
     moment = []
     sections = []
-    for station in np.arange(-77. if front else -69. if rear else -80.,-2.,.25):
+    if start is None:
+        start = -77. if front else -69. if rear else -80.
+    for station in np.arange(start,-2.,.25):
         first,second = boundary.T
         active = (first.real<=station)!=(second.real<=station)
         left = first[active]
@@ -165,7 +171,7 @@ def section_screen(parts,state,normal_force):
     return deflection,min(sections)
 
 
-def pitch_fits(parts):
+def pitch_fits(parts,solution=stroke,sense=np.sign(selected[3].imag)):
     top = max(parts["C_profile_cam"].Faces(),key=lambda item:item.Center().z)
     working, = [edge for edge in top.outerWire().Edges() if edge._geomAdaptor().FirstParameter()<-.5]
     profile = working._geomAdaptor()
@@ -177,15 +183,15 @@ def pitch_fits(parts):
         profile.D1(float(parameter),position,derivative)
         values.append((complex(position.X(),position.Y())-origin,complex(derivative.X(),derivative.Y())))
     flank,tangent = np.array(values).T
-    direction = np.sign(selected[3].imag)*1j*tangent/abs(tangent)
+    direction = sense*1j*tangent/abs(tangent)
     radius = parts["C_output_roller"].BoundingBox().xlen/2
     def pitch(delta):
         locus = flank+(radius+delta)*direction
-        if front:
+        if abs(locus[-1])<abs(locus[0]):
             locus = locus[::-1]
         assert min(np.diff(abs(locus)))>0
         return PchipInterpolator(abs(locus),np.unwrap(np.angle(locus)),extrapolate=False)
-    discrepancy = max(abs(flank-stroke(parameters).contact))
+    discrepancy = max(abs(flank-solution(parameters).contact))
     assert discrepancy<.000005,discrepancy
     return pitch,discrepancy
 
