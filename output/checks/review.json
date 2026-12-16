@@ -5,6 +5,10 @@
       2.75
     ],
     "centered_width_mm": 50,
+    "shoulder_end_curvature_per_mm": [
+      0,
+      0.021739130434782608
+    ],
     "pad_countersinks": 4,
     "clamp_tool_OD4.6_edge_margin_mm": [
       0.8021,
