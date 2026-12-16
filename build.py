@@ -349,7 +349,7 @@ def optical_paths(parts):
             "clear_shell_probe_diameter_mm":2*radius,"proxy_full_pupil_field_at_stops_deg":field}
 
 
-def load_screen(parts):
+def load_screen(parts,front_y=neck_y):
     def gravity_torque(center, components):
         moment = 0.
         for name,density in components:
@@ -376,13 +376,13 @@ def load_screen(parts):
     straight_area = (drive.tab_width-2.2)*drive.pickup_thickness
     compression = peak*nose.ylen/(drive.pickup_modulus*straight_area)
     assert minimum>0 and bend+compression<.025
-    start_y = neck_y-mount.bend_radius
+    start_y = front_y-mount.bend_radius
     reach = start_y-head_shift.imag
     assert reach>0
     width = 2*(46-mount.fork_inner)
     bridge_inertia = width*mount.strap**3/12
     force = drive.bridge_mass_kg*9.81
-    centerline = neck_y+mount.strap/2
+    centerline = front_y+mount.strap/2
     radius = mount.bend_radius + mount.strap/2
     level = 69+mount.strap/2
     angles = np.linspace(0,np.pi/2,501)
@@ -413,7 +413,8 @@ def load_screen(parts):
             "curved_strip_shift_mm":drift,"grip_to_RF_housing_mm":head_gap,
             "grip_to_saddle_mm":min(parts[name][0].distance(parts["C_saddle"][0])
                                     for name in parts if name.startswith("D_")),
-            "bolt_head_axial_gap_mm":mount.base_land_height-mount.head_height-grip.arm_thickness}
+            "bolt_head_axial_gap_mm":mount.base_land_height-mount.head_height-grip.arm_thickness
+            if "A_bolt_0" in parts else None}
 
 
 def main():

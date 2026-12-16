@@ -114,8 +114,9 @@ def check(joint,name,parts,boxes):
             (width,joint.rise,joint.inset,length,stack,reach,spare)]]
 
 
-def pickup_access():
-    parts = read_parts("camera_near.step")
+def pickup_access(parts=None):
+    if parts is None:
+        parts = read_parts("camera_near.step")
     rod = parts["A_pushrod"].BoundingBox()
     board = parts["A_pickup_lensboard"].BoundingBox()
     face = board.ymax-mount.plate

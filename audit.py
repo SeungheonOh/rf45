@@ -190,8 +190,9 @@ def glass_gaps(parts,settings):
             "main_proxy_only_min_distance_mm":round(cube.distance(parts["C_L6008_blank"]),6)}
 
 
-def compare_source(shapes):
-    parts = read_parts("finder.step")
+def compare_source(shapes,parts=None):
+    if parts is None:
+        parts = read_parts("finder.step")
     origin = parts["C_cube"].Center()
     source = [shape.translate(-shapes[2].Center()).rotate((0,0,0),(1,1,1),120).translate(origin)
               for shape in shapes]
@@ -324,7 +325,13 @@ def stack(far,near,settings,instant):
     if instant:
         assert abs(head.ymin-rear_face)<.001 and head.ymax<receiver.ymax
     nominal = settings["mount"]
-    summed = seat+box.ymax-seat_y+nominal["strap"]+nominal["flange_thickness"]+nominal["collapsed"]+nominal["plate"]
+    flange_stack = nominal["flange_thickness"]
+    if "A_light_sleeve" in far:
+        flange_stack = settings["flange_study"]["flange_thickness"]+settings["grip"]["arm_thickness"]
+        ring = bounds("A_female_M65x1_envelope")
+        assert abs(ring.ymax-box.ymax-nominal["strap"]-flange_stack)<.001
+        assert abs(bounds("A_light_sleeve").ymin-box.ymax+settings["sleeve_study"]["rim_thickness"])<.001
+    summed = seat+box.ymax-seat_y+nominal["strap"]+flange_stack+nominal["collapsed"]+nominal["plate"]
     assert abs(summed-register)<.001
     return {name:round(number,5) for name,number in {
         "emulsion_to_seat":seat,"box_seat_to_front":box.ymax-seat_y,
@@ -345,9 +352,7 @@ def stack(far,near,settings,instant):
     }.items()}
 
 
-def audit(prefix=""):
-    far = read_parts(prefix+"camera_infinity.step")
-    near = read_parts(prefix+"camera_near.step")
+def forward_check(far,near,instant):
     settings = json.loads((ROOT/"design.json").read_text())
     taking = settings["taking"]
     focal = taking["f"]
@@ -405,7 +410,7 @@ def audit(prefix=""):
     assert np.all(np.diff(values[:,2])>0)
     assert max(abs(values[:,5]))<.001 and max(abs(values[:,4]))<1
     report = {
-        "register_check_mm":stack(far,near,settings,bool(prefix)),
+        "register_check_mm":stack(far,near,settings,instant),
         "drive_insertion_at_infinity":insertion_check(far),
         "front_tool_at_infinity":cassette_access(far,0),
         "front_tool_at_near":cassette_access(near,sweep),
@@ -419,6 +424,13 @@ def audit(prefix=""):
         "dxf_step_boundary_error_mm":drawing_error,"near_cam_clocking_error_mm":clock_error,
         "monotonic":True
     }
+    return report,values
+
+
+def audit(prefix=""):
+    far = read_parts(prefix+"camera_infinity.step")
+    near = read_parts(prefix+"camera_near.step")
+    report,values = forward_check(far,near,bool(prefix))
     with (OUT/(prefix+"forward_audit.csv")).open("w",newline="") as stream:
         table = csv.writer(stream,lineterminator="\n")
         table.writerow("stroke_mm target_from_film_mm cam_deg required_deg error_arcsec extension_error_mm".split())

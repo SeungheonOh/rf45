@@ -120,9 +120,11 @@ def machining_screen(parts):
             "matched_f4_mm":worst[0],"residual_f4_mm":worst[1],"remaining_blur_mm":lens.blur_limit-max(worst)}
 
 
-def evaluate():
-    parts = read_parts("camera_infinity.step")
-    loads = json.loads((OUT/"validation.json").read_text())
+def evaluate(parts=None,loads=None):
+    if parts is None:
+        parts = read_parts("camera_infinity.step")
+    if loads is None:
+        loads = json.loads((OUT/"validation.json").read_text())
     pivot = center(parts,"C_fulcrum")
     spindle = center(parts,"C_spindle")
     base = spindle.real-center(parts,"C_cube").real
@@ -187,19 +189,11 @@ def evaluate():
     return rows,ideal,machining_screen(parts)
 
 
-def main():
-    rows,state,machining = evaluate()
-    folder = OUT/"order"
-    with (folder/"adjusted_sweep.csv").open("w",newline="") as stream:
-        writer = csv.DictWriter(stream,fieldnames=list(rows[0]),lineterminator="\n")
-        writer.writeheader()
-        for row in rows:
-            writer.writerow({key:round(float(value),9) if isinstance(value,(float,np.floating)) else value
-                             for key,value in row.items()})
+def summary(rows,state,machining,source,loads):
     report = {"finished_geometry":machining,
-              "source":"camera_infinity.step, shared mechanism. Check both endpoint audits for identity.",
+              "source":source,
               "scope":"Sampled rigid cam and 3D reflected ray. Uses nominal beam response and f/4 allocations. Not evidence of physical accuracy.",
-              "loads":"Actual cam gain and spring phase; nominal friction and gravity bounds from validation.json.",
+              "loads":loads,
               "peak_push_N":max(row["max_push_N"] for row in rows),
               "minimum_return_N":min(row["min_return_N"] for row in rows),
               "stations_per_case":len(state.ext),"all_monotonic":True,
@@ -210,6 +204,21 @@ def main():
                         "min_park_gap_mm":min(row["park_gap_mm"] for row in selection),
                         **{key:max(row[key] for row in selection) for key in
                            ("max_abs_error_mm","conditional_f4_mm","max_gain_error_percent","vertical_change_arcmin")}}
+    return report
+
+
+def main():
+    rows,state,machining = evaluate()
+    folder = OUT/"order"
+    with (folder/"adjusted_sweep.csv").open("w",newline="") as stream:
+        writer = csv.DictWriter(stream,fieldnames=list(rows[0]),lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({key:round(float(value),9) if isinstance(value,(float,np.floating)) else value
+                             for key,value in row.items()})
+    report = summary(rows,state,machining,
+                     "camera_infinity.step, shared mechanism. Check both endpoint audits for identity.",
+                     "Actual cam gain and spring phase; nominal friction and gravity bounds from validation.json.")
     print(report)
     (folder/"adjusted_sweep.json").write_text(json.dumps(report,indent=2,default=float)+"\n")
 
