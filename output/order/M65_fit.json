@@ -21,7 +21,26 @@
       42.75,
       37.75
     ],
-    "seal_outer_radius": 40.0
+    "seal_outer_radius": 40.0,
+    "collar": {
+      "outer_radius": 32.7,
+      "exit_radius": 30.5,
+      "height": 2.4,
+      "rim_height": 0.4,
+      "pocket_radius": 31.6,
+      "ring_inner": 30.6,
+      "ring_free": 2.0
+    },
+    "rear_frame": {
+      "free": 1.4,
+      "depth": 1.1,
+      "width": 1.5,
+      "tab_interference": 0.2,
+      "groove_width": 2.5,
+      "center_x": 64.25,
+      "center_z": 51.75
+    },
+    "sector_free": 1.8
   },
   "centers_xz": [
     [
@@ -90,6 +109,23 @@
   "near_original_pickup_intersection_mm3": 0.0,
   "near_trial_pickup_to_envelope": 8.218626006041623,
   "rear_grip": {
+    "throat": {
+      "spigot_end_y": 47.8,
+      "seal_floor_y": 46.199999999999996,
+      "seated_mm": 1.6,
+      "rim_wall_mm": 1.1,
+      "throat_squeeze_percent": 20.0,
+      "sector_squeeze_percent": 16.667,
+      "original_envelope_radius_at_floor": 30.26,
+      "clearances_mm": {
+        "lip_to_flange_axial": 0.2,
+        "lip_to_grip_radial": 0.3,
+        "spigot_inner_land": 1.1,
+        "spigot_outer_land": 0.9,
+        "lip_to_original_ray_envelope": 0.24,
+        "ring_to_original_ray_envelope": 0.34
+      }
+    },
     "grip_axis_y": 66.59999999999998,
     "grip_to_helicoid": 1.118033988749893,
     "groove_to_insert_mouth": 1.1862593381865225,
@@ -97,13 +133,63 @@
     "fork_to_pickup": 8.999999999999998,
     "Toyo": {
       "chamber_face_y": 43.8,
-      "solids": 166,
-      "all_pairs_after_bbox_filter": 403
+      "solids": 168,
+      "dry_seals": {
+        "connected_to_outside": {
+          "both_seals": false,
+          "throat_notch_0.10": true,
+          "back_notch_0.10": true
+        },
+        "chamber_mesh": {
+          "rays": 60000,
+          "opposed_hits_under_1mm": 0,
+          "shell_count": 1,
+          "smallest_flag_xyz_mm": null,
+          "smallest_flag_mm": null,
+          "watertight": true,
+          "triangles": 401496
+        },
+        "full_footprints_supported": true,
+        "gate_contact_mm2": 744.0,
+        "gate_squeeze_percent": 21.429,
+        "dark_slide_withdrawal_each_mm": 157.0,
+        "dark_slides_swept_clear": 2,
+        "holder_and_slide_direction": "-X",
+        "unloaded_rib_to_seal_mm": 0.425,
+        "spring_force_N": 11.9489,
+        "seal_force_target_max_N": 5.9745,
+        "average_pressure_target_max_kPa": 8.0302
+      },
+      "all_pairs_after_bbox_filter": 421
     },
     "Lomo": {
       "chamber_face_y": 43.8,
-      "solids": 151,
-      "back_only": 58
+      "solids": 153,
+      "dry_seals": {
+        "connected_to_outside": {
+          "both_seals": false,
+          "throat_notch_0.10": true,
+          "back_notch_0.10": true
+        },
+        "chamber_mesh": {
+          "rays": 60000,
+          "opposed_hits_under_1mm": 0,
+          "shell_count": 1,
+          "smallest_flag_xyz_mm": null,
+          "smallest_flag_mm": null,
+          "watertight": true,
+          "triangles": 139764
+        },
+        "full_footprints_supported": true,
+        "gate_contact_mm2": 744.0,
+        "gate_squeeze_percent": 21.429,
+        "lomo_exit_direction": "-Z",
+        "lomo_clear_run_below_case_mm": 100.0,
+        "lomo_external_pull_sweep_minus_X_mm": 180,
+        "lomo_rib_each_side_mm": 0.5
+      },
+      "back_only": 68
     }
-  }
+  },
+  "seal_test_scope": "Nominal pressed contacts with caps at spigot and holder; no credit for grip fillers or bolts. Not a fog test."
 }
