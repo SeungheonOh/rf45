@@ -205,6 +205,25 @@ def seal_groove(layout):
     return oval(.85).cut(oval(0))
 
 
+def throat_lip(layout):
+    collar = layout.pattern.collar
+    start = layout.box_front
+    floor = start+collar.height
+    outer = axial(0,0,start,floor+collar.rim_height,collar.outer_radius)
+    bore = cq.Solid.makeCone(mount.throat/2,collar.exit_radius,collar.height,(0,start,0),(0,1,0))
+    return outer.cut(bore,axial(0,0,floor,floor+collar.rim_height+1,collar.pocket_radius)).clean()
+
+
+def rear_groove(depth,layout):
+    if layout is reference:
+        return block(-65.5,65.5,depth-1,depth+1.1,-53,53).cut(block(-63,63,depth-2,depth+2,-50.5,50.5))
+    frame = layout.pattern.rear_frame
+    def edge(offset):
+        width,height = frame.center_x+offset,frame.center_z+offset
+        return block(-width,width,depth-1,depth+frame.depth,-height,height)
+    return edge(frame.groove_width/2).cut(edge(-frame.groove_width/2))
+
+
 def chamber(depth,receiver,layout=reference):
     rail = back.rail_gap/2
     body = bell(depth,layout=layout)
@@ -219,8 +238,9 @@ def chamber(depth,receiver,layout=reference):
     aperture = taper(start,end,start_dims,(69,69)).intersect(cone).cut(*flange_bosses(layout))
     body = body.cut(aperture, block(receiver.rib_x-receiver.groove_width/2,receiver.rib_x+receiver.groove_width/2,
                                      depth-1,depth+receiver.groove_depth,-rail,rail))
-    seal = block(-65.5,65.5,depth-1,depth+1.1,-53,53).cut(block(-63,63,depth-2,depth+2,-50.5,50.5))
-    body = body.cut(seal,seal_groove(layout))
+    body = body.cut(rear_groove(depth,layout),seal_groove(layout))
+    if hasattr(layout.pattern,"collar"):
+        body = body.fuse(throat_lip(layout)).clean()
     return body.cut(*[heat.pilot(heat.kit.M4,(xpos,neck_y,zpos),heat.front) for xpos,zpos in bolt_sites(layout.pattern)])
 
 

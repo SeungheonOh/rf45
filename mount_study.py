@@ -1,17 +1,9 @@
 """Whole-camera geometry for the covered-hole M65 mounting study."""
-from body import BUY, axial, bolt_sites, seal_groove, sleeve, strap_root
+from body import axial, bolt_sites, seal_groove, sleeve
 from build import assembly, overlap_check, scene
+from dry_seals import back_seal, mount_seals, seal_check, throat_check
 from mechanism import CFG, lens
 from render import render
-
-
-def gap_seals(layout):
-    band = sleeve(layout.grip_rear,layout.grip_face,layout.pattern.seal_outer_radius,33.25)
-    root = strap_root(layout.grip_face,layout)
-    sectors = band.cut(root,root.mirror("XY")).clean().Solids()
-    assert len(sectors)==2 and all(piece.isValid() for piece in sectors)
-    return {"D_gap_seal_"+side:(piece,BUY,"seal") for side,piece in
-            zip(("left","right"),sorted(sectors,key=lambda item:item.Center().x))}
 
 
 def check_stack(parts,layout):
@@ -48,7 +40,7 @@ def check_stack(parts,layout):
 
 
 def views(parts):
-    layers = [("B_dark_chamber",-123),("C_saddle",0),("D_",85),("A_female",210),("A_male",280)]
+    layers = [("B_dark_chamber",-123),("A_throat_seal",-48),("C_saddle",0),("D_",85),("A_female",210),("A_male",280)]
     exploded = {}
     for prefix,offset in layers:
         for name,(solid,kind,color) in parts.items():
@@ -61,13 +53,15 @@ def views(parts):
 
 
 def fit_cameras(fronts,layout):
-    seals = gap_seals(layout)
-    result = {}
+    result = {"throat":throat_check(layout)}
+    seals = mount_seals(layout)
     for name,instant in [("Toyo",False),("Lomo",True)]:
         parts = scene(0,instant=instant,layout=layout,front_parts=fronts[0]) | seals
+        parts.update(back_seal(layout,instant))
         box = parts["L_short_chamber" if instant else "B_dark_chamber"][0]
         fork = parts["C_saddle"][0]
-        assert abs(box.BoundingBox().ymax-layout.box_front)<1e-5 and fork.distance(box)<1e-5
+        tip = layout.box_front+layout.pattern.collar.height+layout.pattern.collar.rim_height
+        assert abs(box.BoundingBox().ymax-tip)<1e-5 and fork.distance(box)<1e-5
         if not instant:
             result.update(check_stack(parts,layout))
         checks = overlap_check(parts,0,extra_only=instant)
@@ -78,6 +72,7 @@ def fit_cameras(fronts,layout):
         for side in ("upper","lower"):
             assert parts["D_"+side+"_arm"][0].distance(box)>0
         result[name] = {"chamber_face_y":layout.box_front,"solids":len(parts),
+                        "dry_seals":seal_check(parts,layout,instant),
                         "back_only" if instant else "all_pairs_after_bbox_filter":checks}
         assembly(parts,"M65_"+name+"_fit")
         view = (-.76,1,.36) if instant else (.55,1,.38)

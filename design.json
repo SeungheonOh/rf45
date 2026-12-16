@@ -52,7 +52,17 @@
     "barrel_OD": 82.0, "rear_land_OD": 72.0, "rear_land_height": 2.0,
     "male_length": 4.0, "male_bore": 59.0, "pickup_floor": 41.5,
     "grip_inner_radius": 33.0, "twist_start": 47.0,
-    "seal_inner_axes": [42.75,37.75], "seal_outer_radius": 40.0
+    "seal_inner_axes": [42.75,37.75], "seal_outer_radius": 40.0,
+    "collar": {
+      "outer_radius": 32.7, "exit_radius": 30.5, "height": 2.4,
+      "rim_height": 0.4, "pocket_radius": 31.6,
+      "ring_inner": 30.6, "ring_free": 2.0
+    },
+    "rear_frame": {
+      "free": 1.4, "depth": 1.1, "width": 1.5, "tab_interference": 0.2,
+      "groove_width": 2.5, "center_x": 64.25, "center_z": 51.75
+    },
+    "sector_free": 1.8
   },
   "stock_adapter": {
     "bore": 34.6, "outside": 69.0, "stand_off": 2.0, "web": 2.0, "skirt": 3.5
