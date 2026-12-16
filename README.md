@@ -1,5 +1,7 @@
 # TOYO / 65 — coupled optical finder
 
+**Left-shifted pivot · two arms** · [Motion comparison](output/RF_blade/compare.mp4) · [Rod-mounted roller](output/RF_taper/README.md) · [Mirror-mounted roller, results and assembly](output/RF_blade/README.md). Both keep the pickup at camera X +57 and move the fulcrum 9.1 mm left. The roller on the rod arm has lower peak contact load; putting it on the mirror arm gives the straightest blade. These variants have their own raised blade and bearing seats. They are not replacements for individual parts in older packs.
+
 **Front-pivot comparison** · [Watch both move](output/RF_relay/compare.mp4) · [Two arms](output/RF_front/README.md) · [Three arms, as sketched](output/RF_relay/README.md) · [Earlier rear pivot](output/RF_rear/README.md). Both front layouts use the same camera-right pickup, optics and register. Prefer the two-arm prototype: fewer joints, less cam load and more focus margin. These are measured-in-CAD studies only; the old order pack does **not** contain these parts.
 
 **Mirror-side pickup study:** [Comparison video](output/RF_reverse/compare.mp4) · [Toyo](output/RF_reverse/Toyo.step) · [Lomo](output/RF_reverse/Lomo.step) · [Layout, accuracy and limits](output/RF_reverse/README.md). This independently verified CAD variant moves the pickup from X−5 to +41, reverses the rocker and uses a longer stepped cam. It is not a replacement order pack.
