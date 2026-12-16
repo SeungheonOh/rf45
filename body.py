@@ -1,4 +1,6 @@
 import math
+from dataclasses import dataclass
+from types import SimpleNamespace
 import cadquery as cq
 import fasteners
 import heatsets as heat
@@ -11,6 +13,33 @@ from OCP.TColStd import TColStd_Array1OfInteger, TColStd_Array1OfReal
 from mechanism import CFG, back, mount, neck_y, flange_y, lens, drive, travel, ray_radius, head_shift, lomo, lomo_seat
 
 grip = CFG.grip
+
+
+@dataclass(frozen=True)
+class MountLayout:
+    pattern: SimpleNamespace
+    box_front: float
+    grip_rear: float
+    grip_inner: float
+    twist_start: float
+    grip_axis: float
+
+    @property
+    def fork_front(self):
+        return self.box_front+mount.strap
+
+    @property
+    def grip_face(self):
+        return self.grip_rear+grip.arm_thickness
+
+    @property
+    def forming_axis(self):
+        return self.grip_rear+self.grip_face-self.grip_axis
+
+
+front_land = flange_y+mount.flange_thickness
+reference = MountLayout(mount,neck_y,front_land,mount.base_land_OD/2+grip.land_clearance,
+                        grip.twist_start,2*front_land+grip.arm_thickness-grip.center_y)
 
 PRINT = "print"
 CUT = "cut"
@@ -67,14 +96,14 @@ def taper(start, end, first, last):
     return cq.Solid.makeLoft(sections, ruled=True)
 
 
-def bolt_sites():
+def bolt_sites(pattern=mount):
     for index in range(4):
-        angle = math.radians(mount.clock_deg + 90*index)
-        yield mount.bolt_PCD/2 * math.cos(angle), mount.bolt_PCD/2 * math.sin(angle)
+        angle = math.radians(pattern.clock_deg + 90*index)
+        yield pattern.bolt_PCD/2 * math.cos(angle), pattern.bolt_PCD/2 * math.sin(angle)
 
 
-def bolts(shape, low, high, diameter):
-    return shape.cut(*[axial(xpos,zpos,low,high,diameter/2) for xpos,zpos in bolt_sites()])
+def bolts(shape, low, high, diameter,pattern=mount):
+    return shape.cut(*[axial(xpos,zpos,low,high,diameter/2) for xpos,zpos in bolt_sites(pattern)])
 
 
 def wall_sites():
@@ -137,7 +166,7 @@ def taper_stations():
     return knots,[(station,value/blend[-1]) for station,value in zip(fraction,blend)]
 
 
-def bell(depth,inset=0):
+def bell(depth,inset=0,layout=reference):
     outline = shoulder_outline(inset)
     count = len(outline)
     knots,stations = taper_stations()
@@ -147,7 +176,7 @@ def bell(depth,inset=0):
         front = radius*complex(math.sin(index*math.tau/count),-math.cos(index*math.tau/count))
         for row,(fraction,blend) in enumerate(stations,1):
             coord = rear+(front-rear)*blend
-            poles.SetValue(index+1,row,gp_Pnt(coord.real,depth+(neck_y-depth)*fraction,coord.imag))
+            poles.SetValue(index+1,row,gp_Pnt(coord.real,depth+(layout.box_front-depth)*fraction,coord.imag))
     surface = Geom_BSplineSurface(
         poles,array(TColStd_Array1OfReal,range(count+1)),array(TColStd_Array1OfReal,knots),
         array(TColStd_Array1OfInteger,[1]*(count+1)),array(TColStd_Array1OfInteger,[4,*([1]*len(back.taper_knots)),4]),
@@ -159,41 +188,40 @@ def bell(depth,inset=0):
     return cq.Solid.makeSolid(cq.Shell.makeShell([skin,*ends]))
 
 
-def flange_bosses():
+def flange_bosses(layout=reference):
     reach = mount.boss_depth
     return [cq.Solid.makeCone(mount.boss_tip,mount.boss_tip+reach*mount.boss_slope,reach,
-                              (xpos,neck_y-reach,zpos),(0,1,0)) for xpos,zpos in bolt_sites()]
+                              (xpos,layout.box_front-reach,zpos),(0,1,0)) for xpos,zpos in bolt_sites(layout.pattern)]
 
 
-def chamber(depth,receiver):
+def chamber(depth,receiver,layout=reference):
     rail = back.rail_gap/2
-    body = bell(depth)
+    body = bell(depth,layout=layout)
+    neck_y = layout.box_front
     start = depth-1
     end = neck_y+1
     entry_radius = ray_radius(depth,travel)+1.0
     slope = (mount.throat/2-entry_radius)/(neck_y-depth)
     assert mount.boss_depth-heat.kit.M4.depth>1.2
-    engagement = mount.bolt_length-mount.flange_thickness-mount.strap-grip.arm_thickness
-    assert heat.kit.M4.length-.3 <= engagement <= heat.kit.M4.depth-.5
     cone = cq.Solid.makeCone(entry_radius-slope,mount.throat/2+slope,end-start,(0,start,0),(0,1,0))
     start_dims = (back.frame_width+4,back.frame_height+4)
-    aperture = taper(start,end,start_dims,(69,69)).intersect(cone).cut(*flange_bosses())
+    aperture = taper(start,end,start_dims,(69,69)).intersect(cone).cut(*flange_bosses(layout))
     body = body.cut(aperture, block(receiver.rib_x-receiver.groove_width/2,receiver.rib_x+receiver.groove_width/2,
                                      depth-1,depth+receiver.groove_depth,-rail,rail))
     seal = block(-65.5,65.5,depth-1,depth+1.1,-53,53).cut(block(-63,63,depth-2,depth+2,-50.5,50.5))
     body = body.cut(seal, sleeve(neck_y-.48,neck_y+1,34.1,33.25))
-    return body.cut(*[heat.pilot(heat.kit.M4,(xpos,neck_y,zpos),heat.front) for xpos,zpos in bolt_sites()])
+    return body.cut(*[heat.pilot(heat.kit.M4,(xpos,neck_y,zpos),heat.front) for xpos,zpos in bolt_sites(layout.pattern)])
 
 
-def chamber_inserts(add,prefix):
-    for index,(xpos,zpos) in enumerate(bolt_sites()):
-        insert = heat.installed(heat.kit.M4,(xpos,neck_y,zpos),heat.front)
+def chamber_inserts(add,prefix,layout):
+    for index,(xpos,zpos) in enumerate(bolt_sites(layout.pattern)):
+        insert = heat.installed(heat.kit.M4,(xpos,layout.box_front,zpos),heat.front)
         add(f"{prefix}_flange_insert_{index}",insert,BUY,"brass")
 
 
-def lightbox(add):
+def lightbox(add,layout=reference):
     add = left_entry(add)
-    chamber_inserts(add,"B")
+    chamber_inserts(add,"B",layout)
     depth = back.film_depth
     rear = depth - back.holder_thickness
     rail = back.rail_gap/2
@@ -201,7 +229,7 @@ def lightbox(add):
     frame_rear = frame_face-3
     shoulder = frame_face+1.5
     head = frame_rear-back.spring_length
-    body = chamber(depth,back)
+    body = chamber(depth,back,layout)
     datum = max((face for face in body.Faces() if face.geomType()=="PLANE"
                  and abs(face.Center().y-depth)<1e-4),key=lambda face:face.Area())
     guides = cq.Solid.extrudeLinear(datum.outerWire(),[],(0,shoulder-depth,0))
@@ -243,10 +271,10 @@ def lightbox(add):
     add("B_dark_chamber",body.clean(),PRINT,"ivory")
 
 
-def instant_back(add):
+def instant_back(add,layout=reference):
     add = left_entry(add)
-    chamber_inserts(add,"L")
-    body = chamber(lomo_seat,lomo)
+    chamber_inserts(add,"L",layout)
+    body = chamber(lomo_seat,lomo,layout)
     shoulder = lomo_seat-lomo.slot_setback
     for side in [-1,1]:
         edge = lomo.height/2+side*lomo.outer_center_z
@@ -284,6 +312,8 @@ def front(add, ext, adapter=None):
     cavity = axial(0,0,front+1,front+mount.collapsed+1,mount.moving_OD/2+.25)
     add("A_fixed_helicoid",base.fuse(barrel).cut(cavity).clean(),BUY,"lens")
     seat = front+grip.arm_thickness
+    engagement = mount.bolt_length-(seat-reference.box_front)
+    assert heat.kit.M4.length-.3 <= engagement <= heat.kit.M4.depth-.5
     for index,(xpos,zpos) in enumerate(bolt_sites()):
         add("A_bolt_%d"%index,fasteners.along_y(fasteners.flange(mount.bolt_length),xpos,seat,zpos,-1),BUY,"metal")
     add("A_translating_sleeve",sleeve(plate-16,plate,mount.moving_OD/2,mount.moving_ID/2),BUY,"sleeve")
@@ -341,8 +371,9 @@ def sheet_bend(tangent_y,tangent_z,inner,thickness,xmin,xmax,side=1):
     return tube.intersect(block(xmin,xmax,tangent_y,tangent_y+outer,bottom,top))
 
 
-def fork_sections():
+def fork_sections(layout=reference):
     thick = mount.strap
+    neck_y,flange_y = layout.box_front,layout.fork_front
     bend_y,bend_z = neck_y-mount.bend_radius,69-mount.bend_radius
     inside = mount.fork_inner
     shift = mount.fork_offset
@@ -353,7 +384,8 @@ def fork_sections():
            .lineTo(inside,53).lineTo(10,44).tangentArcPoint((-10,44),relative=False)
            .lineTo(-inside,53).lineTo(-inside,bend_z).close().extrude(thick).val())
     web = web.fillet(6,[edge for edge in web.Edges() if abs(edge.Center().z-53)<.01])
-    web = bolts(web.cut(axial(0,0,neck_y-1,flange_y+1,33.25)),neck_y-1,flange_y+1,mount.clearance_hole)
+    web = bolts(web.cut(axial(0,0,neck_y-1,flange_y+1,33.25)),neck_y-1,flange_y+1,
+                layout.pattern.clearance_hole,layout.pattern)
     def edge(root):
         return [(root+(shift if index>=3 else 0),bend_y+(head_shift.imag-bend_y)*index/5)
                 for index in range(6)]
@@ -368,10 +400,10 @@ def fork_sections():
     return web,tongue,bend_y,bend_z
 
 
-def fork_blank():
-    web,tongue,bend_y,bend_z = fork_sections()
+def fork_blank(layout=reference):
+    web,tongue,bend_y,bend_z = fork_sections(layout)
     allowance = math.pi/2*(mount.bend_radius+mount.bend_k*mount.strap)
-    base = web.rotate((0,0,0),(1,0,0),90).translate((0,0,-neck_y))
+    base = web.rotate((0,0,0),(1,0,0),90).translate((0,0,-layout.box_front))
     flat_y = -bend_z-allowance
     reach = block(mount.fork_inner,46,flat_y,-bend_z,0,mount.strap)
     panel = tongue.translate((0,flat_y-bend_y,-69)).fuse(reach)
@@ -380,8 +412,8 @@ def fork_blank():
     return vertical_holes(blank,holes,-1,3,1.35),allowance
 
 
-def bracket(add):
-    web,tongue,bend_y,bend_z = fork_sections()
+def bracket(add,layout=reference):
+    web,tongue,bend_y,bend_z = fork_sections(layout)
     sweep = sheet_bend(bend_y,bend_z,mount.bend_radius,mount.strap,mount.fork_inner,46)
     arm = sweep.fuse(tongue)
     metal = web.fuse(arm,arm.mirror("YZ")).clean()
@@ -394,10 +426,10 @@ def bracket(add):
     add("C_saddle",metal.clean(),METAL,"saddle")
 
 
-def grip_path():
-    plane = flange_y+mount.flange_thickness+grip.arm_thickness/2
-    start = cq.Vector(grip.twist_start,plane,grip.root_height)
-    end = cq.Vector(grip.center_x-grip.diameter/2-1,grip.center_y+4,(grip.length+grip.arm_thickness)/2)
+def grip_path(layout=reference):
+    plane = (layout.grip_rear+layout.grip_face)/2
+    start = cq.Vector(layout.twist_start,plane,grip.root_height)
+    end = cq.Vector(grip.center_x-grip.diameter/2-1,layout.forming_axis+4,(grip.length+grip.arm_thickness)/2)
     return start,end
 
 
@@ -426,10 +458,10 @@ def quarter_twist(start,end):
     return cq.Solid.makeLoft(sections)
 
 
-def strap_root(outside):
-    inside = mount.base_land_OD/2+grip.land_clearance
-    rim = mount.flange_OD/2
-    start = grip.twist_start
+def strap_root(outside,layout=reference):
+    inside = layout.grip_inner
+    rim = layout.pattern.flange_OD/2
+    start = layout.twist_start
     upper = grip.root_height+grip.strap_width/2
     lower = grip.root_height-grip.strap_width/2
 
@@ -452,16 +484,15 @@ def strap_root(outside):
     return contour.extrude(grip.arm_thickness).val()
 
 
-def handgrip(add):
-    center = complex(grip.center_x,grip.center_y)
+def handgrip(add,layout=reference):
+    center = complex(grip.center_x,layout.forming_axis)
     half = grip.length/2
     radius = grip.diameter/2
     width = grip.strap_width/2
-    front = flange_y+mount.flange_thickness
-    outside = front+grip.arm_thickness
+    front,outside = layout.grip_rear,layout.grip_face
     plane = (0,(front+outside)/2,0)
-    start,end = grip_path()
-    support = strap_root(outside)
+    start,end = grip_path(layout)
+    support = strap_root(outside,layout)
     terminal = (cq.Workplane("XY",origin=(0,0,half))
                 .moveTo(end.x,end.y-width)
                 .bezier([(end.x+7,end.y-width),(center.real-7,center.imag-width),
@@ -473,7 +504,7 @@ def handgrip(add):
     arm = support.fuse(quarter_twist(start,end),terminal).clean()
     assert arm.BoundingBox().xmax>center.real+width-.01
 
-    arm = bolts(arm,front-1,outside+1,mount.clearance_hole)
+    arm = bolts(arm,front-1,outside+1,layout.pattern.clearance_hole,layout.pattern)
     surface = half+grip.arm_thickness
     arm = arm.cut(pin(center,half-1,surface+1,3.3))
     wood = rounded(pin(center,-half,half,radius),"not |Z",3.5)
