@@ -1,5 +1,7 @@
 # TOYO / 65 — coupled optical finder
 
+**Toyo vignetting at f/4, f/11 and f/16:** [Interactive light simulation](output/M65_sleeve/illumination.html) · [30-distance table](output/M65_sleeve/illumination.md) · [Test scene](output/M65_sleeve/illumination_landscape.png). At 1 m and f/16 the model predicts a 2.36-stop loss at the corner but only 0.83% of the frame loses a stop or more from the hardware.
+
 **Latest Ø82 assembly — recessed four-bolt sleeve:** [Toyo STEP](output/M65_sleeve/Toyo.step) · [Lomo STEP](output/M65_sleeve/Lomo.step) · [Metal sleeve](output/M65_sleeve/A_light_sleeve.step) · [Sections](output/M65_sleeve/section.pdf) · [Fit and assembly notes](output/M65_sleeve/README.md). The sleeve enters the fixed bore by 4 mm. Use only the matching chambers in that folder.
 
 **Do not order yet.** [Full assembly review](output/M65_sleeve/review.md) · [Corner ray section](output/M65_sleeve/field.pdf) · [Lomo bottom release](output/M65_sleeve/Lomo_release.png). The Toyo chamber blocks all sampled f/16 corner rays from 7 mm extension. Both cameras still need the covered flange screw seats resolved and physical film, focus and fog tests. The latest Lomo keeps the top strip fixed and uses a removable lower strip with two loose spacers.

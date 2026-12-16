@@ -10,6 +10,8 @@
 
 [Assembly review](review.md) · [Corner coverage section](field.pdf) · [Ray counts](field.csv) · [Drive audit](review.json) · [Interference sweep](motion.json)
 
+**Illumination:** [Offline simulator](illumination.html) · [Focus table and method](illumination.md) · [Mechanical-only sheet](illumination_mechanical.png) · [Scene with lens estimate](illumination_landscape.png) · [All results](illumination.csv). Select a focus distance and aperture, compare the full assembly with the helicoid alone and toggle estimated lens shading separately.
+
 ## Lomo bottom release
 
 ![Exploded lower strip, spacers and screws, with the back pulled rearward](Lomo_release.png)

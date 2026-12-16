@@ -6,6 +6,8 @@
 
 ## 1. Taking-lens coverage
 
+The [weighted illumination study](illumination.md) extends the point checks below to the full negative at f/4, f/11 and f/16. [View the simulated frame](illumination.html). Zero corner rays do not mean zero light across the whole gate.
+
 **Toyo: severe predicted mechanical clipping at short distances.** All four sampled corners lose the entire f/16 ray bundle by the 7 mm station. At 14 mm even the four points 90% of the way to the corners return zero. The chamber blocks rays independently of the sleeve; enlarging or removing only the sleeve cannot recover the field.
 
 | Lens extension | Toyo clear rays per corner | Lomo clear rays per corner |
