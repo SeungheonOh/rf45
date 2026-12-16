@@ -55,7 +55,7 @@ def back_seal(layout,instant):
     return {name:(rear_seal(layout.pattern.rear_frame,seat),BUY,"seal")}
 
 
-def air_test(box,frame_seal,layout,seat):
+def air_test(box,frame_seal,layout,seat,baffle=None):
     frame = layout.pattern.rear_frame
     end = spigot_end(layout)
     center = (0,(seat+end)/2,0)
@@ -67,8 +67,14 @@ def air_test(box,frame_seal,layout,seat):
                              -frame.center_z+.5,frame.center_z-.5))
     rear_cap = cover.fuse(band).clean()
     collar = layout.pattern.collar
-    tip = layout.box_front+collar.height
-    test_cap = axial(0,0,tip,tip+.2,(collar.exit_radius+collar.tip_radius)/2)
+    if baffle is not None:
+        study = layout.baffle
+        tip = end+study.engagement
+        radius = (study.tube_ID+study.tube_OD)/4
+    else:
+        tip = layout.box_front+collar.height
+        radius = (collar.exit_radius+collar.tip_radius)/2
+    test_cap = axial(0,0,tip,tip+.2,radius)
     air = boundary.cut(box,rear_cap)
     def connected(domain):
         volumes = domain.Solids()
@@ -77,6 +83,14 @@ def air_test(box,frame_seal,layout,seat):
         assert len(interior)==1 and any(part.isInside(outside) for part in volumes)
         return interior[0].isInside(outside)
     split_frame = frame_seal.cut(block(0,70,seat-1,seat+.10,-.05,.05))
+    if baffle is not None:
+        capped = air.cut(baffle,test_cap)
+        opened = air.cut(baffle.translate((0,.10,0)),test_cap.translate((0,.10,0)),frame_seal)
+        results = {"both_capped":connected(capped.cut(frame_seal)),
+                   "rear_notch_0.10":connected(capped.cut(split_frame)),
+                   "rim_lift_0.10":connected(opened)}
+        assert not results["both_capped"] and results["rear_notch_0.10"] and results["rim_lift_0.10"],results
+        return results
     results = {"rear_test_throat_capped":connected(air.cut(test_cap,frame_seal)),
                "rear_notch_0.10_throat_capped":connected(air.cut(test_cap,split_frame)),
                "front_cap_at_spigot_plane_without_metal":connected(air.cut(test_cap.translate((0,end-tip,0)),frame_seal))}
@@ -131,16 +145,21 @@ def throat_check(layout):
 
 
 def check_supports(box,layout):
-    face = layout.box_front
+    face = layout.insert_face
     spec = layout.pattern
     collar = spec.collar
     step = face+collar.ledge_height
     tip = face+collar.height
     base = collar.outer_radius
     nose = collar.tip_radius
-    for start,end,inside,outside in [(face-.01,step-.15,base-.4,base-.15),
-                                    (step-.30,step-.15,nose-.95,base-.25),
-                                    (step-.20,tip,nose-1.05,nose-.10)]:
+    if layout.baffle:
+        tip = face+layout.baffle.pilot_height
+        bands = [(face-.01,tip,base-.50,base-.15)]
+    else:
+        bands = [(face-.01,step-.15,base-.4,base-.15),
+                 (step-.30,step-.15,nose-.95,base-.25),
+                 (step-.20,tip,nose-1.05,nose-.10)]
+    for start,end,inside,outside in bands:
         assert inside<outside and end>start
         assert abs(sleeve(start,end,outside,inside).cut(box).Volume())<1e-5
     boss_min = spec.bolt_PCD/2-mount.boss_tip-mount.boss_depth*mount.boss_slope
@@ -154,7 +173,7 @@ def check_supports(box,layout):
     assert len(sites)==4
     for boss,(xpos,zpos) in zip(flange_bosses(layout),sites,strict=True):
         pilot = heat.pilot(heat.kit.M4,(xpos,face,zpos),heat.front)
-        core = boss.cut(pilot,seal_groove(layout))
+        core = boss.cut(pilot) if layout.baffle else boss.cut(pilot,seal_groove(layout))
         assert abs(core.cut(box).Volume())<1e-5 and abs(pilot.intersect(box).Volume())<1e-5
         gauge = axial(xpos,zpos,face,tip+10,tool_radius+tool_margin-.01)
         assert abs(gauge.intersect(box).Volume())<1e-5
@@ -188,12 +207,14 @@ def seal_check(parts,layout,instant):
         skin = seal.translate((0,shift,0)).intersect(block(-75,75,low,high,-65,65))
         assert skin.Volume()>1 and abs(skin.cut(face).Volume())<1e-5
     tip = layout.box_front+layout.pattern.collar.height
-    assert abs(box.distance(spigot)-(spigot_end(layout)-tip))<1e-5
+    baffle = parts["A_light_sleeve"][0] if layout.baffle else None
+    guard = baffle if baffle is not None else box
+    assert abs(guard.distance(spigot)-(spigot_end(layout)-tip))<1e-5
     assert box.distance(parts["A_female_M65x1_envelope"][0])>layout.pattern.collar.axial_allowance
     supported(gate,holder,seat-.05,seat,-.05)
     supported(gate,box,seat+frame.depth,seat+frame.depth+.05,.05)
     area = gate.Volume()/frame.depth
-    checks = {"air_connected_to_outside":air_test(box,gate,layout,seat),
+    checks = {"air_connected_to_outside":air_test(box,gate,layout,seat,baffle),
               "printed_supports":check_supports(box,layout),
               "chamber_mesh":print_screen(box,instant),
               "rear_footprint_supported":True,"gate_contact_mm2":round(area,3),

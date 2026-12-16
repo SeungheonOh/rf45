@@ -213,9 +213,6 @@ def rolled_bosses(layout):
 
 def seal_groove(layout):
     face = layout.box_front
-    if layout.baffle:
-        radius = layout.baffle.relief_radius
-        return sleeve(face-.48,face+1,radius+.85,radius)
     if not hasattr(layout.pattern,"seal_inner_axes"):
         return sleeve(face-.48,face+1,34.1,33.25)
     horizontal,vertical = layout.pattern.seal_inner_axes
@@ -289,7 +286,10 @@ def chamber(depth,receiver,layout=reference):
         body = raised_throat(body,aperture,layout).cut(rib)
     else:
         body = body.cut(aperture.cut(*flange_bosses(layout)),rib)
-    body = body.cut(rear_groove(depth,layout),seal_groove(layout))
+    grooves = [rear_groove(depth,layout)]
+    if not layout.baffle:
+        grooves.append(seal_groove(layout))
+    body = body.cut(*grooves)
     return body.cut(*[heat.pilot(heat.kit.M4,(xpos,neck_y,zpos),heat.front) for xpos,zpos in bolt_sites(layout.pattern)])
 
 

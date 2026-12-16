@@ -48,7 +48,7 @@
   },
   "sleeve_study": {
     "rim_radius": 40.0, "rim_thickness": 1.2, "pocket_clearance": 0.25,
-    "relief_radius": 42.4, "pilot_height": 0.45, "pilot_roll": 0.35,
+    "pilot_height": 0.45, "pilot_roll": 0.35,
     "pilot_slope": 0.08, "throat_blend": 0.75,
     "recess_radius": 33.0, "recess_depth": 0.70, "mouth_radius": 31.70,
     "tube_OD": 58.0, "tube_ID": 57.0, "engagement": 4.0

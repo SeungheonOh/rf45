@@ -17,8 +17,18 @@ def check_stack(parts,layout):
     assert abs(grip.Center().y-layout.grip_axis)<1e-5
     assert abs(layout.fork_front-layout.grip_rear)<1e-6
     assert abs(layout.grip_face-flange.BoundingBox().ymin)<1e-5
-    groove = seal_groove(layout)
-    mask = sleeve(layout.box_front,layout.fork_front,46,0.1).intersect(groove)
+    if layout.baffle:
+        inside = layout.baffle.recess_radius+.30
+        outside = (spec.bolt_PCD-CFG.heatsets.M4.od-.10)/2-.15
+        assert outside-inside>.24
+        groove = sleeve(layout.insert_face,layout.box_front,outside,inside)
+        mask = sleeve(layout.box_front,layout.fork_front,outside,inside)
+        assert abs(groove.cut(parts["A_light_sleeve"][0]).Volume())<1e-5
+        box = parts["L_short_chamber" if "L_short_chamber" in parts else "B_dark_chamber"][0]
+        assert abs(sleeve(layout.insert_face-.1,layout.insert_face,outside,inside).cut(box).Volume())<1e-5
+    else:
+        groove = seal_groove(layout)
+        mask = sleeve(layout.box_front,layout.fork_front,46,0.1).intersect(groove)
     assert abs(mask.cut(fork).Volume())<1e-5
     gaps = []
     seats = []
@@ -26,18 +36,22 @@ def check_stack(parts,layout):
         arm = parts["D_upper_arm" if zpos>0 else "D_lower_arm"][0]
         for plate in (fork,flange):
             assert arm.distance(plate)<1e-5
-        pilot = axial(xpos,zpos,layout.box_front-1,layout.box_front+1,(CFG.heatsets.M4.od+.1)/2)
+        pilot = axial(xpos,zpos,layout.insert_face-1,layout.box_front+1,(CFG.heatsets.M4.od+.1)/2)
         gaps.append(groove.distance(pilot))
-        bore = axial(xpos,zpos,layout.box_front-.1,layout.grip_face+spec.flange_thickness+.1,spec.clearance_hole/2)
-        for item,low,high in [(fork,layout.box_front,layout.fork_front),(arm,layout.grip_rear,layout.grip_face),
-                              (flange,layout.grip_face,layout.grip_face+spec.flange_thickness)]:
+        bore = axial(xpos,zpos,layout.insert_face-.1,layout.grip_face+spec.flange_thickness+.1,spec.clearance_hole/2)
+        plates = [(fork,layout.box_front,layout.fork_front),(arm,layout.grip_rear,layout.grip_face),
+                  (flange,layout.grip_face,layout.grip_face+spec.flange_thickness)]
+        if layout.baffle:
+            plates.append((parts["A_light_sleeve"][0],layout.insert_face,layout.box_front))
+        for item,low,high in plates:
             seat = axial(xpos,zpos,low,high,spec.clearance_hole/2+.75).cut(bore)
             assert abs(seat.cut(item).Volume())<1e-5
             assert abs(bore.intersect(item).Volume())<1e-5
         seats.append(arm.distance(barrel))
-    assert min(gaps)>1 and min(seats)>0
+    assert min(gaps)>(.14 if layout.baffle else 1) and min(seats)>0
+    feature = "contact_band_to_insert_mouth" if layout.baffle else "groove_to_insert_mouth"
     return {"grip_axis_y":grip.Center().y,"grip_to_helicoid":min(seats),
-            "groove_to_insert_mouth":min(gaps),"bolt_paths":len(gaps),
+            feature:min(gaps),"bolt_paths":len(gaps),
             "fork_to_pickup":fork.distance(parts["A_trial_pickup"][0])}
 
 
