@@ -25,6 +25,7 @@ class MountLayout:
     grip_axis: float
     baffle: SimpleNamespace | None = None
     outer: SimpleNamespace | None = None
+    retention: SimpleNamespace | None = None
 
     @property
     def insert_face(self):
@@ -239,6 +240,19 @@ def raised_throat(body,aperture,layout):
     collar = layout.pattern.collar
     start = layout.insert_face
     study = layout.baffle
+    if layout.retention:
+        spec = layout.retention
+        pocket = spec.rim_radius+study.pocket_clearance
+        rear_radius = layout.outer.bolt_PCD/2-spec.support_radius-.5
+        run = mount.boss_depth-study.rim_thickness
+        assert spec.chamber_radius+1<spec.rim_radius<pocket<layout.outer.bolt_PCD/2-spec.support_radius
+        assert 0<run and rear_radius>spec.chamber_radius
+        length = start-aperture.BoundingBox().ymin
+        slope = (rear_radius-spec.chamber_radius)/run
+        open_bore = cq.Solid.makeCone(spec.chamber_radius,spec.chamber_radius+slope*length,
+                                     length,(0,start,0),(0,-1,0))
+        recess = axial(0,0,start,layout.box_front+1,pocket)
+        return body.cut(aperture,open_bore,recess).clean()
     if study:
         body = body.cut(axial(0,0,start,layout.box_front+1,study.rim_radius+study.pocket_clearance))
         wall = axial(0,0,start,start+study.pilot_height,collar.outer_radius)
@@ -288,11 +302,12 @@ def chamber(depth,receiver,layout=reference):
     start = depth-1
     end = neck_y+1
     entry_radius = ray_radius(depth,travel)+1.0
-    slope = (mount.throat/2-entry_radius)/(neck_y-depth)
+    throat = layout.retention.mouth_radius+.5 if layout.retention else mount.throat/2
+    slope = (throat-entry_radius)/(neck_y-depth)
     assert mount.boss_depth-heat.kit.M4.depth>1.2
     raised = hasattr(layout.pattern,"collar")
     extension = 0 if raised else 1
-    cone = cq.Solid.makeCone(entry_radius-slope,mount.throat/2+extension*slope,
+    cone = cq.Solid.makeCone(entry_radius-slope,throat+extension*slope,
                              neck_y+extension-start,(0,start,0),(0,1,0))
     start_dims = (back.frame_width+4,back.frame_height+4)
     aperture = cone.intersect(taper(start,end,start_dims,(69,69)))
@@ -492,8 +507,8 @@ def fork_sections(layout=reference):
            .lineTo(inside,53).lineTo(10,44).tangentArcPoint((-10,44),relative=False)
            .lineTo(-inside,53).lineTo(-inside,bend_z).close().extrude(thick).val())
     web = web.fillet(6,[edge for edge in web.Edges() if abs(edge.Center().z-53)<.01])
-    web = bolts(web.cut(axial(0,0,neck_y-1,flange_y+1,33.25)),neck_y-1,flange_y+1,
-                layout.pattern.clearance_hole,layout.pattern)
+    bore = layout.retention.sleeve_bore if layout.retention else layout.pattern.clearance_hole
+    web = bolts(web.cut(axial(0,0,neck_y-1,flange_y+1,33.25)),neck_y-1,flange_y+1,bore,layout.pattern)
     if layout.outer:
         web = web.cut(*[axial(xpos,zpos,neck_y-1,flange_y+1,layout.outer.clearance_hole/2)
                         for xpos,zpos in layout.receiver_sites()])

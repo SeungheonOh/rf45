@@ -55,7 +55,7 @@ def back_seal(layout,instant):
     return {name:(rear_seal(layout.pattern.rear_frame,seat),BUY,"seal")}
 
 
-def air_test(box,frame_seal,layout,seat,baffle=None):
+def air_test(box,frame_seal,layout,seat,baffle=None,closures=()):
     frame = layout.pattern.rear_frame
     end = spigot_end(layout)
     center = (0,(seat+end)/2,0)
@@ -84,11 +84,16 @@ def air_test(box,frame_seal,layout,seat,baffle=None):
         return interior[0].isInside(outside)
     split_frame = frame_seal.cut(block(0,70,seat-1,seat+.10,-.05,.05))
     if baffle is not None:
+        controls = {}
+        if closures:
+            controls["without_nuts"] = connected(air.cut(baffle,test_cap,frame_seal))
+            assert controls["without_nuts"]
+            baffle = baffle.fuse(*closures).clean()
         capped = air.cut(baffle,test_cap)
         opened = air.cut(baffle.translate((0,.10,0)),test_cap.translate((0,.10,0)),frame_seal)
         results = {"both_capped":connected(capped.cut(frame_seal)),
                    "rear_notch_0.10":connected(capped.cut(split_frame)),
-                   "rim_lift_0.10":connected(opened)}
+                   "rim_lift_0.10":connected(opened)}|controls
         assert not results["both_capped"] and results["rear_notch_0.10"] and results["rim_lift_0.10"],results
         return results
     results = {"rear_test_throat_capped":connected(air.cut(test_cap,frame_seal)),
@@ -152,7 +157,10 @@ def check_supports(box,layout):
     tip = face+collar.height
     base = collar.outer_radius
     nose = collar.tip_radius
-    if layout.baffle:
+    if layout.retention:
+        tip = face
+        bands = [(face-.1,face,layout.retention.chamber_radius+.05,layout.retention.rim_radius-.05)]
+    elif layout.baffle:
         tip = face+layout.baffle.pilot_height
         bands = [(face-.01,tip,base-.50,base-.15)]
     else:
@@ -165,12 +173,13 @@ def check_supports(box,layout):
     if layout.outer:
         plane = layout.receiver_face
         sites = layout.receiver_sites()
+        support = layout.retention.support_radius if layout.retention else heat.kit.M4.od-.05
         for xpos,zpos in sites:
             pilot = heat.pilot(heat.kit.M4,(xpos,plane,zpos),heat.front)
-            core = axial(xpos,zpos,plane-mount.boss_depth,plane,heat.kit.M4.od-.05)
+            core = axial(xpos,zpos,plane-mount.boss_depth,plane,support)
             assert abs(core.cut(pilot,box).Volume())<1e-5
             assert abs(pilot.intersect(box).Volume())<1e-5
-        return {"outer_sites":len(sites),"full_support_OD_mm":2*heat.kit.M4.od-.10,
+        return {"outer_sites":len(sites),"full_support_OD_mm":2*support,
                 "depth_mm":mount.boss_depth,"floor_mm":round(mount.boss_depth-heat.kit.M4.depth,3),
                 "continuous_stepped_wall":True}
     boss_min = spec.bolt_PCD/2-mount.boss_tip-mount.boss_depth*mount.boss_slope
@@ -206,7 +215,7 @@ def print_screen(box,instant):
         return result | {"watertight":True,"triangles":len(mesh.faces),"shell_count":int(mesh.body_count)}
 
 
-def seal_check(parts,layout,instant):
+def seal_check(parts,layout,instant,closures=()):
     seat = lomo_seat if instant else back.film_depth
     box = parts["L_short_chamber" if instant else "B_dark_chamber"][0]
     holder = parts["L_Graflok_case" if instant else "B_Toyo_frame"][0]
@@ -225,7 +234,7 @@ def seal_check(parts,layout,instant):
     supported(gate,holder,seat-.05,seat,-.05)
     supported(gate,box,seat+frame.depth,seat+frame.depth+.05,.05)
     area = gate.Volume()/frame.depth
-    checks = {"air_connected_to_outside":air_test(box,gate,layout,seat,baffle),
+    checks = {"air_connected_to_outside":air_test(box,gate,layout,seat,baffle,closures),
               "printed_supports":check_supports(box,layout),
               "chamber_mesh":print_screen(box,instant),
               "rear_footprint_supported":True,"gate_contact_mm2":round(area,3),

@@ -46,6 +46,12 @@
     "moving_ID": 64, "moving_OD": 68, "copal_bore": 34.8, "skirt_ID": 57.0, "skirt_height": 3.5,
     "base_land_OD": 70.0, "base_land_height": 3.0, "head_OD": 8.0, "head_height": 0.9
   },
+  "nut_study": {
+    "chamber_radius": 39.95, "rim_radius": 41.25, "mouth_radius": 32.7,
+    "support_radius": 4.45, "sleeve_bore": 3.4,
+    "screw": 12.0, "head_diameter": 6.0, "head_height": 1.7, "inset": 0.1,
+    "nut_AF": 5.5, "nut_height": 2.4, "socket_OD": 9.0
+  },
   "split_study": {
     "bolt_PCD": 92.0, "half_span": 20.0, "clearance_hole": 4.5,
     "land_radius": 51.0, "web_drop": 6.0, "button_length": 6.0,
