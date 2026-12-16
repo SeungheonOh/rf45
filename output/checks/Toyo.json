@@ -15,9 +15,10 @@
         41.42463035441596
       ],
       "head_to_strap_mm": 0.8289,
-      "installed_obstruction": [
-        "A_pickup_plate"
-      ],
+      "path_to_plate_mm": 4.8256,
+      "path_to_strap_mm": 0.8289,
+      "nearest_obstacle": "D_upper_arm",
+      "clearance_mm": 0.8289,
       "barrel_radial_margin_mm": 1.2
     },
     {
@@ -26,7 +27,10 @@
         41.42463035441596
       ],
       "head_to_strap_mm": 1.2,
-      "installed_obstruction": [],
+      "path_to_plate_mm": 7.2,
+      "path_to_strap_mm": 1.2,
+      "nearest_obstacle": "A_female_M65x1_envelope",
+      "clearance_mm": 1.2,
       "barrel_radial_margin_mm": 1.2
     },
     {
@@ -35,7 +39,10 @@
         -41.42463035441596
       ],
       "head_to_strap_mm": 1.2,
-      "installed_obstruction": [],
+      "path_to_plate_mm": 7.2,
+      "path_to_strap_mm": 1.2,
+      "nearest_obstacle": "A_female_M65x1_envelope",
+      "clearance_mm": 1.2,
       "barrel_radial_margin_mm": 1.2
     },
     {
@@ -44,13 +51,17 @@
         -41.42463035441596
       ],
       "head_to_strap_mm": 0.8289,
-      "installed_obstruction": [],
+      "path_to_plate_mm": 7.2,
+      "path_to_strap_mm": 0.8289,
+      "nearest_obstacle": "D_lower_arm",
+      "clearance_mm": 0.8289,
       "barrel_radial_margin_mm": 1.2
     }
   ],
-  "access_stage": "Pushrod and loaded M65 adapter removed; helicoid may stay.",
+  "access_stage": "Lens, adapter, helicoid and pushrod installed.",
   "clear_approach_diameter_mm": 7.6,
   "approach_length_mm": 100,
+  "axial_focus_sweep_mm": 14,
   "reach_mm": 4.5,
   "pilot_floor_gap_mm": 2.0,
   "air_connected_to_outside": {

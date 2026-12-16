@@ -95,12 +95,14 @@
   },
   "pickup": {
     "service_extension": 14,
-    "board_swing_radius_mm": 89.26843035696348,
+    "board_swing_radius_mm": 85.76583070555611,
     "nut_tool_OD_mm": 7,
+    "shutter_lever_envelope_radius_mm": 39.1,
+    "plate_to_lever_envelope_mm": 1.1531054702616146,
     "pickup_release": "Remove M2 hardware and shims; clear roller, lower, shift right then forward.",
     "release_forward_mm": 0.62,
     "lower_mm": 2.6,
-    "right_mm": 12
+    "right_mm": 21
   },
   "Toyo": {
     "seated_adapter_rise": 5.0,
