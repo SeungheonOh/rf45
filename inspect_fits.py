@@ -4,7 +4,7 @@ import csv
 import math
 from pathlib import Path
 
-from mechanism import CFG, OUT, lens, fits, mount, back, lomo, motion, travel, neck_y
+from mechanism import CFG, OUT, lens, fits, mount, motion, travel
 from pins import pins
 
 
@@ -16,13 +16,14 @@ def limits(system):
         add(name,0,upper,procedure)
     add("flange_face_to_shutter_infinity",1,50,"Body-facing flange surface to Copal shoulder; complete seated stack")
     add("flange_face_to_shutter_near",1,70,"Same datum; fully extended")
-    add("compressed_fork",1.45,1.56,"Measure loaded thickness at lands; grip arms outside optical stack")
-    add("grip_sheet",1.45,1.56,"Measure actual cut stock")
+    add("compressed_fork",1.45,1.56,"Loaded RF fork thickness at the flange bolts, excluding grip roots")
+    add("grip_sheet",1.45,1.56,"One clamped grip layer between flange and fork; check both roots, do not sum")
     maximum("front_rotation_or_drift",.005,"Trace pickup face wander referred to Y; must translate without clocking")
     maximum("pickup_error",fits.input_error,"Combined tip bending, play, runout and input drift under load both ways")
     maximum("M65_board_face_parallelism",.01,"Check shutter seating land relative to helicoid seating land")
     maximum("flange_bolt_head_OD",mount.head_OD,"Check full footprint after forming")
     maximum("flange_bolt_head_height",mount.head_height,"Check drive style and ring access")
+    maximum("covered_head_interference",0,"Worst overlap with helicoid at all four installed heads; verify full seating against bare flange datum")
     add("M4_penetration",4.7,5.3,"Actual length minus stack. Verify useful thread, floor clearance and pullout")
     for key,spec in vars(CFG.heatsets).items():
         if (key=="M3" and system=="Toyo"):
@@ -99,7 +100,7 @@ def limits(system):
             maximum("Lomo_exit_blocked",0,"Enter 0 only after checking 100 mm clear below actual exit, including support; detach before ejection per manual")
             maximum("Lomo_seat_failure",0,"Enter 0 only after testing rib, keeper engagement, loaded retention, left pull and controls")
         add(variant+"_seated_depth",1,40,"Loaded film to holder seating face; for Lomo INCLUDE the spacer equivalent once")
-        add(variant+"_body_depth",10,60,"Finished shoulder spacing, excluding fork")
+        add(variant+"_body_depth",10,60,"Finished shoulder spacing, excluding fork and grip sheet")
         for label in ("infinity","near"):
             maximum(variant+"_"+label+"_loaded_error",fits.loaded_register_error,
                     "Max absolute axial error at centre and four corners, all re-seats, grip loaded")
@@ -128,10 +129,11 @@ def evaluate(values,system):
     for variant in ("Toyo","Lomo"):
         depth = variant+"_seated_depth"
         body = variant+"_body_depth"
-        if depth not in targets or any(key in errors for key in (depth,"compressed_fork","flange_face_to_shutter_infinity")):
+        stack = (depth,"compressed_fork","grip_sheet","flange_face_to_shutter_infinity")
+        if depth not in targets or any(key in errors for key in stack):
             continue
-        required = lens.register-values[depth]-values["compressed_fork"]-values["flange_face_to_shutter_infinity"]
-        print(f"{variant}: required body {required:.4f} mm, CAD {neck_y-back.film_depth-(lomo.film_shift if variant=='Lomo' else 0):.4f} mm")
+        required = lens.register-sum(values[key] for key in stack)
+        print(f"{variant}: required body {required:.4f} mm with one grip layer and one fork")
         if body not in errors:
             bias = values[body]-required
             peak = max(abs(bias),abs(bias+(span-travel if span is not None else 0)))

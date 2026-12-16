@@ -1,13 +1,14 @@
 check,measured,min,max,procedure_mm_unless_marked
 flange_face_to_shutter_infinity,,1,50,Body-facing flange surface to Copal shoulder; complete seated stack
 flange_face_to_shutter_near,,1,70,Same datum; fully extended
-compressed_fork,,1.45,1.56,Measure loaded thickness at lands; grip arms outside optical stack
-grip_sheet,,1.45,1.56,Measure actual cut stock
+compressed_fork,,1.45,1.56,"Loaded RF fork thickness at the flange bolts, excluding grip roots"
+grip_sheet,,1.45,1.56,"One clamped grip layer between flange and fork; check both roots, do not sum"
 front_rotation_or_drift,,0,0.005,Trace pickup face wander referred to Y; must translate without clocking
 pickup_error,,0,0.025,"Combined tip bending, play, runout and input drift under load both ways"
 M65_board_face_parallelism,,0,0.01,Check shutter seating land relative to helicoid seating land
 flange_bolt_head_OD,,0,8.0,Check full footprint after forming
 flange_bolt_head_height,,0,0.9,Check drive style and ring access
+covered_head_interference,,0,0,Worst overlap with helicoid at all four installed heads; verify full seating against bare flange datum
 M4_penetration,,4.7,5.3,"Actual length minus stack. Verify useful thread, floor clearance and pullout"
 M2_insert_od,,3.15,3.25,Measure actual brass over knurls before making coupons
 M2_insert_length,,2.95,3.05,Confirm hardware length against CAD
@@ -107,14 +108,14 @@ cube_to_PCX_gap_error,,0,0.03,Absolute deviation from 0.25 measured at flat
 cube_to_aux_gap_error,,0,0.03,Absolute deviation from 0.50 measured at edge spacer
 Toyo_slide_binding,,0,0,"Enter 0 only after both slides fully withdraw left and holder enters left, seats against right stop and releases freely"
 Toyo_seated_depth,,1,40,Loaded film to holder seating face; for Lomo INCLUDE the spacer equivalent once
-Toyo_body_depth,,10,60,"Finished shoulder spacing, excluding fork"
+Toyo_body_depth,,10,60,"Finished shoulder spacing, excluding fork and grip sheet"
 Toyo_infinity_loaded_error,,0,0.04,"Max absolute axial error at centre and four corners, all re-seats, grip loaded"
 Toyo_near_loaded_error,,0,0.04,"Max absolute axial error at centre and four corners, all re-seats, grip loaded"
 Toyo_f4_blur,,0,0.05,Worst additional on-axis blur over full bidirectional range on film
 Lomo_exit_blocked,,0,0,"Enter 0 only after checking 100 mm clear below actual exit, including support; detach before ejection per manual"
 Lomo_seat_failure,,0,0,"Enter 0 only after testing rib, keeper engagement, loaded retention, left pull and controls"
 Lomo_seated_depth,,1,40,Loaded film to holder seating face; for Lomo INCLUDE the spacer equivalent once
-Lomo_body_depth,,10,60,"Finished shoulder spacing, excluding fork"
+Lomo_body_depth,,10,60,"Finished shoulder spacing, excluding fork and grip sheet"
 Lomo_infinity_loaded_error,,0,0.04,"Max absolute axial error at centre and four corners, all re-seats, grip loaded"
 Lomo_near_loaded_error,,0,0.04,"Max absolute axial error at centre and four corners, all re-seats, grip loaded"
 Lomo_f4_blur,,0,0.05,Worst additional on-axis blur over full bidirectional range on film
