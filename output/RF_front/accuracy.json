@@ -1,0 +1,226 @@
+{
+  "close_preload_Nmm": 12.0,
+  "pickup_proxy": {
+    "tab_width_proxy_mm": 13.007176724112572,
+    "board_bend_mm": 0.0069446028716738896,
+    "board_twist_at_tip_mm": 0.0013156684633790546,
+    "rail_buckling_proxy_N": 179.59969645406966,
+    "straight_compression_mm": 2.2306439690634843e-05,
+    "input_budget_left_for_elbow_and_other_drift_mm": 0.016717422225256424
+  },
+  "loaded": {
+    "gravity_bounds_Nmm": {
+      "mirror": 1.8403025885633344,
+      "rocker": 0.5615849047679696
+    },
+    "worst_normal_load_N": 0.47908923421042776,
+    "min_return_N": 0.03746094739438524,
+    "max_push_N": 0.3245395776932896,
+    "min_beam_section_Y_mm": 3.5857856071740617,
+    "peak_cam_beam_estimate_mm": 0.0032321861347386705,
+    "peak_cam_beam_equivalent_extension_mm": 0.0077889668010120705,
+    "STEP_flank_error_mm": 4.400752076059117e-08,
+    "normal_budget_including_flex_mm": 0.013232186134738672,
+    "nominal_spline_error_arcsec": 1.6107441494776525e-05,
+    "min_stop_gap_mm": 0.1906758079445856,
+    "min_rod_edge_mm": 2.389242597067607,
+    "largest_trim_datum_change_mm": 0.04318623260391488,
+    "calibrated_cases": 2916,
+    "positions_per_case": 1401,
+    "matched_conditional_f4_mm": 0.04035417007123697,
+    "residual_conditional_f4_mm": 0.043476089333587285
+  },
+  "current": {
+    "pickup_x_inf_near_mm": [
+      -4.321159799855565,
+      -4.791303715506984
+    ],
+    "contact_radius_range_mm": [
+      26.637271843176254,
+      29.645547267456745
+    ],
+    "effective_arm_range_mm": [
+      8.238177152730316,
+      24.504803842381783
+    ],
+    "working_flank_length_mm": 5.552331522938896,
+    "peak_pressure_deg": 20.30635956280155,
+    "peak_normal_load_N_excluding_gravity": 2.0948903600638404,
+    "worst_mirror_arcsec_per_0.01mm_normal": 250.37675498242425,
+    "worst_extension_per_0.01mm_normal_mm": 0.06838320001716247,
+    "conditional_blur_excluding_trim_mm": 0.046225484271283056
+  },
+  "front_pivot": {
+    "pickup_x_inf_near_mm": [
+      55.84038303442689,
+      58.584371183438954
+    ],
+    "contact_radius_range_mm": [
+      70.38297406215825,
+      78.93571008880166
+    ],
+    "effective_arm_range_mm": [
+      35.68934400810648,
+      68.13709985585298
+    ],
+    "working_flank_length_mm": 11.510081422596915,
+    "peak_pressure_deg": 48.9585264759881,
+    "peak_normal_load_N_excluding_gravity": 0.4275247507571782,
+    "worst_mirror_arcsec_per_0.01mm_normal": 57.79450757073185,
+    "worst_extension_per_0.01mm_normal_mm": 0.02435586366084312,
+    "conditional_blur_excluding_trim_mm": 0.036868488248704506
+  },
+  "minimum_profile_radius_mm": 10.344357099428915,
+  "full_runout_closure_error_mm": 7.1454839143392235e-06,
+  "pivot_camera_mm": [
+    26.6,
+    2.219999999999999
+  ],
+  "pickup_center_x_mm": 57.0,
+  "preload_close_Nmm": 12.0,
+  "original_preload": {
+    "close_preload_Nmm": 14.0,
+    "pickup_proxy": {
+      "tab_width_proxy_mm": 13.007176724112572,
+      "board_bend_mm": 0.007708674323707339,
+      "board_twist_at_tip_mm": 0.0014604232797140525,
+      "rail_buckling_proxy_N": 179.59969645406966,
+      "straight_compression_mm": 2.4760678482839793e-05,
+      "input_budget_left_for_elbow_and_other_drift_mm": 0.01580614171809577
+    },
+    "loaded": {
+      "gravity_bounds_Nmm": {
+        "mirror": 1.8403025885633344,
+        "rocker": 0.5615849047679696
+      },
+      "worst_normal_load_N": 0.5351283701369867,
+      "min_return_N": 0.04948183383237728,
+      "max_push_N": 0.36024664848662136,
+      "min_beam_section_Y_mm": 3.5857856071740617,
+      "peak_cam_beam_estimate_mm": 0.0036623368067291535,
+      "peak_cam_beam_equivalent_extension_mm": 0.008838671381431424,
+      "STEP_flank_error_mm": 4.400752076059117e-08,
+      "normal_budget_including_flex_mm": 0.013662336806729153,
+      "nominal_spline_error_arcsec": 1.6107441494776525e-05,
+      "min_stop_gap_mm": 0.1906758079445856,
+      "min_rod_edge_mm": 2.389242597067607,
+      "largest_trim_datum_change_mm": 0.04318623260391488,
+      "calibrated_cases": 2916,
+      "positions_per_case": 1401,
+      "matched_conditional_f4_mm": 0.04056487393522511,
+      "residual_conditional_f4_mm": 0.04368668092175499
+    }
+  },
+  "rolling": {
+    "crossed": {
+      "close_preload_Nmm": 14.0,
+      "pressure_max_deg": 16.788151289939044,
+      "working_face_from_horizontal_deg_at_stops": [
+        76.18331110355645,
+        30.834443036153132
+      ],
+      "min_return_with_extra_0.05_Nmm_per_bearing_N": 0.022131054505659425,
+      "mean_pressure_deg": 11.948493847885729,
+      "working_flank_min_radius_mm": 4.443567570102627,
+      "flank_from_local_forward_deg_at_stops": [
+        13.816688896443539,
+        59.165556963846875
+      ],
+      "peak_roller_normal_N": 0.8086944754619314,
+      "peak_roller_transverse_N": 0.22642010176838787,
+      "peak_push_N": 0.3669625529587105,
+      "min_return_N": 0.04518515901536097,
+      "additional_equal_drag_per_bearing_at_stall_Nmm": 0.09799807881574042,
+      "min_pitch_speed_mm_per_mm": 0.2955307759189273,
+      "input_bearing_reversals": 0,
+      "output_bearing_reversals": 0
+    },
+    "original_spring": {
+      "close_preload_Nmm": 14.0,
+      "pressure_max_deg": 48.9585264759881,
+      "working_face_from_horizontal_deg_at_stops": [
+        62.17357478735544,
+        8.2070359445276
+      ],
+      "min_return_with_extra_0.05_Nmm_per_bearing_N": 0.033775109600704185,
+      "mean_pressure_deg": 21.823345458491275,
+      "working_flank_min_radius_mm": 10.344359175891224,
+      "flank_from_local_forward_deg_at_stops": [
+        -27.82642521264456,
+        -81.7929640554724
+      ],
+      "peak_roller_normal_N": 0.5351283701369867,
+      "peak_roller_transverse_N": 0.20170081656542393,
+      "peak_push_N": 0.35823030425025026,
+      "min_return_N": 0.049687708049947085,
+      "additional_equal_drag_per_bearing_at_stall_Nmm": 0.15612694623206294,
+      "min_pitch_speed_mm_per_mm": 0.558125098235309,
+      "input_bearing_reversals": 1,
+      "output_bearing_reversals": 0
+    },
+    "lighter_preload": {
+      "close_preload_Nmm": 12.0,
+      "pressure_max_deg": 48.9585264759881,
+      "working_face_from_horizontal_deg_at_stops": [
+        62.17357478735544,
+        8.2070359445276
+      ],
+      "min_return_with_extra_0.05_Nmm_per_bearing_N": 0.02172356210230226,
+      "mean_pressure_deg": 21.823345458491275,
+      "working_flank_min_radius_mm": 10.344359175891224,
+      "flank_from_local_forward_deg_at_stops": [
+        -27.82642521264456,
+        -81.7929640554724
+      ],
+      "peak_roller_normal_N": 0.47908923421042776,
+      "peak_roller_transverse_N": 0.18057852123072837,
+      "peak_push_N": 0.3227273456703686,
+      "min_return_N": 0.03763616055154516,
+      "additional_equal_drag_per_bearing_at_stall_Nmm": 0.1182590029893447,
+      "min_pitch_speed_mm_per_mm": 0.558125098235309,
+      "input_bearing_reversals": 1,
+      "output_bearing_reversals": 0,
+      "passive_rise_peak_deg": 45.551661709556605
+    },
+    "rear": {
+      "close_preload_Nmm": 12.0,
+      "pressure_max_deg": 10.276065201797003,
+      "working_face_from_horizontal_deg_at_stops": [
+        80.25895877140006,
+        50.90866585671701
+      ],
+      "min_return_with_extra_0.05_Nmm_per_bearing_N": 0.01024695008302038,
+      "mean_pressure_deg": 6.588516832658018,
+      "working_flank_min_radius_mm": 6.729350965510122,
+      "flank_from_local_forward_deg_at_stops": [
+        9.741041228599947,
+        39.09133414328299
+      ],
+      "peak_roller_normal_N": 0.9733246642104386,
+      "peak_roller_transverse_N": 0.17360419197876106,
+      "peak_push_N": 0.32360856739502153,
+      "min_return_N": 0.03339362148804787,
+      "additional_equal_drag_per_bearing_at_stall_Nmm": 0.07213482427714148,
+      "min_pitch_speed_mm_per_mm": 0.3501511014970325,
+      "input_bearing_reversals": 0,
+      "output_bearing_reversals": 0,
+      "passive_rise_peak_deg": 71.89352461085078
+    }
+  },
+  "cover": {
+    "thread_envelopes": [
+      {
+        "site": 2,
+        "nominal_reach_mm": 4.549999999999997,
+        "tip_to_land_end_mm": 0.3500000000000085
+      },
+      {
+        "site": 3,
+        "nominal_reach_mm": 4.549999999999997,
+        "tip_to_land_end_mm": 0.3500000000000085
+      }
+    ],
+    "eccentric_tool_diameter_mm": 5.6,
+    "tool_radial_gap_mm": 0.09999995774160937
+  }
+}
