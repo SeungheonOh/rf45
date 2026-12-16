@@ -11,8 +11,8 @@ import ezdxf
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
 
-from body import fork_sections
-from mechanism import OUT, mount, output, pivot
+from body import layout, support_sections, wall_sites
+from mechanism import OUT, head_shift, mount, output, pivot
 
 
 folder = OUT/"order"
@@ -56,7 +56,7 @@ def cards():
         page.setStrokeColor(HexColor("#B7CFDA"))
         page.line(30,506,810,506)
         page.line(30,44,810,44)
-        label(30,573,"QUOTE ONLY     /     Check mating samples before manufacture.   STEP and DXF control; these views are not to scale.",10,muted)
+        label(30,573,"QUOTE ONLY     /     Check mating samples before manufacture.   Follow the manifest; these views are not to scale.",10,muted)
     def notes(left,top,title,lines):
         label(left,top,title,13,blue,True)
         for index,line in enumerate(lines):
@@ -133,26 +133,27 @@ def cards():
     label(31,525,"Assembled axis excursion allocation: 0.002 per pivot, under load.",10,muted)
     page.showPage()
 
-    heading(3,"Hand forming   /   laser blanks, no cosmetic finish")
-    report = json.loads((OUT/"checks"/"fabrication.json").read_text())["forming"]
-    allowance = report["fork_bend_allowance_mm"]
-    bend_z = fork_sections()[-1]
+    heading(3,"One shop bend   /   hand-formed grip straps")
+    report = json.loads((OUT/"checks"/"fabrication.json").read_text())["forming"]["support"]
+    allowance = report["reference_only_allowance_mm"]
+    bend_z = support_sections()[-1]
     origin,datum,scale = plot(flat("C_saddle"),32,108,342,246,"#C4DBE9")
     page.setStrokeColor(HexColor(orange))
     page.setDash(4,2)
+    half = report["width_mm"]*scale/2
     for offset in [bend_z,bend_z+allowance]:
-        page.line(origin-48*scale,datum-offset*scale,origin+48*scale,datum-offset*scale)
+        page.line(origin-half,datum-offset*scale,origin+half,datum-offset*scale)
     page.setDash()
     plot(flat("D_upper_arm"),32,387,342,135,"#E7D5B6")
-    notes(399,123,"C_saddle   /   one fork   /   annealed 304",[
-        "1.50 stock. DXF contains only cut geometry. Datum = main bore.",
+    notes(399,123,"C_saddle   /   one centered support   /   304 stainless",[
+        "Order formed STEP with C_saddle.pdf. Do not order the flat.",
+        f"One {mount.support_width:g} wide 90° rearward bend. Stock {mount.strap:.2f}. No coating.",
+        f"Inside R{mount.bend_radius:.2f} / outside R{mount.bend_radius+mount.strap:.2f}. Shop to develop for tooling.",
         "Inner 4 x Ø3.40 on Ø72.50. Outer 4 x Ø4.50 on Ø92.00.",
-        "Four pad bores Ø2.70: shop countersink Ø5.10 x 90° on the",
-        "underside as formed. Confirm face with formed STEP before bending.",
-        f"Bend 90° to rear; inside R{mount.bend_radius:.2f}, K {mount.bend_k:g}. Allowance {allowance:.3f}.",
-        f"Flat tangent lines Y {-bend_z:.3f} and {-bend_z-allowance:.3f}.",
-        "Orange lines are references, not etch or cut paths.",
-        "Prove springback and pad seating on same-gauge stock."])
+        "Pad: 4 x Ø2.70 through; countersink Ø5.10 x 90° from below.",
+        f"Flat only: estimated K {mount.bend_k:g}, allowance {allowance:.3f}. Not cut data.",
+        f"Orange tangent lines Y {-bend_z:.3f} and {-bend_z-allowance:.3f} from main bore.",
+        "Bench: check square, both pad ends and back clearance before fitting."])
     notes(399,367,"D_upper_arm   /   two identical blanks   /   annealed 304",[
         "Laser only, 1.50 stock. Reverse the second blank. No CNC grip arms.",
         "Root pair Ø4.50. End Ø6.60. Twist opposite hands 90° on fixture.",
@@ -160,6 +161,58 @@ def cards():
         "Reflect Z for lower arm. Grip axis X 111, Y 66.60. Ends Z ±54.",
         "Neutral development is approximate: qualify a trial before cutting",
         "the pair. Keep the root plane flat and the screw heads clear."])
+    page.save()
+
+    page = Canvas(str(folder/"step"/"C_saddle.pdf"),pagesize=(840,595),invariant=True)
+    page.setTitle("C_saddle   /   304 stainless   /   formed bracket")
+    label(30,36,"TOYO   /   65       +       RF SUPPORT",10,blue,True)
+    label(661,36,"RFQ     /     MM     /     01   OF   01",10,orange,True)
+    label(30,75,"C_saddle   /   formed bracket",25,ink,True)
+    label(524,73,f"1 pc    /    304 stainless    /    {mount.strap:.2f} sheet    /    bare",12,blue,True)
+    page.setStrokeColor(HexColor("#B7CFDA"))
+    page.line(30,506,810,506)
+    page.line(30,44,810,44)
+    arm = cq.importers.importStep(str(folder/"step"/"C_saddle.step")).val()
+    def cut(plane,depth):
+        wires = cq.Workplane(plane).newObject([arm]).section(depth).wires().vals()
+        return [[plane.toLocalCoords(point).toTuple()[:2] for point in wire.sample(.005)[0]] for wire in wires]
+    label(30,119,"01    /    UPRIGHT   +   THROUGH BORES",10,blue,True)
+    label(324,119,"02    /    CENTER SECTION",10,blue,True)
+    label(550,119,"03    /    PAD FROM BELOW",10,blue,True)
+    plot(cut(cq.Plane.XZ(),-layout.box_front-mount.strap/2),30,145,245,242,"#C4DBE9")
+    plot(cut(cq.Plane.YZ(),0),308,145,188,242,"#C4DBE9")
+    label(316,139,"REAR",9,muted,True)
+    label(448,139,"FRONT",9,muted,True)
+    label(332,246,"90°",17,orange,True)
+    label(332,264,f"R{mount.bend_radius:.2f} inside",10,ink)
+    label(332,280,f"R{mount.bend_radius+mount.strap:.2f} outside",10,ink)
+    pad_section = arm.BoundingBox().zmax-.15
+    underside = cq.Plane((0,0,0),xDir=(1,0,0),normal=(0,0,-1))
+    origin,datum,scale = plot(cut(underside,-pad_section),546,145,263,128,"#C4DBE9")
+    page.setStrokeColor(HexColor(orange))
+    for site in wall_sites():
+        hole = site+head_shift
+        page.circle(origin+hole.real*scale,datum-hole.imag*scale,2.55*scale)
+    label(550,307,"4 x Ø2.70 THRU",11,blue,True)
+    label(550,327,"Ø5.10 x 90° countersink this face",11,orange,True)
+    label(550,347,"1.20 depth, 0.30 land nominal.",10.5)
+    label(550,365,"Opposite face seats flat on finder.",10.5)
+    notes(30,423,"Mount face",[
+        "Main aperture Ø66.50.",
+        "4 x Ø3.40 through on Ø72.50 PCD.",
+        "4 x Ø4.50 through on Ø92.00 PCD.",
+        "Do not tap. Clocking per STEP."])
+    notes(307,423,"Form once toward rear",[
+        f"Centered bend span {mount.support_width:.2f}.",
+        f"Pad top {bend_z+mount.bend_radius+mount.strap:.2f} above bore axis.",
+        "Keep both seating surfaces flat.",
+        "Use standard bend tolerances."])
+    notes(550,423,"Quote as a single part",[
+        "Shop to unfold with actual tooling.",
+        "No coating or surface treatment.",
+        "Remove burrs. Confirm countersinks",
+        "and sheet bend before release."])
+    label(30,573,"C_saddle.step controls geometry and hole positions.   Sections not to scale.   No flat DXF required.",10,muted)
     page.save()
 
 
@@ -190,6 +243,12 @@ def package():
                 str(path.relative_to(folder)) not in confirmed]
     focus = json.loads((checks/"accuracy.json").read_text())
     assert focus["conditional_f4"]["within_limit"] and focus["residual_at_1.5x_flex_mm"]<.050
+    support, = [row for row in manifest if row["part"]=="C_saddle"]
+    assert support["quote_file"]=="step/C_saddle.step" and support["qty"]=="1"
+    with ZipFile(OUT/"C_saddle.zip","w",ZIP_DEFLATED) as bundle:
+        for suffix in ("step","pdf"):
+            part = folder/"step"/("C_saddle."+suffix)
+            bundle.write(part,part.name)
     archive = OUT/"production.zip"
     with ZipFile(archive,"w",ZIP_DEFLATED) as bundle:
         for path in sorted(folder.rglob("*")):

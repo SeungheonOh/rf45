@@ -14,7 +14,7 @@ import trimesh
 import audit
 import insert_check
 import linkage
-from body import fork_blank, layout, sleeve
+from body import layout, sleeve, support_blank
 from build import solid_volume
 from dry_seals import rear_seal
 from mechanism import OUT, back, cam_stations, drive, head_shift, lens, mirror, motion, mount, pivot, rf
@@ -33,7 +33,7 @@ ORIGIN = (0,0,0)
 routes = {
     "A_light_sleeve":("6061-T6","Turn dry baffle; 1.20 rim and four Ø3.4 through. Inspect flatness, bore and axial clearance."),
     "A_pickup_lensboard":("Q235 steel","Skirt left oversize. Must quote external M65x1 per thread PDF; verify engagement and clocking."),
-    "A_pushrod":("6061-T6","Two M2x0.4 taps at root. Preserve flat contact; check at full travel."),
+    "A_pushrod":("6061-T6","HOLD for pickup revision. Nominal geometry only. Two M2x0.4 taps at root."),
     "B_pressure_frame":("6061-T6","3 sheet; ease edges and finish four guide bores together."),
     "B_pull_-1":("6061-T6","Bond both pull bars to pressure frame after trial fit."),
     "C_aux_shim_low":("black PET","0.50 sheet, inspect optical spacing."),
@@ -46,7 +46,7 @@ routes = {
     "C_profile_cam":("6061-T6","2.15 finished. Critical roller face per STEP; no laser finish. Check loaded contact."),
     "C_rocker":("7075-T651","2.50 finished; 4, 5, 2 H7; radial M1.6x0.35 at 51 degrees."),
     "C_input_eccentric":("7075-T651","Finish eccentric pin seat and screwdriver slot; no retaining compound on shank."),
-    "C_saddle":("304 stainless","1.50 sheet. Four end pad countersinks before single hand bend; read forming data."),
+    "C_saddle":("304 stainless",f"{mount.strap:.2f} sheet. Quote formed STEP with step/C_saddle.pdf. One shop bend 90° rearward R{mount.bend_radius:.2f} inside; four underside countersinks. DXF reference only."),
     "C_yaw_carrier":("7075-T651","Free state. 4 H7; yaw lock and vertical M1.6x0.35 taps."),
     "D_cylindrical_grip":("wood","Turn grip; check end insert pilots."),
     "D_upper_arm":("304 stainless","1.50 annealed sheet, two laser blanks only. Hand form opposite twists."),
@@ -231,9 +231,12 @@ def generate():
     shapes = {name:localize(name,parts[name]) for name in routes.keys()|names}
     report = {"nylon":{}}
     blanks = {}
-    blanks["C_saddle"],allowance = fork_blank()
+    blanks["C_saddle"],allowance = support_blank()
     blanks["D_upper_arm"],development = preform()
-    report["forming"] = {"fork_bend_allowance_mm":allowance,"grip":development}
+    report["forming"] = {"support":{"bend_degrees":90,"width_mm":mount.support_width,
+                                    "inside_radius_mm":mount.bend_radius,"outside_radius_mm":mount.bend_radius+mount.strap,
+                                    "reference_only_K":mount.bend_k,"reference_only_allowance_mm":allowance},
+                         "grip":development}
     profiles = {"C_main_gasket":("Y",.5,rf.gasket_free),"C_aux_shim_low":("X",.25,rf.aux_gap),
                 "C_bezel":("Y",.2,rf.retainer_thickness),"C_window_surround":("Y",.6,1.2),
                 "C_eye_surround":("Y",.6,1.2),"B_pressure_frame":("Y",1.5,3),
@@ -263,8 +266,12 @@ def generate():
             reference = str(single_step(name,shape,STEP).relative_to(ORDER))
         elif name in blanks:
             stock,notes = routes[name]
-            path = sheet(name,blanks[name])
-            if roles[name]["role"]=="metal":
+            flat = sheet(name,blanks[name])
+            path = flat
+            if name=="C_saddle":
+                path = single_step(name,shape,STEP)
+                reference = str(flat.relative_to(ORDER))
+            elif roles[name]["role"]=="metal":
                 reference = str(single_step(name,shape,STEP).relative_to(ORDER))
         else:
             stock,notes = routes[name]

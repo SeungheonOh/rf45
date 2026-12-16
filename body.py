@@ -350,55 +350,55 @@ def sheet_bend(tangent_y,tangent_z,inner,thickness,xmin,xmax,side=1):
     return tube.intersect(block(xmin,xmax,tangent_y,tangent_y+outer,bottom,top))
 
 
-def fork_sections(layout=layout):
+def support_sections(layout=layout):
     thick = mount.strap
     neck_y,flange_y = layout.box_front,layout.fork_front
     bend_y,bend_z = neck_y-mount.bend_radius,69-mount.bend_radius
-    inside = mount.fork_inner
-    shift = mount.fork_offset
-    back_edge = head_shift.imag-13
-    assert bend_z>53 and inside>12
+    half = mount.support_width/2
+    land = 48.
+    blend = 6.
+    join = half+blend
+    outer = 46-join
+    diagonal = math.sqrt(.5)
+    assert outer>0 and bend_z-land-blend>10 and bend_y>20
     drop = layout.outer.web_drop
-    web = (cq.Workplane("XZ",origin=(0,flange_y,0)).moveTo(-46,bend_z).lineTo(-46,-drop)
-           .threePointArc((0,-46-drop),(46,-drop)).lineTo(46,bend_z).lineTo(inside,bend_z)
-           .lineTo(inside,53).lineTo(10,44).tangentArcPoint((-10,44),relative=False)
-           .lineTo(-inside,53).lineTo(-inside,bend_z).close().extrude(thick).val())
-    web = web.fillet(6,[edge for edge in web.Edges() if abs(edge.Center().z-53)<.01])
-    bore = layout.retention.sleeve_bore
-    web = bolts(web.cut(axial(0,0,neck_y-1,flange_y+1,33.25)),neck_y-1,flange_y+1,bore,layout.pattern)
+    web = (cq.Workplane("XZ",origin=(0,flange_y,0)).moveTo(-half,bend_z).lineTo(-half,land+blend)
+           .threePointArc((-join+diagonal*blend,land+blend*(1-diagonal)),(-join,land))
+           .threePointArc((-join-diagonal*outer,land-outer*(1-diagonal)),(-46,land-outer))
+           .lineTo(-46,-drop).threePointArc((0,-46-drop),(46,-drop)).lineTo(46,land-outer)
+           .threePointArc((join+diagonal*outer,land-outer*(1-diagonal)),(join,land))
+           .threePointArc((join-diagonal*blend,land+blend*(1-diagonal)),(half,land+blend))
+           .lineTo(half,bend_z).close().extrude(thick).val())
+    web = bolts(web.cut(axial(0,0,neck_y-1,flange_y+1,33.25)),neck_y-1,flange_y+1,
+                layout.retention.sleeve_bore,layout.pattern)
     web = web.cut(*[axial(xpos,zpos,neck_y-1,flange_y+1,layout.outer.clearance_hole/2)
-                        for xpos,zpos in layout.receiver_sites()])
-    def edge(root):
-        return [(root+(shift if index>=3 else 0),bend_y+(head_shift.imag-bend_y)*index/5)
-                for index in range(6)]
-
-    outer = edge(46)
-    inner = edge(inside)
-    tongue = (cq.Workplane("XY",origin=(0,0,69)).moveTo(*inner[0]).lineTo(*outer[0])
-              .bezier(outer[1:],includeCurrent=True)
-              .lineTo(46+shift,back_edge).lineTo(inside+shift,back_edge)
-              .lineTo(*inner[-1]).bezier(inner[-2::-1],includeCurrent=True)
-              .close().extrude(thick).edges("|Z and <Y").fillet(4).val())
-    return web,tongue,bend_y,bend_z
+                    for xpos,zpos in layout.receiver_sites()])
+    rear = head_shift.imag-13
+    rim = [(half,bend_y),(half,5),(43,5),(64,0),(72,0),(72,rear),(52,rear),
+           (38,-17.3),(-51,-17.3),(-62,rear),(-72,rear),(-72,0),(-64,0),
+           (-43,5),(-half,5),(-half,bend_y)]
+    pad = cq.Workplane("XY",origin=(0,0,69)).polyline(rim).close().extrude(thick)
+    pad = pad.edges("|Z and not >Y").fillet(4).val()
+    return web,pad,bend_y,bend_z
 
 
-def fork_blank(layout=layout):
-    web,tongue,bend_y,bend_z = fork_sections(layout)
+def support_blank(layout=layout):
+    web,pad,bend_y,bend_z = support_sections(layout)
     allowance = math.pi/2*(mount.bend_radius+mount.bend_k*mount.strap)
     base = web.rotate((0,0,0),(1,0,0),90).translate((0,0,-layout.box_front))
     flat_y = -bend_z-allowance
-    reach = block(mount.fork_inner,46,flat_y,-bend_z,0,mount.strap)
-    panel = tongue.translate((0,flat_y-bend_y,-69)).fuse(reach)
-    blank = base.fuse(panel,panel.mirror("YZ")).clean()
+    half = mount.support_width/2
+    reach = block(-half,half,flat_y,-bend_z,0,mount.strap)
+    blank = base.fuse(reach,pad.translate((0,flat_y-bend_y,-69))).clean()
     holes = [site+head_shift+1j*(flat_y-bend_y) for site in wall_sites()]
     return vertical_holes(blank,holes,-1,3,1.35),allowance
 
 
 def bracket(add,layout=layout):
-    web,tongue,bend_y,bend_z = fork_sections(layout)
-    sweep = sheet_bend(bend_y,bend_z,mount.bend_radius,mount.strap,mount.fork_inner,46)
-    arm = sweep.fuse(tongue)
-    metal = web.fuse(arm,arm.mirror("YZ")).clean()
+    web,pad,bend_y,bend_z = support_sections(layout)
+    half = mount.support_width/2
+    sweep = sheet_bend(bend_y,bend_z,mount.bend_radius,mount.strap,-half,half)
+    metal = web.fuse(sweep,pad).clean()
     holes = [site+head_shift for site in wall_sites()]
     for center in holes:
         assert abs(pin(center,69,70.5,3.5).cut(metal).Volume())<1e-6
