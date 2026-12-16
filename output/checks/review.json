@@ -39,31 +39,31 @@
         "height_change_mm": -0.3,
         "nearest_back_gap_mm": {
           "B_dark_chamber": 0.0,
-          "L_short_chamber": 0.3802
+          "L_short_chamber": 0.4587
         }
       },
       {
         "down_pitch_deg": -1,
         "height_change_mm": -0.3,
         "nearest_back_gap_mm": {
-          "B_dark_chamber": 1.3027,
-          "L_short_chamber": 0.9942
+          "B_dark_chamber": 1.2315,
+          "L_short_chamber": 0.9221
         }
       },
       {
         "down_pitch_deg": 0.2864765102770745,
         "height_change_mm": -0.3,
         "nearest_back_gap_mm": {
-          "B_dark_chamber": 0.4511,
-          "L_short_chamber": 0.6084
+          "B_dark_chamber": 0.4736,
+          "L_short_chamber": 0.6309
         }
       },
       {
         "down_pitch_deg": -0.2864765102770745,
         "height_change_mm": -0.3,
         "nearest_back_gap_mm": {
-          "B_dark_chamber": 0.8747,
-          "L_short_chamber": 0.785
+          "B_dark_chamber": 0.8539,
+          "L_short_chamber": 0.7641
         }
       }
     ]
@@ -95,7 +95,7 @@
   },
   "pickup": {
     "service_extension": 14,
-    "board_swing_radius_mm": 82.80700467593306,
+    "board_swing_radius_mm": 89.26843035696348,
     "nut_tool_OD_mm": 7,
     "pickup_release": "Remove M2 hardware and shims; clear roller, lower, shift right then forward.",
     "release_forward_mm": 0.62,
@@ -103,9 +103,16 @@
     "right_mm": 12
   },
   "Toyo": {
+    "seated_adapter_rise": 5.0,
+    "adapter_web": 1.5,
+    "connector": 1.5,
+    "clamped_total": 3.0,
+    "ring_to_cell": 0.5,
+    "helicoid_base_to_shutter": 23.5,
+    "helicoid_base_to_shutter_near": 37.5,
     "emulsion_to_seat": 4.82,
-    "box_seat_to_front": 38.98,
-    "back_plus_box": 52.18,
+    "box_seat_to_front": 34.48,
+    "back_plus_box": 47.68,
     "rear_to_infinity_shutter_flange": 79.18,
     "shutter_to_emulsion_infinity": 70.8,
     "shutter_to_emulsion_near": 84.8,
@@ -130,9 +137,16 @@
     "rod_face_near": 5.72
   },
   "Lomo": {
+    "seated_adapter_rise": 5.0,
+    "adapter_web": 1.5,
+    "connector": 1.5,
+    "clamped_total": 3.0,
+    "ring_to_cell": 0.5,
+    "helicoid_base_to_shutter": 23.5,
+    "helicoid_base_to_shutter_near": 37.5,
     "emulsion_to_seat": 24.22,
-    "box_seat_to_front": 19.58,
-    "back_plus_box": 69.58,
+    "box_seat_to_front": 15.08,
+    "back_plus_box": 65.08,
     "rear_to_infinity_shutter_flange": 96.58,
     "shutter_to_emulsion_infinity": 70.8,
     "shutter_to_emulsion_near": 84.8,

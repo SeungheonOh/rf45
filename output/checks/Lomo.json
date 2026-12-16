@@ -15,6 +15,9 @@
         41.42463035441596
       ],
       "head_to_strap_mm": 0.8289,
+      "installed_obstruction": [
+        "A_pickup_plate"
+      ],
       "barrel_radial_margin_mm": 1.2
     },
     {
@@ -23,6 +26,7 @@
         41.42463035441596
       ],
       "head_to_strap_mm": 1.2,
+      "installed_obstruction": [],
       "barrel_radial_margin_mm": 1.2
     },
     {
@@ -31,6 +35,7 @@
         -41.42463035441596
       ],
       "head_to_strap_mm": 1.2,
+      "installed_obstruction": [],
       "barrel_radial_margin_mm": 1.2
     },
     {
@@ -39,9 +44,11 @@
         -41.42463035441596
       ],
       "head_to_strap_mm": 0.8289,
+      "installed_obstruction": [],
       "barrel_radial_margin_mm": 1.2
     }
   ],
+  "access_stage": "Pushrod and loaded M65 adapter removed; helicoid may stay.",
   "clear_approach_diameter_mm": 7.6,
   "approach_length_mm": 100,
   "reach_mm": 4.5,
