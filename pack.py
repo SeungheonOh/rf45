@@ -11,7 +11,7 @@ directory = OUT/"order"
 paired = {"D_upper_arm":"D_lower_arm","B_pull_1":"B_pull_-1","L_keeper_1":"L_keeper_-1"}
 assignments = {
     "D_upper_arm":("cut_DXF","Laser only","Verify flange, hand form opposite twists"),
-    "C_saddle":("cut_DXF","Flat + four countersinks","Check parallel rails, drawing p3, actual gauge and bend coupon"),
+    "C_saddle":("cut_DXF","Flat + four countersinks","Check swept outline, drawing p3, gauge and bend coupon"),
     "L_keeper_1":("cut_DXF","Laser only","Verify physical slots and seating"),
     "C_main_gasket":("cut_DXF","Soft sheet","Check actual glass rim and stock compression"),
     "C_aux_shim_low":("cut_DXF","PET film","Verify splitter and RF glass"),

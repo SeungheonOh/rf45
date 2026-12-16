@@ -1,6 +1,6 @@
 use,quantity,part,process,material,file_in_zip,drawing,before_order,route,sha256
 test,1,coupon,Print first,same nylon as parts,00_heatset_coupon.stl,,Check kit size,Use coupon.csv with notch top left,2911f166d2a5ecf62ccf1aa983d89aa5cfce05aeb24802f5874713bead55bc65
-common,1,C_saddle,Flat + four countersinks,304 stainless,02_cut_mm/C_saddle_stock.dxf,,"Check parallel rails, drawing p3, actual gauge and bend coupon",Parallel rails; form 1.5 sheet to inside R1.25 after coupon; countersink from underside,a4ec7079a7b1d0c494d549a05e14a95f5a37c37c432f783f7fcfb6881dc91722
+common,1,C_saddle,Flat + four countersinks,304 stainless,02_cut_mm/C_saddle_stock.dxf,,"Check swept outline, drawing p3, gauge and bend coupon",Swept fork; countersink underside before hand forming 1.5 sheet to inside R12.50 after coupon,56a40dbc1190ca163640484655cc7579c9e3e521a994683dbeddba302f27596c
 common,1,C_eye_surround,Flat brass,brass,02_cut_mm/C_eye_surround_stock.dxf,,Check eye relief and glass,Flat cut 1.2; break edges,3aed62542370852d55eb9d5a7691dd50dd0f082f362cebcd36034fb01e28be16
 common,1,C_window_surround,Flat brass,brass,02_cut_mm/C_window_surround_stock.dxf,,Check window opening,Flat cut 1.2; break edges,93348e9e82293fa00733a4fbdba6080d7ed1e441673a4235b80946f6d1fff815
 common,2,D_upper_arm,Laser only,304 stainless,02_cut_mm/D_upper_arm_stock.dxf,,"Verify flange, hand form opposite twists",Laser only 1.50 annealed; holes included. Hand form to upper fixture stations,fefb580e1acb634802cf1399aeb5dc5229d4d1c594de82e3a4c681c9aa7e3bce
