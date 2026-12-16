@@ -10,8 +10,8 @@ import sleeve_review
 import split_fit
 from body import axial, block
 from mechanism import drive, travel
-from reverse_drive import folder
-from reverse_fit import floor, top, pose, nut_fit
+from reverse_drive import folder, rear, park_extra
+from reverse_fit import floor, top, pose, nut_fit, stock
 
 
 def read(name):
@@ -32,7 +32,7 @@ def rim(parts):
         grid = np.linspace(profile.FirstParameter(),end,steps+1 if edge.geomType()!="LINE" else 2)
         points = [complex(value.X(),value.Y())-shaft for value in map(profile.Value,grid)]
         segments.extend(zip(points,points[1:]))
-    assert len(segments)==760+5*120+1
+    assert len(segments)==(760+8*120 if rear else 760+5*120+1)
     return np.array(segments)
 
 
@@ -45,16 +45,16 @@ def sweep():
         assert abs(first.Volume()-second.Volume())<1e-5 and (first.Center()-second.Center()).Length<1e-5,name
     assert all(name.startswith(("B_","L_")) for name in set(toyo)^set(lomo))
     extra = {name:item for name,item in lomo.items() if name not in common}
-    gaps = build.check_pin_lengths(lomo)
+    gaps = build.check_pin_lengths(lomo,inventory=stock)
     stations = []
-    for extension in [*np.linspace(0,travel,15),travel+drive.park_extra]:
+    for extension in [*np.linspace(0,travel,15),travel+park_extra]:
         parts = pose(toyo,extension)
         instant = {name:item for name,item in parts.items() if name in common}|extra
         def gap(first,second):
             return round(parts[first][0].distance(parts[second][0]),6)
         if extension<=travel:
             assert set(parts)==set(toyo) and gap("A_pushrod","C_input_roller")<1e-5
-        for name,value in build.check_pin_lengths(parts|extra,extension!=0).items():
+        for name,value in build.check_pin_lengths(parts|extra,extension!=0,stock).items():
             gaps[name] = min(value,gaps.get(name,value))
         station = {"extension_mm":extension,"Toyo_pairs":build.overlap_check(parts,extension),
                    "additional_Lomo_pairs":build.overlap_check(instant,extension,extra_only=True),
@@ -100,7 +100,7 @@ def review():
         far = read(name)
         close = pose(sleeve_review.solids(far),travel)
         near = {key:item[0] for key,item in close.items()}
-        report[name],_ = audit.forward_check(far,near,name=="Lomo",None,rim)
+        report[name],_ = audit.forward_check(far,near,name=="Lomo",None,rim,stock,.25 if rear else .35)
         del report[name]["dxf_step_boundary_error_mm"]
         report[name]["pickup_service"] = access(near)
         report[name]["outer_bolts"] = split_fit.outer_access(sleeve_review.solids(far),nut_fit.layout)
@@ -109,7 +109,7 @@ def review():
         print(name,report[name]["max_mirror_error_arcsec"],flush=True)
         combined.update(far)
     gauges = {name.replace("A_outer_gauge","A_bolt"):part for name,part in combined.items()}
-    report["insert_gauges"] = len(insert_check.check(gauges))
+    report["insert_gauges"] = len(insert_check.check(gauges,(2,3) if rear else ()))
     boxes = {name:part.BoundingBox() for name,part in combined.items()}
     heads = []
     for joint in fastener_check.joints:

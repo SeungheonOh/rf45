@@ -1,5 +1,6 @@
 """Alternate RF module for both M65_nuts bodies. Not manufacturing masters."""
 from functools import lru_cache
+from dataclasses import replace
 from types import SimpleNamespace
 import math
 
@@ -11,11 +12,12 @@ import cassette
 import fasteners
 import finder
 import nut_fit
+from pins import pins
 from body import BUY, METAL, axial, block, pin, ring, rounded, sleeve
 from mechanism import (cam_hook, cam_stations, drive, fits, fixed_bore, head_shift, lens,
                        mirror, mount, rf, setup_hole, travel)
 from reverse_drive import (contour, folder, input_length, input_y, output, pivot,
-                           stop, stop_land, stroke, tab)
+                           rear, stop, stop_land, stroke, tab, width)
 from trim import mirror_stage, trim
 
 
@@ -30,19 +32,38 @@ floor = 70.85
 top = 72.9
 cap_z = 76.95
 relief_z = 77.35
+lock_rotation = 23 if rear else 0
+stock = pins
+if rear:
+    stock = pins|{"C_input_pin":replace(pins["C_input_pin"],datum_z=70.7)}
+    posts = [-3-9j,-11+10j,70-9.65j,82+6.8j]
+    bridge = [(-15,13.5),(-15,2),(-6,-12.6),(14,-12.6),(35,3.7),
+              (58,3.7),(66,-13),(79,-13),(85,-3),(85,10.5),(23,10.5)]
+    sites = [*finder.fasteners[:3],-26-5j,-24+15j,*finder.fasteners[5:]]
+    studs[4] = 24+15.6j
 
 
 def opening():
-    return block(tab-6,tab+6,input_y-3.6,rf.front+1,69,73.45)
+    span = width/2+2
+    return block(tab-span,tab+span,input_y-3.6,rf.front+1,69,73.45)
+
+
+def lock_axis(part):
+    if not rear:
+        return part
+    return part.rotate((start,0,0),(start,0,1),lock_rotation)
 
 
 def cavity(body):
     bay = [-22-13.3j,34.7-13.3j,34.7-1.5j,53-1.5j,61-10j,85-10j,85+12j,72+18.55j,-22+18.55j]
+    if rear:
+        bay = [-20-13.3j,80-13.3j,85-10j,85+12j,72+18.8j,27.2+18.8j,27.2+12.4j,
+               20.8+12.4j,20.8+18.8j,-20+18.8j]
     body = body.cut(finder.planar(bay,72,79.15),cassette.pocket(bridge,posts),opening())
     center = pivot+start*stroke(0).axis
-    access = axial(start,74.35,4,35,1.15)
+    access = lock_axis(axial(start,74.35,4,35,1.15))
     body = body.cut(pin(center,78,91,2.9),finder.swivel(access,pivot,stroke(0).phi))
-    for xmin,xmax in [(-51,-19),(-16,20),(23,53)]:
+    for xmin,xmax in [(-51,-19),(-16,20),(28 if rear else 23,53)]:
         body = body.cut(rounded(block(xmin,xmax,11.8,rf.front-2,83.5,108),"|Z",2.8))
     for xmin,xmax in [(-51,-41),(-23,20),(28,54)]:
         body = body.cut(rounded(block(xmin,xmax,rf.rear+1.8,-9,83.5,108),"|Z",1.8))
@@ -71,8 +92,8 @@ def cam():
     wire = cq.Wire.assembleEdges(boundary)
     blank = cq.Solid.extrudeLinear(wire,[],(0,0,2.8))
     recess = block(19-mirror.real,36-mirror.real,-20,20,75,relief_z)
-    return blank.cut(pin(0,75,79,fixed_bore/2),pin(cam_hook,75,79,.65),
-                     pin(setup_hole,75,79,1.1),recess)
+    drilled = blank.cut(pin(0,75,79,fixed_bore/2),pin(cam_hook,75,79,.65),pin(setup_hole,75,79,1.1))
+    return drilled if rear else drilled.cut(recess)
 
 
 def tangent_link(first,radius,second,other,low,high):
@@ -94,8 +115,16 @@ def rocker():
             .bezier([(25,-4.85),(24,-2.6),(16,-2.6)],includeCurrent=True)
             .bezier([(9,-2.6),(8,-4.6),(0,-4.6)],includeCurrent=True)
             .close().extrude(upper-lower).val())
+    if rear:
+        beam = (cq.Workplane("XY",origin=(0,0,lower)).moveTo(0,4.6)
+                .bezier([(9,4.6),(14,7.8),(26,7.8)],includeCurrent=True)
+                .bezier([(36,7.8),(39,4.05),(start,4.05)],includeCurrent=True)
+                .threePointArc((start+4.05,0),(start,-4.05))
+                .bezier([(38,-4.05),(36,2.3),(26,2.3)],includeCurrent=True)
+                .bezier([(15,2.3),(9,-4.6),(0,-4.6)],includeCurrent=True)
+                .close().extrude(upper-lower).val())
     return root.fuse(beam).clean().cut(pin(start,72,76,trim.eccentric_seat/2),
-            pin(output,72,76,fits.pin_seat/2),pin(0,72,76,fixed_bore/2),axial(start,74.35,1.5,6,.8))
+            pin(output,72,76,fits.pin_seat/2),pin(0,72,76,fixed_bore/2),lock_axis(axial(start,74.35,1.5,7,.8)))
 
 
 def eccentric():
@@ -111,10 +140,10 @@ def linkage(add,ext):
     side = trim.eccentric_shank/2
     screw = axial(start,74.35,side,side+3,.8)
     key = cq.Workplane("XZ",origin=(start,side+3.1,74.35)).polygon(6,1.4/math.sqrt(3))
-    add("C_input_H",finder.swivel(screw.cut(key.extrude(.8).val()),pivot,state.phi),BUY,"brass")
-    for label,center,low in [("input",state.pickup,70.75),("output",state.roller,76.25)]:
+    add("C_input_H",finder.swivel(lock_axis(screw.cut(key.extrude(.8).val())),pivot,state.phi),BUY,"brass")
+    for label,center,low in [("input",state.pickup,70.85 if rear else 70.75),("output",state.roller,76.25)]:
         add("C_"+label+"_roller",ring(center,low,low+2,drive.roller,fits.bearing_id/2),BUY,"metal")
-        finder.dowel(add,"C_"+label+"_pin",center)
+        finder.dowel(add,"C_"+label+"_pin",center,stock)
     add("C_profile_cam",finder.swivel(cam(),mirror,state.theta),METAL,"cam")
     finder.dowel(add,"C_spindle",mirror)
     add("C_torsion_return",cassette.return_spring(state.theta),BUY,"spring")
@@ -122,19 +151,25 @@ def linkage(add,ext):
 
 
 layout = SimpleNamespace(pivot=pivot,sites=sites,studs=studs,posts=posts,bridge=bridge,
-                         opening=opening,cavity=cavity,linkage=linkage,stop=stop)
+                         opening=opening,cavity=cavity,linkage=linkage,stop=stop,
+                         tapped=finder.wall_sites()[2:] if rear else ())
 
 
 def pickup():
     face = lens.register
     plate = face-mount.plate
-    width = drive.tab_width/2
-    left,right = rod_x-width,rod_x+width
+    left,right = rod_x-width/2,rod_x+width/2
     root = (cq.Workplane("XZ",origin=(0,face,0)).moveTo(8,31)
             .bezier([(23,31),(left,43),(left,51)],includeCurrent=True)
             .lineTo(left,52).threePointArc((rod_x,56),(right,52)).lineTo(right,43)
             .bezier([(right,34),(33,23),(30,10)],includeCurrent=True)
             .lineTo(8,31).close().extrude(mount.plate).val())
+    if rear:
+        root = (cq.Workplane("XZ",origin=(0,face,0)).moveTo(6,30)
+                .bezier([(30,32),(44,56),(rod_x,56)],includeCurrent=True)
+                .threePointArc((rod_x+3.5355,54.5355),(right,51)).lineTo(right,43)
+                .bezier([(right,34),(44,29),(31,8)],includeCurrent=True)
+                .lineTo(6,30).close().extrude(mount.plate).val())
     board = axial(0,0,plate,face,35).fuse(root).clean()
     board = board.cut(axial(0,0,plate-1,face+1,mount.copal_bore/2))
     board = board.fuse(sleeve(plate-mount.skirt_height,plate,mount.moving_ID/2,mount.skirt_ID/2))
@@ -147,7 +182,7 @@ def pickup():
            .threePointArc((knee+radius/math.sqrt(2),base+radius/math.sqrt(2)),(plate,base))
            .lineTo(plate,40.5).lineTo(foot,40.5).lineTo(foot,base-3)
            .bezier([(foot,base+7),(knee+6,floor),(knee-3,floor)],includeCurrent=True)
-           .lineTo(nose,floor).close().extrude(drive.tab_width).val())
+           .lineTo(nose,floor).close().extrude(width).val())
     rod = rod.fillet(.4,[edge for edge in rod.Edges() if edge.Length()>30])
     parts = {}
     for level in [44,52]:
