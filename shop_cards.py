@@ -198,7 +198,7 @@ def cards():
     label(550,347,"1.20 depth, 0.30 land nominal.",10.5)
     label(550,365,"Opposite face seats flat on finder.",10.5)
     notes(30,423,"Mount face",[
-        "Main aperture Ø66.50.",
+        f"Main aperture Ø66.50. Lower arc R{layout.web_radius:.2f}.",
         "4 x Ø3.40 through on Ø72.50 PCD.",
         "4 x Ø4.50 through on Ø92.00 PCD.",
         "Do not tap. Clocking per STEP."])
