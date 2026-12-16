@@ -70,7 +70,7 @@ def main():
         assert front,"Use --front --relay to compare the two front-pivot layouts"
         baseline = "RF_front"
     if blades:
-        assert front and taper.swapped and not sketch,"Use --front --taper --swap"
+        assert front and (taper.swapped or taper.slim) and not sketch,"Use --front --taper with --swap or --slim"
         destination = taper.folder
         baseline = "RF_taper"
         gravity = [json.loads((path/"accuracy.json").read_text())["loads"]["gravity_Nmm"]["mirror"]
@@ -85,8 +85,8 @@ def main():
         before = (old,stroke,new_pivot,"Two arms")
         after = (new,relay.stroke,relay.pivot,"Three arms")
     if blades:
-        before = (old,partial(taper.stroke,exchange=False),taper.pivot,"Rod arm")
-        after = (new,taper.stroke,taper.pivot,"Mirror arm")
+        before = (old,partial(stroke,geometry=taper.reference),taper.reference[0],"Before" if taper.slim else "Rod arm")
+        after = (new,taper.stroke,taper.pivot,"Slim arms" if taper.slim else "Mirror arm")
     encoder = subprocess.Popen(["ffmpeg","-loglevel","error","-y","-f","rawvideo","-pix_fmt","rgb24",
             "-s","1600x900","-r","24","-i","-","-c:v","libx264","-threads","4","-crf","17",
             "-pix_fmt","yuv420p","-movflags","+faststart",str(destination/"compare.mp4")],stdin=subprocess.PIPE)
@@ -97,7 +97,7 @@ def main():
         for row,(scene,model,center,title) in enumerate([before,after]):
             offset = 450*row
             state = model(extension)
-            if blades and row:
+            if blades and row and not taper.slim:
                 fade = ease(phase,.49,.56)-ease(phase,.95,.99)
                 scene[0]["C_profile_cam"].GetProperty().SetOpacity(1-.68*fade)
             grouping = taper.group if blades and row else group
@@ -105,11 +105,16 @@ def main():
             def label(level,text,size,color="#F4F4EC",bold=False):
                 pen.text((32,level+offset),text,font=font(size,bold),fill=color)
             heading = "ROLLER ON" if blades else "TOYO   /   65      0"+str(row+1)
+            if blades and taper.slim:
+                heading = "TOYO   /   65      ROD ROLLER"
             label(31,heading,17,"#B7CDDC",True)
             label(73,title,38,bold=True)
             label(146,f"{extension:05.2f} mm   /   {np.degrees(state.theta):05.2f}°",24)
             label(182,"Lens travel   /   Mirror turn",17,"#B7CDDC")
-            if blades:
+            if blades and taper.slim:
+                label(235,f"{np.degrees(state.pressure):05.2f}°",27)
+                label(270,"Roller pressure angle",17,"#B7CDDC")
+            elif blades:
                 label(235,"Mirror arm" if row==0 else "Rod arm",24)
                 label(270,"Carries shaped cam face",17,"#B7CDDC")
             elif sketch:
