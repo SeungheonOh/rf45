@@ -1,4 +1,4 @@
-"""Front-pivot drives: reference taper, --swap mirror roller or --slim rod roller."""
+"""Front-pivot drives with interchangeable study geometries, not interchangeable parts."""
 from functools import lru_cache
 from types import SimpleNamespace
 import math
@@ -20,14 +20,23 @@ from trim import mirror_stage, trim
 
 
 swapped = "--swap" in sys.argv
-slim = "--slim" in sys.argv
-if slim and swapped:
-    raise ValueError("Select just one of --slim and --swap")
-folder = OUT/("RF_slim" if slim else "RF_blade" if swapped else "RF_taper")
+straight = "--straight" in sys.argv
+short = "--short" in sys.argv
+slim = "--slim" in sys.argv or short or straight
+variants = {"--slim":"RF_slim","--straight":"RF_straight","--short":"RF_short","--swap":"RF_blade"}
+chosen = [name for flag,name in variants.items() if flag in sys.argv]
+if len(chosen)>1:
+    raise ValueError("Select one blade geometry")
+folder = OUT/(chosen[0] if chosen else "RF_taper")
 reference = (4.5+13.25j,40.5,0.,22.8*np.exp(230j*np.pi/180),12.)
-pivot,length = (7.25+13.5j,38.) if slim else reference[:2]
+slim_pivot,slim_length,slim_origin = 7.25+13.5j,38.,-9.5+1.4j
+pivot,length,roller_origin = slim_pivot,slim_length,slim_origin
+if straight:
+    pivot,length,roller_origin = 14.75+13.75j,30.75,-4.5-.6j
+elif not slim:
+    pivot,length = reference[:2]
 boss = length+trim.eccentricity
-output = (-9.5+1.4j-pivot)*np.exp(1j*np.arcsin(pivot.imag/length)) if slim else reference[3]
+output = (roller_origin-pivot)*np.exp(1j*np.arcsin(pivot.imag/length)) if slim else reference[3]
 preload = 10.75 if slim else reference[4]
 tip = -2+3.25j
 park = travel+.49
@@ -38,6 +47,8 @@ bottom,top = 77.05,79.20
 cap = 76.68
 lift = .5
 stock = direct.stock|{"C_output_pin":Dowel(2,6,79.12 if swapped else 79.29,True)}
+if straight:
+    stock["C_park_stop"] = Dowel(2,8,70.80)
 profile_part = "C_rocker" if swapped else "C_profile_cam"
 shaft_part = "C_fulcrum" if swapped else "C_spindle"
 posts = [-25+5j,-5+15.8j,70-9.65j,82+6.8j]
@@ -113,7 +124,16 @@ def extrude(contour,low,high):
 
 def roller_bend(width,lower):
     first,last,start,end = working()
-    hook_radius,return_radius = 3.25,9.5
+    state = stroke(cam_stations()[::5])
+    direction = state.tangent*np.exp(-1j*state.theta)/abs(state.tangent)
+    outside = state.contact+1j*width*direction
+    tip_edges = [
+        ("offset",[outside[::-1],-end,-start]),
+        ("nose",[first+1j*start*width/2,1j*start,width/2]),
+        ("profile",[])]
+    if straight:
+        return last,end,tip_edges
+    hook_radius,return_radius = 3.25,6.75 if short else 9.5
     hook = last-1j*hook_radius*end
     span = hook_radius+return_radius
     join = np.exp(-1j*math.acos((lower.imag+return_radius-hook.imag)/span))
@@ -122,39 +142,35 @@ def roller_bend(width,lower):
     def arc(center,initial,final):
         middle = center+(initial-center)*np.exp(.5j*np.angle((final-center)/(initial-center)))
         return ("arc",[initial,middle,final])
-    state = stroke(cam_stations()[::5])
-    direction = state.tangent*np.exp(-1j*state.theta)/abs(state.tangent)
-    outside = state.contact+1j*width*direction
     outer_join = hook+1j*(hook_radius+width)*join
     inner_join = hook+1j*hook_radius*join
     bend = [
         arc(root,throat+1j*width,outer_join),
         arc(hook,outer_join,outside[-1]),
-        ("offset",[outside[::-1],-end,-start]),
-        ("nose",[first+1j*start*width/2,1j*start,width/2]),
-        ("profile",[]),
+        *tip_edges,
         arc(hook,last,inner_join),
         arc(root,inner_join,throat)]
-    return throat,bend
+    return throat,1+0j,bend
 
 
 def narrow_blade(width):
     lower = 3.3j
-    upper = lower+1j*width
     radius = 4.6
     base = radius*np.exp(-2.55j)
     turn = radius*np.exp(.52j)
     crown = -9.5+13.45j
-    heel = -15+lower
-    neck = -20+upper
-    throat,bend = roller_bend(width,lower)
+    throat,axis,bend = roller_bend(width,lower)
+    shoulder = throat+1j*width*axis
+    heel_x = -26 if straight else -15
+    heel = throat+(heel_x-throat.real)*axis/axis.real
+    neck = shoulder+(-20-shoulder.real)*axis/axis.real
     return [
         ("line",[throat,heel]),
-        ("curve",[heel,heel+6,base-.95j*base,base]),
+        ("curve",[heel,heel+6*axis,base-.95j*base,base]),
         ("arc",[base,-1j*radius,turn]),
         ("curve",[turn,turn+5j*turn/radius,crown+7,crown]),
-        ("curve",[crown,crown-4,neck+5,neck]),
-        ("line",[neck,throat+1j*width]),
+        ("curve",[crown,crown-4,neck+5*axis,neck]),
+        ("line",[neck,shoulder]),
         *bend]
 
 
@@ -259,7 +275,7 @@ def cavity(body):
              finder.swivel(driver,pivot,state.phi))
 
 
-layout = SimpleNamespace(pivot=pivot,sites=sites,studs=direct.studs,posts=posts,bridge=bridge,mirror_lift=lift,
+layout = SimpleNamespace(pivot=pivot,sites=sites,studs=direct.studs,posts=posts,bridge=bridge,mirror_lift=lift,stock=stock,
                          opening=direct.opening,cavity=cavity,linkage=linkage,stop=stop,tapped=direct.layout.tapped)
 
 
@@ -290,7 +306,7 @@ def pose(parts,extension):
 
 def generate():
     from render import render
-    assert front,"Use python taper.py --front [--swap | --slim]"
+    assert front,"Use python taper.py --front [--swap | --slim | --short | --straight]"
     folder.mkdir(exist_ok=True)
     front_parts = direct.base()
     body = direct.nut_fit

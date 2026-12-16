@@ -76,7 +76,7 @@ def platforms(add,layout=None):
             add(f"C_{label}_insert_{index}",insert,BUY,"brass")
             screw = stock.countersunk(2,length,2.1)
             add(f"C_{label}_screw_{index}",screw.translate((site.real,site.imag,70.5)),BUY,"hardware")
-    dowel(add,"C_park_stop",stop)
+    dowel(add,"C_park_stop",stop,getattr(layout,"stock",pins))
     for label,center in [("pivot",fulcrum),("mirror",mirror)]:
         for side,start in [("foot",foot_z),("upper",upper_z+(lift if label=="mirror" else 0))]:
             add(f"C_{label}_{side}_MR74",ring(center,start,start+2,3.5,drive.shaft/2),BUY,"hardware")

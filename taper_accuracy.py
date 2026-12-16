@@ -47,7 +47,12 @@ def bend_width(face,origin,flank,tangent):
     arcs = [edge for edge in boundary if edge.geomType()=="CIRCLE"]
     widths = [abs(edge.radius()-other.radius()) for index,edge in enumerate(arcs)
               for other in arcs[:index] if (edge.arcCenter()-other.arcCenter()).Length<1e-6]
-    assert len(widths)==2 and max(abs(width-taper.stem_width) for width in widths)<1e-6
+    if taper.straight:
+        assert not widths
+        sides = [edge for edge in boundary if edge.geomType()=="LINE"]
+        assert len(sides)==2 and abs(sides[0].distance(sides[1])-taper.stem_width)<1e-6
+    else:
+        assert len(widths)==2 and max(abs(width-taper.stem_width) for width in widths)<1e-6
     assert deviation<.001,deviation
     return {"width_mm":taper.stem_width,"arc_widths_mm":widths,"samples":len(probes),
             "max_outer_offset_error_mm":deviation}
