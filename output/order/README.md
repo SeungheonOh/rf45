@@ -6,7 +6,7 @@ All CAD dimensions in mm. Not a release for production. The assembly uses **one*
 
 ## Get comparable prices
 
-The [dry seal patterns](dry_seals.pdf) are DIY sheet templates for the Ø82 study, **not** a revision of the old print or metal files. See [seating and fog tests](DIY.md#dry-light-seals). Keep all three DXFs out of metal orders.
+The [dry seal patterns and mount section](dry_seals.pdf) are for the Ø82 study, **not** a revision of the old print or metal files. Its front light trap is integral to the chamber. No throat ring. Keep the rear-frame and grip-shield DXFs out of metal orders. See [seating and fog tests](DIY.md#dry-light-seals).
 
 **Supply scope: loose finished parts; no cosmetic treatment.** Owner dry-fits and retains stock pins and bearings, heat-sets brass, bends metal and assembles the camera. Order deburred metal with final holes, threads and seats. No threads in the plastic prints. No RF preassembly or custom pins. No customer drilling, tapping, turning, reaming or lapping. Select one chamber variant per back. CAD colours identify parts only.
 
