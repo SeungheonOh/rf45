@@ -27,8 +27,8 @@ def limits(system):
     for key,spec in vars(CFG.heatsets).items():
         if (key=="M3" and system=="Toyo"):
             continue
-        add(key+"_insert_od",spec.od-.05,spec.od+.05,"Measure actual brass over knurls before making coupons")
-        add(key+"_insert_length",spec.length-.05,spec.length+.05,"Confirm hardware length against CAD")
+        add(key+"_insert_od",round(spec.od-.05,10),round(spec.od+.05,10),"Measure actual brass over knurls before making coupons")
+        add(key+"_insert_length",round(spec.length-.05,10),round(spec.length+.05,10),"Confirm hardware length against CAD")
         maximum(key+"_installed_proud",0,"After coupon validation check all mouths for raised metal or flash")
         maximum(key+"_installed_sink",.10,"Maximum distance below mating face; no optical or register distortion")
     add("heatset_screw_floor",.3,2,"Minimum remaining screw tip clearance after setting and checking all blind holes")
@@ -123,7 +123,7 @@ def evaluate(values,system):
         if first not in errors and second not in errors:
             return values[first]-values[second]
     span = difference("flange_face_to_shutter_near","flange_face_to_shutter_infinity")
-    if span is not None and abs(span-travel)>.02:
+    if span is not None and round(abs(span-travel),10)>.02:
         errors.append("helicoid stroke")
     for variant in ("Toyo","Lomo"):
         depth = variant+"_seated_depth"
@@ -134,7 +134,8 @@ def evaluate(values,system):
         print(f"{variant}: required body {required:.4f} mm, CAD {neck_y-back.film_depth-(lomo.film_shift if variant=='Lomo' else 0):.4f} mm")
         if body not in errors:
             bias = values[body]-required
-            if max(abs(bias),abs(bias+(span-travel if span is not None else 0)))>fits.loaded_register_error:
+            peak = max(abs(bias),abs(bias+(span-travel if span is not None else 0)))
+            if round(peak,10)>fits.loaded_register_error:
                 errors.append(variant+" register stack")
     for direction in ("out","in"):
         names = [f"mirror_{step:02d}_{direction}_deg" for step in range(int(travel)+1)]

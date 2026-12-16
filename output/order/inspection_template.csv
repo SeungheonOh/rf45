@@ -9,7 +9,7 @@ M65_board_face_parallelism,,0,0.01,Check shutter seating land relative to helico
 flange_bolt_head_OD,,0,8.0,Check full footprint after forming
 flange_bolt_head_height,,0,0.9,Check drive style and ring access
 M4_penetration,,4.7,5.3,"Actual length minus stack. Verify useful thread, floor clearance and pullout"
-M2_insert_od,,3.1500000000000004,3.25,Measure actual brass over knurls before making coupons
+M2_insert_od,,3.15,3.25,Measure actual brass over knurls before making coupons
 M2_insert_length,,2.95,3.05,Confirm hardware length against CAD
 M2_installed_proud,,0,0,After coupon validation check all mouths for raised metal or flash
 M2_installed_sink,,0,0.1,Maximum distance below mating face; no optical or register distortion
