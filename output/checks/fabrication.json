@@ -46,6 +46,15 @@
       "reference_only_K": 0.42,
       "reference_only_allowance_mm": 2.9530970943744053
     },
+    "pickup": {
+      "bend_degrees": 90,
+      "width_mm": 8,
+      "rail_width_mm": 6.2,
+      "inside_radius_mm": 1.25,
+      "outside_radius_mm": 2.75,
+      "reference_only_K": 0.42,
+      "reference_only_allowance_mm": 2.9530970943744053
+    },
     "grip": {
       "neutral_length_mm": 56.10958590566594,
       "flat_tip_bore_mm": [

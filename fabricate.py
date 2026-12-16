@@ -18,6 +18,7 @@ from body import layout, sleeve, support_blank
 from build import solid_volume
 from dry_seals import rear_seal
 from mechanism import OUT, back, cam_stations, drive, head_shift, lens, mirror, motion, mount, pivot, rf
+from mounting import pickup_blank, strip
 from pins import pins
 from printcheck import assess
 from straps import preform
@@ -33,7 +34,7 @@ ORIGIN = (0,0,0)
 routes = {
     "A_light_sleeve":("6061-T6","Turn dry baffle; 1.20 rim and four Ø3.4 through. Inspect flatness, bore and axial clearance."),
     "A_pickup_lensboard":("Q235 steel","Skirt left oversize. Must quote external M65x1 per thread PDF; verify engagement and clocking."),
-    "A_pushrod":("6061-T6","HOLD for pickup revision. Nominal geometry only. Two M2x0.4 taps at root."),
+    "A_pushrod":("304 stainless",f"{mount.strap:.2f} sheet; laser two slots, one shop bend 90° inside R{mount.bend_radius:.2f}. Quote formed STEP with step/A_pushrod.pdf, not CNC. Check bearing edge. DXF reference only."),
     "B_pressure_frame":("6061-T6","3 sheet; ease edges and finish four guide bores together."),
     "B_pull_-1":("6061-T6","Bond both pull bars to pressure frame after trial fit."),
     "C_aux_shim_low":("black PET","0.50 sheet, inspect optical spacing."),
@@ -162,7 +163,7 @@ def board_drawing():
     text(445,238,"Hold seat flatness and parallelism to rear land within 0.01.")
     text(445,220,"2 x Ø2.20 through, Ø4.30 x 90° front countersinks.")
     text(445,202,f"X={head_shift.real+drive.tab_x:.2f}; Z=+44 and +52 from bore axis.")
-    text(445,184,"No tapping in the tab. Keep tab square; remove all burrs.")
+    text(445,184,"No taps. Loose M2 screws with shims and nuts behind tab.")
     text(30,60,"Front convention: X right when viewed from the rear. Cross-section through the bore. Views not to scale.")
     text(30,36,"The smooth stock STEP is not the thread major diameter. Do not manufacture without dimensional approval.",11,True)
     page.save()
@@ -232,10 +233,14 @@ def generate():
     report = {"nylon":{}}
     blanks = {}
     blanks["C_saddle"],allowance = support_blank()
+    blanks["A_pushrod"],pickup_allowance = pickup_blank()
     blanks["D_upper_arm"],development = preform()
     report["forming"] = {"support":{"bend_degrees":90,"width_mm":mount.support_width,
                                     "inside_radius_mm":mount.bend_radius,"outside_radius_mm":mount.bend_radius+mount.strap,
                                     "reference_only_K":mount.bend_k,"reference_only_allowance_mm":allowance},
+                         "pickup":{"bend_degrees":90,"width_mm":drive.tab_width,"rail_width_mm":strip.rail_width,
+                                   "inside_radius_mm":mount.bend_radius,"outside_radius_mm":mount.bend_radius+mount.strap,
+                                   "reference_only_K":mount.bend_k,"reference_only_allowance_mm":pickup_allowance},
                          "grip":development}
     profiles = {"C_main_gasket":("Y",.5,rf.gasket_free),"C_aux_shim_low":("X",.25,rf.aux_gap),
                 "C_bezel":("Y",.2,rf.retainer_thickness),"C_window_surround":("Y",.6,1.2),
@@ -268,7 +273,7 @@ def generate():
             stock,notes = routes[name]
             flat = sheet(name,blanks[name])
             path = flat
-            if name=="C_saddle":
+            if name in ("C_saddle","A_pushrod"):
                 path = single_step(name,shape,STEP)
                 reference = str(flat.relative_to(ORDER))
             elif roles[name]["role"]=="metal":

@@ -6,7 +6,12 @@ common,4,inner flange screw,DIN 7991 M3 x 12 head OD6 height 1.7 hex 2,Check 90 
 common,4,inner nut,DIN 934 M3 full 5.5 AF x 2.4,Socket OD9 or smaller; verify complete thread engagement and clock flat inward
 common,4,outer chamber screw,ISO 7380-1 M4 x 6 head OD7.6 x 2.2,Hex 2.5; through support; 4.50 reach into inserts
 per chamber,4,flange insert,M4 knurl OD5 x 5 heat-set,Pilot 4.6 x 6.50; proof test grip with dummy load
-common,2,pickup screw,DIN 965 M2 x 6 head OD3.8,Tap pickup not board; no shims
+common,2,pickup screw,DIN 965 M2 x 8 thread 0.4 head OD3.8,Front countersink through board and rod; verify length and head; https://spaenaur.com/products/425-068
+common,2,pickup nut,DIN 934 M2 x 0.4 4 AF x 1.60,Behind washer; hold with thin 4 mm wrench; https://hudsonfasteners.blob.core.windows.net/specs/MetDin934.pdf
+common,2,pickup washer,DIN 125 A M2 steel ID2.2 OD5 THK0.3,Under nut bridging slot; https://spaenaur.com/products/657-002
+common,6,pickup reach shim nominal,Yokomo ZC-S350A 3.1 x 5 x 0.50 stainless,Three per screw shown; one 10 pack also covers four per screw; https://www.plazajapan.com/0639342218998/
+tool,1,pickup trim shim selection,Yokomo 3.1 x 5 ZC-S305A 0.05 / S310A 0.10 / S320A 0.20,Pick equal measured stacks both screws; minimum 2 of 0.05 and 2 of 0.10 and 4 of 0.20; https://hobbydex.com/rc/categories/washer-shim/yokomo/
+tool,1,pickup setting tools,Feeler blades around 0.60 and thin 4 AF wrench or nut driver OD <=7,Measure stacks flat; do not rely on nominal shim thickness
 common,2,grip screw,ISO 7380-1 M6 x 12 head OD10.5 x 3.3,Hex 4; 10.5 nominal penetration
 common,2,wood insert,M6 x 13 nominal in OD9 pilot,Select unflanged or recess flush to wood; test end grain; https://www.flints.co.uk/product/pg_type_d_inserts/FIXODO107M
 common,1,main glass,L6008 negative meniscus OD37 f=-28,Measure rim bearings and sag before final bore and gasket cut

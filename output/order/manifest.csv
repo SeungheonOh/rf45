@@ -2,7 +2,7 @@ system,part,qty,stock,quote_file,reference_not_second_order,instructions,sha256
 test,heatset_coupon,1,PA12,00_heatset_coupon.stl,,Print first; see coupon.csv.,2911f166d2a5ecf62ccf1aa983d89aa5cfce05aeb24802f5874713bead55bc65
 common,A_light_sleeve,1,6061-T6,step/A_light_sleeve.step,,"Turn dry baffle; 1.20 rim and four Ø3.4 through. Inspect flatness, bore and axial clearance.",9b107d34f3fe428615d3abd94a5ebda81d32ff98ff6fd1b76d08ce002ece0588
 common,A_pickup_lensboard,1,Q235 steel,step/A_pickup_lensboard_stock.step,A_pickup_lensboard_thread.pdf,Skirt left oversize. Must quote external M65x1 per thread PDF; verify engagement and clocking.,6b01aeeb85334c4710a8bda4ccd2a2fc23b156d5e3b18bd6c4a7b1e12472c82e
-common,A_pushrod,1,6061-T6,step/A_pushrod.step,,HOLD for pickup revision. Nominal geometry only. Two M2x0.4 taps at root.,df1aae57c4a30dc596993481d313b16fd10a7379d93cfa9593e908ee285ce227
+common,A_pushrod,1,304 stainless,step/A_pushrod.step,cut_mm/A_pushrod.dxf,"1.50 sheet; laser two slots, one shop bend 90° inside R1.25. Quote formed STEP with step/A_pushrod.pdf, not CNC. Check bearing edge. DXF reference only.",28f69893d6c8eb837984dc94ed37bca2639b373015ce2aafb6f462526d519de2
 Toyo,B_dark_chamber,1,PA12 MJF/SLS,PA12/B_dark_chamber.stl,step/B_dark_chamber.step,Virgin pilots. Qualify inserts before printing housing.,fddd15ca4c83888c0415c04d8f11f8add13183598d1f2671a0b1b1a9f3bbc6fa
 Toyo,B_gate_seal,1,opaque foam,cut_mm/B_gate_seal.dxf,,"1.40 free, one unbroken rear seal per back.",75cf8d0d05880245b11176034d964dba11b9cdc007881e2df95132a2c9f6d69d
 Toyo,B_pressure_frame,1,6061-T6,cut_mm/B_pressure_frame.dxf,step/B_pressure_frame.step,3 sheet; ease edges and finish four guide bores together.,66bd3b6c5ee6b4bcfa562752a5bf948221f2fd0ccc56b6bb78c0a07852b84f72

@@ -12,7 +12,8 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
 
 from body import layout, support_sections, wall_sites
-from mechanism import OUT, head_shift, mount, output, pivot
+from mechanism import OUT, drive, head_shift, mount, output, pivot
+from mounting import strip, strip_sections, top
 
 
 folder = OUT/"order"
@@ -215,6 +216,52 @@ def cards():
     label(30,573,"C_saddle.step controls geometry and hole positions.   Sections not to scale.   No flat DXF required.",10,muted)
     page.save()
 
+    page = Canvas(str(folder/"step"/"A_pushrod.pdf"),pagesize=(840,595),invariant=True)
+    page.setTitle("A_pushrod   /   304 stainless   /   single bend")
+    label(30,36,"TOYO   /   65       +       LENS PICKUP",10,blue,True)
+    label(661,36,"RFQ     /     MM     /     01   OF   01",10,orange,True)
+    label(30,75,"A_pushrod   /   formed strip",25,ink,True)
+    label(510,73,f"1 pc    /    304 stainless    /    {mount.strap:.2f} sheet    /    bare",12,blue,True)
+    page.setStrokeColor(HexColor("#B7CFDA"))
+    page.line(30,506,810,506)
+    page.line(30,44,810,44)
+    arm = cq.importers.importStep(str(folder/"step"/"A_pushrod.step")).val()
+    bounds = arm.BoundingBox()
+    label(30,117,"01    /    SECTION THROUGH SLOT CENTERS",10,blue,True)
+    plot(cut(cq.Plane.YZ(),bounds.center.x),33,147,405,185,"#C4DBE9")
+    label(32,140,"ROLLER EDGE",10,orange,True)
+    label(352,140,"LENSBOARD",10,blue,True)
+    label(58,212,f"Overall reach {bounds.ylen:.2f}",12,ink,True)
+    label(58,233,f"Overall height {bounds.zlen:.2f}",12,ink)
+    label(58,254,f"One 90° bend     /     R{mount.bend_radius:.2f} in     /     R{mount.bend_radius+mount.strap:.2f} out",11,ink)
+    notes(475,124,"Cut and form, no threads",[
+        f"Bend across {drive.tab_width:.2f} full width. Confirm tooling.",
+        f"Taper to {strip.rail_width:.2f} at the square contact end.",
+        f"Two {strip.slot_width:.2f} wide x {strip.slot_length:.2f} long through slots.",
+        f"Slot centers {strip.levels[0]-strip.bottom:.2f} and {strip.levels[1]-strip.bottom:.2f} above foot end.",
+        "Keep both slots centered on the strip. No taps."])
+    notes(475,261,"Functional edge",[
+        "Keep laser starts and tabs off the roller edge.",
+        "Remove dross; preserve a straight, square edge.",
+        "Do not round the face or twist the rail.",
+        "Confirm bend and contact finish before release."])
+    label(30,378,"02    /    FLAT REFERENCE ONLY    +    BEND TANGENTS",10,blue,True)
+    curves = [[(-along,across) for across,along in curve] for curve in flat("A_pushrod")]
+    origin,datum,scale = plot(curves,34,393,770,81,"#C4DBE9")
+    allowance = json.loads((OUT/"checks"/"fabrication.json").read_text())["forming"]["pickup"]["reference_only_allowance_mm"]
+    tangent = strip_sections()[-1]
+    assert abs(bounds.zlen-(top-strip.bottom))<1e-4
+    page.setDash(4,2)
+    page.setStrokeColor(HexColor(orange))
+    for offset in (tangent,tangent+allowance):
+        page.line(origin+offset*scale,datum-drive.tab_width/2*scale,origin+offset*scale,datum+drive.tab_width/2*scale)
+    page.setDash()
+    label(34,504,"SLOTTED FOOT",10,blue,True)
+    label(709,504,"ROLLER EDGE",10,orange,True)
+    label(34,530,"Develop from formed STEP using shop tooling. Do not cut or mark orange lines. No coating, welding or assembly.",10.5)
+    label(30,573,"A_pushrod.step controls.   Sections not to scale.   Verify one formed sample on camera before acceptance.",10,muted)
+    page.save()
+
 
 def rows(name):
     with (folder/name).open() as stream:
@@ -243,12 +290,13 @@ def package():
                 str(path.relative_to(folder)) not in confirmed]
     focus = json.loads((checks/"accuracy.json").read_text())
     assert focus["conditional_f4"]["within_limit"] and focus["residual_at_1.5x_flex_mm"]<.050
-    support, = [row for row in manifest if row["part"]=="C_saddle"]
-    assert support["quote_file"]=="step/C_saddle.step" and support["qty"]=="1"
-    with ZipFile(OUT/"C_saddle.zip","w",ZIP_DEFLATED) as bundle:
-        for suffix in ("step","pdf"):
-            part = folder/"step"/("C_saddle."+suffix)
-            bundle.write(part,part.name)
+    for name in ("C_saddle","A_pushrod"):
+        formed, = [row for row in manifest if row["part"]==name]
+        assert formed["quote_file"]==f"step/{name}.step" and formed["qty"]=="1"
+        with ZipFile(OUT/(name+".zip"),"w",ZIP_DEFLATED) as bundle:
+            for suffix in ("step","pdf"):
+                part = folder/"step"/f"{name}.{suffix}"
+                bundle.write(part,part.name)
     archive = OUT/"production.zip"
     with ZipFile(archive,"w",ZIP_DEFLATED) as bundle:
         for path in sorted(folder.rglob("*")):
