@@ -1,6 +1,6 @@
 # TOYO / 65 — coupled optical finder
 
-**Straight span vs. short bend** · [Video](output/RF_straight/compare.mp4) · [Straight drive and comparison](output/RF_straight/README.md) · [Short bend](output/RF_short/README.md). The straight arm needs a new pivot location and matching cam. It has lower peak roller force, but a higher pressure angle near close focus. Both keep the two spindle-end holes and the external rod. These are separate fit studies, not an updated order pack.
+**Selected straight drive** · [Toyo STEP](output/RF_straight/Toyo.step) · [Lomo STEP](output/RF_straight/Lomo.step) · [Infinity close-up](output/RF_straight/infinity.png) · [Motion video](output/RF_straight/compare.mp4) · [Assembly and checks](output/RF_straight/README.md). The roller now has 0.88 mm of working face beyond infinity before the rounded tip. Use the matching straight-drive parts together. The [short bend](output/RF_short/README.md) remains a comparison, not a parts donor. These are CAD studies, not an updated order pack.
 
 **Slim two-arm finder** · [Before / after video](output/RF_slim/compare.mp4) · [Toyo STEP](output/RF_slim/Toyo.step) · [Lomo STEP](output/RF_slim/Lomo.step) · [Setup, loads and limits](output/RF_slim/README.md). The roller stays on the gold rocker. The 3.8 and 4.75 mm stems, revised pivot and 10.75 N·mm close preload reduce the modeled peak force to 0.577 N and peak roller angle to 34.64°. Use the matched assembly, not the older order files. Physical verification is still required.
 
