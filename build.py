@@ -104,6 +104,17 @@ def overlap_check(parts, ext, extra_only=False):
                 continue
             volume = shape.intersect(parts[other][0]).Volume()
             checks += 1
+            if abs(volume)>=.00001 and {name,other}=={"C_profile_cam","C_output_roller"}:
+                wheel = parts["C_output_roller"][0]
+                flank = parts["C_profile_cam"][0]
+                axle = wheel.Center()
+                low,high = bounds["C_output_roller"].zmin,bounds["C_output_roller"].zmax
+                radius = bounds["C_output_roller"].xlen/2
+                line = cq.Edge.makeLine((axle.x,axle.y,low),(axle.x,axle.y,high))
+                inset = pin(complex(axle.x,axle.y),low,high,radius-.00001)
+                assert abs(volume-wheel.Volume())<1e-5 and abs(flank.distance(line)-radius)<1e-6
+                assert abs(flank.intersect(inset).Volume())<1e-6 and flank.distance(inset)>.000009
+                continue
             assert abs(volume)<.00001, (ext,name,other,volume)
     return checks
 
