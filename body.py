@@ -4,13 +4,12 @@ from types import SimpleNamespace
 import cadquery as cq
 import fasteners
 import heatsets as heat
-from nikkor import nikkor
 from OCP.Geom import Geom_BSplineSurface
 from OCP.gp import gp_Pnt
 from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
 from OCP.TColgp import TColgp_Array2OfPnt
 from OCP.TColStd import TColStd_Array1OfInteger, TColStd_Array1OfReal
-from mechanism import CFG, back, mount, neck_y, flange_y, lens, drive, travel, ray_radius, head_shift, lomo, lomo_seat
+from mechanism import CFG, back, mount, lens, travel, ray_radius, head_shift, lomo, lomo_seat
 
 grip = CFG.grip
 
@@ -23,21 +22,19 @@ class MountLayout:
     grip_inner: float
     twist_start: float
     grip_axis: float
-    baffle: SimpleNamespace | None = None
-    outer: SimpleNamespace | None = None
-    retention: SimpleNamespace | None = None
+    baffle: SimpleNamespace
+    outer: SimpleNamespace
+    retention: SimpleNamespace
 
     @property
     def insert_face(self):
-        return self.box_front-(self.baffle.rim_thickness if self.baffle else 0)
+        return self.box_front-self.baffle.rim_thickness
 
     @property
     def receiver_face(self):
-        return self.box_front if self.outer else self.insert_face
+        return self.box_front
 
     def receiver_sites(self):
-        if not self.outer:
-            return tuple(bolt_sites(self.pattern))
         offset = self.outer.half_span
         rise = math.sqrt((self.outer.bolt_PCD/2)**2-offset**2)
         return ((offset,rise),(-offset,rise),(-offset,-rise),(offset,-rise))
@@ -55,9 +52,10 @@ class MountLayout:
         return self.grip_rear+self.grip_face-self.grip_axis
 
 
-front_land = flange_y+mount.flange_thickness
-reference = MountLayout(mount,neck_y,front_land,mount.base_land_OD/2+grip.land_clearance,
-                        grip.twist_start,2*front_land+grip.arm_thickness-grip.center_y)
+shoulder = lens.register-mount.plate-mount.collapsed
+grip_rear = shoulder-CFG.flange.flange_thickness-grip.arm_thickness
+layout = MountLayout(CFG.flange,grip_rear-mount.strap,grip_rear,CFG.flange.grip_inner_radius,
+                     CFG.flange.twist_start,grip.center_y,CFG.sleeve,CFG.outer,CFG.retention)
 
 PRINT = "print"
 CUT = "cut"
@@ -114,13 +112,13 @@ def taper(start, end, first, last):
     return cq.Solid.makeLoft(sections, ruled=True)
 
 
-def bolt_sites(pattern=mount):
+def bolt_sites(pattern=CFG.flange):
     for index in range(4):
         angle = math.radians(pattern.clock_deg + 90*index)
         yield pattern.bolt_PCD/2 * math.cos(angle), pattern.bolt_PCD/2 * math.sin(angle)
 
 
-def bolts(shape, low, high, diameter,pattern=mount):
+def bolts(shape, low, high, diameter,pattern=CFG.flange):
     return shape.cut(*[axial(xpos,zpos,low,high,diameter/2) for xpos,zpos in bolt_sites(pattern)])
 
 
@@ -184,12 +182,12 @@ def taper_stations():
     return knots,[(station,value/blend[-1]) for station,value in zip(fraction,blend)]
 
 
-def bell(depth,inset=0,layout=reference):
+def bell(depth,inset=0,layout=layout):
     outline = shoulder_outline(inset)
     count = len(outline)
     knots,stations = taper_stations()
     poles = TColgp_Array2OfPnt(1,count,1,len(stations))
-    land = layout.outer.land_radius if layout.outer else 46.5
+    land = layout.outer.land_radius
     radius = (land-inset)*3/(2+math.cos(math.tau/count))
     for index,rear in enumerate(outline):
         front = radius*complex(math.sin(index*math.tau/count),-math.cos(index*math.tau/count))
@@ -207,87 +205,24 @@ def bell(depth,inset=0,layout=reference):
     return cq.Solid.makeSolid(cq.Shell.makeShell([skin,*ends]))
 
 
-def flange_bosses(layout=reference):
-    reach = mount.boss_depth
-    return [cq.Solid.makeCone(mount.boss_tip,mount.boss_tip+reach*mount.boss_slope,reach,
-                              (xpos,layout.insert_face-reach,zpos),(0,1,0)) for xpos,zpos in bolt_sites(layout.pattern)]
-
-
-def rolled_bosses(layout):
-    roll = layout.pattern.collar.boss_roll
-    slope = mount.boss_slope
-    rim = mount.boss_tip+mount.boss_depth*slope
-    profile = (cq.Workplane("XY").moveTo(0,-mount.boss_depth).lineTo(mount.boss_tip,-mount.boss_depth)
-               .lineTo(rim-1.8*slope,-1.8)
-               .bezier([(rim-1.2*slope,-1.2),(rim,-.6),(rim,0)],includeCurrent=True)
-               .radiusArc((rim-roll,roll),-roll).lineTo(0,roll).close()
-               .revolve(360,(0,0,0),(0,1,0)).val())
-    return [profile.translate((xpos,layout.insert_face,zpos)) for xpos,zpos in bolt_sites(layout.pattern)]
-
-
-def seal_groove(layout):
-    face = layout.box_front
-    if not hasattr(layout.pattern,"seal_inner_axes"):
-        return sleeve(face-.48,face+1,34.1,33.25)
-    horizontal,vertical = layout.pattern.seal_inner_axes
-    def oval(offset):
-        return (cq.Workplane("XZ",origin=(0,face+1,0))
-                .ellipse(horizontal+offset,vertical+offset).extrude(1.48).val())
-    return oval(.85).cut(oval(0))
-
-
 def raised_throat(body,aperture,layout):
-    collar = layout.pattern.collar
     start = layout.insert_face
-    study = layout.baffle
-    if layout.retention:
-        spec = layout.retention
-        pocket = spec.rim_radius+study.pocket_clearance
-        rear_radius = layout.outer.bolt_PCD/2-spec.support_radius-.5
-        run = mount.boss_depth-study.rim_thickness
-        assert spec.chamber_radius+1<spec.rim_radius<pocket<layout.outer.bolt_PCD/2-spec.support_radius
-        assert 0<run and rear_radius>spec.chamber_radius
-        length = start-aperture.BoundingBox().ymin
-        slope = (rear_radius-spec.chamber_radius)/run
-        open_bore = cq.Solid.makeCone(spec.chamber_radius,spec.chamber_radius+slope*length,
-                                     length,(0,start,0),(0,-1,0))
-        recess = axial(0,0,start,layout.box_front+1,pocket)
-        return body.cut(aperture,open_bore,recess).clean()
-    if study:
-        body = body.cut(axial(0,0,start,layout.box_front+1,study.rim_radius+study.pocket_clearance))
-        wall = axial(0,0,start,start+study.pilot_height,collar.outer_radius)
-        slope = study.pilot_slope
-        blend = study.throat_blend
-        height = study.pilot_height
-    else:
-        step,tip = start+collar.ledge_height,start+collar.height
-        wall = axial(0,0,start,step,collar.outer_radius).fuse(axial(0,0,step,tip,collar.tip_radius))
-        slope = (mount.throat/2-collar.exit_radius)/collar.height
-        blend = collar.throat_blend
-        height = collar.height
-    body = body.fuse(wall).clean()
-    bore = cq.Solid.makeCone(mount.throat/2,mount.throat/2-(height+1)*slope,height+1,(0,start,0),(0,1,0))
-    aperture = aperture.fuse(bore).clean()
-    rim = [edge for edge in aperture.Edges() if edge.geomType()=="CIRCLE" and abs(edge.Center().y-start)<1e-5]
-    assert len(rim)==1
-    aperture = aperture.fillet(blend,rim)
-    if not layout.outer:
-        aperture = aperture.cut(*rolled_bosses(layout)).clean()
-        shoulders = [edge for edge in aperture.Edges() if edge.geomType()=="BSPLINE" and
-                     edge.Center().y>start+min(collar.boss_roll/2,height)]
-        assert len(shoulders)==(8 if study else 4)
-        aperture = aperture.fillet(collar.boss_blend,shoulders)
-    body = body.cut(aperture)
-    if study:
-        lands = [side for side in body.Faces() if side.geomType()=="PLANE" and abs(side.Center().y-start-height)<1e-5]
-        assert len(lands)==1 and len(lands[0].innerWires())==1
-        body = body.fillet(study.pilot_roll,lands[0].innerWires()[0].Edges())
-    return body
+    baffle = layout.baffle
+    spec = layout.retention
+    pocket = spec.rim_radius+baffle.pocket_clearance
+    rear_radius = layout.outer.bolt_PCD/2-spec.support_radius-.5
+    run = mount.boss_depth-baffle.rim_thickness
+    assert spec.chamber_radius+1<spec.rim_radius<pocket<layout.outer.bolt_PCD/2-spec.support_radius
+    assert 0<run and rear_radius>spec.chamber_radius
+    length = start-aperture.BoundingBox().ymin
+    slope = (rear_radius-spec.chamber_radius)/run
+    open_bore = cq.Solid.makeCone(spec.chamber_radius,spec.chamber_radius+slope*length,
+                                 length,(0,start,0),(0,-1,0))
+    recess = axial(0,0,start,layout.box_front+1,pocket)
+    return body.cut(aperture,open_bore,recess).clean()
 
 
 def rear_groove(depth,layout):
-    if layout is reference:
-        return block(-65.5,65.5,depth-1,depth+1.1,-53,53).cut(block(-63,63,depth-2,depth+2,-50.5,50.5))
     frame = layout.pattern.rear_frame
     def edge(offset):
         width,height = frame.center_x+offset,frame.center_z+offset
@@ -295,32 +230,22 @@ def rear_groove(depth,layout):
     return edge(frame.groove_width/2).cut(edge(-frame.groove_width/2))
 
 
-def chamber(depth,receiver,layout=reference):
+def chamber(depth,receiver,layout=layout):
     rail = back.rail_gap/2
     body = bell(depth,layout=layout)
     neck_y = layout.insert_face
     start = depth-1
     end = neck_y+1
     entry_radius = ray_radius(depth,travel)+1.0
-    throat = layout.retention.mouth_radius+.5 if layout.retention else mount.throat/2
+    throat = layout.retention.mouth_radius+.5
     slope = (throat-entry_radius)/(neck_y-depth)
     assert mount.boss_depth-heat.kit.M4.depth>1.2
-    raised = hasattr(layout.pattern,"collar")
-    extension = 0 if raised else 1
-    cone = cq.Solid.makeCone(entry_radius-slope,throat+extension*slope,
-                             neck_y+extension-start,(0,start,0),(0,1,0))
+    cone = cq.Solid.makeCone(entry_radius-slope,throat,neck_y-start,(0,start,0),(0,1,0))
     start_dims = (back.frame_width+4,back.frame_height+4)
     aperture = cone.intersect(taper(start,end,start_dims,(69,69)))
     rib = block(receiver.rib_x-receiver.groove_width/2,receiver.rib_x+receiver.groove_width/2,
                 depth-1,depth+receiver.groove_depth,-rail,rail)
-    if raised:
-        body = raised_throat(body,aperture,layout).cut(rib)
-    else:
-        body = body.cut(aperture.cut(*flange_bosses(layout)),rib)
-    grooves = [rear_groove(depth,layout)]
-    if not layout.baffle:
-        grooves.append(seal_groove(layout))
-    body = body.cut(*grooves)
+    body = raised_throat(body,aperture,layout).cut(rib,rear_groove(depth,layout))
     return body.cut(*[heat.pilot(heat.kit.M4,(xpos,layout.receiver_face,zpos),heat.front)
                       for xpos,zpos in layout.receiver_sites()])
 
@@ -331,7 +256,7 @@ def chamber_inserts(add,prefix,layout):
         add(f"{prefix}_flange_insert_{index}",insert,BUY,"brass")
 
 
-def lightbox(add,layout=reference):
+def lightbox(add,layout=layout):
     add = left_entry(add)
     chamber_inserts(add,"B",layout)
     depth = back.film_depth
@@ -383,13 +308,13 @@ def lightbox(add,layout=reference):
     add("B_dark_chamber",body.clean(),PRINT,"ivory")
 
 
-def instant_back(add,layout=reference):
+def instant_back(add,layout=layout):
     add = left_entry(add)
     chamber_inserts(add,"L",layout)
     body = chamber(lomo_seat,lomo,layout)
     shoulder = lomo_seat-lomo.slot_setback
     for side in [-1,1]:
-        lock = layout.baffle.lower_lock if layout.baffle and side==1 else None
+        lock = layout.baffle.lower_lock if side==1 else None
         edge = lomo.height/2+side*lomo.outer_center_z
         assert 59 <= edge <= 61
         if lock:
@@ -417,74 +342,6 @@ def instant_back(add,layout=reference):
     add("L_short_chamber",body.clean(),PRINT,"ivory")
 
 
-def front(add, ext, adapter=None):
-    plate = flange_y+mount.flange_thickness+mount.collapsed+ext
-    face = plate+(mount.plate if adapter is None else adapter.stand_off)
-    front = flange_y+mount.flange_thickness
-    flange = bolts(sleeve(flange_y,front,mount.flange_OD/2,mount.flange_ID/2),flange_y-1,front+1,mount.clearance_hole)
-    add("A_M65_flange",flange,BUY,"metal")
-    shoulder = front + mount.base_land_height
-    base = sleeve(front,shoulder,mount.base_land_OD/2,mount.fixed_ID/2)
-    teeth = []
-    for index in range(360):
-        radius = mount.fixed_OD/2 - (.5 if index%3==1 else 0)
-        teeth.append((radius*math.cos(math.radians(index)),radius*math.sin(math.radians(index))))
-    knurl = cq.Workplane("XZ",origin=(0,front+mount.collapsed-2,0)).polyline(teeth).close().extrude(mount.collapsed-5-mount.base_land_height).val()
-    barrel = sleeve(shoulder,front+mount.collapsed,mount.fixed_OD/2-.6,mount.fixed_ID/2).fuse(knurl)
-    cavity = axial(0,0,front+1,front+mount.collapsed+1,mount.moving_OD/2+.25)
-    add("A_fixed_helicoid",base.fuse(barrel).cut(cavity).clean(),BUY,"lens")
-    seat = front+grip.arm_thickness
-    engagement = mount.bolt_length-(seat-reference.box_front)
-    assert heat.kit.M4.length-.3 <= engagement <= heat.kit.M4.depth-.5
-    for index,(xpos,zpos) in enumerate(bolt_sites()):
-        add("A_bolt_%d"%index,fasteners.along_y(fasteners.flange(mount.bolt_length),xpos,seat,zpos,-1),BUY,"metal")
-    add("A_translating_sleeve",sleeve(plate-16,plate,mount.moving_OD/2,mount.moving_ID/2),BUY,"sleeve")
-    if adapter is not None:
-        web = sleeve(face-adapter.web,face,adapter.outside/2,adapter.bore/2)
-        skirt = sleeve(plate-adapter.skirt,face-adapter.web,mount.moving_ID/2,mount.skirt_ID/2)
-        add("A_stock_Copal0_M65",web.fuse(skirt).clean(),BUY,"sleeve")
-        nikkor(add,face,adapter.web)
-        return
-    nikkor(add,face)
-    center = drive.tab_x+head_shift.real
-    left = center-drive.tab_width/2
-    right = center+drive.tab_width/2
-    upright = rounded(block(left,right,plate,face,25,55.8),"|Y",3.5)
-    board = axial(0,0,plate,face,35).fuse(upright).clean()
-    roots = [edge for edge in board.Edges() if 33<edge.Center().z<36 and abs(edge.Length()-mount.plate)<.01]
-    board = board.fillet(9,roots)
-    board = board.cut(axial(0,0,plate-1,face+1,mount.copal_bore/2))
-    board = board.fuse(sleeve(plate-mount.skirt_height,plate,mount.moving_ID/2,mount.skirt_ID/2))
-    nose = drive.input_y+drive.roller+head_shift.imag+ext
-    runner = curved_pickup(left,nose,plate)
-    for station in [44,52]:
-        bore = axial(center,station,plate-1,face+1,1.1)
-        recess = cq.Solid.makeCone(1.1,2.15,1.05,(center,face-1.05,station),(0,1,0))
-        board = board.cut(bore,recess)
-        runner = runner.cut(axial(center,station,plate-drive.pickup_root-1,plate+1,.825))
-        screw = fasteners.countersunk(2,6,2.15,mount.plate)
-        add("A_pickup_screw_%d"%station,fasteners.along_y(screw,center,face,station,-1),BUY,"metal")
-    add("A_pickup_lensboard",board.clean(),METAL,"sleeve")
-    add("A_pushrod",runner.clean(),METAL,"metal")
-
-
-def curved_pickup(left,nose,plate):
-    radius = drive.pickup_radius
-    knee = plate-radius
-    top = 72.9
-    base = top-radius
-    underside = top-drive.pickup_thickness
-    foot = plate-drive.pickup_root
-    runner = (cq.Workplane("YZ",origin=(left,0,0))
-              .moveTo(nose,top).lineTo(knee,top)
-              .threePointArc((knee+radius/math.sqrt(2),base+radius/math.sqrt(2)),(plate,base))
-              .lineTo(plate,40.5).lineTo(foot,40.5).lineTo(foot,base-3)
-              .bezier([(foot,base+6),(knee+6,underside),(knee-3,underside)],includeCurrent=True)
-              .lineTo(nose,underside).close().extrude(drive.tab_width).val())
-    sides = [edge for edge in runner.Edges() if edge.Length()>30]
-    return runner.fillet(1.1,sides)
-
-
 def sheet_bend(tangent_y,tangent_z,inner,thickness,xmin,xmax,side=1):
     outer = inner+thickness
     tube = cross(tangent_y,tangent_z,xmin,xmax,outer).cut(
@@ -493,7 +350,7 @@ def sheet_bend(tangent_y,tangent_z,inner,thickness,xmin,xmax,side=1):
     return tube.intersect(block(xmin,xmax,tangent_y,tangent_y+outer,bottom,top))
 
 
-def fork_sections(layout=reference):
+def fork_sections(layout=layout):
     thick = mount.strap
     neck_y,flange_y = layout.box_front,layout.fork_front
     bend_y,bend_z = neck_y-mount.bend_radius,69-mount.bend_radius
@@ -501,16 +358,15 @@ def fork_sections(layout=reference):
     shift = mount.fork_offset
     back_edge = head_shift.imag-13
     assert bend_z>53 and inside>12
-    drop = layout.outer.web_drop if layout.outer else 0
+    drop = layout.outer.web_drop
     web = (cq.Workplane("XZ",origin=(0,flange_y,0)).moveTo(-46,bend_z).lineTo(-46,-drop)
            .threePointArc((0,-46-drop),(46,-drop)).lineTo(46,bend_z).lineTo(inside,bend_z)
            .lineTo(inside,53).lineTo(10,44).tangentArcPoint((-10,44),relative=False)
            .lineTo(-inside,53).lineTo(-inside,bend_z).close().extrude(thick).val())
     web = web.fillet(6,[edge for edge in web.Edges() if abs(edge.Center().z-53)<.01])
-    bore = layout.retention.sleeve_bore if layout.retention else layout.pattern.clearance_hole
+    bore = layout.retention.sleeve_bore
     web = bolts(web.cut(axial(0,0,neck_y-1,flange_y+1,33.25)),neck_y-1,flange_y+1,bore,layout.pattern)
-    if layout.outer:
-        web = web.cut(*[axial(xpos,zpos,neck_y-1,flange_y+1,layout.outer.clearance_hole/2)
+    web = web.cut(*[axial(xpos,zpos,neck_y-1,flange_y+1,layout.outer.clearance_hole/2)
                         for xpos,zpos in layout.receiver_sites()])
     def edge(root):
         return [(root+(shift if index>=3 else 0),bend_y+(head_shift.imag-bend_y)*index/5)
@@ -526,7 +382,7 @@ def fork_sections(layout=reference):
     return web,tongue,bend_y,bend_z
 
 
-def fork_blank(layout=reference):
+def fork_blank(layout=layout):
     web,tongue,bend_y,bend_z = fork_sections(layout)
     allowance = math.pi/2*(mount.bend_radius+mount.bend_k*mount.strap)
     base = web.rotate((0,0,0),(1,0,0),90).translate((0,0,-layout.box_front))
@@ -538,7 +394,7 @@ def fork_blank(layout=reference):
     return vertical_holes(blank,holes,-1,3,1.35),allowance
 
 
-def bracket(add,layout=reference):
+def bracket(add,layout=layout):
     web,tongue,bend_y,bend_z = fork_sections(layout)
     sweep = sheet_bend(bend_y,bend_z,mount.bend_radius,mount.strap,mount.fork_inner,46)
     arm = sweep.fuse(tongue)
@@ -552,7 +408,7 @@ def bracket(add,layout=reference):
     add("C_saddle",metal.clean(),METAL,"saddle")
 
 
-def grip_path(layout=reference):
+def grip_path(layout=layout):
     plane = (layout.grip_rear+layout.grip_face)/2
     start = cq.Vector(layout.twist_start,plane,grip.root_height)
     end = cq.Vector(grip.center_x-grip.diameter/2-1,layout.forming_axis+4,(grip.length+grip.arm_thickness)/2)
@@ -584,7 +440,7 @@ def quarter_twist(start,end):
     return cq.Solid.makeLoft(sections)
 
 
-def strap_root(outside,layout=reference):
+def strap_root(outside,layout=layout):
     inside = layout.grip_inner
     rim = layout.pattern.flange_OD/2
     start = layout.twist_start
@@ -610,7 +466,7 @@ def strap_root(outside,layout=reference):
     return contour.extrude(grip.arm_thickness).val()
 
 
-def handgrip(add,layout=reference):
+def handgrip(add,layout=layout):
     center = complex(grip.center_x,layout.forming_axis)
     half = grip.length/2
     radius = grip.diameter/2

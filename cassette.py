@@ -6,9 +6,8 @@ import fasteners
 import numpy as np
 from scipy.optimize import brentq
 
-from body import BUY, METAL, block, pin, ring, rounded, vertical_holes
-from mechanism import cam_hook, cassette, drive, fits, mirror, pivot, setup_hole, motion, travel
-from pins import pins
+from body import BUY, METAL, pin, ring, rounded, vertical_holes
+from mechanism import cam_hook, cassette, drive, fits, mirror, pivot, setup_hole
 
 posts = [complex(*point) for point in cassette.posts]
 foot_hook = complex(*cassette.spring_foot)
@@ -17,8 +16,9 @@ deck = 72.5+cassette.spacer
 roof = deck+cassette.bridge
 foot_z = 70.5+cassette.lower_lip
 upper_z = roof-cassette.upper_lip-cassette.upper_reserve-2
-outline = [(35,18),(35,1),(53,-1),(62,-9.5),(79,-9.5),
-           (85,-3),(85,10.5),(62,10.5),(46,18)]
+outline = [(-28.3,.5),(17.5,.5),(33,4),(54,4),(66,-13),(79,-13),(85,-3),
+           (85,10.5),(29,10.5),(17,18.25),(-17,18.25),(-28.3,8.8)]
+lift = cassette.mirror_lift
 
 
 def bridge(bottom,top,outline=outline):
@@ -26,7 +26,7 @@ def bridge(bottom,top,outline=outline):
     return rounded(plate,"|Z",2.7)
 
 
-def pocket(outline=outline,posts=posts,lift=0):
+def pocket(outline=outline,posts=posts,lift=lift):
     rim = cq.Workplane("XY",origin=(0,0,72)).polyline(outline).close().offset2D(.5)
     space = rim.extrude(roof+lift+.45-72).val()
     return space.fuse(*[pin(point,72,70.5+cassette.bolt+.65,2.6) for point in posts])
@@ -41,7 +41,7 @@ def seats(cover,axes=axes,posts=posts):
     return cover.cut(pin(mirror+foot_hook,70,73,.65),pin(mirror+setup_hole,70,73,1.10))
 
 
-def supports(add,axes=axes,posts=posts,outline=outline,lift=0):
+def supports(add,axes=axes,posts=posts,outline=outline,lift=lift):
     plate = vertical_holes(bridge(deck,roof+lift,outline),axes,deck-1,roof+lift+1,cassette.shoulder_id/2)
     plate = vertical_holes(plate,axes,deck-1,roof-cassette.upper_lip,cassette.upper_seat/2)
     if lift:
@@ -81,7 +81,7 @@ def coil(theta):
     return (radius,*winding(theta,radius))
 
 
-def spring_path(theta,upper_tip=77.5):
+def spring_path(theta,upper_tip=drive.spring_tip):
     radius,start,swept,_,_ = coil(theta)
     def point(center,height):
         return cq.Vector(center.real,center.imag,height)
@@ -108,60 +108,8 @@ def spring_path(theta,upper_tip=77.5):
     return cq.Wire.assembleEdges([*lower,*helix,*reversed(upper)])
 
 
-def return_spring(theta,upper_tip=77.5):
+def return_spring(theta,upper_tip=drive.spring_tip):
     path = spring_path(theta,upper_tip)
     circle = cq.Wire.makeCircle(drive.spring_wire/2,(foot_hook.real,foot_hook.imag,71.1),(0,0,1))
     wire = cq.Solid.sweep(circle,[],path,True,True)
     return wire.translate((mirror.real,mirror.imag,0))
-
-
-def retention_screen():
-    state = motion(np.linspace(0,travel+drive.park_extra,1436))
-    winding_data = np.array([coil(angle) for angle in state.theta])
-    radii,_,angles,legs,lengths = winding_data.T
-    turns = angles/math.tau
-    assert np.ptp(lengths)<1e-7
-    wire = drive.spring_wire
-    mean = 2*radii[0]
-    effective = turns[0]+legs[0]/(3*math.pi*mean)
-    rate = drive.steel_modulus*wire**4/(64*mean*effective)
-    face_gap = min(bottom_leg-72.5,75.9-top_leg)-wire/2
-    pitch = (top_leg-bottom_leg)/max(turns)
-    coil_gap = pitch/math.hypot(1,pitch/(math.pi*mean))-wire
-    bearing_gap = min(radii)-3.5-wire/2
-    assert min(face_gap,coil_gap)>.015 and bearing_gap>.10
-    torque = max(state.torque)+drive.friction_Nmm
-    pin_load = max(state.load)
-    output = pins["C_output_pin"].min_od
-    spindle = pins["C_spindle"].min_od
-    def shear(moment,diameter,engagement):
-        return moment/(math.pi*diameter*engagement*diameter/2)
-    shaft_shear = shear(torque,spindle,2.8)
-    arm_shear = shear(pin_load*drive.output_arm,spindle,2.5)
-    pin_bending = 32*pin_load*1.65/(math.pi*output**3)
-    pin_bond = shear(pin_load*drive.roller,output,1.8)
-    post_gap = cassette.bolt+.05-2-cassette.spacer-cassette.bridge
-    assert .5<=post_gap<=1.35 and foot_z+2<73.1 and upper_z>78.7
-    assert abs(setup_hole-cam_hook)>3
-    return {
-        "scope":"Static service-load screen, not a strength rating or proof of cured retention.",
-        "positions_including_park":len(state.ext),
-        "bridge_screw_nominal_projection_mm":post_gap,
-        "lower_outer_ring_shoulder_radial_mm":(7-cassette.shoulder_id)/2,
-        "upper_outer_ring_od_engagement_mm":upper_z+2-deck,
-        "upper_shoulder_reserve_mm":cassette.upper_reserve,
-        "mirror_set_screw_nominal_recess_mm":8-3.994/2-cassette.lock_length,
-        "spring_installed_turns_inf":turns[0],"spring_installed_turns_park":turns[-1],
-        "spring_body_mean_OD_range_mm":[2*min(radii),2*max(radii)],
-        "spring_min_ideal_helix_gap_mm":coil_gap,"spring_nominal_face_gap_mm":face_gap,
-        "spring_min_radial_reserve_to_MR74_mm":bearing_gap,
-        "spring_leg_corrected_estimate_Nmm_rad":rate,
-        "spring_windup_target_at_inf_deg":math.degrees(state.torque[0]/drive.rate_Nmm_per_rad),
-        "spring_target_torque_inf_Nmm":state.torque[0],"spring_target_torque_close_Nmm":drive.preload_Nmm,
-        "peak_cam_design_moment_Nmm":torque,"peak_output_N":pin_load,
-        "output_pin_bending_MPa":pin_bending,"cam_joint_mean_torsion_MPa":shaft_shear,
-        "rocker_joint_mean_torsion_MPa":arm_shear,
-        "output_inner_ring_mean_torsion_if_stalled_MPa":pin_bond,
-        "setup_pin_tangential_force_N":torque/abs(setup_hole),
-        "full_area_assumption":"Minimum reference diameter and stated engaged lengths. No allowance for gaps in wetting, peel, fatigue, shock or contamination."
-    }

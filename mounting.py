@@ -1,0 +1,218 @@
+"""Ø82 flange, two bolt circles, dry sleeve and clocked pickup."""
+import math
+
+import cadquery as cq
+
+import fasteners
+from body import BUY, METAL, axial, bolt_sites, bolts, layout, shoulder, sleeve
+from mechanism import CFG, drive, head_shift, lens, mount, travel
+from nikkor import nikkor
+
+
+spec = layout.retention
+pattern = layout.pattern
+seat = layout.insert_face
+sites = tuple(bolt_sites(pattern))
+rod_x = drive.tab_x+head_shift.real
+width = drive.tab_width
+floor,top = 70.85,72.9
+
+
+def spigot_end(layout):
+    return layout.grip_face+layout.pattern.flange_thickness-layout.pattern.male_length
+
+
+def flange(spec):
+    rear = shoulder-spec.flange_thickness
+    assert spec.thread_OD+spec.clearance_hole < spec.bolt_PCD < spec.flange_OD-spec.clearance_hole
+    plate = sleeve(rear,shoulder,spec.flange_OD/2,spec.thread_OD/2)
+    return plate.cut(*[axial(xpos,zpos,rear-1,shoulder+1,spec.clearance_hole/2)
+                       for xpos,zpos in bolt_sites(spec)])
+
+
+def knurl(start,end,radius):
+    points = []
+    for index in range(240):
+        angle = math.tau*index/240
+        depth = .65 if index%4 in (1,2) else 0
+        points.append(((radius-depth)*math.cos(angle),(radius-depth)*math.sin(angle)))
+    return cq.Workplane("XZ",origin=(0,end,0)).polyline(points).close().extrude(end-start).val()
+
+
+def helicoid(spec):
+    base = shoulder+spec.rear_land_height
+    end = shoulder+mount.collapsed
+    radius = spec.barrel_OD/2
+    assert spec.male_bore < spec.thread_OD < spec.rear_land_OD < spec.barrel_OD
+    assert spec.male_length>0 and 0<spec.rear_land_height<mount.collapsed-8
+    spigot = axial(0,0,shoulder-spec.male_length,shoulder,spec.thread_OD/2)
+    land = axial(0,0,shoulder,base,spec.rear_land_OD/2)
+    shell = axial(0,0,base,end,radius-1)
+    outside = spigot.fuse(land,shell,knurl(base+.4,base+5,radius),knurl(base+6,end-1,radius))
+    return outside.cut(axial(0,0,shoulder-spec.male_length-1,shoulder+1,spec.male_bore/2),
+                       axial(0,0,shoulder+1,end+1,mount.moving_OD/2+.25)).clean()
+
+
+def flare():
+    collar = pattern.collar
+    face = layout.box_front
+    step,lip = face+collar.ledge_height,face+collar.height
+    nose = spigot_end(layout)+layout.baffle.engagement
+    inner,outer = layout.baffle.tube_ID/2,layout.baffle.tube_OD/2
+    profile = [(spec.mouth_radius,seat),(spec.rim_radius,seat),(spec.rim_radius,face),
+               (collar.outer_radius,face),(collar.outer_radius,step),(collar.tip_radius,step),
+               (collar.tip_radius,lip),(outer,lip),(outer,nose),(inner,nose),(inner,lip)]
+    part = cq.Workplane("XY").polyline(profile).close().revolve(360,(0,0,0),(0,1,0)).val()
+    for station,radius in ((face,collar.outer_radius),(step,collar.tip_radius),(lip,outer)):
+        edge, = [item for item in part.Edges() if item.geomType()=="CIRCLE" and
+                 abs(item.Center().y-station)<1e-5 and abs(item.radius()-radius)<1e-5]
+        part = part.fillet(.2,[edge])
+    return bolts(part,seat-1,face+1,spec.sleeve_bore,pattern)
+
+
+def fittings():
+    radius = spec.head_diameter/2
+    edge = spec.head_height-radius+1.5
+    mouth = radius+edge+spec.inset
+    depth = mouth-pattern.clearance_hole/2
+    assert .0<edge<.5 and 0<depth<pattern.flange_thickness
+    assert (pattern.bolt_PCD-pattern.thread_OD)/2-mouth>.3
+    ring = flange(pattern)
+    bolt = fasteners.cylinder(radius,0,edge).fuse(
+        cq.Solid.makeCone(radius,1.5,radius-1.5,(0,0,edge)),fasteners.cylinder(1.5,spec.head_height,spec.screw))
+    bolt = fasteners.recess(bolt,0,"hex",2,1.2)
+    nut = (cq.Workplane("XZ",origin=(0,seat,0)).polygon(6,2*spec.nut_AF/math.sqrt(3))
+           .extrude(spec.nut_height).val().cut(axial(0,0,seat-spec.nut_height-1,seat+1,1.5)))
+    parts = {"A_light_sleeve":(flare(),METAL,"cam")}
+    for index,(xpos,zpos) in enumerate(sites):
+        sink = cq.Solid.makeCone(mouth,mouth-depth,depth,(xpos,shoulder,zpos),(0,-1,0))
+        ring = ring.cut(sink)
+        screw = fasteners.along_y(bolt,xpos,shoulder-spec.inset,zpos,-1)
+        rotation = -math.degrees(math.atan2(zpos,xpos))-30
+        clocked = nut.rotate((0,0,0),(0,1,0),rotation).translate((xpos,0,zpos))
+        parts[f"A_M3_screw_{index}"] = screw,BUY,"hardware"
+        parts[f"A_M3_nut_{index}"] = clocked,BUY,"trim"
+    parts["A_female_M65x1_envelope"] = ring,BUY,"metal"
+    assert all(solid.isValid() and len(solid.Solids())==1 for solid,_,_ in parts.values())
+    return parts
+
+
+def buttons():
+    gauge = fasteners.button(4,layout.outer.button_length)
+    return {f"A_outer_screw_{index}":(fasteners.along_y(gauge,xpos,layout.fork_front,zpos,-1),BUY,"trim")
+            for index,(xpos,zpos) in enumerate(layout.receiver_sites())}
+
+
+def pickup():
+    face = lens.register
+    plate = face-mount.plate
+    left,right = rod_x-width/2,rod_x+width/2
+    root = (cq.Workplane("XZ",origin=(0,face,0)).moveTo(6,30)
+            .bezier([(30,32),(44,56),(rod_x,56)],includeCurrent=True)
+            .threePointArc((rod_x+width/2**1.5,56-width/2+width/2**1.5),(right,56-width/2)).lineTo(right,43)
+            .bezier([(right,34),(44,29),(31,8)],includeCurrent=True)
+            .lineTo(6,30).close().extrude(mount.plate).val())
+    board = axial(0,0,plate,face,35).fuse(root).clean()
+    board = board.cut(axial(0,0,plate-1,face+1,mount.copal_bore/2))
+    board = board.fuse(sleeve(plate-mount.skirt_height,plate,mount.moving_ID/2,mount.skirt_ID/2))
+    nose = drive.input_y+drive.roller+head_shift.imag
+    radius = drive.pickup_radius
+    knee = plate-radius
+    base = top-radius
+    foot = plate-drive.pickup_root
+    rod = (cq.Workplane("YZ",origin=(left,0,0)).moveTo(nose,top).lineTo(knee,top)
+           .threePointArc((knee+radius/math.sqrt(2),base+radius/math.sqrt(2)),(plate,base))
+           .lineTo(plate,40.5).lineTo(foot,40.5).lineTo(foot,base-3)
+           .bezier([(foot,base+7),(knee+6,floor),(knee-3,floor)],includeCurrent=True)
+           .lineTo(nose,floor).close().extrude(width).val())
+    rod = rod.fillet(.4,[edge for edge in rod.Edges() if edge.Length()>30])
+    parts = {}
+    for level in [44,52]:
+        seat = cq.Solid.makeCone(1.1,2.15,1.05,(rod_x,face-1.05,level),(0,1,0))
+        board = board.cut(axial(rod_x,level,plate-1,face+1,1.1),seat)
+        rod = rod.cut(axial(rod_x,level,foot-1,plate+1,.825))
+        screw = fasteners.countersunk(2,6,2.15,mount.plate)
+        parts[f"A_pickup_screw_{level}"] = fasteners.along_y(screw,rod_x,face,level,-1),BUY,"metal"
+    parts["A_pickup_lensboard"] = board.clean(),METAL,"sleeve"
+    parts["A_pushrod"] = rod.clean(),METAL,"metal"
+    return parts
+
+
+def front(add):
+    for name,part in (fittings()|buttons()|pickup()).items():
+        add(name,*part)
+    add("A_male_M65x1_envelope",helicoid(pattern),BUY,"lens")
+    plate = lens.register-mount.plate
+    add("A_translating_sleeve",sleeve(plate-16,plate,mount.moving_OD/2,mount.moving_ID/2),BUY,"sleeve")
+    nikkor(add,lens.register)
+
+
+def outer_access(parts,layout):
+    fork = parts["C_saddle"][0]
+    plane = layout.fork_front
+    radius = layout.outer.clearance_hole/2
+    sites = []
+    for index,(xpos,zpos) in enumerate(layout.receiver_sites()):
+        button = parts[f"A_outer_screw_{index}"][0]
+        arm = parts["D_upper_arm" if zpos>0 else "D_lower_arm"][0]
+        bore = axial(xpos,zpos,layout.box_front,plane,radius)
+        bearing = axial(xpos,zpos,layout.box_front,plane,4.9).cut(bore)
+        assert abs(bore.intersect(fork).Volume())<1e-5 and abs(bearing.cut(fork).Volume())<1e-5
+        assert button.distance(fork)<1e-5
+        head = axial(xpos,zpos,plane,plane+2.2,3.8)
+        path = axial(xpos,zpos,plane+.001,plane+100,3.8)
+        for name,(solid,_,_) in parts.items():
+            if solid is button or path.BoundingBox().wrapped.IsOut(solid.BoundingBox().wrapped):
+                continue
+            assert abs(path.intersect(solid).Volume())<1e-5,(name,index)
+        gap = head.distance(arm)
+        assert gap>.5
+        sites.append({"xz_mm":[xpos,zpos],"head_to_strap_mm":round(gap,4),
+                      "barrel_radial_margin_mm":round(layout.outer.bolt_PCD/2-3.8-layout.pattern.barrel_OD/2,4)})
+    reach = layout.outer.button_length-mount.strap
+    return {"outer":sites,"clear_approach_diameter_mm":7.6,"approach_length_mm":100,
+            "reach_mm":reach,"pilot_floor_gap_mm":CFG.heatsets.M4.depth-reach}
+
+
+def joint_checks(parts,boxname):
+    guard = parts["A_light_sleeve"][0]
+    box = parts[boxname][0]
+    fork = parts["C_saddle"][0]
+    barrel = parts["A_male_M65x1_envelope"][0]
+    ring = parts["A_female_M65x1_envelope"][0]
+    land = sleeve(seat-.08,seat,spec.rim_radius-.03,spec.chamber_radius+.03)
+    assert abs(land.cut(box).Volume())<1e-5
+    assert abs(land.translate((0,.08,0)).cut(guard).Volume())<1e-5
+    assert max(fork.distance(guard),fork.distance(box),guard.distance(box),ring.distance(barrel))<1e-5
+    cell = axial(0,0,lens.register-lens.rear_projection,lens.register+travel,lens.rear_cell_diameter/2)
+    assert guard.distance(cell)>1 and guard.distance(barrel)>pattern.collar.axial_allowance
+    front = {key:shape for key,(shape,_,_) in parts.items() if key.startswith(
+        ("A_female","A_light","A_M3","C_saddle","D_"))}
+    closures = []
+    for index,(xpos,zpos) in enumerate(sites):
+        screw = parts[f"A_M3_screw_{index}"][0]
+        nut = parts[f"A_M3_nut_{index}"][0]
+        arm = parts["D_upper_arm" if zpos>0 else "D_lower_arm"][0]
+        assert max(screw.distance(ring),arm.distance(fork),arm.distance(ring),nut.distance(guard))<1e-5
+        assert screw.distance(barrel)>spec.inset-.001
+        assert nut.BoundingBox().ymin-screw.BoundingBox().ymin>=.5-1e-5
+        tip = axial(xpos,zpos,seat-.15,seat,2.45)
+        assert abs(tip.cut(nut,screw).Volume())<1e-5
+        closures.append(tip)
+        gauges = [axial(xpos,zpos,seat-65,seat-.001,spec.socket_OD/2),
+                  axial(xpos,zpos,shoulder+.001,shoulder+65,spec.head_diameter/2)]
+        for gauge in gauges:
+            for name,solid in front.items():
+                if solid is nut or solid is screw or gauge.BoundingBox().wrapped.IsOut(solid.BoundingBox().wrapped):
+                    continue
+                assert abs(gauge.intersect(solid).Volume())<1e-5,(index,name)
+        sweep = axial(xpos,zpos,seat-spec.nut_height,seat,spec.nut_AF/math.sqrt(3))
+        assert abs(sweep.intersect(box).Volume())<1e-5
+    report = {"socket_OD_before_box_mm":spec.socket_OD,"screw_projection_mm":round(seat-shoulder+spec.inset+spec.screw,4),
+              "nut_height_mm":spec.nut_height,"head_recess_mm":spec.inset,
+              "cell_radial_gap_mm":round(guard.distance(cell),4),
+              "spigot_clearance_mm":round(guard.distance(barrel),4),
+              "dry_contact_radial_width_mm":round(spec.rim_radius-spec.chamber_radius,4),
+              "nut_corner_to_box_mm":round(spec.chamber_radius-pattern.bolt_PCD/2-spec.nut_AF/math.sqrt(3),4),
+              "nut_corner_to_mouth_mm":round(pattern.bolt_PCD/2-spec.nut_AF/math.sqrt(3)-spec.mouth_radius,4)}
+    return report,closures
