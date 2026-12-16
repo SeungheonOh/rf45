@@ -49,7 +49,7 @@ def insertion_check(parts):
     return {"loose_drive_parts":len(drive),"offsets_below_shell_mm":offsets}
 
 
-def cassette_access(parts,theta):
+def cassette_access(parts,theta,setup_length=8):
     shaft = center(parts,"C_spindle")
     direction = complex(-np.sin(theta),np.cos(theta))
     start = shaft+7.1*direction
@@ -83,7 +83,7 @@ def cassette_access(parts,theta):
         slot = cq.Solid.makeCylinder(2.15,20,(axis.real,axis.imag,cap+.05))
         assert abs(slot.intersect(parts["C_shell_lower"]).Volume())<1e-6
         site = shaft+complex(*json.loads((ROOT/"design.json").read_text())["cassette"]["setup"])
-        temporary = cq.Solid.makeCylinder(1,8,(site.real,site.imag,69))
+        temporary = cq.Solid.makeCylinder(1,setup_length,(site.real,site.imag,69))
         for key in ("C_flush_service_cover","C_profile_cam","C_torsion_return","C_rocker"):
             assert abs(temporary.intersect(parts[key]).Volume())<1e-6,key
     return {"front_hex_key_clear_diameter":1.0,"yaw_lift_checked_mm":9,"setup_pin_checked":not theta,

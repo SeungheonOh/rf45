@@ -89,7 +89,7 @@ def group(name):
     return "static"
 
 
-def overlap_check(parts, ext, extra_only=False, grouping=group):
+def overlap_check(parts, ext, extra_only=False, grouping=group, profile="C_profile_cam"):
     bounds = {key:part[0].BoundingBox() for key,part in parts.items()}
     checks = 0
     for index,(name,(shape,_,_)) in enumerate(parts.items()):
@@ -104,9 +104,9 @@ def overlap_check(parts, ext, extra_only=False, grouping=group):
                 continue
             volume = shape.intersect(parts[other][0]).Volume()
             checks += 1
-            if abs(volume)>=.00001 and {name,other}=={"C_profile_cam","C_output_roller"}:
+            if abs(volume)>=.00001 and {name,other}=={profile,"C_output_roller"}:
                 wheel = parts["C_output_roller"][0]
-                flank = parts["C_profile_cam"][0]
+                flank = parts[profile][0]
                 axle = wheel.Center()
                 low,high = bounds["C_output_roller"].zmin,bounds["C_output_roller"].zmax
                 radius = bounds["C_output_roller"].xlen/2
