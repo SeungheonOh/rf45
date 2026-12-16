@@ -16,9 +16,9 @@ common,C_input_eccentric,1,7075-T651,step/C_input_eccentric.step,,Finish eccentr
 common,C_main_gasket,1,soft opaque foam,cut_mm/C_main_gasket.dxf,,2.00 free; verify compression against actual lens.,7f3d892d2517dda05d5c16643a777789db5b141c05cf82b5e346db6df3c39763
 common,C_profile_cam,1,6061-T6,step/C_profile_cam.step,,2.15 finished. Critical roller face per STEP; no laser finish. Check loaded contact.,e3e56d4c3c9f00a7a4b49ae22efb642b6bc75ed7af9dfcd5228dc1fba9c1a0d7
 common,C_rocker,1,7075-T651,step/C_rocker.step,,"2.50 finished; 4, 5, 2 H7; radial M1.6x0.35 at 51 degrees.",64380c56e03d1dde3686e722281a930918c01e0254c29c81f34c0c879733ed80
-common,C_saddle,1,304 stainless,step/C_saddle.step,cut_mm/C_saddle.dxf,1.50 sheet. Quote formed STEP with step/C_saddle.pdf. One shop bend 90° rearward R1.25 inside; four underside countersinks. DXF reference only.,3b2d61bcf6fbef2dbc3db8adc5ae47aaee5c60f5568fc1ec3afdadb13dc262c4
-common,C_shell_lower,1,PA12 MJF/SLS,PA12/C_shell_lower.stl,step/C_shell_lower.step,Virgin pilots. Qualify inserts before printing housing.,ea00311fed45c02e62901652ef16bce31f300c7381f63944a4738ea3a8dfa190
-common,C_shell_upper,1,PA12 MJF/SLS,PA12/C_shell_upper.stl,step/C_shell_upper.step,Virgin pilots. Qualify inserts before printing housing.,cf030c408708717418b4bcfa505151c2c287c0f3abfb373801e844a3b38ca997
+common,C_saddle,1,304 stainless,step/C_saddle.step,cut_mm/C_saddle.dxf,1.50 sheet. Quote formed STEP with step/C_saddle.pdf. One shop bend 90° rearward R1.25 inside; four underside countersinks. DXF reference only.,64784c25c6fd7ba3c4f69ffa7260af6ccbdf164080c040fda6e2ad43c0e241d1
+common,C_shell_lower,1,PA12 MJF/SLS,PA12/C_shell_lower.stl,step/C_shell_lower.step,Virgin pilots. Qualify inserts before printing housing.,7c23e1cedfcfe89cd5c1363de9e492d2b2d9a7a8765afb17e0b3b0e71ea6599d
+common,C_shell_upper,1,PA12 MJF/SLS,PA12/C_shell_upper.stl,step/C_shell_upper.step,Virgin pilots. Qualify inserts before printing housing.,efd1366ed45f59420e8dff27b70306e678fbcedd7c8c4d0fba682e8729fc9d0f
 common,C_window_surround,1,brass,cut_mm/C_window_surround.dxf,step/C_window_surround.step,1.20 sheet; deburr.,ab57065d6605a7e0bfe7bc91b97e5ee6bf9a19b49be48b0ec5dfbc76f2ebfb62
 common,C_yaw_carrier,1,7075-T651,step/C_yaw_carrier.step,,Free state. 4 H7; yaw lock and vertical M1.6x0.35 taps.,5ac2267c76102ff73308d9cc71bc9269ffab8f2fad48c93892f61be0638de3b8
 common,D_cylindrical_grip,1,wood,step/D_cylindrical_grip.step,,Turn grip; check end insert pilots.,fcadad9e8382404ec57c4e564da7883defcce2085055cfcd4f7772f49b4a57e9
