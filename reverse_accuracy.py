@@ -10,14 +10,16 @@ import adjusted
 import audit
 from build import group
 from mechanism import (arcmin, drive, fits, head_shift, lens, mag, mirror, motion, mount, travel)
-from reverse_drive import checks, folder, pivot, stop_land, stroke, tab
-from reverse_fit import floor, top
+from reverse_drive import (back_lane, checks, crossed, folder, pivot, stop_land, stroke, tab, rear, selected,
+                           width as rod_width)
+from reverse_fit import floor, top, pickup, layout, cap_z
+from body import pin, ring
 from reverse_review import read, rim
 from sleeve_review import save
 from trim import trim
 
 
-def loads(parts):
+def loads(parts,fulcrum=pivot):
     torques = {"mirror":0.,"rocker":0.}
     densities = {"C_profile_cam":2.7,"C_yaw_carrier":2.81,"C_first_surface":2.5,
                  "C_rocker":2.81,"C_input_eccentric":2.81}
@@ -26,9 +28,57 @@ def loads(parts):
         if kind not in torques:
             continue
         mass = shape.Volume()*densities.get(name,7.85)*1e-6
-        anchor = mirror if kind=="mirror" else pivot
+        anchor = mirror if kind=="mirror" else fulcrum
         torques[kind] += mass*9.81*abs(audit.center(parts,name)-head_shift-anchor)
     return torques
+
+
+def rolling(parts,geometry):
+    state = stroke(np.linspace(0,travel,1401),geometry)
+    gravity = loads(parts,geometry[0])
+    rocker_rate = 1/(geometry[1]*np.cos(state.phi))
+    input_spin = -np.tan(state.phi)/drive.roller-rocker_rate
+    output_spin = state.slope-abs(state.tangent)/drive.roller-rocker_rate
+    rates = abs(input_spin)+abs(output_spin)+2*rocker_rate+2*state.slope
+    drag = drive.friction_Nmm+gravity["mirror"]
+    resisted = state.torque+drag
+    normal = resisted/state.arm
+    adverse = gravity["rocker"]*rocker_rate
+    returned = (state.torque-drag)*state.slope-adverse
+    assert min(returned)>0
+    tangent = np.gradient(state.pitch)
+    curvature = np.gradient(np.unwrap(np.angle(tangent)))/abs(tangent)
+    direction = np.degrees(np.angle(state.tangent/1j)-state.theta)
+    return {"close_preload_Nmm":geometry[-1],"pressure_max_deg":np.degrees(max(state.pressure)),
+            "mean_pressure_deg":np.mean(np.degrees(state.pressure)),
+            "working_flank_min_radius_mm":min(abs(1/curvature+drive.roller)),
+            "flank_from_local_forward_deg_at_stops":list(direction[[0,-1]]),
+            "peak_roller_normal_N":max(normal),"peak_roller_transverse_N":max(normal*np.sin(state.pressure)),
+            "peak_push_N":max(resisted*state.slope+adverse),"min_return_N":min(returned),
+            "additional_equal_drag_per_bearing_at_stall_Nmm":min(returned/rates),
+            "min_pitch_speed_mm_per_mm":min(abs(state.tangent)),
+            "input_bearing_reversals":int(np.count_nonzero(np.diff(np.sign(input_spin)))),
+            "output_bearing_reversals":int(np.count_nonzero(np.diff(np.sign(output_spin))))}
+
+
+def cover_check(parts):
+    driver = pin(audit.bush_axis(parts),cap_z+.01,91.,2.8)
+    near = [part.distance(driver) for name,part in parts.items() if name.startswith("C_")
+            and name!="C_shell_upper" and not driver.BoundingBox().wrapped.IsOut(part.BoundingBox().wrapped)]
+    assert min(near)>.05
+    checks = []
+    for index,site in enumerate(layout.tapped,2):
+        solid = parts["C_flush_service_cover"]
+        screw = parts[f"C_fork_screw_{index}"]
+        center = site+head_shift
+        land = ring(center,70.51,75.39,2.5,1.255)
+        assert abs(land.cut(solid).Volume())<1e-5
+        assert abs(pin(center,70.5,75.4,1.249).intersect(solid).Volume())<1e-5
+        assert screw.distance(solid)<1e-5
+        end = screw.BoundingBox().zmax
+        assert 4.5<end-70.5<4.6 and 75.4-end>.30
+        checks.append({"site":index,"nominal_reach_mm":end-70.5,"tip_to_land_end_mm":75.4-end})
+    return {"thread_envelopes":checks,"eccentric_tool_diameter_mm":5.6,"tool_radial_gap_mm":min(near)}
 
 
 def pickup_screen(force):
@@ -41,7 +91,30 @@ def pickup_screen(force):
     twist = width*thickness**3/3*(1-.63*thickness/width)
     bending = force*((reach+overhang.imag)**3-overhang.imag**3)/(3*drive.steel_modulus*inertia)
     twisting = force*(overhang.real+1.6)**2*reach/(75000*twist)
-    section = (drive.tab_width-.8)*(top-floor)
+    if rear:
+        board = pickup()["A_pickup_lensboard"][0]
+        front = max((face for face in board.Faces() if abs(face.Center().y-lens.register)<.01),key=lambda part:part.Area())
+        direction = axis/abs(axis)
+        outline = np.array([complex(point.x,point.z)/direction for point in front.outerWire().sample(.002)[0]])
+        right = np.roll(outline,-1)
+        widths,bend,shear = [],[],[]
+        for station in np.arange(35.125,abs(axis),.25):
+            active = (outline.real<station)!=(right.real<station)
+            left = outline[active]
+            line = right[active]-left
+            span = (left+line*(station-left.real)/line.real).imag
+            assert len(span)==2
+            holes = sum(2*math.sqrt(max(0,2.15**2-(station-(complex(tab+head_shift.real,level)/direction).real)**2))
+                        for level in (44,52))
+            net = np.ptp(span)-holes
+            widths.append(net)
+            arm = complex(tab+head_shift.real,71.85)/direction-station-1j*np.mean(span)
+            bend.append((arm.real+2.7*direction.real)**2/(net*thickness**3/12))
+            shear.append((abs(arm.imag)+2.7*direction.imag)**2/((net-.63*thickness)*thickness**3/3))
+        width = min(widths)
+        bending = force*sum(bend)*.25/drive.steel_modulus
+        twisting = force*sum(shear)*.25/75000
+    section = (rod_width-.8)*(top-floor)
     rod_inertia = section*(top-floor)**2/12
     buckling = math.pi**2*drive.pickup_modulus*rod_inertia/(2*70)**2
     compression = force*70/(drive.pickup_modulus*section)
@@ -54,7 +127,8 @@ def section_screen(parts,state,normal_force):
     boundary = rim(parts)
     modulus = 69000.
     moment = []
-    for station in np.arange(-80.,-2.,.25):
+    sections = []
+    for station in np.arange(-69. if rear else -80.,-2.,.25):
         first,second = boundary.T
         active = (first.real<=station)!=(second.real<=station)
         left = first[active]
@@ -62,17 +136,18 @@ def section_screen(parts,state,normal_force):
         heights = np.sort((left+line*(station-left.real)/line.real).imag)
         assert len(heights)==2
         width = np.ptp(heights)
-        thickness = 1.35 if -56<=station<=-39 else 2.8
+        thickness = 1.35 if not rear and -56<=station<=-39 else 2.8
         for center,radius in ((-10,1.1),(-5,.65)):
             width -= 2*math.sqrt(max(0,radius**2-(station-center)**2))
-        assert width>7
+        sections.append(width)
+        assert width>0
         inertia = thickness*width**3/12
         arm = state.contact-complex(station,np.mean(heights))
         normal = state.normal*np.exp(-1j*state.theta)
         lever = (arm*normal.conjugate()).imag
         moment.append((lever**2/inertia+normal.real**2/(thickness*width))*.25/modulus)
     deflection = np.sum(moment,axis=0)*normal_force
-    return deflection
+    return deflection,min(sections)
 
 
 def pitch_fits(parts):
@@ -98,15 +173,14 @@ def pitch_fits(parts):
     return pitch,discrepancy
 
 
-def evaluate():
-    parts = read("cassette")
-    result = checks(rim(parts)[:,0])
+def adjusted_loads(parts,geometry):
+    result = {"close_preload_Nmm":geometry[-1]}
     torques = loads(parts)
     grid = np.linspace(0,travel,1401)
-    ideal = stroke(grid)
+    ideal = stroke(grid,geometry)
     drag = torques["mirror"]+drive.friction_Nmm
     force = (ideal.torque+drag)/ideal.arm
-    flex = section_screen(parts,ideal,force)
+    flex,minimum_span = section_screen(parts,ideal,force)
     pitch,discrepancy = pitch_fits(parts)
     hub = audit.center(parts,"C_spindle")
     bearing = audit.center(parts,"C_fulcrum")
@@ -154,7 +228,7 @@ def evaluate():
                             minimum_return = min(minimum_return,min((torque-drag)*gain-rocker))
                             maximum_push = max(maximum_push,max((torque+drag)*gain+rocker))
                             stop_gap = min(stop_gap,min(abs(secondary*axis-boss))-stop_land-stop_radius)
-                            edge_gap = min(edge_gap,drive.tab_width/2-max(abs((pivot+arm*axis).real-tab)))
+                            edge_gap = min(edge_gap,rod_width/2-max(abs((pivot+arm*axis).real-tab)))
                             actual = angles-zero+sign*angular
                             for advance in (trim.preload-trim.adjust,trim.preload,trim.preload+trim.adjust):
                                 predicted,_ = adjusted.reflection(horizontal*np.exp(1j*actual),advance,hub.imag,150.)
@@ -167,7 +241,7 @@ def evaluate():
                                 samples += 1
     result["pickup_proxy"] = pickup_screen(maximum_push)
     result["loaded"] = {"gravity_bounds_Nmm":torques,"worst_normal_load_N":max(force),
-        "min_return_N":minimum_return,"max_push_N":maximum_push,
+        "min_return_N":minimum_return,"max_push_N":maximum_push,"min_beam_section_Y_mm":minimum_span,
         "peak_cam_beam_estimate_mm":max(flex),"peak_cam_beam_equivalent_extension_mm":max(flex/(ideal.slope*ideal.arm)),
         "STEP_flank_error_mm":discrepancy,"normal_budget_including_flex_mm":normal,
         "nominal_spline_error_arcsec":max(abs(nominal_angles-ideal.theta))*60/arcmin,
@@ -176,8 +250,23 @@ def evaluate():
         "matched_conditional_f4_mm":worst[0],"residual_conditional_f4_mm":worst[1]}
     print(result["loaded"],result["pickup_proxy"])
     assert max(worst)<lens.blur_limit and minimum_return>.03 and edge_gap>1 and stop_gap>.1
+    return result,grid,nominal_angles,ideal,force,flex
+
+
+def evaluate():
+    parts = read("cassette")
+    result,grid,nominal_angles,ideal,force,flex = adjusted_loads(parts,selected)
+    result.update(checks(rim(parts)[:,0]))
+    if rear:
+        baseline = audit.read_parts(folder.parent/"RF_reverse/cassette.step")
+        same_spring = back_lane[:-1]+(drive.preload_Nmm,)
+        result["original_preload"] = adjusted_loads(parts,same_spring)[0]
+        result["rolling"] = {"crossed":rolling(baseline,crossed),
+                             "rear_original_spring":rolling(parts,same_spring),
+                             "rear_lighter_preload":rolling(parts,back_lane)}
+        result["cover"] = cover_check(read("Toyo"))
     save("accuracy.json",result,folder)
-    original = motion(grid)
+    original = stroke(grid,crossed) if rear else motion(grid)
     with (folder/"motion.csv").open("w",newline="") as stream:
         writer = csv.writer(stream,lineterminator="\n")
         writer.writerow("extension_mm mirror_deg rocker_deg input_camera_x input_camera_y output_camera_x output_camera_y old_effective_mm new_effective_mm pressure_deg normal_N cam_flex_proxy_mm".split())
