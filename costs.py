@@ -104,7 +104,7 @@ OTHER = [
     Line("Toyo","B_dark_chamber","9600 SLA, original","27.07","JLC3DP","fullTSLA"),
     Line("Lomo","L_short_chamber","9600 SLA, original","17.13","JLC3DP","fullLSLA"),
     Line("Excluded","A_pickup_lensboard","Q235, no thread selected","35.05","JLCCNC","board"),
-    Line("Excluded","C_saddle","304, wrong standard radius","7.43","JLC sheet","fork"),
+    Line("Excluded","C_saddle","304, superseded fork layout","7.43","JLC sheet","fork"),
 ]
 LINES = INSTANT + RETAIL
 OPTIONS = {
@@ -252,8 +252,8 @@ def report(captures):
         "is 2.54 mm, not 2.50. Check flatness and finish stock. Likewise confirm 0.060 in sheet and the flange stack.",
     ])
     note(690, "Order by process, not by filename alone", [
-        "The fork returned $7.43 formed, but the published outside bend for 1.5 mm is 2.75 mm, not 14 mm.",
-        "Use the flat price plus shop-prepared countersinks. The owner forms the fork around R12.5 inside tooling.",
+        "Both fork prices are for the old layout. Requote the parallel-rail blank with four underside countersinks.",
+        "The new 1.50 mm sheet folds to R1.25 inside, R2.75 outside. Confirm tooling and allowance on a coupon.",
         "The cam price covers blank stock only. Ask for H7 holes on individual parts, no fitting or pin grinding.",
         "Order one finished part OR a rough blank plus finishing. Remove overlapping charges in a final quote.",
     ])

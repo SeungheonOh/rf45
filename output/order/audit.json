@@ -2,7 +2,7 @@
   "individual_finished_parts": 26,
   "blank_steps": 17,
   "flat_dxfs": 16,
-  "fork_bend_allowance_mm": 20.624555770816993,
+  "fork_bend_allowance_mm": 2.9530970943744053,
   "fork_k_factor": 0.42,
   "smooth_cam_max_sample_error_mm": 7.240007388173104e-10,
   "cam_profile_stations": 4001,

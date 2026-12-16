@@ -42,7 +42,7 @@ routes = {
     "C_profile_cam":("6061-T6","Rough 3 plate; finish to 2.8; use smooth master and critical drawing"),
     "C_rocker":("7075-T651","Finish 5 H7 for eccentric, 4 and 2 H7 for pins; transverse M1.6 H lock per pp.2 and 8"),
     "C_input_eccentric":("7075-T651","Turn shank and flange together; offset 2 H7 pin seat; top screwdriver slot per p.8. Do not bond OD"),
-    "C_saddle":("304 stainless","Form 1.5 flat after bend coupon; countersink from underside"),
+    "C_saddle":("304 stainless",f"Parallel rails; form {mount.strap:g} sheet to inside R{mount.bend_radius:.2f} after coupon; countersink from underside"),
     "C_yaw_carrier":("7075-T651","Free state; full-width wall and two lands; 4 H7; radial lock and V taps M1.6 x 0.35 per p.8"),
     "D_cylindrical_grip":("wood","Turn; drill insert ends to hardware"),
     "D_upper_arm":("304 stainless","Laser only 1.50 annealed; holes included. Hand form to upper fixture stations"),

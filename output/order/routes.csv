@@ -14,7 +14,7 @@ C_input_eccentric,common,1,7075-T651,,,03_finished_geometry/C_input_eccentric.st
 C_main_gasket,common,1,black soft foam,01_blanks/C_main_gasket_stock.step,02_cut_mm/C_main_gasket_stock.dxf,03_finished_geometry/C_main_gasket.step,Cut 2.00 free; STEP shows seated thickness; check edge pressure
 C_profile_cam,common,1,6061-T6,01_blanks/C_profile_cam_stock.step,02_cut_mm/C_profile_cam_stock.dxf,03_finished_geometry/C_profile_cam.step,Rough 3 plate; finish to 2.8; use smooth master and critical drawing
 C_rocker,common,1,7075-T651,01_blanks/C_rocker_stock.step,02_cut_mm/C_rocker_stock.dxf,03_finished_geometry/C_rocker.step,"Finish 5 H7 for eccentric, 4 and 2 H7 for pins; transverse M1.6 H lock per pp.2 and 8"
-C_saddle,common,1,304 stainless,01_blanks/C_saddle_stock.step,02_cut_mm/C_saddle_stock.dxf,03_finished_geometry/C_saddle.step,Form 1.5 flat after bend coupon; countersink from underside
+C_saddle,common,1,304 stainless,01_blanks/C_saddle_stock.step,02_cut_mm/C_saddle_stock.dxf,03_finished_geometry/C_saddle.step,Parallel rails; form 1.5 sheet to inside R1.25 after coupon; countersink from underside
 C_shell_lower,common,1,PA12,,,04_PA12/C_shell_lower.step,"One STL only after heat-set coupon; inspect pilots, loaded register and optical fits. No printed threads."
 C_shell_upper,common,1,PA12,,,04_PA12/C_shell_upper.step,"One STL only after heat-set coupon; inspect pilots, loaded register and optical fits. No printed threads."
 C_window_surround,common,1,brass,01_blanks/C_window_surround_stock.step,02_cut_mm/C_window_surround_stock.dxf,03_finished_geometry/C_window_surround.step,Flat cut 1.2; break edges

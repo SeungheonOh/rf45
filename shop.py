@@ -6,7 +6,7 @@ import cadquery as cq
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
 
-from mechanism import OUT, rf, drive, mount, cam_stations, motion, neck_y, head_shift
+from mechanism import OUT, rf, drive, mount, cam_stations, motion
 from body import wall_sites
 from cassette import posts
 from finder import fasteners, clamps, cover_right
@@ -291,15 +291,15 @@ def drawings():
     page.setStrokeColor(HexColor(ACCENT))
     page.setDash(5,3)
     for side in [-1,1]:
-        page.line(*point(complex(side*mount.fork_inner,bend)),*point(complex(side*46,bend)))
+        page.line(*point(complex(side*mount.fork_inner,bend)),*point(complex(side*mount.fork_outer,bend)))
     page.setDash()
     mark(point,0,"Ø66.50",71+43j)
     text(41,65,"Dashed = bend centre. No etch or bend entities in DXF.",11,ACCENT,True)
     notes([
         ("01   /   One blank, one bend line",["Verify real flange. Ø4.50 through, four on Ø78.50 PCD",
         "at 45° + n × 90°. Deburr both sides. No welds.",
-        "Bend both legs rearward together, 90° inside R12.50.",
-        f"Straight legs: {mount.fork_offset:g} out over {neck_y-mount.bend_radius-head_shift.imag:.2f} to each pad."]),
+        f"Fold both rails rearward 90°; inside R{mount.bend_radius:.2f}.",
+        f"Parallel rails, {mount.fork_outer-mount.fork_inner:g} wide. No splay or offsets."]),
         ("02   /   Development is provisional",[f"K = {mount.bend_k:.2f}, allowance {flat:.3f}. Bend centre {-bend:.3f}",
         "from optical centre towards the pads. Use the shop's",
         "actual coupon deduction, not two separate corrections.",
