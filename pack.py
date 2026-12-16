@@ -82,6 +82,12 @@ def main():
              "grip_stations.csv","A_pickup_lensboard_thread.pdf","inspection_template.csv","cam_setup.csv",
              "adjusted_sweep.json","adjusted_sweep.csv","retention.json","jlc_quotes.csv"]
     path = OUT/"DIY_JLC.zip"
+    patterns = ["dry_seals.pdf","seal_templates/rear_frame.dxf","seal_templates/grip_sectors.dxf",
+                "seal_templates/throat_ring.dxf"]
+    notes.extend(patterns)
+    with ZipFile(OUT/"Dry_seals.zip","w",ZIP_DEFLATED) as kit:
+        for name in patterns+["M65_fit.pdf","M65_fit.json"]:
+            kit.write(directory/name,name)
     notes.extend(line[6] for line in lines if line[6].startswith("drawings/"))
     assert sum(bool(line[6]) for line in lines)==7
     with ZipFile(path,"w",ZIP_DEFLATED) as bundle:
