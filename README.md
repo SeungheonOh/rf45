@@ -1,5 +1,7 @@
 # TOYO / 65 — coupled optical finder
 
+**Slim two-arm finder** · [Before / after video](output/RF_slim/compare.mp4) · [Toyo STEP](output/RF_slim/Toyo.step) · [Lomo STEP](output/RF_slim/Lomo.step) · [Setup, loads and limits](output/RF_slim/README.md). The roller stays on the gold rocker. The 3.8 and 4.75 mm stems, revised pivot and 10.75 N·mm close preload reduce the modeled peak force to 0.577 N and peak roller angle to 34.64°. Use the matched assembly, not the older order files. Physical verification is still required.
+
 **Left-shifted pivot · two arms** · [Motion comparison](output/RF_blade/compare.mp4) · [Rod-mounted roller](output/RF_taper/README.md) · [Mirror-mounted roller, results and assembly](output/RF_blade/README.md). Both keep the pickup at camera X +57 and move the fulcrum 9.1 mm left. The roller on the rod arm has lower peak contact load; putting it on the mirror arm gives the straightest blade. These variants have their own raised blade and bearing seats. They are not replacements for individual parts in older packs.
 
 **Front-pivot comparison** · [Watch both move](output/RF_relay/compare.mp4) · [Two arms](output/RF_front/README.md) · [Three arms, as sketched](output/RF_relay/README.md) · [Earlier rear pivot](output/RF_rear/README.md). Both front layouts use the same camera-right pickup, optics and register. Prefer the two-arm prototype: fewer joints, less cam load and more focus margin. These are measured-in-CAD studies only; the old order pack does **not** contain these parts.
