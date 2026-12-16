@@ -46,6 +46,7 @@ def dowel(add, name, center,stock=pins):
 
 
 def platforms(add,layout=None):
+    lift = getattr(layout,"mirror_lift",0)
     if layout is None:
         sites,studs,fulcrum,stop = fasteners,clamps,pivot,park_pin()
     else:
@@ -59,7 +60,7 @@ def platforms(add,layout=None):
         access = layout.support(add,access.cut(layout.opening()))
     else:
         access = seats(access.cut(layout.opening()),(fulcrum,mirror),layout.posts)
-        supports(add,(fulcrum,mirror),layout.posts,layout.bridge)
+        supports(add,(fulcrum,mirror),layout.posts,layout.bridge,lift)
     access = vertical_holes(access,sites,69,74,1.12)
     tapped = getattr(layout,"tapped",())
     access = vertical_holes(access,[site for site in wall_sites() if site not in tapped],69,74,1.35)
@@ -77,7 +78,7 @@ def platforms(add,layout=None):
             add(f"C_{label}_screw_{index}",screw.translate((site.real,site.imag,70.5)),BUY,"hardware")
     dowel(add,"C_park_stop",stop)
     for label,center in [("pivot",fulcrum),("mirror",mirror)]:
-        for side,start in [("foot",foot_z),("upper",upper_z)]:
+        for side,start in [("foot",foot_z),("upper",upper_z+(lift if label=="mirror" else 0))]:
             add(f"C_{label}_{side}_MR74",ring(center,start,start+2,3.5,drive.shaft/2),BUY,"hardware")
     dowel(add,"C_fulcrum",fulcrum)
     for index,site in enumerate(wall_sites()):

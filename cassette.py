@@ -26,9 +26,9 @@ def bridge(bottom,top,outline=outline):
     return rounded(plate,"|Z",2.7)
 
 
-def pocket(outline=outline,posts=posts):
+def pocket(outline=outline,posts=posts,lift=0):
     rim = cq.Workplane("XY",origin=(0,0,72)).polyline(outline).close().offset2D(.5)
-    space = rim.extrude(roof+.45-72).val()
+    space = rim.extrude(roof+lift+.45-72).val()
     return space.fuse(*[pin(point,72,70.5+cassette.bolt+.65,2.6) for point in posts])
 
 
@@ -41,10 +41,12 @@ def seats(cover,axes=axes,posts=posts):
     return cover.cut(pin(mirror+foot_hook,70,73,.65),pin(mirror+setup_hole,70,73,1.10))
 
 
-def supports(add,axes=axes,posts=posts,outline=outline):
-    plate = vertical_holes(bridge(deck,roof,outline),axes,deck-1,roof+1,cassette.shoulder_id/2)
+def supports(add,axes=axes,posts=posts,outline=outline,lift=0):
+    plate = vertical_holes(bridge(deck,roof+lift,outline),axes,deck-1,roof+lift+1,cassette.shoulder_id/2)
     plate = vertical_holes(plate,axes,deck-1,roof-cassette.upper_lip,cassette.upper_seat/2)
-    plate = vertical_holes(plate,posts,deck-1,roof+1,1)
+    if lift:
+        plate = vertical_holes(plate,[mirror],deck-1,roof+lift-cassette.upper_lip,cassette.upper_seat/2)
+    plate = vertical_holes(plate,posts,deck-1,roof+lift+1,1)
     add("C_bearing_bridge",plate,METAL,"metal")
     for index,point in enumerate(posts):
         add(f"C_bridge_spacer_{index}",ring(point,72.5,deck,2,1.05),BUY,"brass")
@@ -79,7 +81,7 @@ def coil(theta):
     return (radius,*winding(theta,radius))
 
 
-def spring_path(theta):
+def spring_path(theta,upper_tip=77.5):
     radius,start,swept,_,_ = coil(theta)
     def point(center,height):
         return cq.Vector(center.real,center.imag,height)
@@ -102,12 +104,12 @@ def spring_path(theta):
                     for step in (index,index+16)]
         helix.append(cq.Edge.makeSpline(samples[index:index+17],tangents=tangents))
     lower = leg(foot_hook,centers[0],bottom_leg,-1,71.1)
-    upper = leg(cam_hook*np.exp(1j*theta),centers[-1],top_leg,1,77.5)
+    upper = leg(cam_hook*np.exp(1j*theta),centers[-1],top_leg,1,upper_tip)
     return cq.Wire.assembleEdges([*lower,*helix,*reversed(upper)])
 
 
-def return_spring(theta):
-    path = spring_path(theta)
+def return_spring(theta,upper_tip=77.5):
+    path = spring_path(theta,upper_tip)
     circle = cq.Wire.makeCircle(drive.spring_wire/2,(foot_hook.real,foot_hook.imag,71.1),(0,0,1))
     wire = cq.Solid.sweep(circle,[],path,True,True)
     return wire.translate((mirror.real,mirror.imag,0))
