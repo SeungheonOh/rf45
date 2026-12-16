@@ -1,5 +1,7 @@
 # TOYO / 65 — coupled optical finder
 
+**Flared chamber + M3 full nuts:** [Toyo](output/M65_nuts/Toyo.step) · [Lomo](output/M65_nuts/Lomo.step) · [Joint section](output/M65_nuts/section.pdf) · [Illumination comparison](output/M65_nuts/illumination.html) · [Assembly, tapping and measurement holds](output/M65_nuts/README.md). The Ø3.4 fork and sleeve bores accept through screws, not tapped sheet. The purchased flange's flush seats, grip loading, register and light sealing still need physical checks. The versions below remain available for comparison.
+
 **Split-pattern bracket · clearance study only:** [Toyo](output/M65_split/Toyo.step) · [Lomo](output/M65_split/Lomo.step) · [Both bolt patterns](output/M65_split/mount.png) · [Before / after simulator](output/M65_split/illumination.html) · [Results and limits](output/M65_split/README.md). Moving the chamber inserts to Ø92 clears the modeled 1 m f/16 corner if the inner fasteners stay within the stack. The original Ø4.5 grip holes remain open; no inner retention has been selected. The four-bolt files below are the saved baseline.
 
 **Toyo vignetting at f/4, f/11 and f/16:** [Interactive light simulation](output/M65_sleeve/illumination.html) · [30-distance table](output/M65_sleeve/illumination.md) · [Test scene](output/M65_sleeve/illumination_landscape.png). At 1 m and f/16 the model predicts a 2.36-stop loss at the corner but only 0.83% of the frame loses a stop or more from the hardware.
