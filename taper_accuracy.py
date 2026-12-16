@@ -3,6 +3,7 @@ import csv
 import json
 import math
 
+import cadquery as cq
 import numpy as np
 from OCP.gp import gp_Pnt, gp_Vec
 from scipy.interpolate import PchipInterpolator
@@ -35,6 +36,21 @@ def segments(wire,origin):
         points = np.array([complex(value.X(),value.Y())-origin for value in map(path.Value,grid)])
         pieces.append(np.column_stack((points[:-1],points[1:])))
     return np.concatenate(pieces)
+
+
+def bend_width(face,origin,flank,tangent):
+    boundary = face.outerWire().Edges()
+    target = origin+flank+1j*taper.stem_width*tangent/abs(tangent)
+    probes = [cq.Vertex.makeVertex(point.real,point.imag,face.Center().z) for point in target[::20]]
+    rim = min(boundary,key=lambda edge:probes[len(probes)//2].distance(edge))
+    deviation = max(probe.distance(rim) for probe in probes)
+    arcs = [edge for edge in boundary if edge.geomType()=="CIRCLE"]
+    widths = [abs(edge.radius()-other.radius()) for index,edge in enumerate(arcs)
+              for other in arcs[:index] if (edge.arcCenter()-other.arcCenter()).Length<1e-6]
+    assert len(widths)==2 and max(abs(width-taper.stem_width) for width in widths)<1e-6
+    assert deviation<.001,deviation
+    return {"width_mm":taper.stem_width,"arc_widths_mm":widths,"samples":len(probes),
+            "max_outer_offset_error_mm":deviation}
 
 
 def recover(parts,grid):
@@ -99,9 +115,12 @@ def recover(parts,grid):
             return np.angle(vector*np.exp(-1j*polar(abs(vector))))
         return solve
     assert max(abs(curve(0.)(angle)-motion(grid).theta))<1e-6
-    return curve,measured,{"first_contact_error_arcsec":peak,"edge_error_mm":deviation,
-                           "runout_stations":len(state.pitch[::4]),"full_runout_gap_error_mm":residual,
-                           "minimum_flank_radius_mm":min(1/abs(curvature))}
+    checks = {"first_contact_error_arcsec":peak,"edge_error_mm":deviation,
+              "runout_stations":len(state.pitch[::4]),"full_runout_gap_error_mm":residual,
+              "minimum_flank_radius_mm":min(1/abs(curvature))}
+    if taper.slim:
+        checks["roller_bend"] = bend_width(face,origin,flank,tangent)
+    return curve,measured,checks
 
 
 def load_screen(parts,state):
