@@ -24,12 +24,16 @@
     "seal_outer_radius": 40.0,
     "collar": {
       "outer_radius": 32.7,
-      "exit_radius": 30.5,
-      "height": 2.4,
-      "rim_height": 0.4,
-      "pocket_radius": 31.6,
-      "ring_inner": 30.6,
-      "ring_free": 2.0
+      "ledge_height": 2.65,
+      "height": 3.6,
+      "tip_radius": 31.55,
+      "exit_radius": 29.95,
+      "thread_clear_diameter": 63.9,
+      "axial_allowance": 0.15,
+      "radial_allowance": 0.15,
+      "boss_roll": 2.5,
+      "boss_blend": 0.8,
+      "throat_blend": 2.0
     },
     "rear_frame": {
       "free": 1.4,
@@ -110,21 +114,25 @@
   "near_trial_pickup_to_envelope": 8.218626006041623,
   "rear_grip": {
     "throat": {
-      "spigot_end_y": 47.8,
-      "seal_floor_y": 46.199999999999996,
-      "seated_mm": 1.6,
-      "rim_wall_mm": 1.1,
-      "throat_squeeze_percent": 20.0,
+      "mm": {
+        "ledge_y": 46.45,
+        "tip_y": 47.4,
+        "spigot_end_y": 47.8,
+        "flange_overlap": 0.6,
+        "ledge_to_flange": 0.35,
+        "tip_to_spigot": 0.4,
+        "tip_to_thread_crest": 0.4,
+        "base_to_grip": 0.3,
+        "min_straight_wall": 1.2174,
+        "tip_margin_to_bore_chord": 0.26,
+        "film_radius_bound": 80.0391,
+        "Toyo_tip_f16_radial_margin_near": -1.5636,
+        "seam_overlap_after_allowance": 0.45,
+        "thread_to_film_shadow_after_allowance": 0.5591
+      },
       "sector_squeeze_percent": 16.667,
-      "original_envelope_radius_at_floor": 30.26,
-      "clearances_mm": {
-        "lip_to_flange_axial": 0.2,
-        "lip_to_grip_radial": 0.3,
-        "spigot_inner_land": 1.1,
-        "spigot_outer_land": 0.9,
-        "lip_to_original_ray_envelope": 0.24,
-        "ring_to_original_ray_envelope": 0.34
-      }
+      "front_contact": false,
+      "direct_side_and_thread_to_film_blocked": true
     },
     "grip_axis_y": 66.59999999999998,
     "grip_to_helicoid": 1.118033988749893,
@@ -133,12 +141,19 @@
     "fork_to_pickup": 8.999999999999998,
     "Toyo": {
       "chamber_face_y": 43.8,
-      "solids": 168,
+      "solids": 167,
+      "swept_cell_to_box_mm": 2.226,
       "dry_seals": {
-        "connected_to_outside": {
-          "both_seals": false,
-          "throat_notch_0.10": true,
-          "back_notch_0.10": true
+        "air_connected_to_outside": {
+          "rear_test_throat_capped": false,
+          "rear_notch_0.10_throat_capped": true,
+          "front_cap_at_spigot_plane_without_metal": true
+        },
+        "printed_supports": {
+          "retained_bosses": 4,
+          "tool_OD6.5_radial_clearance": 0.3,
+          "verified_clear_diameter": 57.544,
+          "continuous_stepped_wall": true
         },
         "chamber_mesh": {
           "rays": 60000,
@@ -147,9 +162,9 @@
           "smallest_flag_xyz_mm": null,
           "smallest_flag_mm": null,
           "watertight": true,
-          "triangles": 401496
+          "triangles": 496360
         },
-        "full_footprints_supported": true,
+        "rear_footprint_supported": true,
         "gate_contact_mm2": 744.0,
         "gate_squeeze_percent": 21.429,
         "dark_slide_withdrawal_each_mm": 157.0,
@@ -160,16 +175,23 @@
         "seal_force_target_max_N": 5.9745,
         "average_pressure_target_max_kPa": 8.0302
       },
-      "all_pairs_after_bbox_filter": 421
+      "all_pairs_after_bbox_filter": 414
     },
     "Lomo": {
       "chamber_face_y": 43.8,
-      "solids": 153,
+      "solids": 152,
+      "swept_cell_to_box_mm": 2.218,
       "dry_seals": {
-        "connected_to_outside": {
-          "both_seals": false,
-          "throat_notch_0.10": true,
-          "back_notch_0.10": true
+        "air_connected_to_outside": {
+          "rear_test_throat_capped": false,
+          "rear_notch_0.10_throat_capped": true,
+          "front_cap_at_spigot_plane_without_metal": true
+        },
+        "printed_supports": {
+          "retained_bosses": 4,
+          "tool_OD6.5_radial_clearance": 0.3,
+          "verified_clear_diameter": 57.544,
+          "continuous_stepped_wall": true
         },
         "chamber_mesh": {
           "rays": 60000,
@@ -178,9 +200,9 @@
           "smallest_flag_xyz_mm": null,
           "smallest_flag_mm": null,
           "watertight": true,
-          "triangles": 139764
+          "triangles": 231550
         },
-        "full_footprints_supported": true,
+        "rear_footprint_supported": true,
         "gate_contact_mm2": 744.0,
         "gate_squeeze_percent": 21.429,
         "lomo_exit_direction": "-Z",
@@ -191,5 +213,5 @@
       "back_only": 68
     }
   },
-  "seal_test_scope": "Nominal pressed contacts with caps at spigot and holder; no credit for grip fillers or bolts. Not a fog test."
+  "seal_test_scope": "Rigid front: direct paths from side seams and nominal thread exit to film only. Rear: capped throat and holder. Not a fog test."
 }
