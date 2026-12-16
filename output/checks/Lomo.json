@@ -69,7 +69,7 @@
   "bare_helicoid_axial_envelope_clear_without_heads": true,
   "upper_keeper_straight_lift_2mm_overlap_mm3": {
     "A_pushrod": 0.0,
-    "C_saddle": 15.3162
+    "C_saddle": 36.06
   },
   "keeper_route": "Keep upper lock fixed. Remove both bottom screws, lower strip and loose spacers. Slide the supported back down against its seat, then pull rearward.",
   "case_drop_mm": 3.5,

@@ -24,8 +24,8 @@ class Joint:
 
 joints = [
     Joint("C_bridge_screw",4,"-z",3.8,0,cassette.bolt,2+cassette.spacer,cassette.bridge+cassette.mirror_lift,"bare cassette",.05),
-    Joint("C_cover_screw",8,"-z",3.8,0,5,2,heat.kit.M2.depth,"before fork",.05),
-    Joint("C_clamp_screw",6,"-z",3.8,0,25,20,heat.clamp_depth,"before fork",.05),
+    Joint("C_cover_screw",8,"-z",3.8,0,5,2,heat.kit.M2.depth,"before support",.05),
+    Joint("C_clamp_screw",6,"-z",3.8,0,25,20,heat.clamp_depth,"before support",.05),
     Joint("C_fork_screw",4,"-z",4.7,0,6,1.5,heat.kit.M25.depth,"before chamber",.05),
     Joint("C_bezel_screw",4,"+y",3.8,0,4,1.5,heat.kit.M2.depth,"before chamber",.10),
     Joint("A_outer_screw",4,"+y",7.6,2.2,CFG.outer.button_length,mount.strap,heat.kit.M4.depth,"before helicoid"),
@@ -44,7 +44,7 @@ def in_stage(name,stage):
         return not name.startswith("L_")
     if stage=="bare cassette":
         return name.startswith(("C_flush","C_bridge","C_park","C_spindle","C_fulcrum"))
-    if stage=="before fork":
+    if stage=="before support":
         return name.startswith("C_") and not name.startswith(("C_saddle","C_fork_screw"))
     if stage=="before chamber":
         return name.startswith("C_")

@@ -5,6 +5,7 @@ import csv
 import json
 
 import numpy as np
+from OCP.BRepAdaptor import BRepAdaptor_Surface
 
 import audit
 import build
@@ -12,7 +13,7 @@ import fastener_check
 import insert_check
 import linkage
 import mounting
-from body import axial, block, sleeve, layout
+from body import axial, block, sleeve, layout, pin, support_sections, wall_sites
 from dry_seals import seal_check
 from mechanism import CFG, OUT, drive, head_shift, lomo, mirror, motion, rf, travel
 from mounting import floor, top
@@ -170,6 +171,54 @@ def service(parts):
             "sweeps_clear_with_compressed_seal":True,"seal_support_samples":8}
 
 
+def support_check(parts):
+    arm = parts["C_saddle"]
+    stock = CFG.mount
+    inner,outer = stock.bend_radius,stock.bend_radius+stock.strap
+    bends = []
+    seats = []
+    for face in arm.Faces():
+        if face.geomType()=="CYLINDER":
+            cylinder = BRepAdaptor_Surface(face.wrapped).Cylinder()
+            if abs(cylinder.Axis().Direction().X())>.99999:
+                width = stock.support_width
+                bounds = face.BoundingBox()
+                assert np.allclose([bounds.xmin,bounds.xmax],[-width/2,width/2])
+                assert abs(face.Area()-np.pi/2*cylinder.Radius()*width)<1e-5
+                bends.append(cylinder.Radius())
+        if face.geomType()=="CONE":
+            bounds = face.BoundingBox()
+            assert np.allclose([bounds.xlen,bounds.zlen,bounds.zmin],[5.1,1.2,69])
+            seats.append(complex(bounds.center.x,bounds.center.y))
+    assert len(bends)==2 and np.allclose(sorted(bends),[inner,outer])
+    assert len(seats)==len(wall_sites())==4
+    for site in wall_sites():
+        assert min(abs(center-site-head_shift) for center in seats)<1e-5
+    clearance = []
+    for index in range(6):
+        center = parts[f"C_clamp_screw_{index}"].BoundingBox().center
+        gauge = pin(complex(center.x,center.y),67,71,2.3)
+        clearance.append(round(arm.distance(gauge),4))
+    assert min(clearance)>.75
+    _,pad,bend_y,bend_z = support_sections()
+    bench_angle = np.degrees(np.arctan(.25/50))
+    samples = []
+    for angle,shift in [(0,0),(1,-.3),(-1,-.3),(bench_angle,-.3),(-bench_angle,-.3)]:
+        probe = pad.rotate((0,bend_y,bend_z),(1,bend_y,bend_z),angle).translate((0,0,shift))
+        gaps = {}
+        for prefix in ("B_","L_"):
+            gap,name = min((probe.distance(solid),name) for name,solid in parts.items()
+                           if name.startswith(prefix) and solid.BoundingBox().zmax>65)
+            gaps[name] = round(gap,4)
+            if abs(angle)<=bench_angle:
+                assert gap>.35,(angle,name,gap)
+        samples.append({"down_pitch_deg":angle,"height_change_mm":shift,"nearest_back_gap_mm":gaps})
+    return {"bend_radii_mm":sorted(bends),"centered_width_mm":stock.support_width,
+            "pad_countersinks":len(seats),"clamp_tool_OD4.6_edge_margin_mm":clearance,
+            "pad_screen":"Solid pad envelope vs both backs. Zero gap means possible interference. No pickup tolerance release.",
+            "bench_max_rise_over_50_mm":.25,"samples":samples}
+
+
 def interfaces():
     first,second,shared = cameras()
     for label,parts,instant in [("Toyo",first,False),("Lomo",second,True)]:
@@ -187,7 +236,8 @@ def review():
     (OUT/"order").mkdir(exist_ok=True)
     first,second,shared = cameras()
     near = linkage.pose(first,travel)
-    data = {"infinity":audit.cassette_access(first,0,10),
+    data = {"support":support_check(first|second),
+            "infinity":audit.cassette_access(first,0,10),
             "close":audit.cassette_access(near,motion(travel).theta),
             "pickup":access(near)}
     settings = json.loads((audit.ROOT/"design.json").read_text())

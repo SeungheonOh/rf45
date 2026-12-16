@@ -1,4 +1,64 @@
 {
+  "support": {
+    "bend_radii_mm": [
+      1.25,
+      2.75
+    ],
+    "centered_width_mm": 50,
+    "pad_countersinks": 4,
+    "clamp_tool_OD4.6_edge_margin_mm": [
+      0.8021,
+      1.38,
+      1.68,
+      1.68,
+      1.52,
+      29.0303
+    ],
+    "pad_screen": "Solid pad envelope vs both backs. Zero gap means possible interference. No pickup tolerance release.",
+    "bench_max_rise_over_50_mm": 0.25,
+    "samples": [
+      {
+        "down_pitch_deg": 0,
+        "height_change_mm": 0,
+        "nearest_back_gap_mm": {
+          "B_dark_chamber": 1.0,
+          "L_short_chamber": 1.0
+        }
+      },
+      {
+        "down_pitch_deg": 1,
+        "height_change_mm": -0.3,
+        "nearest_back_gap_mm": {
+          "B_dark_chamber": 0.0,
+          "L_short_chamber": 0.3802
+        }
+      },
+      {
+        "down_pitch_deg": -1,
+        "height_change_mm": -0.3,
+        "nearest_back_gap_mm": {
+          "B_dark_chamber": 1.3027,
+          "L_short_chamber": 0.9942
+        }
+      },
+      {
+        "down_pitch_deg": 0.2864765102770745,
+        "height_change_mm": -0.3,
+        "nearest_back_gap_mm": {
+          "B_dark_chamber": 0.4511,
+          "L_short_chamber": 0.6084
+        }
+      },
+      {
+        "down_pitch_deg": -0.2864765102770745,
+        "height_change_mm": -0.3,
+        "nearest_back_gap_mm": {
+          "B_dark_chamber": 0.8747,
+          "L_short_chamber": 0.785
+        }
+      }
+    ]
+  },
   "infinity": {
     "front_hex_key_clear_diameter": 1.0,
     "yaw_lift_checked_mm": 9,

@@ -198,7 +198,8 @@
     "C_output_pin / C_flush_service_cover": 0.64,
     "C_output_pin / C_shell_lower": 0.32,
     "C_park_stop / C_shell_lower": 0.61,
-    "C_park_stop / C_saddle": 0.25,
+    "C_park_stop / C_saddle": 0.3224,
+    "C_fulcrum / C_saddle": 0.4,
     "C_spindle / C_first_surface": 0.3
   }
 }
