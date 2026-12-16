@@ -74,7 +74,7 @@ def platforms(add,layout=None):
     for label,center in [("pivot",fulcrum),("mirror",mirror)]:
         for side,start in [("foot",foot_z),("upper",upper_z)]:
             add(f"C_{label}_{side}_MR74",ring(center,start,start+2,3.5,drive.shaft/2),BUY,"hardware")
-    dowel(add,"C_fulcrum",pivot)
+    dowel(add,"C_fulcrum",fulcrum)
     for index,site in enumerate(wall_sites()):
         base = 70.5 if site.real < -47 else 72.5
         insert = heat.installed(heat.kit.M25,heat.vertical(site,base),heat.below)

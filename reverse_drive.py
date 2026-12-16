@@ -36,7 +36,7 @@ def stroke(extension):
 def stop():
     park = stroke(travel+drive.park_extra)
     radius = pins["C_park_stop"].reference_od/2
-    return park.roller+(stop_land+radius)*park.velocity/abs(park.velocity)
+    return park.roller+(stop_land+radius)*park.velocity/abs(park.velocity)*np.exp(-1j*np.radians(12))
 
 
 def contour():
