@@ -33,7 +33,7 @@ joints = [
     Joint("D_upper_screw",1,"+z",10.5,3.3,12,1.5,13,"grip"),
     Joint("D_lower_screw",1,"-z",10.5,3.3,12,1.5,13,"grip"),
     Joint("B_guide",4,"-y",5,2,17.8,14,heat.guide_depth,"Toyo"),
-    Joint("L_lip_screw",4,"-y",5.7,1.65,6,1.5,heat.kit.M3.depth,"Instax"),
+    Joint("L_lip_screw",2,"-y",5.7,1.65,6,1.5,heat.kit.M3.depth,"Instax"),
 ]
 
 

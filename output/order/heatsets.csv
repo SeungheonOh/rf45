@@ -23,8 +23,6 @@ B_rail_insert_-55_-1,B_dark_chamber,B_guide_-55_-1,M2,3.2,3,2.9,4.65,3.8,3,0.85,
 B_rail_insert_-55_1,B_dark_chamber,B_guide_-55_1,M2,3.2,3,2.9,4.65,3.8,3,0.85,4.2,True,55.0,-7.88,-64.5,0,1,0
 B_rail_insert_55_-1,B_dark_chamber,B_guide_55_-1,M2,3.2,3,2.9,4.65,3.8,3,0.85,4.2,True,-55.0,-7.88,64.5,0,1,0
 B_rail_insert_55_1,B_dark_chamber,B_guide_55_1,M2,3.2,3,2.9,4.65,3.8,3,0.85,4.2,True,-55.0,-7.88,-64.5,0,1,0
-L_lip_insert_-1_-30,L_short_chamber,L_lip_screw_-1_-30,M3,4.2,4,4,5.3,4.5,4,0.8,5.2,False,30.0,16.22,64.3,0,1,0
-L_lip_insert_-1_30,L_short_chamber,L_lip_screw_-1_30,M3,4.2,4,4,5.3,4.5,4,0.8,5.2,False,-30.0,16.22,64.3,0,1,0
 L_lip_insert_1_-30,L_short_chamber,L_lip_screw_1_-30,M3,4.2,4,4,5.3,4.5,4,0.8,5.2,False,30.0,24.22,-64.3,0,1,0
 L_lip_insert_1_30,L_short_chamber,L_lip_screw_1_30,M3,4.2,4,4,5.3,4.5,4,0.8,5.2,False,-30.0,24.22,-64.3,0,1,0
 B_flange_insert_0,B_dark_chamber,A_outer_screw_2,M4,5,5,4.6,6.5,4.5,4.5,2.0,6.0,False,-20.0,39.3,-41.4246,0,-1,0

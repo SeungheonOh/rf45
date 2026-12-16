@@ -323,32 +323,33 @@ def instant_back(add,layout=layout):
     chamber_inserts(add,"L",layout)
     body = chamber(lomo_seat,lomo,layout)
     shoulder = lomo_seat-lomo.slot_setback
-    for side in [-1,1]:
-        lock = layout.baffle.lower_lock if side==1 else None
-        edge = lomo.height/2+side*lomo.outer_center_z
-        assert 59 <= edge <= 61
-        if lock:
-            assert lock.length==lomo.slot_setback and lock.spacer_OD>lock.spacer_ID>3
-        else:
-            foot_z = sorted([side*(edge+.6),side*67.8])
-            body = body.fuse(block(-38,38,shoulder,lomo_seat,*foot_z))
-        lip_z = sorted([side*(edge-lomo.slot_depth+.7),side*67.5])
-        keeper = bevel(rounded(block(-37,37,shoulder-1.5,shoulder,*lip_z),"|Y",1.75),"<Y",.24)
-        for xpos in [-30,30]:
-            site = (xpos,lomo_seat if lock else shoulder,64.3*side)
-            if lock:
-                boss = axial(xpos,site[2],lomo_seat,lomo_seat+heat.kit.M3.depth+1.5,3.6)
-                boss = cq.Workplane(obj=boss).edges(">Y").fillet(.85).val()
-                body = body.fuse(boss).clean()
-                spacer = sleeve(shoulder,lomo_seat,lock.spacer_OD/2,lock.spacer_ID/2)
-                add(f"L_lower_spacer_{xpos}",spacer.translate((xpos,0,site[2])),BUY,"metal")
-            body = body.cut(heat.pilot(heat.kit.M3,site,heat.rear))
-            keeper = keeper.cut(axial(xpos,64.3*side,shoulder-2,shoulder+1,1.7))
-            insert = heat.installed(heat.kit.M3,site,heat.rear)
-            add(f"L_lip_insert_{side}_{xpos}",insert,BUY,"brass")
-            screw = fasteners.button(3,lock.screw if lock else 6)
-            add(f"L_lip_screw_{side}_{xpos}",fasteners.along_y(screw,xpos,shoulder-1.5,64.3*side),BUY,"metal")
-        add("L_keeper_%d"%side,keeper,METAL,"saddle")
+    lock = layout.baffle.lower_lock
+    assert lock.length==lomo.slot_setback and lock.spacer_OD>lock.spacer_ID>3
+    top = lomo.height/2-lomo.outer_center_z
+    bottom = lomo.height/2+lomo.outer_center_z
+    assert 59<=min(top,bottom)<=max(top,bottom)<=61
+    thickness = lomo.slot_width-.6
+    lip = block(-47,47,shoulder-thickness,lomo_seat,-68,-top-.6)
+    lip = lip.fuse(block(-47,47,shoulder-thickness,shoulder,-68,-top+lomo.slot_depth-.7)).clean()
+    lip = rounded(lip,"|Y and <Z",3)
+    lip = rounded(lip,"|Y and >Z",1.5)
+    lip = rounded(lip,"<Y",.65)
+    body = body.fuse(lip).clean()
+    strip = block(-37,37,shoulder-1.5,shoulder,bottom-lomo.slot_depth+.7,67.5)
+    keeper = bevel(rounded(strip,"|Y",1.75),"<Y",.24)
+    for xpos in [-30,30]:
+        site = (xpos,lomo_seat,64.3)
+        boss = axial(xpos,site[2],lomo_seat,lomo_seat+heat.kit.M3.depth+1.5,3.6)
+        boss = cq.Workplane(obj=boss).edges(">Y").fillet(.85).val()
+        body = body.fuse(boss).clean().cut(heat.pilot(heat.kit.M3,site,heat.rear))
+        spacer = sleeve(shoulder,lomo_seat,lock.spacer_OD/2,lock.spacer_ID/2)
+        add(f"L_lower_spacer_{xpos}",spacer.translate((xpos,0,site[2])),BUY,"metal")
+        keeper = keeper.cut(axial(xpos,site[2],shoulder-2,shoulder+1,1.7))
+        insert = heat.installed(heat.kit.M3,site,heat.rear)
+        add(f"L_lip_insert_1_{xpos}",insert,BUY,"brass")
+        screw = fasteners.button(3,lock.screw)
+        add(f"L_lip_screw_1_{xpos}",fasteners.along_y(screw,xpos,shoulder-1.5,site[2]),BUY,"metal")
+    add("L_keeper_1",keeper,METAL,"saddle")
     add("L_short_chamber",body.clean(),PRINT,"ivory")
 
 

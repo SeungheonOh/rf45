@@ -148,13 +148,14 @@ def service(parts):
             continue
         if not swept.BoundingBox().wrapped.IsOut(part.BoundingBox().wrapped):
             assert abs(swept.intersect(part).Volume())<1e-5,name
-    top = parts["L_keeper_-1"].translate((0,0,2))
-    clash = {name:round(top.intersect(parts[name]).Volume(),4) for name in ("A_pushrod","C_saddle")}
     lower = parts["L_keeper_1"].BoundingBox()
-    upper = parts["L_keeper_-1"].BoundingBox()
     case = parts["L_Graflok_case"].BoundingBox()
     rib = parts["L_Graflok_rib"].BoundingBox()
     seat = case.ymax
+    chamber = parts["L_short_chamber"]
+    upper = chamber.intersect(block(-55,55,seat-12,seat-.01,55,70)).BoundingBox()
+    assert abs(upper.zmax-chamber.BoundingBox().zmax)<.001
+    assert abs(case.zmax-upper.zmin-(lomo.slot_depth-.7))<.001
     lock = CFG.sleeve.lower_lock
     drop = lock.drop
     opening = upper.zmin-(case.zmax-drop)
@@ -189,8 +190,9 @@ def service(parts):
         skin = seal.translate((0,-.05,offset)).intersect(block(-75,75,seat-.05,seat,-65,65))
         assert skin.Volume()>1 and abs(skin.cut(parts["L_Graflok_case"]).Volume())<1e-5
     return {"bare_helicoid_axial_envelope_clear_without_heads":True,
-            "upper_keeper_straight_lift_2mm_overlap_mm3":clash,
-            "keeper_route":"Keep upper lock fixed. Remove both bottom screws, lower strip and loose spacers. Slide the supported back down against its seat, then pull rearward.",
+            "printed_lip_engagement_mm":round(case.zmax-upper.zmin,4),
+            "printed_lip_roof_z_mm":round(upper.zmax,4),
+            "keeper_route":"Integral top lip. Remove both bottom screws, lower strip and loose spacers. Slide the supported back down against its seat, then pull rearward.",
             "case_drop_mm":drop,"upper_keeper_clearance_after_drop_mm":round(opening,4),
             "sweeps_clear_with_compressed_seal":True,"seal_support_samples":8}
 

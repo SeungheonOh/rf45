@@ -18,7 +18,7 @@ patterns = [
     ("C_bezel_insert","C_bezel_screw",None,"M2",heat.front,heat.kit.M2.depth,4),
     ("C_fork_insert","C_fork_screw","C_shell_lower","M25",heat.below,heat.kit.M25.depth,4),
     ("B_rail_insert","B_guide","B_dark_chamber","M2",heat.rear,heat.guide_depth,4),
-    ("L_lip_insert","L_lip_screw","L_short_chamber","M3",heat.rear,heat.kit.M3.depth,4),
+    ("L_lip_insert","L_lip_screw","L_short_chamber","M3",heat.rear,heat.kit.M3.depth,2),
     ("B_flange_insert","A_outer_screw","B_dark_chamber","M4",heat.front,heat.kit.M4.depth,4),
     ("L_flange_insert","A_outer_screw","L_short_chamber","M4",heat.front,heat.kit.M4.depth,4),
 ]
