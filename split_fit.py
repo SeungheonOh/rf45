@@ -26,9 +26,8 @@ def buttons():
             for index,(xpos,zpos) in enumerate(layout.receiver_sites())}
 
 
-def access(parts,boxname):
+def outer_access(parts,layout):
     fork = parts["C_saddle"][0]
-    box = parts[boxname][0]
     plane = layout.fork_front
     radius = layout.outer.clearance_hole/2
     sites = []
@@ -49,12 +48,17 @@ def access(parts,boxname):
         assert gap>.5
         sites.append({"xz_mm":[xpos,zpos],"head_to_strap_mm":round(gap,4),
                       "barrel_radial_margin_mm":round(layout.outer.bolt_PCD/2-3.8-layout.pattern.barrel_OD/2,4)})
+    reach = layout.outer.button_length-mount.strap
+    return {"outer":sites,"clear_approach_diameter_mm":7.6,"approach_length_mm":100,
+            "reach_mm":reach,"pilot_floor_gap_mm":CFG.heatsets.M4.depth-reach}
+
+
+def access(parts,boxname):
+    box = parts[boxname][0]
     for xpos,zpos in bolt_sites(layout.pattern):
         stop = axial(xpos,zpos,layout.insert_face-.1,layout.insert_face,layout.pattern.clearance_hole/2)
         assert abs(stop.cut(box).Volume())<1e-5
-    reach = layout.outer.button_length-mount.strap
-    return {"outer":sites,"clear_approach_diameter_mm":7.6,"approach_length_mm":100,
-            "reach_mm":reach,"pilot_floor_gap_mm":CFG.heatsets.M4.depth-reach,
+    return outer_access(parts,layout)|{
             "inner_stack_to_floor_mm":round(layout.grip_face+layout.pattern.flange_thickness-layout.insert_face,4),
             "inner_clearance_past_sleeve_mm":0,"inner_retention":"Not modeled. Flush seats assumed. No threaded part."}
 
@@ -103,11 +107,11 @@ def study():
         views(parts,variant)
 
 
-def review():
+def review(directory=folder,motion=True):
     checks = {}
     combined = {}
     for variant in ("Toyo","Lomo"):
-        parts = sleeve_review.load(variant,folder)
+        parts = sleeve_review.load(variant,directory)
         near = {name:item[0] for name,item in sleeve_review.pose(sleeve_review.solids(parts),travel).items()}
         checks[variant],_ = audit.forward_check(parts,near,variant=="Lomo")
         if variant=="Lomo":
@@ -115,8 +119,9 @@ def review():
         combined.update(parts)
     gauges = {name.replace("A_outer_gauge","A_bolt"):part for name,part in combined.items()}
     checks["insert_gauges"] = len(insert_check.check(gauges))
-    (folder/"review.json").write_text(json.dumps(checks,indent=2,allow_nan=False)+"\n")
-    sleeve_review.sweep(folder)
+    (directory/"review.json").write_text(json.dumps(checks,indent=2,allow_nan=False)+"\n")
+    if motion:
+        sleeve_review.sweep(directory)
 
 
 if __name__=="__main__":
