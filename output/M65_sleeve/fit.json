@@ -1,0 +1,284 @@
+{
+  "units": "mm except volume (mm3) and clock angle (degrees)",
+  "status": "FIT STUDY ONLY - mounting hardware unresolved",
+  "study": {
+    "flange_OD": 82.0,
+    "flange_thickness": 5.0,
+    "thread_OD": 65.0,
+    "pitch": 1.0,
+    "bolt_PCD": 72.5,
+    "clock_deg": 45.0,
+    "clearance_hole": 4.5,
+    "barrel_OD": 82.0,
+    "rear_land_OD": 72.0,
+    "rear_land_height": 2.0,
+    "male_length": 4.0,
+    "male_bore": 59.0,
+    "pickup_floor": 41.5,
+    "grip_inner_radius": 33.0,
+    "twist_start": 47.0,
+    "seal_inner_axes": [
+      42.75,
+      37.75
+    ],
+    "seal_outer_radius": 40.0,
+    "collar": {
+      "outer_radius": 32.7,
+      "ledge_height": 2.65,
+      "height": 3.6,
+      "tip_radius": 31.55,
+      "exit_radius": 29.95,
+      "thread_clear_diameter": 63.9,
+      "axial_allowance": 0.15,
+      "radial_allowance": 0.15,
+      "boss_roll": 2.5,
+      "boss_blend": 0.8,
+      "throat_blend": 2.0
+    },
+    "rear_frame": {
+      "free": 1.4,
+      "depth": 1.1,
+      "width": 1.5,
+      "tab_interference": 0.2,
+      "groove_width": 2.5,
+      "center_x": 64.25,
+      "center_z": 51.75
+    },
+    "sector_free": 1.8
+  },
+  "centers_xz": [
+    [
+      25.63262081801235,
+      25.632620818012345
+    ],
+    [
+      -25.632620818012345,
+      25.63262081801235
+    ],
+    [
+      -25.632620818012352,
+      -25.632620818012345
+    ],
+    [
+      25.63262081801234,
+      -25.632620818012352
+    ]
+  ],
+  "hole_center_offset_from_camera": [
+    2.999999999999999,
+    2.999999999999999,
+    3.0000000000000018,
+    3.0000000000000018
+  ],
+  "old_pattern_edge_margin_on_new_ring": -0.5,
+  "barrel_radial_cover_over_hole": 2.5,
+  "head_to_land_radial_margin": -3.75,
+  "old_head_intersection_at_new_sites_mm3": [
+    20.293012852195933,
+    20.293012852195965,
+    20.293012852195986,
+    20.293012852195936
+  ],
+  "old_grip_inner_edge_margin": -1.13,
+  "thread_envelope_engagement": 4.0,
+  "male_projection_past_ring": 0,
+  "assumed_rear_bore_f16_margin_near": -1.6337355018767532,
+  "axial_cases": [
+    {
+      "flange_thickness": 4.0,
+      "flange_rear_y": 47.8,
+      "grip_rear_y": 46.3,
+      "chamber_front_y": 44.8,
+      "assumed_flange_to_shutter": 23.0,
+      "Toyo_box": 39.98,
+      "Lomo_box": 20.58,
+      "old_screw_reach": 3.0,
+      "old_throat_f16_radial_margin_near": -2.5826311393156445
+    },
+    {
+      "flange_thickness": 5.0,
+      "flange_rear_y": 46.8,
+      "grip_rear_y": 45.3,
+      "chamber_front_y": 43.8,
+      "assumed_flange_to_shutter": 24.0,
+      "Toyo_box": 38.98,
+      "Lomo_box": 19.58,
+      "old_screw_reach": 2.0,
+      "old_throat_f16_radial_margin_near": -3.532263018461954
+    }
+  ],
+  "infinity_original_pickup_intersection_mm3": 2.5360753809930463,
+  "infinity_trial_pickup_to_envelope": 0.5120464443756355,
+  "pickup_gap_over_stroke": 0.5120464443756355,
+  "near_original_pickup_intersection_mm3": 0.0,
+  "near_trial_pickup_to_envelope": 8.218626006041623,
+  "baffle": {
+    "rim_radius": 40.0,
+    "rim_thickness": 1.2,
+    "pocket_clearance": 0.25,
+    "pilot_height": 0.45,
+    "pilot_roll": 0.35,
+    "pilot_slope": 0.08,
+    "throat_blend": 0.75,
+    "recess_radius": 33.0,
+    "recess_depth": 0.7,
+    "mouth_radius": 31.7,
+    "tube_OD": 58.0,
+    "tube_ID": 57.0,
+    "engagement": 4.0
+  },
+  "sleeve_mm": {
+    "floor_y": 42.6,
+    "fork_seat_y": 43.8,
+    "spigot_end_y": 47.8,
+    "shoulder_y": 47.4,
+    "nose_y": 51.8,
+    "tube_engagement": 4.0,
+    "tube_radial_gap": 0.5,
+    "rear_cell_sweep": 1.5,
+    "thread_overlap": 0.6,
+    "tip_to_crest": 0.4,
+    "shoulder_to_spigot": 0.4,
+    "return_radial_gap": 0.3,
+    "return_axial_gap": 0.25,
+    "pilot_overlap": 0.45,
+    "stack_under_unrecessed_head": 9.2,
+    "M4x10_reach": 0.8,
+    "M4x14_reach": 4.8,
+    "mount_direct_path_overlap_after_allowance": 3.85
+  },
+  "corner_radial_margins_mm": {
+    "Toyo_infinity_f4": {
+      "reference_throat": 1.2761,
+      "recessed_throat": 0.0048,
+      "tube_entry": 2.19,
+      "tube_exit": 6.8514
+    },
+    "Toyo_infinity_f16": {
+      "reference_throat": 5.5099,
+      "recessed_throat": 4.1226,
+      "tube_entry": 6.7717,
+      "tube_exit": 11.8585
+    },
+    "Toyo_near_f4": {
+      "reference_throat": -7.01,
+      "recessed_throat": -8.0543,
+      "tube_entry": -6.7772,
+      "tube_exit": -2.9482
+    },
+    "Toyo_near_f16": {
+      "reference_throat": -3.5323,
+      "recessed_throat": -4.6718,
+      "tube_entry": -3.0136,
+      "tube_exit": 1.1648
+    },
+    "Lomo_infinity_f4": {
+      "reference_throat": 7.0723,
+      "recessed_throat": 6.1387,
+      "tube_entry": 6.9733,
+      "tube_exit": 10.3967
+    },
+    "Lomo_infinity_f16": {
+      "reference_throat": 11.3061,
+      "recessed_throat": 10.2565,
+      "tube_entry": 11.555,
+      "tube_exit": 15.4037
+    },
+    "Lomo_near_f4": {
+      "reference_throat": 0.9869,
+      "recessed_throat": 0.22,
+      "tube_entry": 0.3877,
+      "tube_exit": 3.1998
+    },
+    "Lomo_near_f16": {
+      "reference_throat": 4.4647,
+      "recessed_throat": 3.6025,
+      "tube_entry": 4.1513,
+      "tube_exit": 7.3127
+    }
+  },
+  "scope": "Concentric geometry and capped air paths only. Negative corner margins mean possible clipping. No head selected, no physical fog or coverage test.",
+  "Toyo": {
+    "solids": 168,
+    "mount": {
+      "grip_axis_y": 66.59999999999998,
+      "grip_to_helicoid": 1.118033988749893,
+      "contact_band_to_insert_mouth": 0.14999999999999217,
+      "bolt_paths": 4,
+      "fork_to_pickup": 8.999999999999998
+    },
+    "pairs": 417,
+    "seal": {
+      "air_connected_to_outside": {
+        "both_capped": false,
+        "rear_notch_0.10": true,
+        "rim_lift_0.10": true
+      },
+      "printed_supports": {
+        "retained_bosses": 4,
+        "tool_OD6.5_radial_clearance": 0.3,
+        "verified_clear_diameter": 57.544,
+        "continuous_stepped_wall": true
+      },
+      "chamber_mesh": {
+        "rays": 60000,
+        "opposed_hits_under_1mm": 0,
+        "shell_count": 1,
+        "smallest_flag_xyz_mm": null,
+        "smallest_flag_mm": null,
+        "watertight": true,
+        "triangles": 700918
+      },
+      "rear_footprint_supported": true,
+      "gate_contact_mm2": 744.0,
+      "gate_squeeze_percent": 21.429,
+      "dark_slide_withdrawal_each_mm": 157.0,
+      "dark_slides_swept_clear": 2,
+      "holder_and_slide_direction": "-X",
+      "unloaded_rib_to_seal_mm": 0.425,
+      "spring_force_N": 11.9489,
+      "seal_force_target_max_N": 5.9745,
+      "average_pressure_target_max_kPa": 8.0302
+    }
+  },
+  "Lomo": {
+    "solids": 153,
+    "mount": {
+      "grip_axis_y": 66.59999999999998,
+      "grip_to_helicoid": 1.118033988749893,
+      "contact_band_to_insert_mouth": 0.14999999999999217,
+      "bolt_paths": 4,
+      "fork_to_pickup": 8.999999999999998
+    },
+    "back_pairs": 62,
+    "seal": {
+      "air_connected_to_outside": {
+        "both_capped": false,
+        "rear_notch_0.10": true,
+        "rim_lift_0.10": true
+      },
+      "printed_supports": {
+        "retained_bosses": 4,
+        "tool_OD6.5_radial_clearance": 0.3,
+        "verified_clear_diameter": 57.544,
+        "continuous_stepped_wall": true
+      },
+      "chamber_mesh": {
+        "rays": 60000,
+        "opposed_hits_under_1mm": 0,
+        "shell_count": 1,
+        "smallest_flag_xyz_mm": null,
+        "smallest_flag_mm": null,
+        "watertight": true,
+        "triangles": 442042
+      },
+      "rear_footprint_supported": true,
+      "gate_contact_mm2": 744.0,
+      "gate_squeeze_percent": 21.429,
+      "lomo_exit_direction": "-Z",
+      "lomo_clear_run_below_case_mm": 100.0,
+      "lomo_external_pull_sweep_minus_X_mm": 180,
+      "lomo_rib_each_side_mm": 0.5
+    }
+  }
+}
