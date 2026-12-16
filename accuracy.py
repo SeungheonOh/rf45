@@ -12,7 +12,7 @@ import audit
 import linkage
 from body import pin, support_sections
 from mechanism import OUT, arcmin, drive, fits, head_shift, lens, mag, mirror, motion, mount, output, pivot, rf, travel
-from mounting import pickup, strip, strip_sections
+from mounting import pickup, return_point, strip, strip_sections
 from trim import compliance as carrier_compliance, trim
 
 
@@ -113,8 +113,7 @@ def tab_flex(board,force,thickness,moment,folded=True):
     outline = np.array([complex(point.x,point.z)/direction for point in front.outerWire().sample(.002)[0]])
     right = np.roll(outline,-1)
     holes = [complex(axis.real,level)/direction for level in strip.levels]
-    rotate = np.exp(1j*math.radians(mount.return_angle))/direction
-    fold = [((along+1j*across)*rotate).real for along in (mount.return_start,mount.return_end)
+    fold = [(return_point(along,across)/direction).real for along in (mount.return_start,mount.return_end)
             for across in (mount.return_tangent,mount.return_tangent+mount.bend_radius+mount.plate)]
     low,high = max(fold[:2]),min(fold[2:])
     lip = mount.return_height-mount.bend_radius

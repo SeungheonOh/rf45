@@ -31,7 +31,7 @@ ORIGIN = (0,0,0)
 
 routes = {
     "A_light_sleeve":("6061-T6","Turn dry baffle; 1.20 rim and four Ø3.4 through. Inspect flatness, bore and axial clearance."),
-    "A_pickup_plate":("304 stainless",f"{mount.plate:.2f} sheet; one forward 90° return R{mount.bend_radius:.2f} inside. Quote STEP + step/A_pickup_plate.pdf; DXF reference only. No threads or countersinks."),
+    "A_pickup_plate":("304 stainless",f"{mount.plate:.2f} sheet; lower edge forward 90° return R{mount.bend_radius:.2f} inside. Quote STEP + step/A_pickup_plate.pdf; DXF reference only. No threads or countersinks."),
     "A_pushrod":("304 stainless",f"{mount.strap:.2f} sheet; laser two slots, one shop bend 90° inside R{mount.bend_radius:.2f}. Quote formed STEP with step/A_pushrod.pdf, not CNC. Check bearing edge. DXF reference only."),
     "B_pressure_frame":("6061-T6","3 sheet; ease edges and finish four guide bores together."),
     "B_pull_-1":("6061-T6","Bond both pull bars to pressure frame after trial fit."),

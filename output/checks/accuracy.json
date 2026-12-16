@@ -76,16 +76,16 @@
   },
   "pickup": {
     "connector_force_only_mm": {
-      "1 mm flat": 0.07255546075230092,
-      "1.5 mm flat": 0.021524691099358076,
-      "1.5 mm folded": 0.0076544759614302375
+      "1 mm flat": 0.06831919047944132,
+      "1.5 mm flat": 0.020273060143672594,
+      "1.5 mm folded": 0.007607692563319572
     },
     "connector_min_sheet_mm": 1.45,
     "connector_root_radius_mm": 20,
     "strip_gravity_moment_Nmm": 2.4116074627569803,
-    "tab_width_proxy_mm": 14.968652801065971,
-    "board_bend_mm": 0.006834963349899105,
-    "board_twist_at_tip_mm": 0.002992555219025826,
+    "tab_width_proxy_mm": 19.93733273490474,
+    "board_bend_mm": 0.0054600265213101415,
+    "board_twist_at_tip_mm": 0.004308809945140978,
     "rail_buckling_proxy_N": 125.059777395049,
     "straight_compression_mm": 1.3065149282492954e-05,
     "upright_bending_proxy_mm": 0.007011047779436311,
@@ -119,7 +119,7 @@
       "pad_gap_bound_mm": 0.064436402721613,
       "opening_roof_gap_bound_mm": 0.31443640272162726
     },
-    "input_budget_left_for_elbow_and_other_drift_mm": 0.004416990586613484,
+    "input_budget_left_for_elbow_and_other_drift_mm": 0.004475672689087296,
     "rocker_input_beam_mm": 0.0035563811969242954
   },
   "residual_at_1.5x_flex_mm": 0.04974402735656343

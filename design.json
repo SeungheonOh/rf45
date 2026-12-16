@@ -118,8 +118,8 @@
       "skirt_ID": 60,
       "skirt_height": 3.5
     },
-    "return_angle": 20,
-    "return_start": 20,
+    "return_angle": 60,
+    "return_start": 17.5,
     "return_end": 77,
     "return_tangent": 35,
     "return_height": 9,

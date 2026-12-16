@@ -27,7 +27,7 @@ joints = [
     Joint("C_clamp_screw",6,"-z",3.8,0,25,20,heat.clamp_depth,"before support",.05),
     Joint("C_fork_screw",4,"-z",4.7,0,6,1.5,heat.kit.M25.depth,"before chamber",.05),
     Joint("C_bezel_screw",4,"+y",3.8,0,4,1.5,heat.kit.M2.depth,"before chamber",.10),
-    Joint("A_outer_screw",4,"+y",7.6,2.2,CFG.outer.button_length,mount.strap,heat.kit.M4.depth,"before helicoid"),
+    Joint("A_outer_screw",4,"+y",7.6,2.2,CFG.outer.button_length,mount.strap,heat.kit.M4.depth,"front"),
     Joint("A_pickup_screw",2,"+y",3.8,2,CFG.pickup.screw,mount.plate+CFG.pickup.shim+mount.strap+CFG.pickup.washer,
           CFG.pickup.nut_depth,"front"),
     Joint("D_upper_screw",1,"+z",10.5,3.3,12,1.5,13,"grip"),
@@ -48,8 +48,6 @@ def in_stage(name,stage):
         return name.startswith("C_") and not name.startswith(("C_saddle","C_fork_screw"))
     if stage=="before chamber":
         return name.startswith("C_")
-    if stage=="before helicoid":
-        return not name.startswith("A_") or name.startswith(("A_female","A_outer_screw","A_light","A_M3"))
     return True
 
 

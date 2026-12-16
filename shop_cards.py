@@ -13,7 +13,7 @@ from reportlab.pdfgen.canvas import Canvas
 
 from body import layout, support_sections, wall_sites
 from mechanism import OUT, drive, head_shift, mount, output, pivot
-from mounting import strip, strip_sections, top
+from mounting import return_point, strip, strip_sections, top
 
 
 folder = OUT/"order"
@@ -274,15 +274,14 @@ def cards():
     label(30,120,"01   /   FROM REAR     +     FLAT REFERENCE",10,blue,True)
     curves = [[(east,-south) for east,south in curve] for curve in flat("A_pickup_plate")]
     origin,datum,scale = plot(curves,34,146,356,345,"#C4DBE9")
-    angle = math.radians(mount.return_angle)
     allowance = math.pi/2*(mount.bend_radius+mount.bend_k*mount.plate)
     page.setDash(4,2)
     page.setStrokeColor(HexColor(orange))
     for height in (mount.return_tangent,mount.return_tangent+allowance):
         points = []
         for along in (mount.return_start,mount.return_end):
-            points.extend([origin+scale*(along*math.cos(angle)-height*math.sin(angle)),
-                           datum+scale*(height*math.cos(angle)+along*math.sin(angle))])
+            point = return_point(along,height)
+            points.extend([origin+scale*point.real,datum+scale*point.imag])
         page.line(*points)
     page.setDash()
     label(34,525,"Orange: tangent lines only. Bend away from viewer.",10,orange,True)
@@ -291,7 +290,7 @@ def cards():
     arm = arm.translate((0,0,-mount.return_tangent)).rotate((0,0,0),(0,1,0),mount.return_angle)
     section_curves = cut(cq.Plane.YZ(),(mount.return_start+mount.return_end)/2)
     plot(section_curves,424,144,103,140,"#C4DBE9")
-    label(538,173,"Return toward lens / shutter",12,orange,True)
+    label(538,173,"Lower edge toward lens / shutter",12,orange,True)
     label(538,196,f"{mount.return_height:.2f} forward from front flat",11)
     label(538,216,f"90° inside R{mount.bend_radius:.2f}  /  bend length {mount.return_end-mount.return_start:.2f}",11)
     label(538,236,"No weld, taps or countersinks.",11)

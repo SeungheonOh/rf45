@@ -148,6 +148,11 @@ def adapter():
     return rim.fuse(thread).cut(axial(0,0,seat-stock.skirt_height-1,face-stock.web,stock.skirt_ID/2)).clean()
 
 
+def return_point(along,across):
+    angle = math.radians(mount.return_angle)
+    return complex(along,-across)*complex(math.cos(angle),math.sin(angle))
+
+
 def connector(flat=False):
     start,end = mount.return_start,mount.return_end
     tangent = mount.return_tangent
@@ -158,9 +163,9 @@ def connector(flat=False):
     base = (cq.Workplane("XZ",origin=(0,face,0)).moveTo(0,tangent)
             .lineTo(start-3,tangent).lineTo(start-3,tangent-1.5)
             .threePointArc((start-1.5,tangent-3),(start,tangent-1.5))
-            .lineTo(start,tangent).lineTo(end,tangent).lineTo(end,25)
-            .threePointArc((end-10+math.sqrt(50),25-math.sqrt(50)),(end-10,15))
-            .bezier([(48,15),(tangent,7),(tangent,0)],includeCurrent=True)
+            .lineTo(start,tangent).lineTo(end,tangent).lineTo(end,17)
+            .threePointArc((end-10+math.sqrt(50),17-math.sqrt(50)),(end-10,7))
+            .bezier([(48,7),(tangent,4),(tangent,0)],includeCurrent=True)
             .threePointArc((0,-tangent),(0,tangent)).close().extrude(gauge).val())
     if flat:
         allowance = math.pi/2*(radius+mount.bend_k*gauge)
@@ -170,7 +175,7 @@ def connector(flat=False):
         turn = sheet_bend(face+radius,tangent,radius,gauge,start,end).mirror("XZ",(0,face+radius,0))
         lip = block(start,end,face+radius,face+mount.return_height,tangent+radius,tangent+radius+gauge)
         edge = turn.fuse(lip)
-    plate = base.fuse(edge).clean().rotate((0,0,0),(0,1,0),-mount.return_angle)
+    plate = base.fuse(edge).clean().mirror("XY").rotate((0,0,0),(0,1,0),-mount.return_angle)
     cutters = [axial(0,0,back-1,face+1,mount.copal_bore/2)]
     cutters.extend(axial(rod_x,level,back-1,face+1,1.1) for level in strip.levels)
     plate = plate.cut(*cutters)
@@ -217,10 +222,15 @@ def front(add):
     nikkor(add,lens.register)
 
 
-def outer_access(parts,layout):
+def outer_access(parts,layout,translating):
     fork = parts["C_saddle"][0]
     plane = layout.fork_front
     radius = layout.outer.clearance_hole/2
+    tool_radius = 3.8
+    approach = 100
+    reach_limit = plane+approach
+    plate = parts["A_pickup_plate"][0]
+    assert plate.BoundingBox().ymax+travel<reach_limit
     sites = []
     for index,(xpos,zpos) in enumerate(layout.receiver_sites()):
         button = parts[f"A_outer_screw_{index}"][0]
@@ -229,22 +239,37 @@ def outer_access(parts,layout):
         bearing = axial(xpos,zpos,layout.box_front,plane,4.9).cut(bore)
         assert abs(bore.intersect(fork).Volume())<1e-5 and abs(bearing.cut(fork).Volume())<1e-5
         assert button.distance(fork)<1e-5
-        head = axial(xpos,zpos,plane,plane+2.2,3.8)
-        path = axial(xpos,zpos,plane+.001,plane+100,3.8)
-        blocked = []
+        head = axial(xpos,zpos,plane,plane+2.2,tool_radius)
+        path = axial(xpos,zpos,plane+.001,reach_limit,tool_radius)
+        swept = axial(xpos,zpos,plane+.001-travel,reach_limit,tool_radius)
+        bounds = [probe.BoundingBox().wrapped for probe in (path,swept)]
+        for bound in bounds:
+            bound.Enlarge(2)
+        assert path.distance(fork)>0
+        plate_gap = swept.distance(plate)
+        assert plate_gap>1,(index,plate_gap)
+        gaps = {}
         for name,(solid,_,_) in parts.items():
-            if solid is button or path.BoundingBox().wrapped.IsOut(solid.BoundingBox().wrapped):
+            if solid is button or solid is fork:
                 continue
-            if abs(path.intersect(solid).Volume())>=1e-5:
-                assert name=="A_pickup_plate" and index==0,(name,index)
-                blocked.append(name)
+            moving = name in translating
+            if bounds[moving].IsOut(solid.BoundingBox().wrapped):
+                continue
+            probe = swept if moving else path
+            gaps[name] = probe.distance(solid)
+            assert gaps[name]>.5,(index,name,gaps[name])
+        nearest = min(gaps,key=gaps.get)
+        assert gaps[nearest]<2
         gap = head.distance(arm)
         assert gap>.5
-        sites.append({"xz_mm":[xpos,zpos],"head_to_strap_mm":round(gap,4),"installed_obstruction":blocked,
-                      "barrel_radial_margin_mm":round(layout.outer.bolt_PCD/2-3.8-layout.pattern.barrel_OD/2,4)})
+        sites.append({"xz_mm":[xpos,zpos],"head_to_strap_mm":round(gap,4),
+                      "path_to_plate_mm":round(plate_gap,4),"path_to_strap_mm":round(path.distance(arm),4),
+                      "nearest_obstacle":nearest,"clearance_mm":round(gaps[nearest],4),
+                      "barrel_radial_margin_mm":round(layout.outer.bolt_PCD/2-tool_radius-layout.pattern.barrel_OD/2,4)})
     reach = layout.outer.button_length-mount.strap
-    return {"outer":sites,"access_stage":"Pushrod and loaded M65 adapter removed; helicoid may stay.",
-            "clear_approach_diameter_mm":7.6,"approach_length_mm":100,
+    return {"outer":sites,"access_stage":"Lens, adapter, helicoid and pushrod installed.",
+            "clear_approach_diameter_mm":2*tool_radius,"approach_length_mm":approach,
+            "axial_focus_sweep_mm":travel,
             "reach_mm":reach,"pilot_floor_gap_mm":CFG.heatsets.M4.depth-reach}
 
 

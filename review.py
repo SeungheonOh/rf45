@@ -99,7 +99,7 @@ def access(parts,parked):
     board = parts["A_pickup_plate"].BoundingBox()
     approach = board.ymax+rod.ylen
     knee = rod.ymax-CFG.mount.bend_radius-CFG.mount.strap
-    release,lower,side = .62,2.60,12
+    release,lower,side = .62,2.60,21
     assert linkage.park-travel<release<CFG.pickup.shim_min
     def clear(path,targets):
         bounds = path.BoundingBox().wrapped
@@ -117,10 +117,21 @@ def access(parts,parked):
         clear(block(rod.xmin,rod.xmax,start+release,rod.ymax+release,bottom-lower,top),obstacles)
         clear(block(rod.xmin,rod.xmax+side,start+release,rod.ymax+release,bottom-lower,top-lower),obstacles)
         clear(block(rod.xmin+side,rod.xmax+side,start+release,approach,bottom-lower,top-lower),obstacles)
-    radius = np.hypot(board.xmax,board.zmax)
+    stock = CFG.mount
+    radius = np.hypot(stock.return_end,stock.return_tangent+stock.bend_radius+stock.plate)+.01
     clock = axial(0,0,board.ymin,approach,radius)
+    plate = parts["A_pickup_plate"]
+    assert abs(plate.cut(clock).Volume())<1e-5
     clear(clock,{name:part for name,part in obstacles.items() if linkage.group(name)!="linear"})
+    levers = [part for name,part in parts.items() if name.startswith("A_shutter_lever_")]
+    lever_radius = 39.1
+    envelope = axial(0,0,min(lever.BoundingBox().ymin for lever in levers),
+                     max(lever.BoundingBox().ymax for lever in levers),lever_radius)
+    assert all(abs(lever.cut(envelope).Volume())<1e-5 for lever in levers)
+    lever_gap = envelope.distance(plate)
+    assert lever_gap>1
     return {"service_extension":travel,"board_swing_radius_mm":radius,"nut_tool_OD_mm":7,
+            "shutter_lever_envelope_radius_mm":lever_radius,"plate_to_lever_envelope_mm":lever_gap,
             "pickup_release":"Remove M2 hardware and shims; clear roller, lower, shift right then forward.",
             "release_forward_mm":release,"lower_mm":lower,"right_mm":side}
 
@@ -262,7 +273,8 @@ def interfaces():
     for label,parts,instant in [("Toyo",first,False),("Lomo",second,True)]:
         camera = solids(parts)
         report,closures = mounting.joint_checks(camera,"L_short_chamber" if instant else "B_dark_chamber")
-        report.update(mounting.outer_access(camera,layout))
+        translating = {name for name in camera if linkage.group(name)=="linear"}
+        report.update(mounting.outer_access(camera,layout,translating))
         report.update(seal_check(camera,layout,instant,closures))
         if instant:
             report.update(service(parts))
