@@ -7,18 +7,16 @@ import math
 import cadquery as cq
 import ezdxf
 import numpy as np
-from reportlab.pdfgen.canvas import Canvas
-from reportlab.lib.colors import HexColor
 import trimesh
 
 import audit
 import insert_check
 import linkage
-from body import layout, sleeve, support_blank
+from body import layout, support_blank
 from build import solid_volume
 from dry_seals import rear_seal
-from mechanism import OUT, back, cam_stations, drive, head_shift, lens, mirror, motion, mount, pivot, rf
-from mounting import pickup_blank, strip
+from mechanism import OUT, back, cam_stations, drive, head_shift, mirror, motion, mount, pivot, rf
+from mounting import connector, pickup_blank, strip
 from pins import pins
 from printcheck import assess
 from straps import preform
@@ -33,7 +31,7 @@ ORIGIN = (0,0,0)
 
 routes = {
     "A_light_sleeve":("6061-T6","Turn dry baffle; 1.20 rim and four Ø3.4 through. Inspect flatness, bore and axial clearance."),
-    "A_pickup_lensboard":("Q235 steel","Skirt left oversize. Must quote external M65x1 per thread PDF; verify engagement and clocking."),
+    "A_pickup_plate":("304 stainless",f"{mount.plate:.2f} sheet; one forward 90° return R{mount.bend_radius:.2f} inside. Quote STEP + step/A_pickup_plate.pdf; DXF reference only. No threads or countersinks."),
     "A_pushrod":("304 stainless",f"{mount.strap:.2f} sheet; laser two slots, one shop bend 90° inside R{mount.bend_radius:.2f}. Quote formed STEP with step/A_pushrod.pdf, not CNC. Check bearing edge. DXF reference only."),
     "B_pressure_frame":("6061-T6","3 sheet; ease edges and finish four guide bores together."),
     "B_pull_-1":("6061-T6","Bond both pull bars to pressure frame after trial fit."),
@@ -117,59 +115,6 @@ def sheet(name,shape):
     return path
 
 
-def board_drawing():
-    order = ORDER
-    raw = cq.importers.importStep(str(order/"step/A_pickup_lensboard_stock.step")).val()
-    page = Canvas(str(order/"A_pickup_lensboard_thread.pdf"),pagesize=(820,550),invariant=True)
-    page.setTitle("A_pickup_lensboard  /  thread requirement")
-    def text(left,bottom,content,size=11,bold=False):
-        font = "Helvetica-Bold" if bold else "Helvetica"
-        assert left+page.stringWidth(content,font,size)<806
-        page.setFont(font,size)
-        page.setFillColor(HexColor("#193348"))
-        page.drawString(left,bottom,content)
-    text(29,511,"A_pickup_lensboard   /   external thread",21,True)
-    text(30,488,"1 pc    /    Q235 steel    /    mm    /    no coating    /    RFQ only, verify mating sample before release")
-    page.setStrokeColor(HexColor("#245771"))
-    page.line(29,473,790,473)
-    face = raw.BoundingBox().ymax
-    center = raw.BoundingBox().zmin+lens.front_diameter/2
-    def section(plane,offset,map_point):
-        view = cq.Workplane(plane).newObject([raw]).section(offset)
-        path = page.beginPath()
-        for wire in view.wires().vals():
-            for index,point in enumerate(wire.sample(.01)[0]):
-                draw = path.moveTo if index==0 else path.lineTo
-                draw(*map_point(point))
-            path.close()
-        page.setFillColor(HexColor("#DFE8EE"))
-        page.drawPath(path,stroke=1,fill=1,fillMode=0)
-    section("XZ",mount.plate/2-face,lambda point:(177+3.7*point.x,244+3.7*(point.z-center)))
-    section("XY",center,lambda point:(399+3.7*(point.y-face),244+3.7*point.x))
-    page.setDash(4,3)
-    page.line(28,244,429,244)
-    page.line(177,91,177,397)
-    page.setDash()
-    page.line(383,364,400,402)
-    page.line(400,402,439,402)
-    text(445,410,"M65 x 1 - 6g   /   external RH",16,True)
-    text(445,390,"Thread only the cylindrical skirt, not the disc.",11)
-    text(445,372,f"Ø65.2 raw stock; skirt length {mount.skirt_height:.2f} from seating face.")
-    text(445,354,f"Clear ID Ø{mount.skirt_ID:.2f}. Chamfer start; agree runout at shoulder.")
-    text(445,336,"Confirm fit, usable engagement and angular index on sample.")
-    text(445,318,"Quote thread separately if not included. No cosmetic finish.")
-    text(445,277,"Front mounting face",14,True)
-    text(445,256,f"Ø{mount.copal_bore:.2f} through; shoulder thickness {mount.plate:.2f} ±0.01.")
-    text(445,238,"Hold seat flatness and parallelism to rear land within 0.01.")
-    text(445,220,"2 x Ø2.20 through, Ø4.30 x 90° front countersinks.")
-    text(445,202,f"X={head_shift.real+drive.tab_x:.2f}; Z=+44 and +52 from bore axis.")
-    text(445,184,"No taps. Loose M2 screws with shims and nuts behind tab.")
-    text(30,60,"Front convention: X right when viewed from the rear. Cross-section through the bore. Views not to scale.")
-    text(30,36,"The smooth stock STEP is not the thread major diameter. Do not manufacture without dimensional approval.",11,True)
-    page.save()
-
-
-
 def printable(name,shape):
     bounds = shape.BoundingBox()
     center = bounds.center
@@ -234,6 +179,7 @@ def generate():
     blanks = {}
     blanks["C_saddle"],allowance = support_blank()
     blanks["A_pushrod"],pickup_allowance = pickup_blank()
+    blanks["A_pickup_plate"] = connector(flat=True)
     blanks["D_upper_arm"],development = preform()
     report["forming"] = {"support":{"bend_degrees":90,"width_mm":mount.support_width,
                                     "inside_radius_mm":mount.bend_radius,"outside_radius_mm":mount.bend_radius+mount.strap,
@@ -241,6 +187,9 @@ def generate():
                          "pickup":{"bend_degrees":90,"width_mm":drive.tab_width,"rail_width_mm":strip.rail_width,
                                    "inside_radius_mm":mount.bend_radius,"outside_radius_mm":mount.bend_radius+mount.strap,
                                    "reference_only_K":mount.bend_k,"reference_only_allowance_mm":pickup_allowance},
+                         "plate":{"bend_degrees":90,"width_mm":mount.return_end-mount.return_start,
+                                  "inside_radius_mm":mount.bend_radius,"front_projection_mm":mount.return_height,
+                                  "reference_only_allowance_mm":math.pi/2*(mount.bend_radius+mount.bend_k*mount.plate)},
                          "grip":development}
     profiles = {"C_main_gasket":("Y",.5,rf.gasket_free),"C_aux_shim_low":("X",.25,rf.aux_gap),
                 "C_bezel":("Y",.2,rf.retainer_thickness),"C_window_surround":("Y",.6,1.2),
@@ -273,21 +222,14 @@ def generate():
             stock,notes = routes[name]
             flat = sheet(name,blanks[name])
             path = flat
-            if name in ("C_saddle","A_pushrod"):
+            if name in ("C_saddle","A_pushrod","A_pickup_plate"):
                 path = single_step(name,shape,STEP)
                 reference = str(flat.relative_to(ORDER))
             elif roles[name]["role"]=="metal":
                 reference = str(single_step(name,shape,STEP).relative_to(ORDER))
         else:
             stock,notes = routes[name]
-            if name=="A_pickup_lensboard":
-                rear = shape.BoundingBox().ymin
-                blank = sleeve(rear,rear+mount.skirt_height,32.6,31.5).translate((0,0,lens.front_diameter/2))
-                path = single_step(name+"_stock",shape.fuse(blank).clean(),STEP)
-                board_drawing()
-                reference = "A_pickup_lensboard_thread.pdf"
-            else:
-                path = single_step(name,shape,STEP)
+            path = single_step(name,shape,STEP)
             if name=="C_profile_cam":
                 report["cam"] = cam_check(path)
         add(roles[name]["system"],name,2 if name in pairs else 1,stock,path,reference,notes)

@@ -159,7 +159,7 @@ def cards():
         "Laser only, 1.50 stock. Reverse the second blank. No CNC grip arms.",
         "Root pair Ø4.50. End Ø6.60. Twist opposite hands 90° on fixture.",
         "Use grip_stations.csv: upper strap and its width direction.",
-        "Reflect Z for lower arm. Grip axis X 111, Y 66.60. Ends Z ±54.",
+        f"Reflect Z for lower arm. Grip axis X 111, Y {layout.grip_axis:.2f}. Ends Z ±54.",
         "Neutral development is approximate: qualify a trial before cutting",
         "the pair. Keep the root plane flat and the screw heads clear."])
     page.save()
@@ -230,7 +230,7 @@ def cards():
     label(30,117,"01    /    SECTION THROUGH SLOT CENTERS",10,blue,True)
     plot(cut(cq.Plane.YZ(),bounds.center.x),33,147,405,185,"#C4DBE9")
     label(32,140,"ROLLER EDGE",10,orange,True)
-    label(352,140,"LENSBOARD",10,blue,True)
+    label(352,140,"TAB",10,blue,True)
     label(58,212,f"Overall reach {bounds.ylen:.2f}",12,ink,True)
     label(58,233,f"Overall height {bounds.zlen:.2f}",12,ink)
     label(58,254,f"One 90° bend     /     R{mount.bend_radius:.2f} in     /     R{mount.bend_radius+mount.strap:.2f} out",11,ink)
@@ -262,6 +262,50 @@ def cards():
     label(30,573,"A_pushrod.step controls.   Sections not to scale.   Verify one formed sample on camera before acceptance.",10,muted)
     page.save()
 
+    page = Canvas(str(folder/"step"/"A_pickup_plate.pdf"),pagesize=(840,595),invariant=True)
+    page.setTitle("A_pickup_plate   /   shutter connector")
+    label(30,36,"TOYO   /   65       +       SHUTTER CONNECTOR",10,blue,True)
+    label(661,36,"RFQ     /     MM     /     01   OF   01",10,orange,True)
+    label(30,75,"A_pickup_plate   /   formed tab",23,ink,True)
+    label(511,73,f"1 pc    /    304 stainless    /    {mount.plate:.2f} sheet    /    bare",12,blue,True)
+    page.setStrokeColor(HexColor("#B7CFDA"))
+    page.line(30,506,810,506)
+    page.line(30,44,810,44)
+    label(30,120,"01   /   FROM REAR     +     FLAT REFERENCE",10,blue,True)
+    curves = [[(east,-south) for east,south in curve] for curve in flat("A_pickup_plate")]
+    origin,datum,scale = plot(curves,34,146,356,345,"#C4DBE9")
+    angle = math.radians(mount.return_angle)
+    allowance = math.pi/2*(mount.bend_radius+mount.bend_k*mount.plate)
+    page.setDash(4,2)
+    page.setStrokeColor(HexColor(orange))
+    for height in (mount.return_tangent,mount.return_tangent+allowance):
+        points = []
+        for along in (mount.return_start,mount.return_end):
+            points.extend([origin+scale*(along*math.cos(angle)-height*math.sin(angle)),
+                           datum+scale*(height*math.cos(angle)+along*math.sin(angle))])
+        page.line(*points)
+    page.setDash()
+    label(34,525,"Orange: tangent lines only. Bend away from viewer.",10,orange,True)
+    label(425,120,"02   /   NORMAL TO BEND     +     FORMED",10,blue,True)
+    arm = cq.importers.importStep(str(folder/"step"/"A_pickup_plate.step")).val()
+    arm = arm.translate((0,0,-mount.return_tangent)).rotate((0,0,0),(0,1,0),mount.return_angle)
+    section_curves = cut(cq.Plane.YZ(),(mount.return_start+mount.return_end)/2)
+    plot(section_curves,424,144,103,140,"#C4DBE9")
+    label(538,173,"Return toward lens / shutter",12,orange,True)
+    label(538,196,f"{mount.return_height:.2f} forward from front flat",11)
+    label(538,216,f"90° inside R{mount.bend_radius:.2f}  /  bend length {mount.return_end-mount.return_start:.2f}",11)
+    label(538,236,"No weld, taps or countersinks.",11)
+    notes(425,323,"Datum: bore centre on rear seating face",[
+        f"Ø{mount.copal_bore:.2f} through. Leave seating annulus flat, free of burrs.",
+        f"2 x Ø2.20 through, X +{head_shift.real+drive.tab_x:.2f} from rear.",
+        f"Z +{strip.levels[0]:.2f} and +{strip.levels[1]:.2f}. Preserve bend relief.",
+        "Do not place laser starts on bore or hole walls.",
+        f"Verify {mount.plate:.2f} ±0.05 sheet; report measured stock thickness.",
+        "Check for rocking on bare adapter before acceptance.",
+        "Confirm tooling and control clearance on first article."])
+    label(30,573,"A_pickup_plate.step controls. Shop to unfold. This is not a threaded M65 board. Views not to scale.",10,muted)
+    page.save()
+
 
 def rows(name):
     with (folder/name).open() as stream:
@@ -290,7 +334,7 @@ def package():
                 str(path.relative_to(folder)) not in confirmed]
     focus = json.loads((checks/"accuracy.json").read_text())
     assert focus["conditional_f4"]["within_limit"] and focus["residual_at_1.5x_flex_mm"]<.050
-    for name in ("C_saddle","A_pushrod"):
+    for name in ("C_saddle","A_pushrod","A_pickup_plate"):
         formed, = [row for row in manifest if row["part"]==name]
         assert formed["quote_file"]==f"step/{name}.step" and formed["qty"]=="1"
         with ZipFile(OUT/(name+".zip"),"w",ZIP_DEFLATED) as bundle:

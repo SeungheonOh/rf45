@@ -8,8 +8,8 @@ One camera front, one 192 × 35 × 40 mm finder, two interchangeable light boxes
 
 | Assembly | Infinity | Close (+14 mm) | Rear module |
 |---|---|---|---|
-| Toyo 4×5, holder and slides pull left | [STEP](output/Toyo.step) | [STEP](output/Toyo_near.step) | [38.98 mm chamber](output/Toyo_chamber.step) |
-| LomoGraflok, bottom keeper removable, exit down | [STEP](output/Lomo.step) | [STEP](output/Lomo_near.step) | [19.58 mm chamber](output/Lomo_chamber.step) |
+| Toyo 4×5, holder and slides pull left | [STEP](output/Toyo.step) | [STEP](output/Toyo_near.step) | [34.48 mm chamber](output/Toyo_chamber.step) |
+| LomoGraflok, bottom keeper removable, exit down | [STEP](output/Lomo.step) | [STEP](output/Lomo_near.step) | [15.08 mm chamber](output/Lomo_chamber.step) |
 
 [Mounted front and sleeve](output/front.step) · [Grip and straps](output/grip.step) · [Optical finder](output/finder.step) · [Single-arm support](output/order/step/C_saddle.step) · [Cassette at infinity](output/cassette.step) · [Cassette at close focus](output/cassette_near.step) · [All modeled parts](output/parts.csv)
 
@@ -21,13 +21,23 @@ Both backs use one centered 50 mm neck and a 144 mm wide pad hidden under the fi
 
 Check squareness on the bench before assembly. The nominal clearance over both chambers is 1.00 mm, but a 1° downward tilt with a 0.30 mm low bend can foul the Toyo. See the [clearance samples](output/checks/review.json) and [fit sequence](output/order/assembly.md#single-arm-finder-support).
 
+## Shutter and infinity
+
+[Connector view](output/connector.png) · [Folded plate](output/order/step/A_pickup_plate.step) · [Bend drawing](output/order/step/A_pickup_plate.pdf) · [Seating and calibration](output/order/assembly.md#shutter-stack-and-infinity)
+
+Both cells seat on the shutter, not on the plate. Adding material between the shutter and the helicoid moves the whole lens forward. The [Nikon 65/4 drawing, p. 8](https://www.galerie-photo.com/manuels/nikkor-lenses-for-large-format%20cameras.pdf#page=8) specifies 70.80 mm from the shutter shoulder to film. The separate [purchased adapter](https://www.ebay.com/itm/145732415424) replaces the old custom threaded board; the pickup plate has only a bore and two plain holes.
+
+- Clamp: 1.50 estimated web + 1.50 connector = 3.00. The modeled retainer clears the rear cell by 0.50. The 5.00 estimated adapter rise is **not** its web thickness.
+- Register: 39.30 film to chamber front + 1.50 support + 1.50 grip + 5.00 flange + 17.00 helicoid + 5.00 rise + 1.50 connector = 70.80. The two [reimported stacks](output/checks/review.json) extend to 84.80. The support pad still locates the same finder; the cam does not change.
+- Hold the order pending the actual stop heights and optical test. The projection, thread fit, local web, ring and film seats are not verified. Update `mount.collapsed`, `mount.adapter`, `mount.plate` and the measured back datums before rebuilding.
+
 ## Bent pickup
 
 [Installed](output/pickup.png) · [Mount detail](output/pickup_mount.png) · [Formed STEP](output/order/step/A_pushrod.step) · [Shop drawing](output/order/step/A_pushrod.pdf) · [Setup and removal](output/order/assembly.md#bent-pickup)
 
-The pickup is a 1.50 mm 304 strip with a single shop bend, an 8 mm slotted foot and a 6.20 mm rail. No pickup machining or threading. The separate M65 lensboard still needs its external thread. Confirm that the shop accepts the short bend line and roller edge. Vertical slots set contact height; equal stock shims set reach; the existing eccentric trims infinity. The cam, lever ratios, bracket and finder stay fixed.
+The pickup is a 1.50 mm 304 strip with a single shop bend, an 8 mm slotted foot and a 6.20 mm rail. No pickup machining or threading. Two M2 × 10 socket screws and matched 2.00 shim stacks attach the strip to the folded connector. Confirm that the shop accepts the short bend line and roller edge. Vertical slots set contact height; equal stock shims set reach; the existing eccentric trims infinity. The cam, lever ratios, bracket and finder stay fixed.
 
-The [pickup screen](output/checks/accuracy.json) tests 7,392 bend and fit combinations **after squaring the bracket**, not a raw 1° bracket. It allows ±1° on the pickup, ±0.30 mm bracket placement, and ±0.40 mm pickup reach. Required vertical adjustment reaches 2.09 mm against 2.25 mm nominal. The 14 mm stroke loses at most 0.000175 mm to bracket pitch after zeroing. About 0.007 mm remains in the input budget for edge variation, joint slip and unmodelled flex. Standard laser tolerances alone cannot guarantee the f/4 result; check a sample.
+The [pickup screen](output/checks/accuracy.json) tests 7,392 bend and fit combinations **after squaring the bracket**, not a raw 1° bracket. It allows ±1° on the pickup, ±0.30 mm bracket placement, and ±0.40 mm pickup reach. Required vertical adjustment reaches 2.07 mm against 2.25 mm nominal. The 14 mm stroke loses at most 0.000175 mm to bracket pitch after zeroing. About 0.0044 mm remains in the input budget for edge variation, joint slip and unmodelled flex. Standard laser tolerances alone cannot guarantee the f/4 result; check a sample.
 
 ## Drive
 
@@ -42,7 +52,7 @@ The 150 mm base calls for a half-angle mirror rotation of 0–8.62522° as the s
 - [Contact and focus](output/checks/accuracy.json): 1,401 focus positions, 3,001 runout positions, 2,916 optical combinations. Maximum modeled on-axis f/4 defocus blur **0.04711 mm** against 0.050 mm; 0.04974 mm at 1.5× estimated mechanism flex. This is a conditional model, not an uncertainty guarantee.
 - [Motion](output/checks/motion.json) and [assembly](output/checks/review.json): 15 working stations plus park, loaded backs, pin envelopes, pickup withdrawal, offset tool access, 42 screw-head approaches, 36 heat-set gauges and 16 cassette insertion heights.
 - [Toyo](output/checks/Toyo.json) and [Lomo](output/checks/Lomo.json): independent flange screws and nuts, dry sleeve seat, support around inserts, holder loading, back removal and ideal capped-volume tests. [Finder optics](output/checks/optics.json) covers insertion and nominal probe paths, not a lens prescription.
-- [Fabrication](output/checks/fabrication.json): single-solid STEP reimports, closed 1:1 DXFs in mm, four watertight nylon prints, 60,000 sampled thickness rays per print and 3,081 points on the actual order cam. Use [the thread drawing](output/order/A_pickup_lensboard_thread.pdf) with the stock lensboard. The grip arms are laser blanks, not CNC orders.
+- [Fabrication](output/checks/fabrication.json): single-solid STEP reimports, closed 1:1 DXFs in mm, four watertight nylon prints, 60,000 sampled thickness rays per print and 3,081 points on the actual order cam. Use the formed plate STEP with its bend drawing; no custom M65 thread. The grip arms are laser blanks, not CNC orders.
 
 **Do not release a complete order on nominal measurements.** Confirm the owned flange seats and thread engagement, both helicoid stops and rotation, the two loaded film planes, actual glass and heat-set kit, and spring torque. Test intrinsic light tightness, repeatability and loaded focus on the built camera. A centered ray or sealed CAD volume is not a physical light test. See the [assembly guide](output/order/assembly.md) for the specific holds.
 
@@ -57,4 +67,4 @@ Python 3.12 with the packages in [requirements.txt](requirements.txt); FFmpeg on
     python shop_cards.py
     python animate.py
 
-The [parameters](design.json), [drive equations](mechanism.py) and [linkage geometry](linkage.py) define one configuration. When changing a datum, requalify the hard dimensions, stock hardware, drawings and instructions as well as the checks. The final two commands produce separate formed-part quote pairs in `output/C_saddle.zip` and `output/A_pushrod.zip`, the full production ZIP and the 48-second MP4. The ZIP includes the heat-set coupon, quote manifest with SHA-256 hashes, assembly guide and matching individual fabrication files.
+The [parameters](design.json), [drive equations](mechanism.py) and [linkage geometry](linkage.py) define one configuration. When changing a datum, requalify the hard dimensions, stock hardware, drawings and instructions as well as the checks. The final two commands produce separate formed-part quote pairs in `output/C_saddle.zip`, `output/A_pickup_plate.zip` and `output/A_pushrod.zip`, the full production ZIP and the 48-second MP4. The ZIP includes the heat-set coupon, quote manifest with SHA-256 hashes, assembly guide and matching individual fabrication files.
