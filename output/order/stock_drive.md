@@ -94,6 +94,8 @@ From the project root run `.venv/bin/python bench.py --gg 12.00 --rf 12.02 --cap
 | As above but ±0.008 mm locked residual before yaw correction | 180 | 0 | 0.04900 mm |
 | Arbitrary H on nominal rod, hide error by hub yaw alone | 90 | 54 | 0.06319 mm |
 
+**Machining-file cross-check.** The `finished_geometry` record in [the sweep](adjusted_sweep.json) uses the smooth STEP flank, not the polygon in the assembly. At 14,001 strokes the reconstructed nominal mirror error is below 0.001 arcsecond. This tests numerical agreement, not machining accuracy. For a separate loaded screen, vary eccentric offset 0.095/0.100/0.105, gap, H, V and ±0.008 residual. Apply ±0.010 mm at the roller normal (profile, wheel, both loaded axes), ±0.027 at input (pickup plus pivot), mirror/observer errors and one fixed zero. Charge the 0.040 register and 0.020 lens allowances directly at film. Worst sampled on-axis f/4 blur: **0.04660 mm matched; 0.04971 mm with residual**. The latter leaves less than 0.0003 mm in blur diameter. Aim for matched H, not the limit. Reject a combination that misses focus even if every individual part passed.
+
 These are deterministic samples, not pass probabilities. All were monotonic. Matching H kept maximum equivalent extension error from the modeled adjustments below 0.00214 mm. A constant angular zero correction is **not** a constant extension correction because gain changes. In the last set the extension miss reached 0.08787 mm. Hold the unmatched pickup component to 0.008 mm or less, and inspect actual loaded performance. Physical limits are tighter than default printed or general CNC tolerances.
 
 ## Spring and retention checks

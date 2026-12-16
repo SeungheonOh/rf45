@@ -1,4 +1,21 @@
 {
+  "finished_geometry": {
+    "source": "Finished STEP: smooth cam, cover, rocker, eccentric; assembled rollers and spindle.",
+    "scope": "Sampled post-calibration errors. Register and lens-fit allowances applied at film, not as rod travel. Not as-built proof.",
+    "nominal_stations": 14001,
+    "max_mirror_error_arcsec": 0.00045893868227273965,
+    "nearest_adjacent_blend_nominal_gap_mm": {
+      "infinity": 0.015627111723476528,
+      "near": 0.0028711491499922026,
+      "park": 0.0004925382876730389
+    },
+    "trim_stations_per_case": 1401,
+    "normal_error_mm": 0.01,
+    "input_drift_mm": 0.027000000000000003,
+    "matched_f4_mm": 0.046595788779814386,
+    "residual_f4_mm": 0.049712673371783235,
+    "remaining_blur_mm": 0.00028732662821676774
+  },
   "source": "camera_infinity.step, shared mechanism. Check both endpoint audits for identity.",
   "scope": "Sampled rigid cam and 3D reflected ray. Uses nominal beam response and f/4 allocations. Not evidence of physical accuracy.",
   "loads": "Actual cam gain and spring phase; nominal friction and gravity bounds from validation.json.",

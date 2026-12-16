@@ -3,10 +3,13 @@ import csv
 import json
 import math
 
+import cadquery as cq
 import numpy as np
+from OCP.gp import gp_Pnt, gp_Vec
+from scipy.interpolate import PchipInterpolator
 
 from audit import bush_axis, center, edges, first_contact, front_normal, read_parts
-from mechanism import OUT, arcmin, drive, error_terms, lens, motion, rf, travel, worst_defocus
+from mechanism import OUT, arcmin, drive, error_terms, fits, lens, mag, motion, rf, travel, worst_defocus
 from trim import compliance, trim
 
 
@@ -25,6 +28,96 @@ def reflection(horizontal,advance,position,base):
     reduced = inverse/(1+(position-lens.front_H_at_infinity-lens.f)*inverse)
     extension = 2*lens.f**2*reduced/(1+np.sqrt(1-(2*lens.f*reduced)**2))
     return extension,np.arcsin(vertical)/arcmin
+
+
+def machining_screen(parts):
+    folder = OUT/"order"/"03_finished_geometry"
+    def load(name):
+        return cq.importers.importStep(str(folder/(name+".step"))).val()
+    def holes(shape,diameter):
+        return {complex(round(edge.arcCenter().x,8),round(edge.arcCenter().y,8))
+                for edge in shape.Edges() if edge.geomType()=="CIRCLE" and abs(2*edge.radius()-diameter)<1e-6}
+    def axis(shape,diameter):
+        point, = holes(shape,diameter)
+        return point
+    rocker = load("C_rocker")
+    bush = load("C_input_eccentric")
+    offset = axis(bush,fits.pin_seat)-axis(bush,trim.eccentric_shank)
+    long_arm = axis(rocker,trim.eccentric_seat)-axis(rocker,fits.shaft_seat)
+    short_arm = axis(rocker,fits.pin_seat)-axis(rocker,fits.shaft_seat)
+    left,right = sorted(holes(load("C_flush_service_cover"),fits.bearing_seat),key=lambda point:point.real)
+    spindle = center(parts,"C_spindle")
+    baseline = (spindle-center(parts,"C_cube")).real
+    pivot = spindle+left-right
+    neutral = (center(parts,"C_input_pin")-pivot)/(long_arm+offset)
+    assert abs(abs(neutral)-1)<1e-7 and abs(pivot-center(parts,"C_fulcrum"))<1e-6
+    cam = load("C_profile_cam")
+    origin = axis(cam,fits.shaft_seat)
+    top = max(cam.Faces(),key=lambda face:face.Center().z)
+    working,*blends = sorted(top.outerWire().Edges(),key=lambda edge:edge.Length())
+    flank = working._geomAdaptor()
+    position,gradient = gp_Pnt(),gp_Vec()
+    samples = []
+    for parameter in np.linspace(flank.FirstParameter(),flank.LastParameter(),30001):
+        flank.D1(float(parameter),position,gradient)
+        samples.append((complex(position.X(),position.Y())-origin,complex(gradient.X(),gradient.Y())))
+    profile,tangent = np.array(samples).T
+    normal = -1j*tangent/abs(tangent)
+    def pitch(delta):
+        locus = profile+(radius+delta)*normal
+        assert np.all(np.diff(abs(locus))<0)
+        return PchipInterpolator(abs(locus)[::-1],np.unwrap(np.angle(locus))[::-1],extrapolate=False)
+    radius = parts["C_output_roller"].BoundingBox().xlen/2
+    tip = parts["A_pushrod"].BoundingBox().ymin-parts["C_input_roller"].BoundingBox().ylen/2
+    nominal = pitch(0)
+    def contact(arm,height,curve):
+        heading = (-np.sqrt(abs(arm)**2-height**2)+1j*height)/arm
+        follower = left-right+short_arm*heading
+        return np.angle(follower)-curve(abs(follower))
+    grid = np.linspace(0,travel,14001)
+    angle = contact(long_arm+offset,tip-pivot.imag+grid,nominal)
+    discrepancy = max(abs(angle-motion(grid).theta))/arcmin*60
+    assert np.all(np.diff(angle)>0) and discrepancy<.01
+    margins = {}
+    for label,extension in (("infinity",0),("near",travel),("park",travel+drive.park_extra)):
+        site = motion(extension).pitch+origin
+        wheel = cq.Vertex.makeVertex(site.real,site.imag,top.Center().z)
+        assert abs(working.distance(wheel)-radius)<1e-6
+        margins[label] = min(edge.distance(wheel) for edge in blends)-radius
+        assert margins[label]>0
+    radial = fits.cam_error+fits.follower_error+2*fits.axis_excursion
+    curves = (pitch(-radial),pitch(radial))
+    drift = fits.input_error+fits.axis_excursion
+    angular = (fits.mirror_arcmin+fits.observer_arcmin/(2*mag))*arcmin
+    face = front_normal(parts)
+    def blur(actual,stroke,advance):
+        implied,_ = reflection(face*np.exp(1j*actual),advance,spindle.imag,baseline)
+        assert np.isfinite(implied).all() and min(np.diff(implied))>0
+        image = lens.f**2*implied/(lens.f**2+implied*(implied-stroke))
+        miss = abs(stroke-image)+fits.loaded_register_error+fits.lens_fit_error
+        return max(lens.pupil_f4_diameter*miss/(lens.pupil_at_infinity+image))
+    screen = grid[::10]
+    worst = [0.,0.]
+    for eccentric in (.095,offset.real,.105):
+        for cap in np.linspace(-trim.eccentric_limit_deg,trim.eccentric_limit_deg,9):
+            for clearance in (.004,trim.eccentric_seat-trim.eccentric_shank,.020):
+                arm = long_arm+eccentric*np.exp(1j*math.radians(cap))-1j*clearance/2
+                for residual in (0.,-.008,.008):
+                    height = (arm*neutral).imag+residual
+                    zero = contact(arm,height,nominal)
+                    for sign in (-1,1):
+                        for curve in curves:
+                            actual = contact(arm,height+screen+sign*drift,curve)-zero+sign*angular
+                            for advance in (trim.preload-trim.adjust,trim.preload,trim.preload+trim.adjust):
+                                index = int(residual!=0)
+                                worst[index] = max(worst[index],blur(actual,screen,advance))
+    assert max(worst)<lens.blur_limit,worst
+    return {"source":"Finished STEP: smooth cam, cover, rocker, eccentric; assembled rollers and spindle.",
+            "scope":"Sampled post-calibration errors. Register and lens-fit allowances applied at film, not as rod travel. Not as-built proof.",
+            "nominal_stations":len(grid),"max_mirror_error_arcsec":discrepancy,
+            "nearest_adjacent_blend_nominal_gap_mm":margins,
+            "trim_stations_per_case":len(screen),"normal_error_mm":radial,"input_drift_mm":drift,
+            "matched_f4_mm":worst[0],"residual_f4_mm":worst[1],"remaining_blur_mm":lens.blur_limit-max(worst)}
 
 
 def evaluate():
@@ -91,11 +184,11 @@ def evaluate():
                                      max_abs_error_mm=max(abs(error)),vertical_inf_arcmin=vertical[0],
                                      vertical_change_arcmin=max(abs(vertical-vertical[0])),park_gap_mm=park_gap,
                                      rod_edge_mm=side_gap,conditional_f4_mm=worst,inside_budget=worst<=lens.blur_limit))
-    return rows,ideal
+    return rows,ideal,machining_screen(parts)
 
 
 def main():
-    rows,state = evaluate()
+    rows,state,machining = evaluate()
     folder = OUT/"order"
     with (folder/"adjusted_sweep.csv").open("w",newline="") as stream:
         writer = csv.DictWriter(stream,fieldnames=list(rows[0]),lineterminator="\n")
@@ -103,7 +196,8 @@ def main():
         for row in rows:
             writer.writerow({key:round(float(value),9) if isinstance(value,(float,np.floating)) else value
                              for key,value in row.items()})
-    report = {"source":"camera_infinity.step, shared mechanism. Check both endpoint audits for identity.",
+    report = {"finished_geometry":machining,
+              "source":"camera_infinity.step, shared mechanism. Check both endpoint audits for identity.",
               "scope":"Sampled rigid cam and 3D reflected ray. Uses nominal beam response and f/4 allocations. Not evidence of physical accuracy.",
               "loads":"Actual cam gain and spring phase; nominal friction and gravity bounds from validation.json.",
               "peak_push_N":max(row["max_push_N"] for row in rows),

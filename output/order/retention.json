@@ -6,15 +6,16 @@
   "upper_outer_ring_od_engagement_mm": 1.5,
   "upper_shoulder_reserve_mm": 0.1,
   "mirror_set_screw_nominal_recess_mm": 1.0030000000000001,
-  "spring_installed_turns_inf": 3.998792609727476,
-  "spring_installed_turns_park": 3.9753727712346807,
+  "spring_installed_turns_inf": 4.004437443228977,
+  "spring_installed_turns_park": 3.9810589479552934,
   "spring_body_mean_OD_range_mm": [
-    7.599999999999955,
-    7.64644341541179
+    7.899999999999936,
+    7.948207975082665
   ],
-  "spring_min_ideal_helix_gap_mm": 0.03994703646740905,
+  "spring_min_ideal_helix_gap_mm": 0.03903615966266738,
   "spring_nominal_face_gap_mm": 0.06999999999999545,
-  "spring_leg_corrected_estimate_Nmm_rad": 13.954666919411292,
+  "spring_min_radial_reserve_to_MR74_mm": 0.1399999999999682,
+  "spring_leg_corrected_estimate_Nmm_rad": 13.442332090475881,
   "spring_windup_target_at_inf_deg": 62.10128311769008,
   "spring_target_torque_inf_Nmm": 16.258077901752916,
   "spring_target_torque_close_Nmm": 14.0,

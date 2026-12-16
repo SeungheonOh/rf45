@@ -255,8 +255,8 @@ def drawings():
         "Reserve 0.003 for roller radius / runout. If unachievable,",
         "quote blank only and price precision finishing separately."]),
         ("04   /   Verification",["Inspect after deburring. Supply profile trace, measured",
-        "roller OD and installed contact sweep. No edge rounding",
-        "on the contact band. Check wear and both directions."])])
+        "roller OD. No edge rounding on band or proud runouts.",
+        "Check first contact both ways through the park stop."])])
     page.showPage()
     header(2,"Rocker   /   input and output centres","C_rocker.step     /     7075-T651     /     2.50 ±0.03 plate     /     blank has reduced pilot holes")
     point = profile(FINISH/"C_rocker.step",0.25,5.25,(369,270))

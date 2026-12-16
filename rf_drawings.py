@@ -153,7 +153,7 @@ def drawings():
             "No scaling. Keep edge breaks outside working contact."]),
         ("03   /   Inspection",[
             "Request a profile trace after deburring.",
-            "The numerical target is NOT a general tolerance.",
+            "No proud runouts at either end. Roll through park.",
             "If not feasible, state exceptions; do not cut a substitute."])])
 
 
