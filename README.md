@@ -1,6 +1,8 @@
 # TOYO / 65 — coupled optical finder
 
-**M65 mounting hold:** Use [the Ø82 fit study](#m65-flange-fit-study) for the proposed strap positions. The older production files still show the Ø90 × 2 flange. Its holes break out of the listed Ø82 rim. Do not order either chamber, the fork, grip straps, pickup, board or flange fasteners yet. [1:1 measurement sheet](output/order/M65_fit.pdf)
+**Latest Ø82 assembly — recessed four-bolt sleeve:** [Toyo STEP](output/M65_sleeve/Toyo.step) · [Lomo STEP](output/M65_sleeve/Lomo.step) · [Metal sleeve](output/M65_sleeve/A_light_sleeve.step) · [Sections](output/M65_sleeve/section.pdf) · [Fit and assembly notes](output/M65_sleeve/README.md). The sleeve enters the fixed bore by 4 mm. Use only the matching chambers in that folder.
+
+**M65 mounting hold:** The [previous Ø82 fit study](#m65-flange-fit-study) has no removable sleeve. The older production files still show the Ø90 × 2 flange. Its holes break out of the listed Ø82 rim. Do not order either chamber, the fork, grip straps, pickup, board or flange fasteners yet. [1:1 measurement sheet](output/order/M65_fit.pdf)
 
 **Current build:** left-entry Toyo with right stop; Lomo exit down. Use the revised seats and spring. [Loaded focus cross-check](output/order/stock_drive.md#adjusted-sweep): the smooth machining STEP predicts 0.04660 mm with matched pickup, up to 0.04971 mm with residual error against a 0.050 mm target. No hardware measurements are on file. Start with the coupon and measured flange, holder, back and spring checks, not a complete order.
 
@@ -10,7 +12,7 @@
 
 **Optics status:** the owner reports sharp images with the physical lenses. The housing preserves the original glass arrangement. Depth is down from 50 to 35 mm: the back face stays fixed and the front is 15 mm farther back. The shaft is now at Y=−10.78; use only the cam, lever, saddle, cover and pickup from this revision as a set. See the [optical section](output/optical_section.pdf) and [calculations](#optical-and-mechanical-calculations).
 
-![Toyo camera, Ø82 grip mounting study](output/M65_Toyo_fit.png)
+![Toyo camera, window cut through the mount to expose the sleeve](output/M65_sleeve/Toyo_cutaway.png)
 
 [Fork sweep](output/fork_detail.png) · [Toyo shoulder](output/finder_junction.png) · [Lomo shoulder](output/lomo_junction.png) · [Lomo rear](output/lomo_rear.png) · [Grip transition](output/strap_detail.png) · [Mounting hardware](output/mounts.png) · [Rear controls](output/rear.png) · [Finder](output/optical.png) · [Lomo side](output/lomo_side.png)
 
@@ -42,6 +44,8 @@ The vendor read the original Toyo STL as 347.04 cm³, not its bounding volume. R
 Run `.venv/bin/python costs.py` for the historical price tables, not live prices. To recreate the PDF extract its original evidence first: `proofs=$(mktemp -d) && pdfimages -f 5 -png output/costs.pdf "$proofs/evidence" && .venv/bin/python costs.py --captures "$proofs"`.
 
 ## M65 flange fit study
+
+**Comparison only — printed lip.** The following drawings and 2 mm screw reach apply to the earlier version. The [four-hole sleeve revision](output/M65_sleeve/README.md) retains the fork and lens positions but moves the M4 mouths 1.20 mm toward the film.
 
 **From the lens toward film:** helicoid → M65 flange → grip straps → RF fork → light box. The helicoid seats directly on the flange. The top and bottom straps share one 1.5 mm layer, not two. The fork is a separate 1.5 mm layer.
 
