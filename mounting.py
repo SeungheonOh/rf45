@@ -4,7 +4,7 @@ import math
 import cadquery as cq
 
 import fasteners
-from body import BUY, METAL, axial, bolt_sites, bolts, layout, shoulder, sleeve
+from body import BUY, METAL, axial, bolt_sites, bolts, layout, sheet_bend, shoulder, sleeve
 from mechanism import CFG, drive, head_shift, lens, mount, travel
 from nikkor import nikkor
 
@@ -15,7 +15,8 @@ seat = layout.insert_face
 sites = tuple(bolt_sites(pattern))
 rod_x = drive.tab_x+head_shift.real
 width = drive.tab_width
-floor,top = 70.85,72.9
+strip = CFG.pickup
+floor,top = strip.center_z-mount.strap/2,strip.center_z+mount.strap/2
 
 
 def spigot_end(layout):
@@ -103,10 +104,44 @@ def buttons():
             for index,(xpos,zpos) in enumerate(layout.receiver_sites())}
 
 
+def strip_sections():
+    front = lens.register-mount.plate-strip.shim
+    bend_y = front-mount.strap-mount.bend_radius
+    bend_z = floor-mount.bend_radius
+    nose = drive.input_y+drive.roller+head_shift.imag
+    assert strip.slot_width<strip.slot_length<=strip.levels[1]-strip.levels[0]-1
+    root = (cq.Workplane("XZ",origin=(rod_x,front,0)).moveTo(0,(bend_z+strip.bottom)/2)
+            .rect(width,bend_z-strip.bottom).extrude(mount.strap).edges("|Y and <Z").fillet(1))
+    for level in strip.levels:
+        tool = (cq.Workplane("XZ",origin=(rod_x,front+1,level))
+                .slot2D(strip.slot_length,strip.slot_width,90).extrude(mount.strap+2))
+        root = root.cut(tool)
+    half = strip.rail_width/2
+    wide = width/2
+    middle = bend_y-14
+    rail = (cq.Workplane("XY",origin=(rod_x,0,floor)).moveTo(wide,bend_y).lineTo(wide,middle+5)
+            .bezier([(wide,middle),(half,middle),(half,middle-5)],includeCurrent=True)
+            .lineTo(half,nose).lineTo(-half,nose).lineTo(-half,middle-5)
+            .bezier([(-half,middle),(-wide,middle),(-wide,middle+5)],includeCurrent=True)
+            .lineTo(-wide,bend_y).close().extrude(mount.strap))
+    return root.val(),rail.val(),bend_y,bend_z
+
+
+def pickup_blank():
+    root,rail,bend_y,bend_z = strip_sections()
+    allowance = math.pi/2*(mount.bend_radius+mount.bend_k*mount.strap)
+    back = bend_y+mount.bend_radius
+    base = root.rotate((0,0,0),(1,0,0),90).translate((-rod_x,0,-back))
+    link = (cq.Workplane("XY").center(0,-bend_z-allowance/2)
+            .rect(width,allowance).extrude(mount.strap).val())
+    flat = rail.translate((-rod_x,-bend_z-allowance-bend_y,-floor))
+    return base.fuse(link,flat).clean(),allowance
+
+
 def pickup():
     face = lens.register
     plate = face-mount.plate
-    left,right = rod_x-width/2,rod_x+width/2
+    right = rod_x+width/2
     root = (cq.Workplane("XZ",origin=(0,face,0)).moveTo(6,30)
             .bezier([(30,32),(44,56),(rod_x,56)],includeCurrent=True)
             .threePointArc((rod_x+width/2**1.5,56-width/2+width/2**1.5),(right,56-width/2)).lineTo(right,43)
@@ -115,23 +150,27 @@ def pickup():
     board = axial(0,0,plate,face,35).fuse(root).clean()
     board = board.cut(axial(0,0,plate-1,face+1,mount.copal_bore/2))
     board = board.fuse(sleeve(plate-mount.skirt_height,plate,mount.moving_ID/2,mount.skirt_ID/2))
-    nose = drive.input_y+drive.roller+head_shift.imag
-    radius = drive.pickup_radius
-    knee = plate-radius
-    base = top-radius
-    foot = plate-drive.pickup_root
-    rod = (cq.Workplane("YZ",origin=(left,0,0)).moveTo(nose,top).lineTo(knee,top)
-           .threePointArc((knee+radius/math.sqrt(2),base+radius/math.sqrt(2)),(plate,base))
-           .lineTo(plate,40.5).lineTo(foot,40.5).lineTo(foot,base-3)
-           .bezier([(foot,base+7),(knee+6,floor),(knee-3,floor)],includeCurrent=True)
-           .lineTo(nose,floor).close().extrude(width).val())
-    rod = rod.fillet(.4,[edge for edge in rod.Edges() if edge.Length()>30])
+    foot,rail,bend_y,bend_z = strip_sections()
+    corner = sheet_bend(bend_y,bend_z,mount.bend_radius,mount.strap,rod_x-width/2,right)
+    rod = foot.fuse(corner,rail).clean()
+    back = plate-strip.shim-mount.strap
+    nut_face = back-strip.washer
+    count = round(strip.shim/.5)
+    assert abs(count*.5-strip.shim)<1e-6
     parts = {}
-    for level in [44,52]:
+    for level in strip.levels:
         seat = cq.Solid.makeCone(1.1,2.15,1.05,(rod_x,face-1.05,level),(0,1,0))
         board = board.cut(axial(rod_x,level,plate-1,face+1,1.1),seat)
-        rod = rod.cut(axial(rod_x,level,foot-1,plate+1,.825))
-        screw = fasteners.countersunk(2,6,2.15,mount.plate)
+        for index in range(count):
+            high = plate-index*.5
+            shim = sleeve(high-.5,high,2.5,1.55).translate((rod_x,0,level))
+            parts[f"A_pickup_shim_{level}_{index}"] = shim,BUY,"hardware"
+        washer = sleeve(nut_face,back,2.5,1.1).translate((rod_x,0,level))
+        nut = (cq.Workplane("XZ",origin=(rod_x,nut_face,level)).polygon(6,2*strip.nut_af/math.sqrt(3))
+               .extrude(strip.nut_depth).val().cut(axial(rod_x,level,nut_face-strip.nut_depth-1,nut_face+1,1)))
+        parts[f"A_pickup_washer_{level}"] = washer,BUY,"metal"
+        parts[f"A_pickup_nut_{level}"] = nut,BUY,"hardware"
+        screw = fasteners.countersunk(2,strip.screw,2.15)
         parts[f"A_pickup_screw_{level}"] = fasteners.along_y(screw,rod_x,face,level,-1),BUY,"metal"
     parts["A_pickup_lensboard"] = board.clean(),METAL,"sleeve"
     parts["A_pushrod"] = rod.clean(),METAL,"metal"

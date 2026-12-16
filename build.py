@@ -234,6 +234,9 @@ def generate():
         render(camera,label+".png",(-.65,1,.33),(13,30,23),240,(1750,1350))
         if label=="Toyo":
             render(camera,"support.png",(.25,1,.29),(5,26,60),93,(1520,900))
+            render(camera,"pickup.png",(.86,1,.47),(45,40,57),93,(1500,950))
+            hardware = {key:part for key,part in camera.items() if key.startswith(("A_pickup","A_pushrod"))}
+            render(hardware,"pickup_mount.png",(-.85,-.72,.48),(53,36,57),81,(1440,990))
     render({"C_saddle":parts["C_saddle"]},"bracket.png",(-.67,1,.79),(0,15,17),175,(1200,1200))
     for label,prefix in [("Toyo_chamber","B"),("Lomo_chamber","L"),("grip","D"),("front","A")]:
         assembly(parts,label,prefix)

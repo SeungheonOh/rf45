@@ -233,6 +233,22 @@
     "eccentric_seat": 5.006,
     "eccentric_shank": 4.994
   },
+  "pickup": {
+    "rail_width": 6.2,
+    "center_z": 71.85,
+    "bottom": 38.5,
+    "slot_width": 2.3,
+    "slot_length": 6.8,
+    "levels": [44,52],
+    "shim": 1.5,
+    "shim_min": 0.70,
+    "shim_max": 2.25,
+    "shim_step": 0.05,
+    "screw": 8,
+    "washer": 0.3,
+    "nut_depth": 1.6,
+    "nut_af": 4
+  },
   "drive": {
     "pivot_x": 14.75,
     "pivot_y": 13.75,
@@ -249,9 +265,6 @@
     "tab_x": 44,
     "tab_width": 8,
     "steel_modulus": 195000,
-    "pickup_radius": 16,
-    "pickup_root": 5.8,
-    "pickup_modulus": 69000,
     "spring_wire": 0.62,
     "spring_mean": 7.9,
     "spring_turns": 4,
