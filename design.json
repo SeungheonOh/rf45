@@ -46,6 +46,13 @@
     "moving_ID": 64, "moving_OD": 68, "copal_bore": 34.8, "skirt_ID": 57.0, "skirt_height": 3.5,
     "base_land_OD": 70.0, "base_land_height": 3.0, "head_OD": 8.0, "head_height": 0.9
   },
+  "sleeve_study": {
+    "rim_radius": 40.0, "rim_thickness": 1.2, "pocket_clearance": 0.25,
+    "relief_radius": 42.4, "pilot_height": 0.45, "pilot_roll": 0.35,
+    "pilot_slope": 0.08, "throat_blend": 0.75,
+    "recess_radius": 33.0, "recess_depth": 0.70, "mouth_radius": 31.70,
+    "tube_OD": 58.0, "tube_ID": 57.0, "engagement": 4.0
+  },
   "flange_study": {
     "flange_OD": 82.0, "flange_thickness": 5.0, "thread_OD": 65.0, "pitch": 1.0,
     "bolt_PCD": 72.5, "clock_deg": 45.0, "clearance_hole": 4.5,

@@ -23,6 +23,11 @@ class MountLayout:
     grip_inner: float
     twist_start: float
     grip_axis: float
+    baffle: SimpleNamespace | None = None
+
+    @property
+    def insert_face(self):
+        return self.box_front-(self.baffle.rim_thickness if self.baffle else 0)
 
     @property
     def fork_front(self):
@@ -191,7 +196,7 @@ def bell(depth,inset=0,layout=reference):
 def flange_bosses(layout=reference):
     reach = mount.boss_depth
     return [cq.Solid.makeCone(mount.boss_tip,mount.boss_tip+reach*mount.boss_slope,reach,
-                              (xpos,layout.box_front-reach,zpos),(0,1,0)) for xpos,zpos in bolt_sites(layout.pattern)]
+                              (xpos,layout.insert_face-reach,zpos),(0,1,0)) for xpos,zpos in bolt_sites(layout.pattern)]
 
 
 def rolled_bosses(layout):
@@ -203,11 +208,14 @@ def rolled_bosses(layout):
                .bezier([(rim-1.2*slope,-1.2),(rim,-.6),(rim,0)],includeCurrent=True)
                .radiusArc((rim-roll,roll),-roll).lineTo(0,roll).close()
                .revolve(360,(0,0,0),(0,1,0)).val())
-    return [profile.translate((xpos,layout.box_front,zpos)) for xpos,zpos in bolt_sites(layout.pattern)]
+    return [profile.translate((xpos,layout.insert_face,zpos)) for xpos,zpos in bolt_sites(layout.pattern)]
 
 
 def seal_groove(layout):
     face = layout.box_front
+    if layout.baffle:
+        radius = layout.baffle.relief_radius
+        return sleeve(face-.48,face+1,radius+.85,radius)
     if not hasattr(layout.pattern,"seal_inner_axes"):
         return sleeve(face-.48,face+1,34.1,33.25)
     horizontal,vertical = layout.pattern.seal_inner_axes
@@ -219,20 +227,35 @@ def seal_groove(layout):
 
 def raised_throat(body,aperture,layout):
     collar = layout.pattern.collar
-    start = layout.box_front
-    step,tip = start+collar.ledge_height,start+collar.height
-    wall = axial(0,0,start,step,collar.outer_radius).fuse(axial(0,0,step,tip,collar.tip_radius))
+    start = layout.insert_face
+    study = layout.baffle
+    if study:
+        body = body.cut(axial(0,0,start,layout.box_front+1,study.rim_radius+study.pocket_clearance))
+        wall = axial(0,0,start,start+study.pilot_height,collar.outer_radius)
+        slope = study.pilot_slope
+        blend = study.throat_blend
+        height = study.pilot_height
+    else:
+        step,tip = start+collar.ledge_height,start+collar.height
+        wall = axial(0,0,start,step,collar.outer_radius).fuse(axial(0,0,step,tip,collar.tip_radius))
+        slope = (mount.throat/2-collar.exit_radius)/collar.height
+        blend = collar.throat_blend
+        height = collar.height
     body = body.fuse(wall).clean()
-    slope = (mount.throat/2-collar.exit_radius)/collar.height
-    bore = cq.Solid.makeCone(mount.throat/2,collar.exit_radius-slope,collar.height+1,(0,start,0),(0,1,0))
+    bore = cq.Solid.makeCone(mount.throat/2,mount.throat/2-(height+1)*slope,height+1,(0,start,0),(0,1,0))
     aperture = aperture.fuse(bore).clean()
     rim = [edge for edge in aperture.Edges() if edge.geomType()=="CIRCLE" and abs(edge.Center().y-start)<1e-5]
     assert len(rim)==1
-    aperture = aperture.fillet(collar.throat_blend,rim).cut(*rolled_bosses(layout)).clean()
+    aperture = aperture.fillet(blend,rim).cut(*rolled_bosses(layout)).clean()
     shoulders = [edge for edge in aperture.Edges() if edge.geomType()=="BSPLINE" and
-                 edge.Center().y>start+collar.boss_roll/2]
-    assert len(shoulders)==4
-    return body,aperture.fillet(collar.boss_blend,shoulders)
+                 edge.Center().y>start+min(collar.boss_roll/2,height)]
+    assert len(shoulders)==(8 if study else 4)
+    body = body.cut(aperture.fillet(collar.boss_blend,shoulders))
+    if study:
+        lands = [side for side in body.Faces() if side.geomType()=="PLANE" and abs(side.Center().y-start-height)<1e-5]
+        assert len(lands)==1 and len(lands[0].innerWires())==1
+        body = body.fillet(study.pilot_roll,lands[0].innerWires()[0].Edges())
+    return body
 
 
 def rear_groove(depth,layout):
@@ -248,7 +271,7 @@ def rear_groove(depth,layout):
 def chamber(depth,receiver,layout=reference):
     rail = back.rail_gap/2
     body = bell(depth,layout=layout)
-    neck_y = layout.box_front
+    neck_y = layout.insert_face
     start = depth-1
     end = neck_y+1
     entry_radius = ray_radius(depth,travel)+1.0
@@ -260,19 +283,19 @@ def chamber(depth,receiver,layout=reference):
                              neck_y+extension-start,(0,start,0),(0,1,0))
     start_dims = (back.frame_width+4,back.frame_height+4)
     aperture = cone.intersect(taper(start,end,start_dims,(69,69)))
+    rib = block(receiver.rib_x-receiver.groove_width/2,receiver.rib_x+receiver.groove_width/2,
+                depth-1,depth+receiver.groove_depth,-rail,rail)
     if raised:
-        body,aperture = raised_throat(body,aperture,layout)
+        body = raised_throat(body,aperture,layout).cut(rib)
     else:
-        aperture = aperture.cut(*flange_bosses(layout))
-    body = body.cut(aperture, block(receiver.rib_x-receiver.groove_width/2,receiver.rib_x+receiver.groove_width/2,
-                                     depth-1,depth+receiver.groove_depth,-rail,rail))
+        body = body.cut(aperture.cut(*flange_bosses(layout)),rib)
     body = body.cut(rear_groove(depth,layout),seal_groove(layout))
     return body.cut(*[heat.pilot(heat.kit.M4,(xpos,neck_y,zpos),heat.front) for xpos,zpos in bolt_sites(layout.pattern)])
 
 
 def chamber_inserts(add,prefix,layout):
     for index,(xpos,zpos) in enumerate(bolt_sites(layout.pattern)):
-        insert = heat.installed(heat.kit.M4,(xpos,layout.box_front,zpos),heat.front)
+        insert = heat.installed(heat.kit.M4,(xpos,layout.insert_face,zpos),heat.front)
         add(f"{prefix}_flange_insert_{index}",insert,BUY,"brass")
 
 
