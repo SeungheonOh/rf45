@@ -1,0 +1,125 @@
+{
+  "shared_solids": 131,
+  "pin_envelope_gaps_below_1mm": {
+    "C_output_pin / C_flush_service_cover": 0.15,
+    "C_park_stop / C_shell_lower": 0.2,
+    "C_fulcrum / C_shell_lower": 0.75,
+    "C_fulcrum / C_saddle": 0.4,
+    "C_spindle / C_first_surface": 0.3
+  },
+  "scope": "Nominal pairs after bounding box rejection. Moving groups only after zero. Park removes the linear group.",
+  "stations": [
+    {
+      "extension_mm": 0.0,
+      "parked": false,
+      "Toyo_pairs": 493,
+      "additional_Lomo_pairs": 86,
+      "spring_to_lower_mirror_bearing_mm": 0.147056
+    },
+    {
+      "extension_mm": 1.0,
+      "parked": false,
+      "Toyo_pairs": 86,
+      "additional_Lomo_pairs": 4,
+      "spring_to_lower_mirror_bearing_mm": 0.149696
+    },
+    {
+      "extension_mm": 2.0,
+      "parked": false,
+      "Toyo_pairs": 84,
+      "additional_Lomo_pairs": 4,
+      "spring_to_lower_mirror_bearing_mm": 0.152136
+    },
+    {
+      "extension_mm": 3.0,
+      "parked": false,
+      "Toyo_pairs": 80,
+      "additional_Lomo_pairs": 4,
+      "spring_to_lower_mirror_bearing_mm": 0.154393
+    },
+    {
+      "extension_mm": 4.0,
+      "parked": false,
+      "Toyo_pairs": 76,
+      "additional_Lomo_pairs": 4,
+      "spring_to_lower_mirror_bearing_mm": 0.156479
+    },
+    {
+      "extension_mm": 5.0,
+      "parked": false,
+      "Toyo_pairs": 75,
+      "additional_Lomo_pairs": 4,
+      "spring_to_lower_mirror_bearing_mm": 0.158407
+    },
+    {
+      "extension_mm": 6.0,
+      "parked": false,
+      "Toyo_pairs": 63,
+      "additional_Lomo_pairs": 4,
+      "spring_to_lower_mirror_bearing_mm": 0.16019
+    },
+    {
+      "extension_mm": 7.0,
+      "parked": false,
+      "Toyo_pairs": 62,
+      "additional_Lomo_pairs": 4,
+      "spring_to_lower_mirror_bearing_mm": 0.161841
+    },
+    {
+      "extension_mm": 8.0,
+      "parked": false,
+      "Toyo_pairs": 62,
+      "additional_Lomo_pairs": 4,
+      "spring_to_lower_mirror_bearing_mm": 0.163369
+    },
+    {
+      "extension_mm": 9.0,
+      "parked": false,
+      "Toyo_pairs": 56,
+      "additional_Lomo_pairs": 4,
+      "spring_to_lower_mirror_bearing_mm": 0.164785
+    },
+    {
+      "extension_mm": 10.0,
+      "parked": false,
+      "Toyo_pairs": 56,
+      "additional_Lomo_pairs": 4,
+      "spring_to_lower_mirror_bearing_mm": 0.166099
+    },
+    {
+      "extension_mm": 11.0,
+      "parked": false,
+      "Toyo_pairs": 54,
+      "additional_Lomo_pairs": 4,
+      "spring_to_lower_mirror_bearing_mm": 0.167317
+    },
+    {
+      "extension_mm": 12.0,
+      "parked": false,
+      "Toyo_pairs": 55,
+      "additional_Lomo_pairs": 4,
+      "spring_to_lower_mirror_bearing_mm": 0.168449
+    },
+    {
+      "extension_mm": 13.0,
+      "parked": false,
+      "Toyo_pairs": 55,
+      "additional_Lomo_pairs": 4,
+      "spring_to_lower_mirror_bearing_mm": 0.169501
+    },
+    {
+      "extension_mm": 14.0,
+      "parked": false,
+      "Toyo_pairs": 54,
+      "additional_Lomo_pairs": 4,
+      "spring_to_lower_mirror_bearing_mm": 0.17048
+    },
+    {
+      "extension_mm": 14.35,
+      "parked": true,
+      "Toyo_pairs": 38,
+      "additional_Lomo_pairs": 0,
+      "spring_to_lower_mirror_bearing_mm": 0.170806
+    }
+  ]
+}
