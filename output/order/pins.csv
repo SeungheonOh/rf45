@@ -2,5 +2,7 @@ name,stock,finder_X,finder_Y,Z_low,Z_high,set_from
 C_input_pin,MSHHM2-6,42.25455,0.0,70.7,76.7,bottom
 C_output_pin,MSHHM2-6,-4.5,-0.6,73.29,79.29,top
 C_park_stop,MSHHM2-8,28.67622,16.98357,70.8,78.8,bottom
+C_spring_base_pin,MSHHM2-6,52.0,4.1,70.85,76.85,top
+C_spring_cam_pin,MSHHM2-6,70.0,7.0,72.7,78.7,bottom
 C_fulcrum,MSHHM4-10,14.75,13.75,70.95,80.95,bottom
 C_spindle,MSHHM4-15,75.0,0.0,70.15,85.15,top

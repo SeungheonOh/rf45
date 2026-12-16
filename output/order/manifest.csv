@@ -1,30 +1,30 @@
 system,part,qty,stock,quote_file,reference_not_second_order,instructions,sha256
 test,heatset_coupon,1,PA12,00_heatset_coupon.stl,,Print first; see coupon.csv.,2911f166d2a5ecf62ccf1aa983d89aa5cfce05aeb24802f5874713bead55bc65
-common,A_light_sleeve,1,6061-T6,step/A_light_sleeve.step,,"Turn dry baffle; 1.20 rim and four Ø3.4 through. Inspect flatness, bore and axial clearance.",5b68d49ac79f918f7b5c9c3affe5d25b9421b9913c1272f1de5ffea80aa46355
-common,A_pickup_plate,1,304 stainless,step/A_pickup_plate.step,cut_mm/A_pickup_plate.dxf,1.50 sheet; lower edge forward 90° return R1.25 inside. Quote STEP + step/A_pickup_plate.pdf; DXF reference only. No threads or countersinks.,313c6dd085491cdbfd69bbd5fe3279c329160a58be5c02ffa8e55e9e1ddde03a
-common,A_pushrod,1,304 stainless,step/A_pushrod.step,cut_mm/A_pushrod.dxf,"1.50 sheet; laser two slots, one shop bend 90° inside R1.25. Quote formed STEP with step/A_pushrod.pdf, not CNC. Check bearing edge. DXF reference only.",055034c4ac2c189bc0e9e42a769f4bd46a5a9d0c7e3cc26dd5d6bc0465ee0ab3
+common,A_light_sleeve,1,6061-T6,step/A_light_sleeve.step,,"Turn dry baffle; 1.20 rim and four Ø3.4 through. Inspect flatness, bore and axial clearance.",ffaaab8ffc2139d84672eab98e07d06b35420e95e5fbbda8c2cec2d57e88a673
+common,A_pickup_plate,1,304 stainless,step/A_pickup_plate.step,cut_mm/A_pickup_plate.dxf,1.50 sheet; lower edge forward 90° return R1.25 inside. Quote STEP + step/A_pickup_plate.pdf; DXF reference only. No threads or countersinks.,e0d472c4918273eb943d914f2d0a898380bee4fb367f50705bc00b5de504eb1c
+common,A_pushrod,1,304 stainless,step/A_pushrod.step,cut_mm/A_pushrod.dxf,"1.50 sheet; laser two slots, one shop bend 90° inside R1.25. Quote formed STEP with step/A_pushrod.pdf, not CNC. Check bearing edge. DXF reference only.",fdaa269b9323c9412e9901cb1992723c2f82edd260cedda288b109b1d725ae13
 Toyo,B_dark_chamber,1,PA12 MJF/SLS,PA12/B_dark_chamber.stl,step/B_dark_chamber.step,Virgin pilots. Qualify inserts before printing housing.,5319377089b7b55580ad897b81d78b1fb23b1f99a29bbe24f8c6cb60b6b60e4e
-Toyo,B_gate_seal,1,opaque foam,cut_mm/B_gate_seal.dxf,,"1.40 free, one unbroken rear seal per back.",e6870d957664061aade9a6b2ae4b8f8312e603e9f19fbfb40943662f25f201fd
-Toyo,B_pressure_frame,1,6061-T6,cut_mm/B_pressure_frame.dxf,step/B_pressure_frame.step,3 sheet; ease edges and finish four guide bores together.,4c37bd85b87def2c0a4b6457501112d4f8fb186ac722e61255874c7ded231f0e
-Toyo,B_pull_-1,2,6061-T6,step/B_pull_-1.step,,Bond both pull bars to pressure frame after trial fit.,83c0dc63f3200e6ce9c56cae094bbd521a38065affead96687daf50cb8433cc3
-common,C_aux_shim_low,1,black PET,cut_mm/C_aux_shim_low.dxf,,"0.50 sheet, inspect optical spacing.",cc23563bf03c547b90c2100fbd4dbc32b3d710107024be0c66cd501b63cffecc
-common,C_bearing_bridge,1,304 stainless,step/C_bearing_bridge.step,,2.50 plate; underside seats at different depths. Tap four M2x0.4 through.,e6a128dd2b34f944490b8ff36d011f140122a3f0c5cc0a88cf2a44d5abe1c3ab
-common,C_bezel,1,brass,cut_mm/C_bezel.dxf,step/C_bezel.step,1.50 sheet; countersink four M2 seats on front per STEP.,6215539ce9469ba75ae543606b4f9cd36f33f61915f15721ef59983b67477feb
-common,C_eye_surround,1,brass,cut_mm/C_eye_surround.dxf,step/C_eye_surround.step,1.20 sheet; deburr.,b949ab9a0120570d2b3c8ccfbc2eccf6128ab915b48591a782dc7adf8f20c34f
-common,C_flush_service_cover,1,6061-T6,step/C_flush_service_cover.step,,2.00 floor plus integral bosses; tap both M2.5x0.45; MR74 seats and stop bore per fit card.,626f3e33b98ba1906fe5b309ff4ebf4ab177e2c0f5d90bfa6e488a3766dd6df5
-common,C_input_eccentric,1,7075-T651,step/C_input_eccentric.step,,Finish eccentric pin seat and screwdriver slot; no retaining compound on shank.,5f3858df871fb016fd3e100cc7328ed8f61caaab340737235c3ad3cc00963bfb
-common,C_main_gasket,1,soft opaque foam,cut_mm/C_main_gasket.dxf,,2.00 free; verify compression against actual lens.,93737a8b6601616fabd33b70434a5e353b207e5e054c4377efb1e3ef559c2c1e
-common,C_profile_cam,1,6061-T6,step/C_profile_cam.step,,2.15 finished. Critical roller face per STEP; no laser finish. Check loaded contact.,ee643af12f8caf50526d259ef7171f2b9e2cd668ebcde4eed7e50613032ec052
-common,C_rocker,1,7075-T651,step/C_rocker.step,,"2.50 finished; 4, 5, 2 H7; radial M1.6x0.35 at 51 degrees.",bd881ab8f30e188e317c2b01ed655353c8980314197db812e589200731e32f26
-common,C_saddle,1,304 stainless,step/C_saddle.step,cut_mm/C_saddle.dxf,1.50 sheet. Quote formed STEP with step/C_saddle.pdf. One shop bend 90° rearward R1.25 inside; four underside countersinks. DXF reference only.,c7e5cd058c2f3662b7be6d0e78667b56c6d96a10b4e378841b505b455f7a47ef
-common,C_shell_lower,1,PA12 MJF/SLS,PA12/C_shell_lower.stl,step/C_shell_lower.step,Virgin pilots. Qualify inserts before printing housing.,620326d669f79e2dba291f090c1265c4a17b6dc275d210f4edb299093aae7492
-common,C_shell_upper,1,PA12 MJF/SLS,PA12/C_shell_upper.stl,step/C_shell_upper.step,Virgin pilots. Qualify inserts before printing housing.,37a4b0078e147342297f73f14e9547ba1a0ed7f4d48a14d7501d7babcab01af6
-common,C_window_surround,1,brass,cut_mm/C_window_surround.dxf,step/C_window_surround.step,1.20 sheet; deburr.,900232c6c0d04d6e34386c50cd0e76dcd14002e100500cc1f8f1b3bf0252ae1a
-common,C_yaw_carrier,1,7075-T651,step/C_yaw_carrier.step,,Free state. 4 H7; yaw lock and vertical M1.6x0.35 taps.,2fc7b58fb68d78d44cfb9559ba771fe3c1f0ef04b36d23b5c1423fc6b6a1729c
-common,D_cylindrical_grip,1,wood,step/D_cylindrical_grip.step,,Turn grip; check end insert pilots.,a565a33de464b3d4e6b210b9a849320fcfc5521a4935e692b43e2d439c29ba73
-common,D_gap_seal_left,1,opaque foam,cut_mm/D_gap_seal_left.dxf,,1.80 free; install in gap only. Not a flange shim.,14aec40f0acbcf774ebe9b44b549b872a52382e00fff349e92693942c8ccfdb8
-common,D_gap_seal_right,1,opaque foam,cut_mm/D_gap_seal_right.dxf,,1.80 free; install in gap only. Not a flange shim.,9721460ebcb29c3cf57c347bde00468a65aa54495e00d38efc255d8f16f4bfa0
-common,D_upper_arm,2,304 stainless,cut_mm/D_upper_arm.dxf,step/D_upper_arm.step,"1.50 annealed sheet, two laser blanks only. Hand form opposite twists.",dc41e70523a5374a52cc32cb58383b7861f5f4059f30cc3761a8afb01b1dae75
-Lomo,L_gate_seal,1,opaque foam,cut_mm/L_gate_seal.dxf,,"1.40 free, one unbroken rear seal per back.",28aa7fbcbbbf870c95c4221a854ef0e75c458bebaa771c1ffb53b3f008670df8
-Lomo,L_keeper_-1,2,304 stainless,cut_mm/L_keeper_-1.dxf,step/L_keeper_-1.step,"1.50 sheet; deburr film side, check slots.",408d766bcd4c637735b1c76bc3808963b3e9f3adc276c5d26d5414fd0dcf4eb2
-Lomo,L_short_chamber,1,PA12 MJF/SLS,PA12/L_short_chamber.stl,step/L_short_chamber.step,Virgin pilots. Qualify inserts before printing housing.,855a83b1abf7a54cdd84cf2f9b8cb21f136cb5a60f54f752d0e926c36b2c06ce
+Toyo,B_gate_seal,1,opaque foam,cut_mm/B_gate_seal.dxf,,"1.40 free, one unbroken rear seal per back.",53b5f0908bcad57e6562bec4e79bfc361fb4d4eff6b18c8189164b9fb010eaa4
+Toyo,B_pressure_frame,1,6061-T6,cut_mm/B_pressure_frame.dxf,step/B_pressure_frame.step,3 sheet; ease edges and finish four guide bores together.,026129816894f0823cd95c06fdf12be3e37cb48917c50c9ffa700857f3309aa6
+Toyo,B_pull_-1,2,6061-T6,step/B_pull_-1.step,,Bond both pull bars to pressure frame after trial fit.,b286779467a95fa487d89235483f533d17c180f46e2381fbb5a299f53bf547ff
+common,C_aux_shim_low,1,black PET,cut_mm/C_aux_shim_low.dxf,,"0.50 sheet, inspect optical spacing.",7f408646d6aa233b7404958c191b28495eb7d3e7551e81577215d63fd91a334e
+common,C_bearing_bridge,1,304 stainless,step/C_bearing_bridge.step,,2.50 plate; underside seats at different depths. Tap four M2x0.4 through.,74161c7ace26e661997276cc8324f4a97651757e3dfbb6f324e0826feb1906e0
+common,C_bezel,1,brass,cut_mm/C_bezel.dxf,step/C_bezel.step,1.50 sheet; countersink four M2 seats on front per STEP.,64ce43288cb252d77c20af24b5d80be3b6ef1862126c588b755949e855e8008a
+common,C_eye_surround,1,brass,cut_mm/C_eye_surround.dxf,step/C_eye_surround.step,1.20 sheet; deburr.,7ca19487be4402623c3a381c051d2314a59e12c0b94f9772e51e6b83e275b2a1
+common,C_flush_service_cover,1,6061-T6,step/C_flush_service_cover.step,,2.00 floor plus integral bosses; tap both M2.5x0.45; MR74 seats and stop bore per fit card.,de79402d177cf44dce88859abdcdbc42251cfe5450a35a8cc7d2992ca17b79fc
+common,C_input_eccentric,1,7075-T651,step/C_input_eccentric.step,,Finish eccentric pin seat and screwdriver slot; no retaining compound on shank.,d24cbccfd3ac02ecc28829177f434b8b7edd5e5bdd02986b708c7e1bdcded757
+common,C_main_gasket,1,soft opaque foam,cut_mm/C_main_gasket.dxf,,2.00 free; verify compression against actual lens.,f2502f7394a2fbdf8f754fe6a025550826d0b8650d7f1d7175901f58cac36677
+common,C_profile_cam,1,6061-T6,step/C_profile_cam.step,,2.15 finished. Critical roller face per STEP; no laser finish. Check loaded contact.,7aa2edab1903d36633ada1282f4c66a521761bc6e6240db614ab6a7d191a8a6b
+common,C_rocker,1,7075-T651,step/C_rocker.step,,"2.50 finished; 4, 5, 2 H7; radial M1.6x0.35 at 51 degrees.",bc61618b7b8aca54c255f2ebd327ebaa0c04dc187f873d0a89e26ad808221364
+common,C_saddle,1,304 stainless,step/C_saddle.step,cut_mm/C_saddle.dxf,1.50 sheet. Quote formed STEP with step/C_saddle.pdf. One shop bend 90° rearward R1.25 inside; four underside countersinks. DXF reference only.,dbd684126f1a6474190b24efa34bba92431cdeff35a4c90b2caf2648005e8d01
+common,C_shell_lower,1,PA12 MJF/SLS,PA12/C_shell_lower.stl,step/C_shell_lower.step,Virgin pilots. Qualify inserts before printing housing.,93e9af3afc4c6a1cfb8dd99e6f5655c6204436fb785238b7db966ad4cc737bf0
+common,C_shell_upper,1,PA12 MJF/SLS,PA12/C_shell_upper.stl,step/C_shell_upper.step,Virgin pilots. Qualify inserts before printing housing.,1a4e5c3de3c1986577ebefba6c4f9fd348f67bd982a8d6f8f6cbc47a31b47042
+common,C_window_surround,1,brass,cut_mm/C_window_surround.dxf,step/C_window_surround.step,1.20 sheet; deburr.,d7a1a0b8c7a8720ce618196f8a990bd9204fb6a9eeb8b10e9192bee8ea88bbbc
+common,C_yaw_carrier,1,PA12 HP MJF,PA12/C_yaw_carrier.stl,step/C_yaw_carrier.step,Unloaded. Clear both open M1.6 nut slots and V seat of powder. No tapped holes. Dry-fit before bonding.,4a432a69fe4bd991248dfde8714d372b93f860238d5c9434efe077d71dd73913
+common,D_cylindrical_grip,1,wood,step/D_cylindrical_grip.step,,Turn grip; check end insert pilots.,b690ca986c3c6b66b1396f7a5f5fa077d62f5b907e0e5a079b2504f73e8cdc70
+common,D_gap_seal_left,1,opaque foam,cut_mm/D_gap_seal_left.dxf,,1.80 free; install in gap only. Not a flange shim.,53aa33c562e1314740d882511bc4da0a4f5755e3a87f882f3144bd745a7209d0
+common,D_gap_seal_right,1,opaque foam,cut_mm/D_gap_seal_right.dxf,,1.80 free; install in gap only. Not a flange shim.,c341c932549e3a02519fd725d2244610bbb2cdccf63193e6b38e8788dd6853a2
+common,D_upper_arm,2,304 stainless,cut_mm/D_upper_arm.dxf,step/D_upper_arm.step,"1.50 annealed sheet, two laser blanks only. Hand form opposite twists.",f33cda5e08c55ea720277103f694e4911986ee60f422addebcf68f8fc184b37c
+Lomo,L_gate_seal,1,opaque foam,cut_mm/L_gate_seal.dxf,,"1.40 free, one unbroken rear seal per back.",3f6b3fcfb0990f4eadb31c698c5834b7971c039cbabd0562b5b1c6d02b38b16b
+Lomo,L_keeper_1,1,304 stainless,cut_mm/L_keeper_1.dxf,step/L_keeper_1.step,"Lower strip only. 1.50 sheet; deburr film side, check slots.",125d84a60dc057393ca79ca6b577b78d7203bcbf76179ae54fd2d98652907441
+Lomo,L_short_chamber,1,PA12 MJF/SLS,PA12/L_short_chamber.stl,step/L_short_chamber.step,Virgin pilots. Qualify inserts before printing housing.,ed9d84c5196a2a8bd753360fe33dd50861930df40e0a321541f2d7f71dc9eefc
