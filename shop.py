@@ -87,7 +87,7 @@ def pin_card():
     for index,(title,first,second) in enumerate([
         ("01   Dry-fit","Four 7 mm spacers. Check the shoulders","touch outer rings only. No force."),
         ("02   Set fixed heights","Use feeler strips and page 1. Keep","retaining compound off open tracks."),
-        ("03   Load spring","Lower tail in cover, upper in cam.","Hold with a spare Ø2 pin from below."),
+        ("03   Load spring","Tails in cover and cam; check bearing gap.","Hold with a spare Ø2 pin from below."),
         ("04   Close bridge","Four M2 x 12 screws enter from below.","Check free rotation before final cure."),
         ("05   Test and mount","Control arm before pulling setup pin.","Slide cassette in, mirror hub last."),
         ("06   Set both ends","Lock H, then set spindle yaw at infinity.","Set V. Test near and recheck both ways.")]):
@@ -95,7 +95,7 @@ def pin_card():
         label(590,high,title,14,ACCENT)
         label(590,high-19,first,11)
         label(590,high-34,second,11)
-    label(32,49,"Exploded for identification, not a disassembly sequence. Upper bearings stay with metal bridge, never bonded into nylon.",11,DIM)
+    label(32,49,"Start yaw screw OFF camera, one turn clear of bore. Lower hub from above. Only the key passes through the window.",11,DIM)
     label(32,27,"For service remove fork and shell lid, loosen yaw lock and lift mirror carrier first. Keep bridge screws installed.",11,DIM)
     page.showPage()
     label(32,509,"TOYO   /   65      +      INSTALLATION",13,DIM)

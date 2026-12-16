@@ -69,6 +69,8 @@ def scene(ext, fixed=None, instant=False):
 
 
 def group(name):
+    if name=="C_torsion_return":
+        return "spring"
     if name.startswith(("A_pickup","A_pushrod","A_translating","A_shutter","A_rear","A_front","A_filter")):
         return "linear"
     if name.startswith(("C_rocker","C_input","C_output")):
@@ -424,12 +426,14 @@ def main():
     result.update(optical_paths(first))
     count = 0
     instant_checks = 0
+    spring_gaps = []
     margins = check_pin_lengths(instant)
     for ext in np.linspace(0,travel,15):
         current = scene(ext,first) if ext else first
         for key,gap in check_pin_lengths(current,ext!=0).items():
             margins[key] = min(gap,margins.get(key,gap))
         assert current["A_pushrod"][0].distance(current["C_input_roller"][0])<1e-6
+        spring_gaps.append(current["C_torsion_return"][0].distance(current["C_mirror_foot_MR74"][0]))
         count += overlap_check(current,ext)
         alternate = {key:value for key,value in current.items() if not key.startswith("B_")} | alternative
         instant_checks += overlap_check(alternate,ext,extra_only=True)
@@ -437,6 +441,9 @@ def main():
     parked = scene(travel+drive.park_extra,first)
     parked = {name:part for name,part in parked.items() if not name.startswith("A_")}
     check_pin_lengths(parked,True)
+    spring_gaps.append(parked["C_torsion_return"][0].distance(parked["C_mirror_foot_MR74"][0]))
+    assert min(spring_gaps)>.10
+    result["spring_MR74_min_gap_including_park_mm"] = min(spring_gaps)
     result["pin_length_envelope_gaps_under_1_mm"] = margins
     result["parked_without_front_checks"] = overlap_check(parked,travel+drive.park_extra)
     result["park_position_clear"] = True

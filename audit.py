@@ -57,9 +57,12 @@ def cassette_access(parts,theta):
     for key in ("C_shell_lower","C_shell_upper","C_window_surround","C_yaw_carrier","C_first_surface"):
         assert abs(driver.intersect(parts[key]).Volume())<1e-6,key
     stage = [key for key in parts if key.startswith("C_yaw_") or key=="C_first_surface"]
+    unlocked = parts["C_yaw_lock"].translate((.35*direction.real,.35*direction.imag,0))
+    assert unlocked.distance(parts["C_spindle"])>.30
     for lift in (0,1,3,5,7,9):
         for key in stage:
-            lifted = parts[key].translate((0,0,lift))
+            item = unlocked if key=="C_yaw_lock" else parts[key]
+            lifted = item.translate((0,0,lift))
             assert abs(lifted.intersect(parts["C_shell_lower"]).Volume())<1e-6,key
     normal = front_normal(parts)
     direction = (-normal.real,-normal.imag,0)
@@ -83,6 +86,7 @@ def cassette_access(parts,theta):
         for key in ("C_flush_service_cover","C_profile_cam","C_torsion_return","C_rocker"):
             assert abs(temporary.intersect(parts[key]).Volume())<1e-6,key
     return {"front_hex_key_clear_diameter":1.0,"yaw_lift_checked_mm":9,"setup_pin_checked":not theta,
+            "preinstalled_yaw_screw_backoff_mm":.35,
             "lid_off_V_driver_clear_diameter":1.0,"H_key_at_infinity":not theta,
             "H_blade_clear_diameter_at_infinity":4.30 if not theta else None}
 

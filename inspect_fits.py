@@ -68,6 +68,7 @@ def limits(system):
     maximum("countersink_proud",0,"Largest positive projection of all countersunk heads; enter zero if all flush or recessed")
     add("spring_tail_engagement",1,2,"Minimum engagement of both bent tails at all angles")
     add("spring_coil_clearance",.015,.5,"Smallest interturn or face clearance under working load")
+    add("spring_bearing_clearance",.05,.5,"Minimum wire to lower mirror bearing, including legs, from infinity through park")
     add("lock_screw_recess",.5,1.5,"Measure after tightening from front; verify no creep at infinity")
     add("spindle_projection",.10,.60,"Shaft below cover; check clearance with actual back installed")
     add("rocker_lower_clearance",.20,.55,"Rocker underside to pivot foot MR74; no rub over travel")

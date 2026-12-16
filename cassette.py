@@ -126,7 +126,8 @@ def retention_screen():
     face_gap = min(bottom_leg-72.5,75.9-top_leg)-wire/2
     pitch = (top_leg-bottom_leg)/max(turns)
     coil_gap = pitch/math.hypot(1,pitch/(math.pi*mean))-wire
-    assert min(face_gap,coil_gap)>.015
+    bearing_gap = min(radii)-3.5-wire/2
+    assert min(face_gap,coil_gap)>.015 and bearing_gap>.10
     torque = max(state.torque)+drive.friction_Nmm
     pin_load = max(state.load)
     output = pins["C_output_pin"].min_od
@@ -151,6 +152,7 @@ def retention_screen():
         "spring_installed_turns_inf":turns[0],"spring_installed_turns_park":turns[-1],
         "spring_body_mean_OD_range_mm":[2*min(radii),2*max(radii)],
         "spring_min_ideal_helix_gap_mm":coil_gap,"spring_nominal_face_gap_mm":face_gap,
+        "spring_min_radial_reserve_to_MR74_mm":bearing_gap,
         "spring_leg_corrected_estimate_Nmm_rad":rate,
         "spring_windup_target_at_inf_deg":math.degrees(state.torque[0]/drive.rate_Nmm_per_rad),
         "spring_target_torque_inf_Nmm":state.torque[0],"spring_target_torque_close_Nmm":drive.preload_Nmm,

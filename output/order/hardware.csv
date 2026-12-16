@@ -33,7 +33,7 @@ common,1,yaw lock,Bossard BN 617 1080741 DIN 913 M1.6 x 0.35 x 5,Flat point 0.7 
 common,1,mirror vertical screw,Bossard BN 617 1080741 M1.6 x 0.35 x 5 DIN 913,0.7 hex; flat point on one-piece carrier; https://www.tme.eu/Document/3fdc67b896f26b2370c41fed36ef1927/1081438.pdf
 common,1,input eccentric lock,Bossard BN 617 1080725 M1.6 x 0.35 x 3 DIN 913,0.7 hex; lock smooth bush OD only; https://www.tme.eu/Document/3fdc67b896f26b2370c41fed36ef1927/1081438.pdf
 common,1,adjuster thread drag,Vibra-Tite VC-3 candidate,Pre-dry off camera and test spare tapped coupon; not bearing compound; https://www.vibra-tite.com/products/threadlockers/vibra-tite-vc-3-threadmate/
-common,1,return spring,wire 0.62 installed mean diameter 7.6 near 4 body turns,Custom torsion with axial tails; require CCW torque from above at cam 14 N mm close and 16.26 at infinity; see stock_drive.md
+common,1,return spring,wire 0.62 installed mean diameter 7.9 at infinity near 4 body turns,Custom torsion with axial tails; require CCW torque from above at cam 14 N mm close and 16.26 at infinity; see stock_drive.md
 tool,1,temporary spring lock,MISUMI MSHHM2-8 2 h7 x 8,Extra dry stock dowel for bench only; withdraw before operating or mounting fork
 tool,1,V and lock driver,0.7 hex straight end,Needs bare reach through front aperture; no ball tip
 tool,1,input trim tool,Flat blade 4 x 0.6 max,Use vertically at infinity with lid removed
