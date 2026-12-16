@@ -300,7 +300,7 @@
     "half_span": 20,
     "clearance_hole": 4.5,
     "land_radius": 51,
-    "web_drop": 6,
+    "web_overhang": 1,
     "button_length": 6
   },
   "sleeve": {

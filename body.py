@@ -44,6 +44,10 @@ class MountLayout:
         return self.box_front+mount.strap
 
     @property
+    def web_radius(self):
+        return self.outer.land_radius+self.outer.web_overhang
+
+    @property
     def grip_face(self):
         return self.grip_rear+grip.arm_thickness
 
@@ -355,17 +359,16 @@ def support_sections(layout=layout):
     neck_y,flange_y = layout.box_front,layout.fork_front
     bend_y,bend_z = neck_y-mount.bend_radius,69-mount.bend_radius
     half = mount.support_width/2
-    drop = layout.outer.web_drop
-    radius = 46.
+    radius = layout.web_radius
     start = bend_z-11
     handle = 12.
     inset = 5*handle**2/(4*radius)
-    assert half<radius-inset and start>52 and bend_y>20
+    assert half<radius-inset and start>radius and bend_y>20
     shoulder = [(half,start),(half,start-8),(half,start-14),
-                (radius-inset,38),(radius,handle-drop),(radius,-drop)]
+                (radius-inset,38.5),(radius,handle),(radius,0)]
     web = (cq.Workplane("XZ",origin=(0,flange_y,0)).moveTo(-half,bend_z).lineTo(-half,start)
            .bezier([(-width,height) for width,height in shoulder[1:]],includeCurrent=True)
-           .threePointArc((0,-radius-drop),(radius,-drop))
+           .threePointArc((0,-radius),(radius,0))
            .bezier(shoulder[-2::-1],includeCurrent=True)
            .lineTo(half,bend_z).close().extrude(thick).val())
     web = bolts(web.cut(axial(0,0,neck_y-1,flange_y+1,33.25)),neck_y-1,flange_y+1,

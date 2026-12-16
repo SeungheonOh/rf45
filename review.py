@@ -191,15 +191,28 @@ def support_check(parts):
             assert np.allclose([bounds.xlen,bounds.zlen,bounds.zmin],[5.1,1.2,69])
             seats.append(complex(bounds.center.x,bounds.center.y))
     assert len(bends)==2 and np.allclose(sorted(bends),[inner,outer])
+    radius = layout.web_radius
+    land = layout.outer.land_radius
+    assert radius>land
+    coverage_band = sleeve(layout.box_front+.1,layout.fork_front-.1,radius-.01,land-1)
+    assert abs(coverage_band.cut(arm).Volume())<1e-5
+    overlap = {}
+    for name in ("B_dark_chamber","L_short_chamber"):
+        seats_at_front = [face for face in parts[name].Faces() if face.geomType()=="PLANE"
+                          and abs(face.Center().y-layout.box_front)<1e-5]
+        boundary = max(seats_at_front,key=lambda face:face.Area()).outerWire()
+        actual = max(np.hypot(point.x,point.z) for point in boundary.sample(.001)[0])
+        assert abs(actual-land)<.001 and actual<radius-.01
+        overlap[name] = round(radius-actual,4)
     shoulders = [edge for edge in arm.Edges() if edge.geomType() in ("BEZIER","BSPLINE")
                  and edge.BoundingBox().zlen>40]
     assert len(shoulders)==4
     for edge in shoulders:
         neck,rim = sorted((0.,1.),key=lambda station:abs(edge.positionAt(station).x))
         assert abs(abs(edge.positionAt(neck).x)-stock.support_width/2)<1e-5
-        assert np.allclose([abs(edge.positionAt(rim).x),edge.positionAt(rim).z],[46,-layout.outer.web_drop])
+        assert np.allclose([abs(edge.positionAt(rim).x),edge.positionAt(rim).z],[radius,0])
         assert all(abs(edge.tangentAt(end).z)>1-1e-8 for end in (neck,rim))
-        assert np.allclose([edge.curvatureAt(neck),edge.curvatureAt(rim)],[0,1/46],atol=1e-8)
+        assert np.allclose([edge.curvatureAt(neck),edge.curvatureAt(rim)],[0,1/radius],atol=1e-8)
         assert all(abs(edge.tangentAt(station).z)>.7 for station in np.linspace(0,1,51))
     assert len(seats)==len(wall_sites())==4
     for site in wall_sites():
@@ -224,7 +237,8 @@ def support_check(parts):
                 assert gap>.35,(angle,name,gap)
         samples.append({"down_pitch_deg":angle,"height_change_mm":shift,"nearest_back_gap_mm":gaps})
     return {"bend_radii_mm":sorted(bends),"centered_width_mm":stock.support_width,
-            "shoulder_end_curvature_per_mm":[0,1/46],"pad_countersinks":len(seats),
+            "web_radius_mm":radius,"radial_overhang_mm":overlap,
+            "shoulder_end_curvature_per_mm":[0,1/radius],"pad_countersinks":len(seats),
             "clamp_tool_OD4.6_edge_margin_mm":clearance,
             "pad_screen":"Solid pad envelope vs both backs. Zero gap means possible interference. No pickup tolerance release.",
             "bench_max_rise_over_50_mm":.25,"samples":samples}
