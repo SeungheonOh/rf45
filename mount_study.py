@@ -1,4 +1,6 @@
 """Whole-camera geometry for the covered-hole M65 mounting study."""
+import cadquery as cq
+
 from body import axial, bolt_sites, seal_groove, sleeve
 from build import assembly, overlap_check, scene
 from dry_seals import back_seal, mount_seals, seal_check, throat_check
@@ -40,7 +42,7 @@ def check_stack(parts,layout):
 
 
 def views(parts):
-    layers = [("B_dark_chamber",-123),("A_throat_seal",-48),("C_saddle",0),("D_",85),("A_female",210),("A_male",280)]
+    layers = [("B_dark_chamber",-123),("C_saddle",0),("D_",85),("A_female",210),("A_male",280)]
     exploded = {}
     for prefix,offset in layers:
         for name,(solid,kind,color) in parts.items():
@@ -50,6 +52,17 @@ def views(parts):
     joint = {name:parts[name] for name in exploded}
     assembly(joint,"M65_grip_stack")
     render(joint,"M65_grip_joint.png",(-1,.29,.46),(-15,46,20),136,(1400,1030))
+    render({"B_dark_chamber":parts["B_dark_chamber"]},"M65_boss.png",(-.24,1,-.12),
+           (21.7,43.5,21.7),22,(1560,1090))
+    section = parts.copy()
+    window = cq.Solid.makeCylinder(85,22.8,(0,42,0),(0,1,0),62).rotate((0,0,0),(0,1,0),-120)
+    for name in ("C_saddle","D_gap_seal_left","A_female_M65x1_envelope","A_male_M65x1_envelope","A_translating_sleeve"):
+        solid,kind,color = parts[name]
+        exposed = solid.cut(window).clean()
+        assert exposed.isValid() and 0<exposed.Volume()<solid.Volume()
+        section[name] = exposed,kind,color
+    render(section,"M65_cutaway.png",(-1,.68,.36),(15,34,24),253,(1960,1480))
+    render(section,"M65_lip.png",(-1,.36,.2),(-33,49,1),52,(1560,1090))
 
 
 def fit_cameras(fronts,layout):
@@ -60,8 +73,13 @@ def fit_cameras(fronts,layout):
         parts.update(back_seal(layout,instant))
         box = parts["L_short_chamber" if instant else "B_dark_chamber"][0]
         fork = parts["C_saddle"][0]
-        tip = layout.box_front+layout.pattern.collar.height+layout.pattern.collar.rim_height
+        tip = layout.box_front+layout.pattern.collar.height
         assert abs(box.BoundingBox().ymax-tip)<1e-5 and fork.distance(box)<1e-5
+        rear_limits = [front["A_rear_cell"][0].BoundingBox() for front in fronts.values()]
+        swept_cell = axial(0,0,min(bounds.ymin for bounds in rear_limits),max(bounds.ymax for bounds in rear_limits),
+                           lens.rear_cell_diameter/2)
+        cell_gap = box.distance(swept_cell)
+        assert cell_gap>1
         if not instant:
             result.update(check_stack(parts,layout))
         checks = overlap_check(parts,0,extra_only=instant)
@@ -72,7 +90,7 @@ def fit_cameras(fronts,layout):
         for side in ("upper","lower"):
             assert parts["D_"+side+"_arm"][0].distance(box)>0
         result[name] = {"chamber_face_y":layout.box_front,"solids":len(parts),
-                        "dry_seals":seal_check(parts,layout,instant),
+                        "swept_cell_to_box_mm":round(cell_gap,4),"dry_seals":seal_check(parts,layout,instant),
                         "back_only" if instant else "all_pairs_after_bbox_filter":checks}
         assembly(parts,"M65_"+name+"_fit")
         view = (-.76,1,.36) if instant else (.55,1,.38)

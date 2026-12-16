@@ -54,9 +54,10 @@
     "grip_inner_radius": 33.0, "twist_start": 47.0,
     "seal_inner_axes": [42.75,37.75], "seal_outer_radius": 40.0,
     "collar": {
-      "outer_radius": 32.7, "exit_radius": 30.5, "height": 2.4,
-      "rim_height": 0.4, "pocket_radius": 31.6,
-      "ring_inner": 30.6, "ring_free": 2.0
+      "outer_radius": 32.7, "ledge_height": 2.65, "height": 3.60,
+      "tip_radius": 31.55, "exit_radius": 29.95, "thread_clear_diameter": 63.90,
+      "axial_allowance": 0.15, "radial_allowance": 0.15,
+      "boss_roll": 2.5, "boss_blend": 0.8, "throat_blend": 2.0
     },
     "rear_frame": {
       "free": 1.4, "depth": 1.1, "width": 1.5, "tab_interference": 0.2,

@@ -146,7 +146,7 @@ def fit_sheet(spec,checks):
         label(115,high,name,8.7)
         line(164,high+1,197,high+1,slate)
     label(115,136,"Measure the same edge of opposite holes.",8.5,slate)
-    label(115,141,"Check both diagonals and the spigot end flat.",8.5,slate)
+    label(115,141,"Check both diagonals, crest ID and lead-in.",8.5,slate)
     line(13,151,197,151,slate)
     label(13,160,"03    /    Register sensitivity   +   not cut dimensions",11,slate,True)
     label(13,168,"H = rear flange face to shutter seating shoulder with the board installed. Measure at both stops, not to the lens rim.")
@@ -166,7 +166,7 @@ def fit_sheet(spec,checks):
     label(13,232,"04    /    Check the covered fasteners with the helicoid off",11,slate,True)
     label(13,240,"Verify the head seat and thread engagement first. Then screw the helicoid on by hand; check full seating and free rotation.")
     label(13,246,"The study uses smooth thread envelopes. Hole positions, screw seats, helicoid steps, bore and actual travel are unverified.")
-    label(13,252,"5 mm listed vs 4 mm elsewhere: this changes the dry seal gap too. Do not fit the ring until measured; see dry_seals.pdf.",9,orange)
+    label(13,252,"A 4 mm flange with 4 mm male reach hits the printed lip. Measure both and check the lead-in. See dry_seals.pdf.",9,orange)
     line(13,263,197,263,slate)
     line(13,278,63,278,ink,.9)
     for xpos in (13,63):
@@ -206,7 +206,7 @@ def study():
         assembly(parts,"M65_front_fit_"+label)
     layout = trial_layout()
     checks["rear_grip"] = fit_cameras(fronts,layout)
-    checks["seal_test_scope"] = "Nominal pressed contacts with caps at spigot and holder; no credit for grip fillers or bolts. Not a fog test."
+    checks["seal_test_scope"] = "Rigid front: direct paths from side seams and nominal thread exit to film only. Rear: capped throat and holder. Not a fog test."
     seal_templates(layout)
     fit_sheet(trial,checks)
     path = OUT/"order"/"M65_fit.json"
