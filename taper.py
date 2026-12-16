@@ -1,4 +1,4 @@
-"""Two front-pivot tapered blades. --swap carries the contact roller on the mirror."""
+"""Front-pivot drives: reference taper, --swap mirror roller or --slim rod roller."""
 from functools import lru_cache
 from types import SimpleNamespace
 import math
@@ -20,14 +20,19 @@ from trim import mirror_stage, trim
 
 
 swapped = "--swap" in sys.argv
-folder = OUT/("RF_blade" if swapped else "RF_taper")
-pivot = 4.5+13.25j
-length = 40.5
+slim = "--slim" in sys.argv
+if slim and swapped:
+    raise ValueError("Select just one of --slim and --swap")
+folder = OUT/("RF_slim" if slim else "RF_blade" if swapped else "RF_taper")
+reference = (4.5+13.25j,40.5,0.,22.8*np.exp(230j*np.pi/180),12.)
+pivot,length = (7.25+13.5j,38.) if slim else reference[:2]
 boss = length+trim.eccentricity
-output = 22.8*np.exp(230j*np.pi/180)
+output = (-9.5+1.4j-pivot)*np.exp(1j*np.arcsin(pivot.imag/length)) if slim else reference[3]
+preload = 10.75 if slim else reference[4]
 tip = -2+3.25j
 park = travel+.49
-web = 2.1
+web = 1.9 if slim else 2.1
+stem_width = 4.75
 spring_tip = 78.65
 bottom,top = 77.05,79.20
 cap = 76.68
@@ -39,10 +44,13 @@ posts = [-25+5j,-5+15.8j,70-9.65j,82+6.8j]
 bridge = [(-28.3,.5),(17.5,.5),(33,4),(54,4),(66,-13),(79,-13),
           (85,-3),(85,10.5),(29,10.5),(17,18.25),(-9.5,18.25),(-28.3,8.8)]
 sites = [*direct.sites[:3],-27-5j,-27+15j,*direct.sites[5:]]
+if slim:
+    posts[1] = -18+15.8j
+    bridge[-2] = (-21,18.25)
 
 
 def stroke(extension,exchange=swapped):
-    state = rocker_stroke(extension,(pivot,length,0.,output,12.))
+    state = rocker_stroke(extension,(pivot,length,0.,output,preload))
     state.rate = 1/(length*np.cos(state.phi))
     if exchange:
         state.lever = (tip-mirror)*np.exp(1j*state.theta)
@@ -59,7 +67,8 @@ def stroke(extension,exchange=swapped):
 
 
 def stop():
-    return pivot+stroke(park).axis*(16.6+1j*(web+stock["C_park_stop"].reference_od/2))
+    land = 14. if slim else 16.6
+    return pivot+stroke(park).axis*(land+1j*(web+stock["C_park_stop"].reference_od/2))
 
 
 def lock(part):
@@ -94,7 +103,35 @@ def extrude(contour,low,high):
     return cq.Solid.extrudeLinear(wire,[],(0,0,high-low))
 
 
+def narrow_blade():
+    first,last,start,end = working()
+    lower = 3.3j
+    upper = lower+1j*stem_width
+    radius = 4.6
+    base = radius*np.exp(-2.55j)
+    turn = radius*np.exp(.52j)
+    crown = -9.5+13.45j
+    heel = -15+lower
+    neck = -20+upper
+    shoulder = -65+upper
+    throat = -66+lower
+    brow = -79.25+15.65j
+    return [
+        ("line",[throat,heel]),
+        ("curve",[heel,heel+6,base-.95j*base,base]),
+        ("arc",[base,-1j*radius,turn]),
+        ("curve",[turn,turn+5j*turn/radius,crown+7,crown]),
+        ("curve",[crown,crown-4,neck+5,neck]),
+        ("line",[neck,shoulder]),
+        ("curve",[shoulder,shoulder-7,brow+7.2,brow]),
+        ("curve",[brow,brow-8,-94+7j,-92+1j,first-2.3*start,first]),
+        ("profile",[]),
+        ("curve",[last,last+4.65*end,throat-6.5,throat])]
+
+
 def blade_edges():
+    if slim:
+        return narrow_blade()
     base = -6.45j
     crown = -7.3+13.55j
     common = [("arc",[base,6.45+0j,6.45j]),
@@ -125,16 +162,30 @@ def blade_edges():
 def blade():
     plate = extrude(blade_edges(),bottom,top)
     access = pivot+boss*stroke(0).axis-mirror
-    holes = [(0,fixed_bore/2),(cam_hook,.65),(setup_hole,1.1),(access,2.95)]
+    holes = [(0,fixed_bore/2),(cam_hook,.65),(setup_hole,1.1)]
+    if not slim:
+        holes.append((access,2.95))
     if swapped:
         holes.append((tip-mirror,fits.pin_seat/2))
     return plate.cut(*[pin(site,76,80,radius) for site,radius in holes])
 
 
+def narrow_rocker(low,high):
+    blank = pin(0,low,high,4.15)
+    for center,radius in [(boss,4.05),(output,3.)]:
+        bar = direct.tangent_link(0,web,center,web,low,high)
+        blank = blank.fuse(bar,pin(center,low,high,radius))
+    rounded = cq.Workplane(obj=blank.clean()).edges("|Z").fillet(3.5).val()
+    return rounded.cut(pin(output,72,76,fits.pin_seat/2))
+
+
 @lru_cache
 def rocker():
     low,high = 73.1,75.6
-    blank = block(0,boss,-3.5,web,low,high).fuse(pin(0,low,high,4.6),pin(boss,low,high,4.05))
+    if slim:
+        blank = narrow_rocker(low,high)
+    else:
+        blank = block(0,boss,-3.5,web,low,high).fuse(pin(0,low,high,4.6),pin(boss,low,high,4.05))
     if swapped:
         first,last,start,end = working()
         flank = extrude([("profile",[]),
@@ -143,7 +194,7 @@ def rocker():
             ("line",[13-3j,3-2j]),
             ("curve",[3-2j,-3-4j,first-3*start,first])],low,high)
         blank = blank.fuse(flank)
-    else:
+    elif not slim:
         blank = blank.fuse(direct.tangent_link(0,4.6,output,3.45,low,high))
         blank = blank.cut(pin(output,72,76,fits.pin_seat/2))
     return blank.clean().cut(pin(0,72,76,fixed_bore/2),pin(boss,72,76,trim.eccentric_seat/2),
@@ -210,7 +261,7 @@ def pose(parts,extension):
 
 def generate():
     from render import render
-    assert front,"Use python taper.py --front [--swap]"
+    assert front,"Use python taper.py --front [--swap | --slim]"
     folder.mkdir(exist_ok=True)
     front_parts = direct.base()
     body = direct.nut_fit
