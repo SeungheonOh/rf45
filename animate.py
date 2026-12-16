@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 from vtk.util.numpy_support import vtk_to_numpy
 
 from audit import read_parts
-from build import group
+from linkage import group
 from mechanism import OUT, back, head_shift, mirror, motion, pivot, travel
 from cassette import bottom_leg, top_leg
 from render import aim, capture_frame, stage
@@ -19,10 +19,10 @@ FPS = 24
 VIEW = (1216,900)
 CHAPTERS = [
     (7,"Field camera","4 × 5    /    65 mm f4","150 mm optical base","14 mm focus travel"),
-    (6,"Four bolts","Exploded assembly","One forked saddle","Forward grip"),
+    (6,"Split mount","Exploded assembly","4 × M3   /   lens flange","4 × M4   /   chamber"),
     (6,"Front cell","Ø37 negative","Compliant gasket","Four M2 screws"),
     (4,"Coupling","Push-only pickup","Infinity pushes in","Spring follows out"),
-    (7,"Focus track","Roller and cam","Lens extension","Mirror rotation"),
+    (8,"Focus track","Straight cam arm","Lens extension","Mirror rotation"),
     (7,"Sheet film","Double dark slide","Lift  /  slide  /  seat","Pull slide to the left"),
     (6,"Instax Wide","Swap the chamber","19.4 mm shorter","Same lens register"),
     (4,"LomoGraflok","Instax Wide back","99 × 62 mm gate","Exit facing down")]
@@ -60,7 +60,7 @@ def layout(view,index,elapsed,ext):
     else:
         label(551,first,23)
         label(595,second,23)
-    label(809,"NOMINAL   /   CAD STUDY",16,soft,True)
+    label(809,"NOMINAL   /   CAD MODEL",16,soft,True)
     pen.rectangle((38,852,345,856),fill="#40596A")
     pen.rectangle((38,852,38+307*elapsed/TOTAL,856),fill=gold)
     return image
@@ -85,13 +85,22 @@ def shot(actors,display,index,phase,ext):
         angle = 0
         scale = 1
         if index==1:
-            if name.startswith("A_"):
-                shift[1] = 98 if not name.startswith("A_bolt") else 148
+            if name.startswith("A_outer_screw"):
+                shift[1] = 150
+            elif name.startswith("A_M3_screw"):
+                shift[1] = 122
+            elif name.startswith("A_M3_nut"):
+                shift[1] = -39
+            elif name=="A_light_sleeve":
+                shift[1] = -20
+            elif name=="A_female_M65x1_envelope":
+                shift[1] = 52
+            elif name.startswith("A_"):
+                shift[1] = 92
             elif name.startswith("B_"):
-                shift[1] = -58 if name=="B_dark_chamber" else -125
+                shift[1] = -71 if name.startswith(("B_dark","B_rail","B_flange")) else -125
             elif name.startswith("D_"):
-                shift[1] = 47
-                shift[0] = 48
+                shift[1] = 25
             elif not name.startswith(("C_saddle","C_fork_screw")):
                 shift[2] = 80
             shift *= spread
@@ -108,7 +117,7 @@ def shot(actors,display,index,phase,ext):
             visible = moving in ("rocker","mirror") or name.startswith(("C_spindle","C_park","C_fulcrum",
                       "C_pivot","C_mirror","C_torsion","A_pushrod"))
             if index==3:
-                visible |= name.startswith(("A_","C_cube","C_NMN","C_L11191","C_L6008"))
+                visible |= moving=="linear" or name.startswith(("A_female","A_male","C_cube","C_NMN","C_L11191","C_L6008"))
             if moving=="linear":
                 shift[1] = ext
             if moving in ("rocker","mirror"):
@@ -136,7 +145,7 @@ def shot(actors,display,index,phase,ext):
                 visible = phase>=.49
                 shift[1] = -133*(1-ease(phase,.58,.96))
                 shift[2] = -260*(1-ease(phase,.49,.72))
-            elif name.startswith("A_bolt"):
+            elif name.startswith("A_outer_screw"):
                 visible = False
         elif index==7:
             visible = not name.startswith("B_")
@@ -156,11 +165,12 @@ def shot(actors,display,index,phase,ext):
     elif index==3:
         aim(display,(-1,.52,.41),(5,38,32),211)
     elif index==4:
-        aim(display,(.03,-.42+.29*phase,1),(41,2,76),97)
+        reveal = ease(phase,.08,.34)
+        aim(display,(.03,-.22,1),(10+34*reveal,-9,78),18+77*reveal)
     elif index==5:
         aim(display,(-.22,-1,.41),(7-85*load-77*draw,25,12),260+110*load+90*draw)
     elif index==6:
-        aim(display,(-1,-.29,.21),(0,27-39*spread,11),260+57*spread)
+        aim(display,(-1,-.29,.21),(0,27-39*spread,11-45*spread),260+92*spread)
     else:
         swing = -1.85+2.38*ease(phase,-.09,1.09)
         aim(display,(math.sin(swing),math.cos(swing),.35),(20,32,22),270)
@@ -170,8 +180,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--proof",action="store_true")
     args = parser.parse_args()
-    assembled = read_parts("camera_infinity.step")
-    assembled.update({name:shape for name,shape in read_parts("lomo_lightbox.step").items() if name.startswith("L_")})
+    assembled = read_parts("Toyo.step")
+    assembled.update({name:shape for name,shape in read_parts("Lomo_chamber.step").items() if name.startswith("L_")})
     with (OUT/"parts.csv").open() as stream:
         palette = {row["name"]:row["finish"] for row in csv.DictReader(stream)}
     parts = {name:(shape,None,palette[name]) for name,shape in assembled.items()}
@@ -192,7 +202,7 @@ def main():
         print(title,flush=True)
         times = [[.12,.5,.12,.57,.55,.18,.28,.87][index]] if args.proof else np.linspace(0,1,duration*FPS)
         for phase in times:
-            ext = travel*(ease(phase,.05,.53)-ease(phase,.61,.99))
+            ext = travel*(ease(phase,.14 if index==4 else .05,.53)-ease(phase,.61,.99))
             if index in (3,4,5):
                 position = axis+offsets*np.exp(1j*winding*(motion(ext).theta if index!=5 else 0))
                 vertices[:,0],vertices[:,1] = position.real,position.imag
