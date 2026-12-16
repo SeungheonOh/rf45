@@ -1,0 +1,64 @@
+{
+  "nylon": {
+    "B_dark_chamber": {
+      "rays": 60000,
+      "opposed_hits_under_1mm": 0,
+      "shell_count": 1,
+      "smallest_flag_xyz_mm": null,
+      "smallest_flag_mm": null,
+      "triangles": 403094,
+      "watertight": true
+    },
+    "C_shell_lower": {
+      "rays": 60000,
+      "opposed_hits_under_1mm": 0,
+      "shell_count": 1,
+      "smallest_flag_xyz_mm": null,
+      "smallest_flag_mm": null,
+      "triangles": 53804,
+      "watertight": true
+    },
+    "C_shell_upper": {
+      "rays": 60000,
+      "opposed_hits_under_1mm": 0,
+      "shell_count": 1,
+      "smallest_flag_xyz_mm": null,
+      "smallest_flag_mm": null,
+      "triangles": 33838,
+      "watertight": true
+    },
+    "L_short_chamber": {
+      "rays": 60000,
+      "opposed_hits_under_1mm": 0,
+      "shell_count": 1,
+      "smallest_flag_xyz_mm": null,
+      "smallest_flag_mm": null,
+      "triangles": 167806,
+      "watertight": true
+    }
+  },
+  "forming": {
+    "fork_bend_allowance_mm": 20.624555770816993,
+    "grip": {
+      "neutral_length_mm": 56.10958590566594,
+      "flat_tip_bore_mm": [
+        107.63738923057866,
+        71.80791117419739
+      ],
+      "peak_edge_strain_percent": 4.895142673062036,
+      "min_developed_radius_mm": 10.202769796244384,
+      "installed_bore_xyz_mm": [
+        111,
+        66.6,
+        54.0
+      ],
+      "flat_tip_deg": 17.145077067773066
+    }
+  },
+  "cam": {
+    "points": 3081,
+    "max_error_mm": 5.161519311403107e-08
+  },
+  "order_lines_including_coupon": 29,
+  "units_including_coupon": 32
+}

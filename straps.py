@@ -4,8 +4,8 @@ import cadquery as cq
 import numpy as np
 from scipy.integrate import cumulative_trapezoid
 
-from body import grip, grip_path, twist_section, strap_root, bolt_sites, pin
-from mechanism import mount, csv_file
+from body import grip, grip_path, twist_section, strap_root, bolt_sites, pin, layout
+from mechanism import csv_file
 
 
 def preform():
@@ -33,7 +33,7 @@ def preform():
     def terminal(along,lateral):
         return pair(track[-1]+unit[-1]*complex(along,lateral))
     reach = grip.center_x-end.x
-    shift = end.y-grip.center_y
+    shift = end.y-layout.forming_axis
     span = (cq.Workplane("XY").moveTo(*pair(lower[0]))
             .spline([pair(value) for value in lower[25::25]],includeCurrent=True)
             .bezier([terminal(7,-width),terminal(reach-7,shift-width),
@@ -47,7 +47,7 @@ def preform():
     sites = [complex(xpos,zpos) for xpos,zpos in bolt_sites() if zpos>0]
     assert len(sites)==2
     bore = complex(*terminal(reach,shift))
-    flat = flat.cut(pin(bore,-1,gauge+1,3.3),*[pin(site,-1,gauge+1,mount.clearance_hole/2) for site in sites])
+    flat = flat.cut(pin(bore,-1,gauge+1,3.3),*[pin(site,-1,gauge+1,layout.pattern.clearance_hole/2) for site in sites])
     assert flat.isValid() and len(flat.Solids())==1
     csv_file("order/grip_stations.csv","s_mm flat_x flat_z upper_x upper_y upper_z width_x width_y width_z",
              ([length[index],*pair(track[index]),centers[index,0],2*start.y-centers[index,1],
@@ -56,5 +56,5 @@ def preform():
     return flat,{"neutral_length_mm":length[-1],"flat_tip_bore_mm":pair(bore),
                  "peak_edge_strain_percent":100*max(strains),
                  "min_developed_radius_mm":float(np.min(distance/np.maximum(abs(turn),1e-12))),
-                 "installed_bore_xyz_mm":[grip.center_x,2*start.y-grip.center_y,grip.length/2],
+                 "installed_bore_xyz_mm":[grip.center_x,layout.grip_axis,grip.length/2],
                  "flat_tip_deg":math.degrees(angle[-1])}
