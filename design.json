@@ -38,8 +38,7 @@
   },
   "mount": {
     "collapsed": 17.0, "flange_thickness": 2.0, "plate": 2.0, "strap": 1.5,
-    "bend_radius": 1.25, "bend_k": 0.42, "fork_inner": 45.0, "fork_outer": 73.0,
-    "crossbar_bottom": 28.0, "crossbar_top": 46.0,
+    "bend_radius": 12.5, "fork_inner": 18.0, "fork_offset": 27.0, "bend_k": 0.42,
     "flange_OD": 90.0, "bolt_PCD": 78.5, "clock_deg": 45.0,
     "clearance_hole": 4.5, "bolt_length": 10.0,
     "boss_depth": 7.8, "boss_tip": 3.1, "boss_slope": 0.56,
