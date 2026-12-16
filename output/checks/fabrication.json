@@ -6,7 +6,7 @@
       "shell_count": 1,
       "smallest_flag_xyz_mm": null,
       "smallest_flag_mm": null,
-      "triangles": 403094,
+      "triangles": 415870,
       "watertight": true
     },
     "C_shell_lower": {
@@ -33,7 +33,7 @@
       "shell_count": 1,
       "smallest_flag_xyz_mm": null,
       "smallest_flag_mm": null,
-      "triangles": 167806,
+      "triangles": 213818,
       "watertight": true
     }
   },
@@ -55,17 +55,24 @@
       "reference_only_K": 0.42,
       "reference_only_allowance_mm": 2.9530970943744053
     },
+    "plate": {
+      "bend_degrees": 90,
+      "width_mm": 57,
+      "inside_radius_mm": 1.25,
+      "front_projection_mm": 9,
+      "reference_only_allowance_mm": 2.9530970943744053
+    },
     "grip": {
       "neutral_length_mm": 56.10958590566594,
       "flat_tip_bore_mm": [
         107.63738923057866,
-        71.80791117419739
+        71.80791117419737
       ],
       "peak_edge_strain_percent": 4.895142673062036,
       "min_developed_radius_mm": 10.202769796244384,
       "installed_bore_xyz_mm": [
         111,
-        66.6,
+        62.099999999999994,
         54.0
       ],
       "flat_tip_deg": 17.145077067773066
