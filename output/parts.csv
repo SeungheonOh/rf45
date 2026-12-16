@@ -159,7 +159,7 @@ C_pivot_foot_MR74,common,reference,7.0,7.0,2.0,0.05184,hardware
 C_pivot_upper_MR74,common,reference,7.0,7.0,2.0,0.05184,hardware
 C_profile_cam,common,metal,90.784,18.05,2.15,1.21367,cam
 C_rocker,common,metal,53.894,21.995,2.5,0.63071,arm
-C_saddle,common,metal,144.0,69.08,122.5,16.36548,saddle
+C_saddle,common,metal,144.0,69.08,122.5,15.41774,saddle
 C_shell_lower,common,print,192.0,35.0,20.0,62.37783,body
 C_shell_upper,common,print,192.0,35.0,20.0,92.15872,body
 C_spindle,common,reference,3.994,3.994,15.0,0.18686,hardware
