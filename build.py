@@ -21,7 +21,7 @@ from dry_seals import mount_seals
 from render import render
 
 
-def scene(finder_optics=optics,finder_platforms=platforms):
+def scene(finder_optics=optics,finder_platforms=platforms,finder_mount=bracket,finder_drive=linkage.linkage):
     parts = {}
     def add(name,shape,kind,color):
         assert name not in parts
@@ -34,13 +34,13 @@ def scene(finder_optics=optics,finder_platforms=platforms):
     toyo_holder(add)
     instant_back(add)
     graflok(add)
-    bracket(add)
+    finder_mount(add)
     handgrip(add)
     handle(add)
     finder_platforms(add)
     finder_optics(add)
     mounting.front(add)
-    linkage.linkage(add)
+    finder_drive(add)
     return parts|mount_seals(layout)
 
 
