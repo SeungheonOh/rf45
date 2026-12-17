@@ -38,10 +38,10 @@ common,4,service cover insert,M2 knurl OD3.2 x 3 heat-set,Pilot 2.9 x 4; press f
 common,2,support insert,M2.5 knurl OD4 x 4 heat-set,Left end of pad only; pilot 3.6 x 5.20; press from below
 common,2,support screw left,DIN 965 M2.5 x 6 countersunk 90 degrees,Use under large lens; verify head OD4.7 and seating depth
 common,2,support screw right,DIN 965 M2.5 x 6 countersunk 90 degrees,Metal taps in two cover bosses; not inserts; 0.45 tip recess
-common,1,mirror shaft,Amazon B08MT3QPMB/4x16 measured only,One mixed pack covers all four pin sizes/positions if qualified; top 85.25; 3.988–3.990 OD; MSHHM4-15 alternative; https://www.amazon.com/dp/B08MT3QPMB
+common,1,mirror shaft,Amazon B08MT3QPMB/4x16 measured only,One mixed pack covers all four pins in three sizes if qualified; top 85.25; 3.988–3.990 OD; MSHHM4-15 alternative; https://www.amazon.com/dp/B08MT3QPMB
 common,1,rocker pivot,Amazon B08MT3QPMB/4x10 measured only,Same pack; 3.988–3.990 OD; hardened MSHHM4-10 fallback; https://www.amazon.com/dp/B08MT3QPMB
-common,4,axis bushing,Bowman AM 04 07 03 oil bronze ID4 OD7 x 3,Press OD in shop Ø7 H7 seats; match fitted ID to shaft after pressing; https://old.bowman.co.uk/bearing-selector?code=BI/4/7X3
-common,2,thrust spacer,PA12 ID4.15 OD6.20 x 3,Included on C_spacer_tree; select to measured end float; one above rocker and one below cam
+common,4,axis bushing,Bowman AM 04 07 03 oil bronze ID4 OD7 x 3,Press OD in shop Ø7 H7 seats; match fitted ID to shaft after pressing; https://old.bowman.co.uk/bearing-selector?code=BI/4/7X3 ; alternative only after rf_sourcing.md press tests: AAM0407-04 4x7x4 https://www.amazon.com/dp/B006AWJREC
+common,2,thrust spacer,PA12 ID4.04 OD6.06 x 3,Included on C_spacer_tree; select to measured end float; one above rocker and one below cam
 common,3,thrust shim,Flat ID4.1 OD7 two x 0.20 and one x 0.40,Select to actual stack for 0.08–0.12 total float each shaft; see assembly.md
 common,1,follower axle,Amazon B08MT3QPMB/2x6 measured only,Same pack; direct cam contact needs wear and finish check; hardened MSHHM2-6 fallback; https://www.amazon.com/dp/B08MT3QPMB
 common,1,park stop,Amazon B08MT3QPMB/2x6 measured only,Same pack; set after calibration in cover slot; MSHHM2-6 fallback; https://www.amazon.com/dp/B08MT3QPMB
@@ -52,7 +52,7 @@ common,1,mirror vertical screw,Bossard BN 617 1080741 M1.6 x 0.35 x 5 DIN 913,0.
 common,1,adjuster thread drag,Vibra-Tite VC-3 candidate,Pre-dry off camera and test spare tapped coupon; not bearing compound; https://www.vibra-tite.com/products/threadlockers/vibra-tite-vc-3-threadmate/
 common,1,return spring,Extension wire 0.40 OD3.50 36 active turns free pitch 20.50 closed eye ID4.4 + upward leg 3.875,RFQ only; 0.236 N/mm and 0.50 N preload; check ends travel and loads per assembly.md
 common,2,carrier nuts,DIN 934 M1.6 x 0.35 steel 3.20 AF x 1.30,One for yaw and one for vertical in printed slots; https://www.aanddfasteners.co.uk/uploads/media/CVwuYn-media-DIN934Fullnutspecification.pdf
-tool,1,bushing fitting tools,Supported vise + fitting pin Ø4.004–4.009 and bore gauges,Match bushes and shafts under clamp; ask shop for installed ID verification if needed
+tool,1,bushing fitting tools,Supported vise + Bowman fitting pin Ø4.004–4.009 or approved Oilite tooling and bore gauges,Match bushes and shafts under clamp; ask shop for installed ID verification if needed
 tool,1,V and lock driver,0.7 hex straight end,Needs bare reach through front aperture; no ball tip
 common,1,RF retention compound,Gap-filling structural metal bond qualified for measured joints including stop slot,Test fixed joints only on scrap; no adhesive in oil bronze or sliding contacts
 Toyo,1,double dark slide holder,Toyo-View 4 x 5,Reference only; measure both loaded faces rib and tab

@@ -82,7 +82,11 @@ The [stray-light screen](output/checks/finder_light.json) found no direct paths 
 
 The 3 mm [bridge](output/order/step/C_bearing_bridge.pdf) has a flared opening over the spring hook. Four M2 × 12 screws go into it from below. Four short M2 × 5 screws retain the [cover](output/order/step/C_flush_service_cover.pdf); five long M2 × 25 screws clamp the shell. The two individual machining STEP files show tap drills, not finished threads. Send the corresponding PDFs.
 
-One existing M2 × 12 bridge screw doubles as the spring anchor. The closed eye goes around the **smooth Ø4 × 7 spacer**, not the thread. The bridge traps it against the service cover. The upward leg enters the Ø2 cam hole 1.60 mm. The level-coil check retained 1.015 mm engagement at the floor with 0.06 cam lift; check for twist, wear and unhooking under shock. The spring is a fit and force specification, **not a verified stock SKU**.
+One existing M2 × 12 bridge screw doubles as the spring anchor. The closed eye goes around the **smooth Ø4.10 × 7 spacer**, not the thread. The bridge traps it against the service cover. The upward leg enters the Ø2 cam hole 1.60 mm. The level-coil check retained 1.015 mm engagement at the floor with 0.06 cam lift; check for twist, wear and unhooking under shock. The spring is a fit and force specification, **not a verified stock SKU**.
+
+One [PA12 spacer tree](output/order/PA12/C_spacer_tree.stl) supplies the posts and thrust collars, including two spares of each. [Measure under clamp](output/order/assembly.md#printed-spacers) before using them. The mixed-length pin set uses a 16 mm mirror spindle at the same top datum as the 15 mm alternative.
+
+The [Amazon bronze fit STEP](output/finder_amazon_fit.step) shows the 4 mm sleeves and relieved saddle. Both backs now have the same clearance features. **Fit check only:** the manufacturer's press and shaft recommendations differ. Check the [two scrap-seat tests](output/order/rf_sourcing.md#amazon-bronze-fit) before committing to these parts.
 
 Steel shafts turn in four stationary [4 × 7 × 3 oil-bronze bushes](https://old.bowman.co.uk/bearing-selector?code=BI/4/7X3). Press the outside only, into matched shop-finished bores. Select 0.010–0.012 diametral running clearance after pressing and set 0.08–0.12 end float with loose thrust packs. Do not bond the journals. Verify smooth rotation with the bridge fully tightened.
 
@@ -95,8 +99,8 @@ The two M2 × 10 screws at X +57, Z +55/+65 clamp the strip directly against the
 ## Verification and release conditions
 
 - [Motion](output/checks/motion.json) · [Spring, rod and register](output/checks/review.json) · [Full focus sweep](output/checks/motion.csv) · [Numerical checks](output/checks/accuracy.json) · [Manufacturing checks](output/checks/fabrication.json)
-- Tested both backs at 15 focus positions plus detached park. At contact friction 0.20 and journal friction 0.10, the sampled force screen predicts minimum return 11.46 gf in use, 10.48 gf parked, peak push 2.73 N. At contact friction 0.40 the return fails. Test for sticking under actual loads.
-- For 4,569 sampled layouts and 1,401 extensions the maximum predicted f/4 defocus blur is **0.04938 mm** against 0.050. This requires three-point calibration, ±0.10 relative coordinate placement and **0.010 combined** residual at contact, including journal play. It is not a laser cutting tolerance or an optical guarantee. See [assumptions and release checks](output/order/readiness.md#what-passed-in-cad).
+- Tested both backs at 15 focus positions plus detached park. At contact friction 0.20 and journal friction 0.10, the sampled force screen predicts minimum return 11.56 gf in use, 10.57 gf parked, peak push 2.74 N. At contact friction 0.40 the return fails. Test for sticking under actual loads.
+- For 4,569 sampled layouts and 1,401 extensions the maximum predicted f/4 defocus blur is **0.04942 mm** against 0.050. This requires three-point calibration, ±0.10 relative coordinate placement and **0.010 combined** residual at contact, including journal play. It is not a laser cutting tolerance or an optical guarantee. See [assumptions and release checks](output/order/readiness.md#what-passed-in-cad).
 - Do not order from archived trials under `output/checks/`. Only [the current manufacturing manifest](output/order/manifest.csv) and [hardware list](output/order/hardware.csv) describe this build. Confirm the actual spring, contact finish, installed bushing fits, inserts, optics, flange dimensions and light seals before releasing parts.
 
 ## Rebuild

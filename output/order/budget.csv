@@ -9,7 +9,7 @@ D_cylindrical_grip,common,1,1,PLA-P black FDM,JLC3DP,Preview,7.33,7.33,7.33,step
 D_release_cap,common,1,1,PA12 HP MJF black,JLC3DP,Preview,1.05,1.05,1.05,step/D_release_cap.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; match actual release
 D_release_saddle,common,1,1,PA12 HP MJF black,JLC3DP,Preview,1.89,1.89,1.89,step/D_release_saddle.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; match actual release
 B_pull_-1,Toyo,2,2,PA12 HP MJF black,JLC3DP,Preview,2.10,0.00,2.10,step/B_pull_-1.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; two pieces in price; verify bond
-C_saddle,common,1,1,304 stainless,JLC sheet,Preview,6.58,6.58,6.58,step/C_saddle.step,https://jlccnc.com/sheet-metal-quote,304 formed STEP; verify bend and four countersinks
+C_saddle,common,1,1,304 stainless,JLC sheet,RFQ,RFQ,RFQ,RFQ,step/C_saddle.step,https://jlccnc.com/sheet-metal-quote,304 formed STEP; requote with rocker relief; prior $6.58 excludes this change
 A_pickup_plate,common,1,1,304 stainless,JLC sheet,RFQ,RFQ,RFQ,RFQ,step/A_pickup_plate.step,https://jlccnc.com/sheet-metal-quote,304 formed STEP; revised fold length and screw locations
 A_pushrod,common,1,1,304 stainless,JLC sheet,RFQ,RFQ,RFQ,RFQ,step/A_pushrod.step,https://jlccnc.com/sheet-metal-quote,304 formed STEP; direct contact rectangular tip
 D_upper_arm,common,1,1,304 stainless,JLC sheet,Preview,3.60,3.60,3.60,step/D_upper_arm.step,https://jlccnc.com/sheet-metal-quote,Upper flat STEP; 304 laser only; confirm annealed
@@ -55,14 +55,15 @@ service cover insert,common,4,4,M2 knurl OD3.2 x 3 heat-set,Owned,Included,0.00,
 support insert,common,2,2,M2.5 knurl OD4 x 4 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Two M2.5 only
 support screw left,common,2,2,DIN 965 M2.5 x 6 countersunk 90 degrees,Bolt Depot 6853,Retail,0.14,0.14,0.14,,https://boltdepot.com/Product-Details?product=6853,Four total
 support screw right,common,2,2,DIN 965 M2.5 x 6 countersunk 90 degrees,Bolt Depot 6853,Retail,0.14,0.14,0.14,,https://boltdepot.com/Product-Details?product=6853,Two right into taps
-mirror shaft,common,1,1,MISUMI MSHHM4-15 4 h7 x 15,MISUMI,Prior,2.54,2.54,2.54,,https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-15,Previous retail capture eff39cf; recheck availability
-rocker pivot,common,1,1,MISUMI MSHHM4-10 4 h7 x 10,MISUMI,Allowance,2.54,2.54,2.54,,https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-10,Price proxy from 4 x 15
-axis bushing,common,4,4,Bowman AM 04 07 03 oil bronze ID4 OD7 x 3,Bowman,RFQ,RFQ,RFQ,RFQ,,https://old.bowman.co.uk/bearing-selector?code=BI/4/7X3,AM 04 07 03; check installed ID and stock lots
-thrust spacer,common,2,2,goBILDA 1502-0006-0030 nominal ID4 OD6 x 3,goBILDA,Retail,1.79,1.79,1.79,,https://www.gobilda.com/1502-series-4mm-id-spacer-6mm-od-3mm-length-4-pack/,One pack of four 1502-0006-0030; check running fit
+mirror shaft,common,1,1,Amazon B08MT3QPMB/4x16 measured only,Amazon,Retail,17.99,17.99,17.99,,https://www.amazon.com/dp/B08MT3QPMB,One 225-piece assortment for all four pins; trial only until diameter finish and wear checks; excludes hardened fallback
+rocker pivot,common,1,1,Amazon B08MT3QPMB/4x10 measured only,Amazon,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B08MT3QPMB,From same pin pack
+axis bushing,common,4,4,Bowman AM 04 07 03 oil bronze ID4 OD7 x 3,Bowman,RFQ,RFQ,RFQ,RFQ,,https://old.bowman.co.uk/bearing-selector?code=BI/4/7X3,AM 04 07 03; select installed ID; see rf_sourcing.md for conditional Amazon set at $8.72 plus $4.36 test stock
+C_spacer_tree,common,1,1,PA12 HP MJF black,JLC3DP,RFQ,RFQ,RFQ,RFQ,step/C_spacer_tree.step,https://jlc3dp.com/3d-printing-quote,One MJF tree includes four collars and six posts; confirm minimum walls and connected-part surcharge
+thrust spacer,common,2,2,PA12 ID4.04 OD6.06 x 3,Spacer tree,Included,0.00,0.00,0.00,,,Measure and sort; metal backup not included
 thrust shim,common,3,3,Flat ID4.1 OD7 two x 0.20 and one x 0.40,Shim stock,RFQ,RFQ,RFQ,RFQ,,,Select to measured end float
-follower axle,common,1,1,MISUMI MSHHM2-6 2 h7 x 6,MISUMI,Allowance,2.54,2.54,2.54,,https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-6,Fixed 2 x 6; price proxy from 4 x 15
-park stop,common,1,1,MISUMI MSHHM2-6 2 h7 x 6,MISUMI,Allowance,2.54,2.54,2.54,,https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-6,Same stock as follower axle
-bridge spacer,common,4,4,Smooth metal tube 2.1 ID 4 OD x 7,Spacer stock,Allowance,7.00,7.00,7.00,,https://www.ebay.com/itm/298254226428,Select four out of one small lot; 0.02 spread not guaranteed
+follower axle,common,1,1,Amazon B08MT3QPMB/2x6 measured only,Amazon,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B08MT3QPMB,From same pin pack; do not assume hardened
+park stop,common,1,1,Amazon B08MT3QPMB/2x6 measured only,Amazon,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B08MT3QPMB,Second 2 x 6 from same pack
+bridge spacer,common,4,4,PA12 ID2.09 OD4.10 x 7,Spacer tree,Included,0.00,0.00,0.00,,,Select four under clamp and recheck creep; metal backup not included
 bridge screw,common,4,4,M2 x 0.4 x 12 DIN 965 Phillips 90 deg,Bolt Depot 6848,Retail,0.28,0.28,0.28,,https://boltdepot.com/Product-Details?product=6848,Confirm DIN head
 yaw lock,common,1,1,Bossard BN 617 1080741 DIN 913 M1.6 x 0.35 x 5,Bossard,Allowance,1.50,1.50,1.50,,https://www.tme.eu/Document/3fdc67b896f26b2370c41fed36ef1927/1081438.pdf,Two 1080741 in total
 mirror vertical screw,common,1,1,Bossard BN 617 1080741 M1.6 x 0.35 x 5 DIN 913,Bossard,Allowance,1.50,1.50,1.50,,https://www.tme.eu/Document/3fdc67b896f26b2370c41fed36ef1927/1081438.pdf,Same 1080741

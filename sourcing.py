@@ -154,6 +154,9 @@ def budget():
               "Shared parts are counted once. Do not add the Toyo and Lomo columns. Buy each blank once, "
               "not both STEP and DXF. If a supplier quotes finished arms, do not add separate blanks. "
               "Include inspection or finishing and any extra lots needed to match the journals.","",
+              "The $17.99 mixed pin kit is counted once. The [alternative bronze sleeves](rf_sourcing.md#amazon-bronze-fit) "
+              "are not included: if approved, add $8.72 for four plus $4.36 for two test pieces instead of Bowman. "
+              "The PA12 spacer tree is one quote; do not add a second charge for individual posts or collars.","",
               "Preview = earlier JLC estimator for carried-over designs, not purchase approval. Retail = catalog; "
               "Prior = previous price; Allowance = unconfirmed estimate. No freight, tax, tools, labor, "
               "owned inserts, lens, RF optics, helicoid, adapter, flange or backs. Check minimums and pack sizes.","",

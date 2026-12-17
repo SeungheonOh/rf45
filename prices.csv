@@ -9,7 +9,7 @@ D_cylindrical_grip,1,7.33,JLC3DP,Preview,Black PLA-P; clear channels; tube fit a
 D_release_cap,1,1.05,JLC3DP,Preview,PA12 HP black; match actual release
 D_release_saddle,1,1.89,JLC3DP,Preview,PA12 HP black; match actual release
 B_pull_-1,2,2.10,JLC3DP,Preview,PA12 HP black; two pieces in price; verify bond
-C_saddle,1,6.58,JLC sheet,Preview,304 formed STEP; verify bend and four countersinks
+C_saddle,1,,JLC sheet,RFQ,304 formed STEP; requote with rocker relief; prior $6.58 excludes this change
 A_pickup_plate,1,,JLC sheet,RFQ,304 formed STEP; revised fold length and screw locations
 A_pushrod,1,,JLC sheet,RFQ,304 formed STEP; direct contact rectangular tip
 D_upper_arm,1,3.60,JLC sheet,Preview,Upper flat STEP; 304 laser only; confirm annealed
@@ -57,7 +57,7 @@ support screw left,2,0.14,Bolt Depot 6853,Retail,Four total
 support screw right,2,0.14,Bolt Depot 6853,Retail,Two right into taps
 mirror shaft,1,17.99,Amazon,Retail,One 225-piece assortment for all four pins; trial only until diameter finish and wear checks; excludes hardened fallback
 rocker pivot,1,0,Amazon,Included,From same pin pack
-axis bushing,4,,Bowman,RFQ,AM 04 07 03; check installed ID and stock lots
+axis bushing,4,,Bowman,RFQ,AM 04 07 03; select installed ID; see rf_sourcing.md for conditional Amazon set at $8.72 plus $4.36 test stock
 C_spacer_tree,1,,JLC3DP,RFQ,One MJF tree includes four collars and six posts; confirm minimum walls and connected-part surcharge
 thrust spacer,2,0,Spacer tree,Included,Measure and sort; metal backup not included
 thrust shim,3,,Shim stock,RFQ,Select to measured end float

@@ -1,8 +1,23 @@
 # TOYO / 65 · rangefinder shopping list
 
-One finder for either back · US retail check, 2026-12-17 · dimensions in mm, sleeves listed ID × OD × length. Quantities are installed, not pack sizes. Prices are listing snapshots before freight and tax. No order placed; this does not change the [BOM](hardware.csv), [fabrication drawings](manifest.csv) or quote totals.
+One finder for either back · US retail check, 2026-12-17 · dimensions in mm, sleeves listed ID × OD × length. Quantities are installed, not pack sizes. Prices and delivery are snapshots before freight and tax. No order placed. [Hardware](hardware.csv) · [Fabrication files](manifest.csv) · [Partial budget](budget.md)
 
-**Hold the precision order.** The right bush exists, but US delivery and the installed fit are not confirmed. There is no verified drop-in spring. Resolve those two items before paying for the bridge, cover and arms. Do not buy a generic “4 mm brass bushing” or a spring assortment on size alone.
+## What to source first
+
+1. **Measure before committing to the plates.** One [mixed pin kit](https://www.amazon.com/dp/B08MT3QPMB) and four [Oilite sleeves](https://www.amazon.com/dp/B006AWJREC) list for **$26.71** together. Allow six sleeves instead of four for two press tests: **$31.07** with the kit. These are candidate parts, not a certified pair. The Amazon estimates were Dec 18 for the kit and Dec 18–22 fastest for the sleeve listing; check quantity and delivery at checkout.
+2. **Resolve the spring and running fits first.** No confirmed retail [return spring](#return-spring) has both the correct ends and force curve. Confirm the [press tests](#amazon-bronze-fit) and the supplier's cam finish before paying for the precision parts.
+3. **Print once, then sort.** One [PA12 tree](PA12/C_spacer_tree.stl) contains six posts and four thrust collars. Select four and two respectively using the [clamped measurements](assembly.md#printed-spacers). Use metal backups only if needed. Keep the three thin thrust shims and two matched pickup shim stacks metal. Exact fine shims still need a source.
+4. **Other loose items:** [screws, nuts, washers, optional mirror and bonding supplies](#screws-optics-and-pickup). Check the two flat-point adjusters, driver reach and glass bonding. Reuse owned inserts and optics; do not buy a second set for the other back.
+
+## Amazon bronze fit
+
+**Geometric clearance passed; running fit not established.** [AAM0407-04](https://www.amazon.com/dp/B006AWJREC) is SAE 841 oil-impregnated bronze, **4 × 7 × 4**, $2.18 each. Use four, two per axis, **instead of** the 3 mm Bowman set. The main assemblies keep Bowman as the reference. Both now give the extra millimeter room outward at the saddle, shell pocket and mirror hub. The thrust faces, cam and lens positions stay fixed.
+
+The [manufacturer's data](https://oilite.com/product/AAM0407-04) give free ID 4.000–4.020, OD 7.020–7.040 and length 4 ±0.127. Beemer specifies a 6.98427 ±0.013 housing and a 3.91835 ±0.005 shaft. **Those are not the camera's Ø7 H7 seats and selected 3.988–3.990 shafts.** Do not assume the free ID is the installed ID or switch shafts to 3.918. In our seats the possible interference is 0.005–0.040. Keep the reference 0.008–0.038 limit as a rejection screen, not proof of retention.
+
+- Ask the shop to approve this noncatalog fit **before** buying test stock. Use two scrap seats cut with the final tooling: 2 mm 6061-T6 cover and 3 mm 304 bridge, with bore centers 4.75 and 4.50 from the nearest edge respectively. Measure the actual Ø7 H7 holes and sleeve ODs. Support each plate, press square to the [same inner face positions](assembly.md#prepare-the-two-plates-and-shafts) with a supplier-approved tool. Do not assume the Bowman fitting pin applies.
+- Check for distortion and movement. Measure each bore after pressing at both ends in two directions. Repeat in the actual plates, with the bridge tightened. Require **0.010–0.012 diametral clearance** to the measured shaft at both supports and **0.08–0.12 axial float**. Reject loose, dragging or misaligned pairs. No sanding, reaming or glue on journals. If approval or either test fails, use the reference Bowman set and verify its installed fit too.
+- The extended envelope at OD7.04, length 4.127, 0.02 seating error and 0.06 carrier drop leaves 0.343 to the mirror lock, 0.393 to the hub, 0.453 to the shell and 1.08 to the saddle. This is a CAD clearance check, not a guarantee of printed dimensions. Check the actual fit through travel before installing the glass.
 
 ## Pivots and contacts
 
@@ -15,9 +30,9 @@ These are candidate blanks. The seller does not guarantee h7, hardness or polish
 | 4 | Two in the bridge, two in the cover | **Bowman AM 04 07 03**, straight oil-impregnated sintered bronze, **4 × 7 × 3**. [Search4Parts](https://www.search4parts.co.uk/product/am040703-4x7x3-metric-oilite-plain-bearing) lists £1.02 each, £4.08 for four or £4.60 for five. UK listing; confirm US delivery. [Henderson Bearings](https://www.ebay.com/itm/284309196667) lists the exact AM040703 option but warns it may not ship to the US. Do not use the listing's default size or price. |
 | 1 each | Gold rocker; orange mirror arm | Hardened chamfered [MSHHM4-10](https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-10) and [MSHHM4-15](https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-15). [MISUMI h7 family](https://us.misumi-ec.com/pdf/fa/2019/2019_US_2452.pdf); check US pack/availability. Order by code, not a generic oversize press dowel. **Select or have measured**; h7 alone does not guarantee a fit. |
 | 2 | Cam follower and parking stop | [MISUMI MSHHM2-6](https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-6), hardened Ø2 × 6. Fixed, not journal shafts. No third pin at the pushrod. Check chamfers and [installation heights](pins.csv). |
-| 2 | Above rocker; below cam | [goBILDA 1502-0006-0030](https://www.gobilda.com/1502-series-4mm-id-spacer-6mm-od-3mm-length-4-pack/), **4 × 6 × 3**, $1.79 for four. Check free sliding. These are spacers, not the bronze bushes. |
+| 2 | Above rocker; below cam | Printed **4.04 × 6.06 × 3** collars. Metal fallback: [goBILDA 1502-0006-0030](https://www.gobilda.com/1502-series-4mm-id-spacer-6mm-od-3mm-length-4-pack/), **4 × 6 × 3**, $1.79 for four. Check free sliding, cam clearance and axial float. |
 | 3 | Below rocker 0.20; below cam 0.40; above cam 0.20 | **4.1 × 7** thrust shims: exact assortment not verified. Trial substitute: four [WKOOA 4 × 7 × 0.20](https://www.wkooa.com/product/4x7x0-2-shim-washers-stainless-steel-round-metric-din988) ($9/100), two stacked for 0.40. The smaller ID is **not** an exact match; reject burrs or drag. Measure the full stack; adjust thickness to the actual float. |
-| 4 | Bridge supports; number 0 carries the spring | [Smooth aluminum spacers](https://www.ebay.com/itm/298254226428), select **2.1 × 4 × 7**, not threaded. A five-piece option is listed. Check four lengths within 0.02 of one another and square ends. No separate spring post. |
+| 4 | Bridge supports; number 0 carries the spring | Printed **2.09 × 4.10 × 7** posts. Metal fallback: [smooth aluminum spacers](https://www.ebay.com/itm/298254226428), select **2.1 × 4 × 7**, not threaded. Check clamped heights, square ends and eye freedom. No separate spring post. |
 
 **Fit gate.** [Bowman dimensions](https://old.bowman.co.uk/bearing-selector?code=BI%2F4%2F7X3): OD 7.023–7.038 in Ø7 H7 (7.000–7.015); ID **after pressing** 4.000–4.012. Bush length 2.930–3.070. Set inner faces from [the assembly datums](assembly.md#prepare-the-two-plates-and-shafts), not flush by eye. Target **0.010–0.012 diametral** clearance at both ends of each shaft and **0.08–0.12 axial float** with all screws tight.
 
@@ -27,13 +42,12 @@ These are candidate blanks. The seller does not guarantee h7, hardness or polish
 
 ### Alternatives tested, not approved
 
-- [Amazon 4 × 7 × 4 Oilite](https://www.amazon.com/dp/B006AWJREC) ($2.18 each when checked): **do not buy for this build**. Extending outward from the four existing thrust faces in the Toyo STEP hits the shell above the rocker, the mirror carrier above the spindle and the saddle below the rocker. Moving a millimeter inward instead consumes far more than 0.10 end float.
 - [Amazon 4 × 8 × 3](https://www.amazon.com/dp/B006AWJSN2) and [Motion AAM0408-03](https://www.motion.com/products/sku/05830283) are too wide. Ø8 would leave only 0.50 nominal metal at the rocker's top bridge edge. [The US Oilite fit table](https://oilite.com/product/AAM0408-03) also specifies a different shaft. Do not enlarge the seats.
 - If US-only sourcing outweighs the bronze preference, [Avid MR74ZZ](https://www.avidrc.com/product/p/14/4x7x25-Metal) lists **4 × 7 × 2.5** at $1 each. These are rolling bearings, **not drop-ins**. Recheck ring retention, thin plate support, shaft fit, inner-race-only spacers, play and drag before any redesign. Do not reuse the bronze press fit.
 
 ## Return spring
 
-**One required, not verified at retail.** [Current hook and eye](assembly.md#one-spring-on-the-shared-bridge-screw): ID4.40 eye on the OD4 bridge spacer, opposite end turned up 3.875 through the arm. Coil OD3.50, wire 0.40, free pitch 20.50. Nominal working pitch 26.37–30.39, tension 1.88–2.83 N. Check the full placement envelope and end retention, not just wire diameter.
+**One required, not verified at retail.** [Current hook and eye](assembly.md#one-spring-on-the-shared-bridge-screw): ID4.40 eye on the OD4.10 bridge spacer, opposite end turned up 3.875 through the arm. Coil OD3.50, wire 0.40, free pitch 20.50. Nominal working pitch 26.42–30.44, tension 1.90–2.84 N. Verify at least 3.17 N capacity through the full 25.73–31.18 placement envelope and check end retention.
 
 **First substitution to test:** [LE 014A 03 M](https://www.lily-bearing.com/products/le-014a-03-m/) with **two revised attachments**. The [Lee catalog](https://www.leespring.com/sites/default/files/2023-03/lee-spring-catalog-us.pdf#page=247) gives OD3.18, wire 0.36, free length 15.88, initial tension 0.534 N and rate 0.245 N/mm. Its ordinary loops have roughly 2.46 clear diameter, cannot go over the Ø4 spacer and do not provide the upright leg. [Loop orientation is uncontrolled](https://www.leespring.com/sites/default/files/2023-03/lee-spring-catalog-us.pdf#page=7).
 
@@ -41,8 +55,8 @@ Force comparison only: assume the same line of action and moment arms, with [ins
 
 | Model | Minimum active return | Park return | Maximum push |
 |---|---:|---:|---:|
-| Current special ends | 11.46 gf | 10.48 gf | 2.73 N |
-| Stock spring, assumed 5.00 reduction | 11.38 gf | 10.40 gf | 2.77 N |
+| Current special ends | 11.56 gf | 10.57 gf | 2.74 N |
+| Stock spring, assumed 5.00 reduction | 11.48 gf | 10.49 gf | 2.78 N |
 
 This supports testing stock hardware, **not** buying it as a direct replacement. The mounts, loop orientation, actual force variation, clearance, travel and focus repeatability are unverified. No design change is included.
 
@@ -57,5 +71,7 @@ This supports testing stock hardware, **not** buying it as a direct replacement.
 | 1 | Mirror, if not owned | [20 × 20 × 2 front-surface listing](https://www.ebay.com/itm/226960858814), select the 10-piece square option. Listing only: coating, thickness and optical flatness unverified. Existing lenses and splitter are not repeat purchases. |
 | 2 each | Pushrod foot | Bolt Depot [M2 × 10 #6365](https://boltdepot.com/Product-Details?product=6365), [M2 nut #18057](https://boltdepot.com/Product-Details?product=18057), [washer #7364](https://boltdepot.com/Product-Details?product=7364). Confirm full thread and head clearance; supplier max head Ø3.98 vs CAD Ø3.80. |
 | 8 nominal | Two matched pickup stacks | [Yokomo ZC-S350A](https://www.plazajapan.com/0639342218998/) 3.1 × 5 × 0.50, one 10-pack. **Fine trim not verified as a US kit**: [3 × 5 × 0.010 stainless](https://www.tsurugacorp.co.jp/shop/g/gW04001/?s_z=3), W00240010030005000, Japanese catalog only. Need matched stacks 1.10–2.90, in 0.010 steps, not eight identical shims alone. |
+
+**US shim lead:** ask [MISUMI, CIMRS stainless rings](https://us.misumi-ec.com/pdf/fa/2019/2019_US_2346_001.pdf#page=1) for **3 × 5 × 0.01** pickup increments and **4 × 7 × 0.20** thrust rings. Catalog options, not verified inventory. The latter are not nominal 4.1 ID: select for clearance and inspect seating. The catalog thickness tolerance is ±0.003 for 0.01 and ±0.03 for 0.20. Measure the two complete pickup stacks, not just the number of layers. Do not stack four nominal thrust rings without measuring float.
 
 For the fixed metal joints only, [3M DP420 Black](https://www.digikey.com/en/products/detail/3m/DP420-BLACK/8635622) is a test candidate, not qualified for the park slot. [VC-3](https://www.vibra-tite.com/products/threadlockers/vibra-tite-vc-3-threadmate/) is only for adjustment drag; dry off the camera. Verify glass-to-PA12 bonding separately without lifting the mirror. Keep all adhesives off journals and optics. The [0.50 black PET optical spacer](cut_mm/C_aux_shim_low.dxf) and [2.00 soft lens gasket](cut_mm/C_main_gasket.dxf) are cut parts, not standard washers. No extra material goes on the printed shell seam.
