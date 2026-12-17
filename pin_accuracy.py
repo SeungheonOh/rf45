@@ -12,7 +12,7 @@ from angle_parts import stop_range
 from angle_study import factors, spring_action
 from mechanism import CFG, lens, mirror, motion, pivot, travel
 from mounting import pickup
-from pin_cam import (Geometry, balance, end, extensions, folder, gravity, pin_radius,
+from pin_cam import (Geometry, balance, end, extensions, folder, gravity, pad_width, pad_x, pin_radius,
                      profile, selected)
 from pin_parts import Trial
 from plain_check import angular_error, input_drift, register_error
@@ -30,7 +30,13 @@ def recover():
     axis,shaft,first,last = (audit.center(parts,key) for key in
                             ('C_rocker_shaft','C_mirror_shaft','C_input_pin','C_contact_pin'))
     arm = first-axis
-    nose = parts['A_pushrod'].BoundingBox().ymin
+    rod = parts['A_pushrod']
+    nose = rod.BoundingBox().ymin
+    tip = min(rod.Faces(),key=lambda face:face.Center().y).BoundingBox()
+    np.testing.assert_allclose([tip.xlen,tip.ylen,tip.xmin+tip.xlen/2],[pad_width,0,pad_x],atol=1e-6)
+    sides = [edge.BoundingBox() for edge in rod.Edges() if edge.geomType()=='LINE'
+             and abs(edge.BoundingBox().ymin-nose)<1e-6 and edge.BoundingBox().ylen>travel]
+    assert len(sides)==4 and all(edge.xlen<1e-6 for edge in sides)
     input_radius,output_radius = (parts[key].BoundingBox().xlen/2 for key in ('C_input_pin','C_contact_pin'))
     np.testing.assert_allclose([axis,shaft,input_radius,output_radius,nose-first.imag],
                                [pivot,mirror,pin_radius,pin_radius,pin_radius],atol=1e-6)
@@ -41,6 +47,7 @@ def recover():
     delta = abs(angles-motion(grid).theta)
     assert max(delta)<1e-6 and min(np.diff(angles))>0
     return dict(solids=len(parts),points=len(grid),peak_arcsec=np.degrees(max(delta))*3600,
+                straight_pickup_length_mm=min(edge.ylen for edge in sides),pickup_width_mm=tip.xlen,
                 peak_ideal_blur_um=blur(angles,0).max(),full_rotation_deg=np.degrees(angles[-1]))
 
 
@@ -109,6 +116,9 @@ def calibration(trial,tolerance,spread,three_point=False):
     offset = (2.90-((trial.limit-axis)*park).real)/(slide*park).real
     gap = ((trial.limit+offset*slide-axis)*normal(travel).conjugate()).real-2.90
     assert abs(offset).max()<.35*stop_range and gap.min()>.10
+    contact_x = axis.real+abs(arm)*normal(extensions).imag
+    reserve = pad_width/2-abs(contact_x-pad_x).max()
+    assert reserve>0
     stress = {}
     for error in (0,5,10,15,20,50):
         peaks = {'same_direction':0.,'with_reversal':0.}
@@ -120,6 +130,7 @@ def calibration(trial,tolerance,spread,three_point=False):
                 peaks[label] = max(peaks[label],blur(angles+extra).max())
         stress[str(error)] = peaks
     return dict(cases=len(axis),relative_coordinate_offsets_mm=tolerance,shim_step_mm=step,
+                minimum_pickup_edge_reserve_mm=reserve,
                 shim_delta_mm=[-shifts.max(),-shifts.min()],max_clocking_deg=np.degrees(abs(zero).max()),
                 max_park_stop_adjustment_mm=abs(offset).max(),minimum_adjusted_close_gap_mm=gap.min(),
                 worst_calibrated_link_alone_um=blur(result,0).max(),peak_blur_um_per_residual_um=stress)

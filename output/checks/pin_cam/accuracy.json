@@ -3,6 +3,8 @@
     "solids": 35,
     "points": 1401,
     "peak_arcsec": 0.0049844478226695,
+    "straight_pickup_length_mm": 56.08,
+    "pickup_width_mm": 6.200000000000003,
     "peak_ideal_blur_um": 0.0003524645258899974,
     "full_rotation_deg": 8.625222099131637
   },
@@ -44,6 +46,7 @@
       "cases": 64,
       "relative_coordinate_offsets_mm": 0.025,
       "shim_step_mm": 0.05,
+      "minimum_pickup_edge_reserve_mm": 0.7595913221450616,
       "shim_delta_mm": [
         -0.15000000000000124,
         0.14999999999999925
@@ -83,6 +86,7 @@
       "cases": 64,
       "relative_coordinate_offsets_mm": 0.05,
       "shim_step_mm": 0.05,
+      "minimum_pickup_edge_reserve_mm": 0.700927228793566,
       "shim_delta_mm": [
         -0.30000000000000115,
         0.2999999999999994
@@ -122,6 +126,7 @@
       "cases": 64,
       "relative_coordinate_offsets_mm": 0.1,
       "shim_step_mm": 0.05,
+      "minimum_pickup_edge_reserve_mm": 0.5835129829657277,
       "shim_delta_mm": [
         -0.5500000000000016,
         0.5499999999999996
@@ -163,6 +168,7 @@
       "cases": 64,
       "relative_coordinate_offsets_mm": 0.025,
       "shim_step_mm": 0.01,
+      "minimum_pickup_edge_reserve_mm": 0.7595818180718568,
       "shim_delta_mm": [
         -0.140000000000001,
         0.13999999999999924
@@ -202,6 +208,7 @@
       "cases": 64,
       "relative_coordinate_offsets_mm": 0.05,
       "shim_step_mm": 0.01,
+      "minimum_pickup_edge_reserve_mm": 0.7008955823111962,
       "shim_delta_mm": [
         -0.2900000000000009,
         0.28999999999999937
@@ -241,6 +248,7 @@
       "cases": 64,
       "relative_coordinate_offsets_mm": 0.1,
       "shim_step_mm": 0.01,
+      "minimum_pickup_edge_reserve_mm": 0.5835571937737201,
       "shim_delta_mm": [
         -0.5800000000000014,
         0.5799999999999996

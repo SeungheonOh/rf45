@@ -189,23 +189,23 @@
       "extension_mm": 0.0
     },
     "A_pushrod / C_trial_cover": {
-      "mm": 0.7,
-      "extension_mm": 14.49
+      "mm": 1.1,
+      "extension_mm": 0.0
     },
     "A_pushrod / C_section": {
       "mm": 0.9,
       "extension_mm": 0.0
     },
     "A_pushrod / C_fixed_post": {
-      "mm": 1.65,
+      "mm": 2.9,
       "extension_mm": 3.5
     },
     "A_pushrod / C_trial_spring": {
-      "mm": 2.442763,
-      "extension_mm": 2.0
+      "mm": 3.298353,
+      "extension_mm": 0.0
     },
     "A_pushrod / C_park_stop": {
-      "mm": 10.800106,
+      "mm": 11.149081,
       "extension_mm": 14.49
     },
     "C_moving_post / C_trial_cover": {
