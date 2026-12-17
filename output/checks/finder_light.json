@@ -1,16 +1,38 @@
 {
-  "upper_shell_lift_mm": 0.1,
-  "rays_by_origin": {
-    "open_pickup": 12915,
-    "front": 86961,
-    "window_return": 55965,
-    "eyepiece_return": 35301,
-    "rear": 104181,
-    "sides": 72324,
-    "faceplate": 65436,
-    "cover": 150388,
-    "cover_ends": 29848
+  "scope": "Opaque fixed geometry; open rod port. Excludes intended apertures, transmission, reflections and print errors.",
+  "seated": {
+    "upper_shell_lift_mm": 0.0,
+    "rays_by_origin": {
+      "open_pickup": 12915,
+      "front": 43911,
+      "window_edges": 23534,
+      "eyepiece_edges": 44772,
+      "rear": 57113,
+      "sides": 24108,
+      "faceplate": 65436,
+      "cover": 150388,
+      "cover_ends": 29848
+    },
+    "direct_paths_found": 0,
+    "direct_paths_by_origin": {}
   },
-  "direct_paths_found": 0,
-  "scope": "Opaque fixed geometry; open rod port. Excludes intended apertures, transmission, reflections and print errors."
+  "loose_lid": {
+    "upper_shell_lift_mm": 0.1,
+    "rays_by_origin": {
+      "open_pickup": 12915,
+      "front": 131733,
+      "window_edges": 70602,
+      "eyepiece_edges": 134316,
+      "rear": 171339,
+      "sides": 72324,
+      "faceplate": 65436,
+      "cover": 150388,
+      "cover_ends": 29848
+    },
+    "direct_paths_found": 2151,
+    "direct_paths_by_origin": {
+      "window_edges": 1087,
+      "eyepiece_edges": 1064
+    }
+  }
 }

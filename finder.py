@@ -17,7 +17,10 @@ relay_radius = 6.5
 window_reach = relay_radius+.5
 rear_clear = rf.rear+2*rf.lap_wall+rf.lap_gap+.05
 front_clear = rf.front-2*rf.lap_wall-rf.lap_gap-.05
-window_lap = 1.85
+split_level = axis-rf.lap_height
+eye_mouth_radius = 8.9
+eye_recess_radius = 12.45
+eye_recess_depth = .15
 main_front = beam+rf.main_front
 main_radius = rf.main_OD/2+rf.main_radial_clearance
 eye_rim = eye_plane-rf.eye_thickness+rf.eye_sag
@@ -155,7 +158,6 @@ def split_shell(body):
     end_gap = .20
     assert end_wall>=2+end_gap
     def skirt(gap):
-        level = axis-rf.lap_height-gap
         side = -96+(end_wall-end_gap)/2+(end_gap if gap else 0)
         far = 96-rf.lap_wall-gap
         rear = rf.rear+rf.lap_wall+gap
@@ -164,11 +166,7 @@ def split_shell(body):
         profile = [(side,rear-.3),(-57-gap,rear-.3),(-57-gap,rear),(far,rear),
                    (far,nose),(shoulder,nose),(shoulder,21),(side,21)]
         inset = cq.Workplane("XY",origin=(0,0,65)).polyline(profile).close().extrude(axis+1-65).val()
-        hem = block(-97,97,-16,21,level,axis).cut(inset)
-        eye = axial(left,axis,rf.rear-1,rear-.3,12.45+gap)
-        window = rounded(block(right-mirror_bay_half_width-4-gap,right+window_reach+4+gap,
-                               nose,rf.front+1,axis-window_reach-window_lap-gap,axis+3),"|Y",3+gap)
-        return hem.fuse(eye,window).clean()
+        return block(-97,97,-16,21,split_level,axis).cut(inset)
     lower = body.intersect(block(-97,97,-16,21,65,axis)).cut(skirt(rf.lap_gap))
     upper = body.intersect(block(-97,97,-16,21,axis,112).fuse(skirt(0)))
     return lower.clean(),upper.clean()
@@ -205,8 +203,8 @@ def housing(pickup_slot=None):
     corner = max((edge for edge in mirror_space.Edges() if edge.BoundingBox().zlen>1),
                  key=lambda edge:edge.Center().x+edge.Center().y)
     body = body.cut(mirror_space.fillet(2.5,[corner]),patch_window(),
-                    axial(left,axis,rf.rear-1,rf.rear+.15,12.45),
-                    axial(left,axis,rf.rear-1,rf.rear+1.4,8.9))
+                    axial(left,axis,rf.rear-1,rf.rear+eye_recess_depth,eye_recess_radius),
+                    axial(left,axis,rf.rear-1,rf.rear+1.4,eye_mouth_radius))
     return body.clean()
 
 
