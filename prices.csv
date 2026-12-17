@@ -1,27 +1,27 @@
 part,qty,line_usd,source,basis,check
 heatset_coupon,1,2.12,JLC3DP,Preview,Black PLA-P 48 × 36 × 11; use owned inserts
-B_dark_chamber,1,,JLC3DP,RFQ,Black PLA-P continuous rectangular taper; check infill register and opacity
-L_short_chamber,1,,JLC3DP,RFQ,Black PLA-P continuous rectangular taper; check infill register and opacity
-C_shell_upper,1,,JLC3DP,RFQ,Black PLA-P; deeper pocket for 20 mm mirror; previous $11.50 preview predates the change
-C_shell_lower,1,,JLC3DP,RFQ,Black PLA-P; new drive clearances and port; confirm printability
-C_yaw_carrier,1,,JLC3DP,RFQ,PA12 HP black; confirm carrier clearance nut and V fit
+B_dark_chamber,1,34.45,JLC3DP,Preview,Dec 17; Black PLA-P continuous rectangular taper; confirm infill register and opacity
+L_short_chamber,1,22.15,JLC3DP,Preview,Dec 17; Black PLA-P continuous rectangular taper; confirm infill register and opacity
+C_shell_upper,1,11.98,JLC3DP,Preview,Dec 17; Black PLA-P; mirror pocket and split; confirm thin walls
+C_shell_lower,1,8.30,JLC3DP,Preview,Dec 17; Black PLA-P; drive relief and rod port; confirm thin walls
+C_yaw_carrier,1,1.05,JLC3DP,Preview,Dec 17; Black PA12-HP; confirm captive nut and V fit
 D_cylindrical_grip,1,7.33,JLC3DP,Preview,Black PLA-P; clear channels; tube fit and load test
 D_release_cap,1,1.05,JLC3DP,Preview,PA12 HP black; match actual release
 D_release_saddle,1,1.89,JLC3DP,Preview,PA12 HP black; match actual release
 B_pull_-1,2,2.10,JLC3DP,Preview,PA12 HP black; two pieces in price; verify bond
-C_saddle,1,,JLC sheet,RFQ,304 formed STEP; requote with rocker relief; prior $6.58 excludes this change
-A_pickup_plate,1,,JLC sheet,RFQ,304 formed STEP; revised fold length and screw locations
-A_pushrod,1,,JLC sheet,RFQ,304 formed STEP; direct contact rectangular tip
+C_saddle,1,6.58,JLC sheet,Preview,Dec 17; 304 formed STEP with rocker relief; confirm bend and underside countersinks
+A_pickup_plate,1,4.14,JLC sheet,Preview,Dec 17; 304 formed STEP; check fold and holes
+A_pushrod,1,2.93,JLC sheet,Preview,Dec 17; 304 formed STEP; confirm contact edge and bend
 D_upper_arm,1,3.60,JLC sheet,Preview,Upper flat STEP; 304 laser only; confirm annealed
 D_lower_arm,1,3.63,JLC sheet,Preview,Lower flat STEP; 304 laser only; confirm annealed
 L_keeper_1,2,2.58,JLC sheet,Preview,304 flat STEP; two pieces in price
 B_pressure_frame,1,4.85,JLC sheet,Preview,Raw 5052 3 mm; confirm bevel and guide pattern
 C_bezel,1,3.07,JLC sheet,Preview,Raw 5052 1.50 mm; confirm four countersinks included
-A_light_sleeve,1,43.20,JLCCNC,Preview,6061 ISO medium; review flatness and spigot clearance
-C_flush_service_cover,1,,JLC sheet,RFQ,2 mm 304 laser blank plus two M2.5 taps and two Ø7 H7 seats and eleven underside countersinks
-C_bearing_bridge,1,,JLC sheet,RFQ,3 mm 304 laser blank plus four M2 through taps and two matched Ø7 H7 through; spacer 0 also anchors spring
-C_rocker,1,,JLC sheet,RFQ,5052 laser 2.50; no threaded hole; inspect right contact arc
-C_profile_cam,1,,JLC sheet,RFQ,5052 laser 2.00; qualify actual running face; include any supplier finishing
+A_light_sleeve,1,1.33,JLC3DP,Preview,Dec 17; Black SLA; STL; printing risk flag; approve 0.80 wall and proof-test direct nut clamp
+C_flush_service_cover,1,4.90,JLC sheet,Preview,Dec 17; 2 mm 304; unreviewed estimate; confirm two M2.5 taps and eleven countersinks and both Ø7 H7 seats
+C_bearing_bridge,1,2.82,JLC sheet,Preview,Dec 17; 3 mm 304; unreviewed estimate; confirm four M2 taps and both Ø7 H7 seats
+C_rocker,1,2.27,JLC sheet,Preview,Dec 17; 5052 laser 2.50; inspect right contact arc and flatness
+C_profile_cam,1,2.29,JLC sheet,Preview,Dec 17; 5052 laser 2.00; inspect calibrated face; extra finishing unpriced
 C_aux_shim_low,1,2.00,DIY,Allowance,Small black PET sheet
 C_main_gasket,1,3.00,DIY,Allowance,Soft foam sheet for glass
 D_gap_seal_left,1,3.00,DIY,Allowance,One small sheet covers both M65 gap shields
@@ -58,7 +58,7 @@ support screw right,2,0.14,Bolt Depot 6853,Retail,Two right into taps
 mirror shaft,1,17.99,Amazon,Retail,One 225-piece assortment for all four pins; trial only until diameter finish and wear checks; excludes hardened fallback
 rocker pivot,1,0,Amazon,Included,From same pin pack
 axis bushing,4,,Bowman,RFQ,AM 04 07 03; select installed ID; see rf_sourcing.md for conditional Amazon set at $8.72 plus $4.36 test stock
-C_spacer_tree,1,,JLC3DP,RFQ,One MJF tree includes four collars and six posts; confirm minimum walls and connected-part surcharge
+C_spacer_tree,1,1.05,JLC3DP,Preview,Dec 17; PA12-HP black; before review of gates and connected-part charges
 thrust spacer,2,0,Spacer tree,Included,Measure and sort; metal backup not included
 thrust shim,3,,Shim stock,RFQ,Select to measured end float
 follower axle,1,0,Amazon,Included,From same pin pack; do not assume hardened

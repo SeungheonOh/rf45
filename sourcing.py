@@ -14,7 +14,6 @@ TOOLS = {"pickup setting tools","V and lock driver","bushing fitting tools"}
 URLS = {
     "JLC3DP":"https://jlc3dp.com/3d-printing-quote",
     "JLC sheet":"https://jlccnc.com/sheet-metal-quote",
-    "JLCCNC":"https://jlccnc.com/cnc-machining-quote",
     "Owned":"https://www.amazon.com/dp/B0D2KB8743",
     "Metric stock":"https://jlcmc.com/product/E02/screws-%26-bolts/",
     "Fix Supply":"https://www.fixsupply.com/bulk-nut-1641-hex-nut-18-8-stainless-steel-m1-6-x-0-35-mm-thread-x-3-2-mm-width",
@@ -96,7 +95,13 @@ def budget():
     assert len(all_parts)==len(manifest)+len(hardware)==len(prices)+len(OWNED)+len(TOOLS)
     expected = set(all_parts)-OWNED-TOOLS
     assert {row["part"] for row in prices}==expected
+    suppliers = {price["part"]:price["source"] for price in prices}
+    assert suppliers["A_light_sleeve"]=="JLC3DP"
+    assert all(suppliers[name]=="JLC sheet" for name in ("C_flush_service_cover","C_bearing_bridge","C_rocker","C_profile_cam"))
     totals = {build:Counter() for build in ("Toyo","Lomo","Both")}
+    comparison = {"axis bushing":Decimal("13.08"),"pickup trim shim selection":Decimal("7.47"),
+                  "thrust shim":Decimal("9.00"),"return spring":Decimal("8.00"),
+                  "RF retention compound":Decimal("13.66")}
     columns = ["part","system","qty_per_scope","qty_both","spec","source","basis","Toyo_USD","Lomo_USD",
                "Both_USD","quote_input","url","check"]
     with (ORDER/"budget.csv").open("w",newline="") as stream:
@@ -125,13 +130,17 @@ def budget():
                 if count and basis=="RFQ":
                     costs.append("RFQ")
                     subtotal["holds"] += 1
+                    if name in comparison:
+                        subtotal["planning"] += count*comparison[name]
+                    else:
+                        subtotal["unknown"] += 1
                     continue
                 value = count*amount
                 costs.append(f"{value:.2f}")
                 subtotal["total"] += value
                 subtotal[source if basis=="Preview" else basis] += value
             file = row.get("quote_file","")
-            if (source in ("JLC sheet","JLCCNC") and file.endswith(".dxf")) or (
+            if (source=="JLC sheet" and file.endswith(".dxf")) or (
                     source=="JLC3DP" and file.startswith(("FDM/","PA12/"))):
                 file = row["reference_not_second_order"]
                 assert file.endswith(".step") and (ORDER/file).is_file()
@@ -139,25 +148,43 @@ def budget():
             writer.writerow([name,system,quantity,both_count*quantity,spec,source,basis,*costs,
                              file,source_link(source,row),price["check"]])
     lines = ["# One camera · USD before shipping and tax","",
-             "**Partial costs only.** RFQ means unpriced, not free. The previous CNC arm quotes and spring do not apply.",
+             "**Partial costs only.** RFQ means unpriced, not free. No parts are routed to billet CNC. The laser-cut plates require shop hole finishing.",
              "See [line items](budget.csv), [release checks](readiness.md) and [hardware](hardware.csv).","",
-             "| Scope | Black prints | Sheet | CNC | Retail | Prior + allowances | Priced subtotal | RFQ rows |",
-             "|---|---:|---:|---:|---:|---:|---:|---:|"]
+             "| Scope | Black prints | Sheet | Retail | Prior + allowances | Priced subtotal | RFQ rows |",
+             "|---|---:|---:|---:|---:|---:|---:|"]
     for build,subtotal in totals.items():
-        columns = [subtotal[source] for source in ("JLC3DP","JLC sheet","JLCCNC","Retail")]
+        columns = [subtotal[source] for source in ("JLC3DP","JLC sheet","Retail")]
         columns.append(subtotal["Prior"]+subtotal["Allowance"])
         assert sum(columns)==subtotal["total"]
         values = " | ".join(f"${value:.2f}" for value in [*columns,subtotal["total"]])
         lines.append(f'| {build} | {values} | {subtotal["holds"]} |')
     holds = [row["part"] for row in prices if row["basis"]=="RFQ"]
-    lines += ["","## Add current quotes once","",", ".join(holds)+".","",
+    lines += ["","## Working estimate, not a supplier total","",
+              "| Scope | JLC previews | Other priced rows | Provisional hardware | Estimate before unquoted extras |",
+              "|---|---:|---:|---:|---:|"]
+    for build,subtotal in totals.items():
+        preview = subtotal["JLC3DP"]+subtotal["JLC sheet"]
+        estimate = subtotal["total"]+subtotal["planning"]
+        amount = "Incomplete" if subtotal["unknown"] else f"${estimate:.2f}"
+        lines.append(f'| {build} | ${preview:.2f} | ${subtotal["total"]-preview:.2f} | ${subtotal["planning"]:.2f} | {amount} |')
+    lines += ["","The estimate adds placeholders only for otherwise unpriced items: six trial Oilite sleeves "
+              "($13.08 including two test pieces), pickup shims ($7.47), thrust shims ($9), spring ($8) and "
+              "retaining compound ($13.66). Shim, spring and adhesive figures are comparators, not approved "
+              "substitutes. No matching spring quote yet. Replace allowances rather than adding them twice.","",
+              "## Supplier checks","",
+              "December 17: individual [JLC sheet](https://jlccnc.com/sheet-metal-quote) STEP previews for one bare "
+              "304 cover and bridge, and [JLC3DP](https://jlc3dp.com/3d-printing-quote) black SLA sleeve STL. "
+              "No order submitted. The plate previews do not confirm the technical drawings: get a finished price "
+              "for all six taps, eleven countersinks and four matched H7 bores. Check for any extra cam finishing, "
+              "connected-print fees, sleeve wall approval and pack minimums. These extras are not priced.","",
+              "## Replace outstanding hardware estimates","",", ".join(holds)+".","",
               "Shared parts are counted once. Do not add the Toyo and Lomo columns. Buy each blank once, "
               "not both STEP and DXF. If a supplier quotes finished arms, do not add separate blanks. "
               "Include inspection or finishing and any extra lots needed to match the journals.","",
               "The $17.99 mixed pin kit is counted once. The [alternative bronze sleeves](rf_sourcing.md#amazon-bronze-fit) "
               "are not included: if approved, add $8.72 for four plus $4.36 for two test pieces instead of Bowman. "
               "The PA12 spacer tree is one quote; do not add a second charge for individual posts or collars.","",
-              "Preview = earlier JLC estimator for carried-over designs, not purchase approval. Retail = catalog; "
+              "Preview = JLC estimator, not purchase approval. Dec 17 indicates a refreshed line; other previews carried over. Retail = catalog; "
               "Prior = previous price; Allowance = unconfirmed estimate. No freight, tax, tools, labor, "
               "owned inserts, lens, RF optics, helicoid, adapter, flange or backs. Check minimums and pack sizes.","",
               stock_springs()]

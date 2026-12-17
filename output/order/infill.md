@@ -1,6 +1,6 @@
 # Black PLA-P · what can a lower infill change?
 
-[JLC3DP's material page](https://jlc3dp.com/help/article/pla-plastic) lists **50% default infill**, not 100%. That fraction applies only to the core, not the outer walls. No infill selector or price break was shown in the quote flow. The revised chambers need new quotes in the [budget](budget.md); there is no assumed discount for a custom slice.
+[JLC3DP's material page](https://jlc3dp.com/help/article/pla-plastic) lists **50% default infill**, not 100%. That fraction applies only to the core, not the outer walls. No infill selector or price break was shown in the quote flow. The revised chamber previews are in the [budget](budget.md); there is no assumed discount for a custom slice.
 
 ## Slicing sensitivity, cm³ of plastic
 
