@@ -11,9 +11,9 @@ import trimesh
 
 import audit
 import insert_check
-from body import layout, support_blank
+from body import block, layout, support_blank, taper
 from build import solid_volume
-from mechanism import OUT, drive, head_shift, lomo, mirror, mount, pivot, rf
+from mechanism import OUT, back, drive, head_shift, lomo, lomo_seat, mirror, mount, pivot, rf
 from mounting import connector, pickup_blank, strip
 from direct import geometry, inventory as pins
 from pin_cam import profile
@@ -107,6 +107,40 @@ def sheet(name,shape,folder=FLATS):
     assert loaded.units==ezdxf.units.MM and len(loaded.modelspace())==len(areas)
     assert all(entity.dxftype()=="CIRCLE" or entity.closed for entity in loaded.modelspace())
     return path
+
+
+def chamber_check(name):
+    part = cq.importers.importStep(str(STEP/(name+".step"))).val()
+    bounds = part.BoundingBox()
+    assert part.isValid() and len(part.Solids())==1
+    part = part.translate((0,0,-bounds.center.z))
+    receiver,seat = (back,back.film_depth) if name=="B_dark_chamber" else (lomo,lomo_seat)
+    width = back.frame_width+2*back.gate_margin
+    height = back.frame_height+2*back.gate_margin
+    def window(offset):
+        half_x,half_z = width/2+offset,height/2+offset
+        return block(-half_x,half_x,seat,seat+.01,-half_z,half_z)
+    assert abs(window(-.001).intersect(part).Volume())<1e-5
+    assert abs(window(1).cut(window(.01)).cut(part).Volume())<1e-5
+    depth,margin = layout.insert_face,.35
+    corner = math.hypot(receiver.frame_width,receiver.frame_height)/2
+    radius = layout.retention.mouth_radius+margin
+    frame = (receiver.frame_width+2*margin,receiver.frame_height+2*margin)
+    cone = cq.Solid.makeCone(corner+margin,radius,depth,(0,0,0),(0,1,0))
+    rays = cone.intersect(taper(0,depth,frame,(2*radius,2*radius)))
+    assert abs(rays.intersect(part).Volume())<1e-5
+    mesh = trimesh.load_mesh(FDM/(name+".stl"))
+    mesh.apply_translation((bounds.center.x,bounds.center.y,-bounds.center.z))
+    stations = np.arange(30.25,-back.left_edge-2,.5)
+    stations = np.r_[-stations,stations]
+    levels = [30.03,abs(layout.receiver_sites()[0][1]),height/2-2.36]
+    for level in levels+[-value for value in levels]:
+        edges = trimesh.intersections.mesh_plane(mesh,[0,0,1],[0,0,level])
+        left,right = np.sort(edges[:,:,0],axis=1).T
+        hits = ((left[:,None]<=stations)&(stations<right[:,None])).sum(axis=0)
+        assert np.all(hits==2),(name,level,stations[hits!=2])
+    return {"gate_mm":[width,height],"edge_margin_vs_Toyo_mm":back.gate_margin,
+            "frame_to_mouth_extra_clearance_mm":margin,"unbroken_STL_wall_traces":len(stations)*len(levels)*2}
 
 
 def printable(name,shape):
@@ -226,6 +260,8 @@ def generate():
                 notes = "Split cable mount. Confirm actual barrel and shoulder before printing. No tapped holes."
             path,report["fdm" if fdm else "nylon"][name] = printable(name,shape)
             reference = str(single_step(name,shape,STEP).relative_to(ORDER))
+            if name.endswith("_chamber"):
+                report["fdm"][name].update(chamber_check(name))
         elif name in blanks:
             stock,notes = routes[name]
             flat = sheet(name,blanks[name])

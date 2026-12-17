@@ -9,7 +9,7 @@ from OCP.gp import gp_Pnt
 from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
 from OCP.TColgp import TColgp_Array2OfPnt
 from OCP.TColStd import TColStd_Array1OfInteger, TColStd_Array1OfReal
-from mechanism import CFG, back, mount, lens, travel, ray_radius, head_shift, lomo, lomo_seat
+from mechanism import CFG, back, mount, lens, head_shift, lomo, lomo_seat
 
 grip = CFG.grip
 
@@ -186,21 +186,19 @@ def taper_stations():
     return knots,[(station,value/blend[-1]) for station,value in zip(fraction,blend)]
 
 
-def bell(depth,inset=0,layout=layout,extension=0):
-    outline = shoulder_outline(inset,extension)
-    count = len(outline)
-    knots,stations = taper_stations()
-    poles = TColgp_Array2OfPnt(1,count,1,len(stations))
-    land = layout.outer.land_radius
-    radius = (land-inset)*3/(2+math.cos(math.tau/count))
-    for index,rear in enumerate(outline):
-        front = radius*complex(math.sin(index*math.tau/count),-math.cos(index*math.tau/count))
-        for row,(fraction,blend) in enumerate(stations,1):
-            coord = rear+(front-rear)*blend
-            poles.SetValue(index+1,row,gp_Pnt(coord.real,depth+(layout.box_front-depth)*fraction,coord.imag))
+def smooth_shell(rows,knots,creases=()):
+    count = len(rows[0][1])
+    assert len(rows)==len(knots)+2
+    poles = TColgp_Array2OfPnt(1,count,1,len(rows))
+    for row,(level,ring_points) in enumerate(rows,1):
+        assert len(ring_points)==count
+        for index,coord in enumerate(ring_points,1):
+            poles.SetValue(index,row,gp_Pnt(coord.real,level,coord.imag))
+    steps = count-2*len(creases)
+    multiplicities = [3 if index%steps in creases else 1 for index in range(steps+1)]
     surface = Geom_BSplineSurface(
-        poles,array(TColStd_Array1OfReal,range(count+1)),array(TColStd_Array1OfReal,knots),
-        array(TColStd_Array1OfInteger,[1]*(count+1)),array(TColStd_Array1OfInteger,[4,*([1]*len(back.taper_knots)),4]),
+        poles,array(TColStd_Array1OfReal,range(steps+1)),array(TColStd_Array1OfReal,knots),
+        array(TColStd_Array1OfInteger,multiplicities),array(TColStd_Array1OfInteger,[4,*([1]*(len(knots)-2)),4]),
         3,3,True,False)
     skin = cq.Face(BRepBuilderAPI_MakeFace(surface,1e-7).Face())
     ends = [cq.Face.makeFromWires(cq.Wire.assembleEdges([edge])) for edge in skin.Edges()
@@ -209,72 +207,76 @@ def bell(depth,inset=0,layout=layout,extension=0):
     return cq.Solid.makeSolid(cq.Shell.makeShell([skin,*ends]))
 
 
-def raised_throat(body,aperture,layout):
-    start = layout.insert_face
-    baffle = layout.baffle
-    spec = layout.retention
-    pocket = spec.rim_radius+baffle.pocket_clearance
-    rear_radius = layout.outer.bolt_PCD/2-spec.support_radius-.5
-    run = mount.boss_depth-baffle.rim_thickness
-    assert spec.chamber_radius+1<spec.rim_radius<pocket<layout.outer.bolt_PCD/2-spec.support_radius
-    assert 0<run and rear_radius>spec.chamber_radius
-    length = start-aperture.BoundingBox().ymin
-    slope = (rear_radius-spec.chamber_radius)/run
-    open_bore = cq.Solid.makeCone(spec.chamber_radius,spec.chamber_radius+slope*length,
-                                 length,(0,start,0),(0,-1,0))
-    support_end = layout.box_front-mount.boss_depth
-    for xpos,zpos in layout.receiver_sites():
-        support = axial(xpos,zpos,support_end-.85,start+.1,spec.support_radius+.1)
-        if aperture.intersect(support).Volume()>1e-6:
-            relief = cq.Workplane(obj=support).edges("<Y").fillet(.8).val()
-            aperture = aperture.cut(relief)
-    recess = axial(0,0,start,layout.box_front+1,pocket)
-    return body.cut(aperture,open_bore,recess).clean()
+def circle_poles(radius,count):
+    scale = radius*3/(2+math.cos(math.tau/count))
+    return [scale*complex(math.sin(index*math.tau/count),-math.cos(index*math.tau/count))
+            for index in range(count)]
 
 
-def shell_relief(depth,receiver,layout,extension):
-    wall = back.shell_wall
-    half = back.gusset_width/2
-    rear = depth+wall
-    front = layout.insert_face-wall
-    assert 1.6<wall<back.corner_radius and front>rear+receiver.groove_depth
-    inside = bell(depth,wall,layout,extension).translate((0,-wall,0))
-    inside = inside.intersect(block(-110,110,rear,front,-75,75))
-    reserve = receiver.groove_width/2+wall
-    stops = [block(receiver.rib_x-reserve,receiver.rib_x+reserve,rear-1,
-                   rear+receiver.groove_depth,-75,75)]
-    radius = layout.retention.support_radius+.2
-    for xpos,zpos in layout.receiver_sites():
-        foot = layout.receiver_face-mount.boss_depth-1
-        boss = rounded(axial(xpos,zpos,foot,front+1,radius),"<Y",.85)
-        limits = sorted((math.copysign(75,zpos),zpos-math.copysign(radius,zpos)))
-        web = block(xpos-half,xpos+half,rear-1,front+1,*limits)
-        stops.append(boss.fuse(web))
-    return inside.cut(*stops).clean()
+def bell(depth,inset=0,layout=layout,extension=0):
+    outline = shoulder_outline(inset,extension)
+    knots,stations = taper_stations()
+    rim = circle_poles(layout.outer.land_radius-inset,len(outline))
+    rows = [(depth+(layout.box_front-depth)*fraction,
+             [rear+(front-rear)*blend for rear,front in zip(outline,rim)])
+            for fraction,blend in stations]
+    return smooth_shell(rows,knots)
+
+
+def gate_sections():
+    half_width = back.frame_width/2+back.gate_margin
+    half_height = back.frame_height/2+back.gate_margin
+    count = 64
+    corner = round(math.atan2(half_width,half_height)*count/math.tau)
+    sites = [corner,count//2-corner,count//2+corner,count-corner,count+corner]
+    circle = circle_poles(1.,count)*2
+    limits = circle[corner]
+    rim,gate = [],[]
+    for side,(first,last) in enumerate(zip(sites,sites[1:])):
+        sector = [(circle[first-1]+4*circle[first]+circle[first+1])/6,
+                  (2*circle[first]+circle[first+1])/3,*circle[first+1:last],
+                  (circle[last-1]+2*circle[last])/3]
+        rim.extend(sector)
+        for index,point in enumerate(sector):
+            xpos = half_width*point.real/limits.real
+            zpos = half_height*point.imag/abs(limits.imag)
+            if side%2==0 or index==0:
+                xpos = math.copysign(half_width,point.real)
+            if side%2==1 or index==0:
+                zpos = math.copysign(half_height,point.imag)
+            gate.append(complex(xpos,zpos))
+    return rim,gate,[site-corner for site in sites[:-1]]
+
+
+def smooth_cavity(depth,layout):
+    front = layout.insert_face
+    floor = layout.receiver_face-mount.boss_depth
+    radius = layout.retention.chamber_radius
+    support = layout.outer.bolt_PCD/2-layout.retention.support_radius
+    shoulder = floor-1.65
+    assert depth+back.shell_wall<shoulder and radius+1<support
+    rim,gate,creases = gate_sections()
+    throat = [(front,radius),(front-1.5,radius+.32),(floor+.95,support-.75),
+              (floor-.25,support-.45),(floor-.95,support+.12),(floor-1.35,support+2.3)]
+    rows = [(level,[size*point for point in rim]) for level,size in throat]
+    lip = [point*(layout.outer.land_radius-back.shell_wall-1.6) for point in rim]
+    length = min(shoulder-depth-.8,(layout.box_front-depth)*.34)
+    for distance,fraction in [(0,.015),(.045,.14),(.17,.29),(.42,.49),(.7,.74),(.90,.94),(1.,1.)]:
+        loop = [start+(end-start)*fraction for start,end in zip(lip,gate)]
+        rows.append((shoulder-distance*length,loop))
+    rows.append((depth,gate))
+    return smooth_shell(rows,list(range(len(rows)-2)),creases)
 
 
 def chamber(depth,receiver,layout=layout,extension=0):
     rail = receiver.rib_length/2+2 if receiver is lomo else back.rail_gap/2
     body = bell(depth,layout=layout,extension=extension)
     neck_y = layout.insert_face
-    start = depth-1
-    end = neck_y+1
-    entry_radius = ray_radius(depth,travel)+1.0
-    throat = layout.retention.mouth_radius+.5
-    slope = (throat-entry_radius)/(neck_y-depth)
     assert mount.boss_depth-heat.kit.M4.depth>1.2
-    cone = cq.Solid.makeCone(entry_radius-slope,throat,neck_y-start,(0,start,0),(0,1,0))
-    start_dims = (back.frame_width+4,back.frame_height+4)
-    aperture = cone.intersect(taper(start,end,start_dims,(69,69)))
-    half_width,half_height = [(span+(69-span)/(end-start))/2 for span in start_dims]
-    land_end = depth+back.shell_wall+.1
-    seat_clear = axial(0,0,start,land_end,entry_radius)
-    seat_clear = seat_clear.intersect(block(-half_width,half_width,start,land_end,-half_height,half_height))
-    aperture = aperture.fuse(seat_clear).clean()
+    recess = axial(0,0,neck_y,layout.box_front+1,layout.retention.rim_radius+layout.baffle.pocket_clearance)
     rib = block(receiver.rib_x-receiver.groove_width/2,receiver.rib_x+receiver.groove_width/2,
                 depth-1,depth+receiver.groove_depth,-rail,rail)
-    body = raised_throat(body,aperture,layout).cut(rib)
-    body = body.cut(shell_relief(depth,receiver,layout,extension)).clean()
+    body = body.cut(smooth_cavity(depth,layout)).cut(recess,rib).clean()
     assert body.isValid() and len(body.Solids())==1
     return body.cut(*[heat.pilot(heat.kit.M4,(xpos,layout.receiver_face,zpos),heat.front)
                       for xpos,zpos in layout.receiver_sites()])

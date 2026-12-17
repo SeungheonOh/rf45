@@ -21,6 +21,7 @@
   "back": {
     "frame_width": 120,
     "frame_height": 95,
+    "gate_margin": 1.5,
     "film_depth": 4.82,
     "left_edge": -83,
     "holder_width": 121,
@@ -44,7 +45,6 @@
     "entry_radius": 2.6,
     "rear_roll": 0.65,
     "shell_wall": 2.6,
-    "gusset_width": 2.8,
     "taper_knots": [0.06, 0.205, 0.35, 0.74, 0.855, 0.97],
     "frame_lift": 3.25,
     "spring_length": 9.5,

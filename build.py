@@ -217,6 +217,7 @@ def chamber_sections(parts):
     plane = block(-110,110,-20,50,level,level+.025)
     for label,name in [("Toyo","B_dark_chamber"),("Lomo","L_short_chamber")]:
         body = parts[name][0]
+        render({name:parts[name]},name+"_inside.png",(-.22,-1,.16),(0,24,0),148,(1220,830))
         view = {"body":(body.cut(remove),"print","body"),"cut":(body.intersect(plane),"section","arm")}
         center = (0,17,-17) if label=="Toyo" else (7,26,-13)
         render(view,label+"_section.png",(.22,-.85,.89),center,150,(1540,1060))
