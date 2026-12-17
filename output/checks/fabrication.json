@@ -79,7 +79,7 @@
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 10092,
+      "opposed_hits_in_screen": 10073,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
         -94.78,
@@ -94,7 +94,7 @@
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 576,
+      "opposed_hits_in_screen": 569,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
         -94.97,
@@ -135,21 +135,47 @@
       "unbroken_STL_wall_traces": 1224
     }
   },
+  "sla": {
+    "A_light_sleeve": {
+      "rays": 60000,
+      "opposed_hits_under_1mm": 12035,
+      "screen_depth_mm": 1.0,
+      "opposed_hits_in_screen": 12035,
+      "shell_count": 1,
+      "smallest_flag_xyz_mm": [
+        20.88,
+        20.56,
+        9.02
+      ],
+      "smallest_flag_mm": 0.7985,
+      "nose_wall_mm": 0.8,
+      "mesh_chord_mm": 0.003,
+      "supplier_wall_approval_required": true,
+      "triangles": 188080,
+      "watertight": true
+    }
+  },
   "tapped_plates": {
     "C_bearing_bridge": {
       "height_mm": 3,
       "tap_pilots": 4,
       "drill_mm": 1.6,
+      "laser_seat_pilot_mm": 6.5,
+      "countersinks": 0,
+      "stock": "304 stainless sheet",
       "thread_major_mm": 2.0,
       "bore_depth_mm": 3,
       "bearing_bores": 2
     },
     "C_flush_service_cover": {
-      "height_mm": 5,
+      "height_mm": 2,
       "tap_pilots": 2,
       "drill_mm": 2.05,
+      "laser_seat_pilot_mm": 6.5,
+      "countersinks": 11,
+      "stock": "304 stainless sheet",
       "thread_major_mm": 2.5,
-      "bore_depth_mm": 2.0,
+      "bore_depth_mm": 2,
       "bearing_bores": 2
     }
   },

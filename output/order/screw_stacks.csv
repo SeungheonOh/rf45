@@ -14,8 +14,8 @@ C_clamp_screw_3,before support,-z,3.8,0,0.05,25.0,20,5.05,0.85
 C_clamp_screw_4,before support,-z,3.8,0,0.05,25.0,20,5.05,0.85
 C_fork_screw_0,before chamber,-z,4.7,0,0.05,6.0,1.5,4.55,0.65
 C_fork_screw_1,before chamber,-z,4.7,0,0.05,6.0,1.5,4.55,0.65
-C_fork_screw_2,before chamber,-z,4.7,0,0.05,6.0,1.5,4.55,0.45
-C_fork_screw_3,before chamber,-z,4.7,0,0.05,6.0,1.5,4.55,0.45
+C_fork_screw_2,before chamber,-z,4.7,0,0.05,6.0,1.5,4.55,-2.55
+C_fork_screw_3,before chamber,-z,4.7,0,0.05,6.0,1.5,4.55,-2.55
 C_bezel_screw_0,before chamber,+y,3.8,0,0.1,4.0,1.5,2.6,1.4
 C_bezel_screw_1,before chamber,+y,3.8,0,0.1,4.0,1.5,2.6,1.4
 C_bezel_screw_2,before chamber,+y,3.8,0,0.1,4.0,1.5,2.6,1.4

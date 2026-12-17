@@ -30,7 +30,7 @@
   "nut_height_mm": 2.4,
   "head_recess_mm": 0.1,
   "cell_radial_gap_mm": 1.5,
-  "spigot_clearance_mm": 0.4,
+  "spigot_clearance_mm": 0.2,
   "dry_contact_radial_width_mm": 1.3,
   "nut_corner_to_box_mm": 0.5246,
   "nut_corner_to_mouth_mm": 0.3746,
@@ -95,6 +95,14 @@
     "back_lift_0.10": true,
     "rim_lift_0.10": true,
     "without_nuts": true
+  },
+  "black_sla_sleeve": {
+    "clear_ID_mm": 57,
+    "wall_mm": 0.8,
+    "radial_gap_mm": 0.2,
+    "axial_gap_mm": 0.4,
+    "clamp_strength_verified": false,
+    "opacity_verified": false
   },
   "printed_supports": {
     "outer_sites": 4,

@@ -12,7 +12,7 @@ A_female_M65x1_envelope,common,reference,82.0,5.0,82.0,9.45944,metal
 A_filter_rim,common,reference,67.0,0.45,67.0,0.05632,metal
 A_front_cell,common,reference,70.0,23.7,70.0,29.18761,lens
 A_front_glass,common,reference,57.8,8.2,57.8,13.88296,coating
-A_light_sleeve,common,metal,82.5,9.2,82.5,4.50433,cam
+A_light_sleeve,common,print,82.5,9.2,82.5,4.84474,graphite
 A_male_M65x1_envelope,common,reference,82.0,21.0,82.0,26.32815,lens
 A_outer_screw_0,common,reference,7.6,8.2,7.6,0.16162,trim
 A_outer_screw_1,common,reference,7.6,8.2,7.6,0.16162,trim
@@ -141,7 +141,7 @@ C_cover_screw_3,common,reference,3.8,3.8,5.0,0.01855,hardware
 C_cube,common,reference,15.5,16.0,15.0,3.72,glass
 C_extension_return,common,reference,27.868,20.061,5.625,0.23692,spring
 C_first_surface,common,reference,15.556,15.556,20.0,0.8,mirror
-C_flush_service_cover,common,metal,138.8,32.1,5.0,8.67437,body
+C_flush_service_cover,common,metal,138.8,32.1,2.0,8.5764,body
 C_fork_insert_0,common,reference,3.6,3.6,4.0,0.02108,brass
 C_fork_insert_1,common,reference,3.6,3.6,4.0,0.02108,brass
 C_fork_screw_0,common,reference,4.7,4.7,6.0,0.03523,metal
