@@ -105,7 +105,7 @@ def pickup_adjustment():
             "outer_race_height_margin_mm":wheel,"pad_gap_bound_mm":lower,"opening_roof_gap_bound_mm":upper}
 
 
-def tab_flex(board,force,thickness,moment,folded=True):
+def tab_flex(board,force,thickness,moment,folded=True,rail_height=strip.center_z):
     axis = complex(drive.tab_x+head_shift.real,np.mean(strip.levels))
     direction = axis/abs(axis)
     front = max((face for face in board.Faces() if face.geomType()=="PLANE" and abs(face.Center().y-lens.register)<.01),
@@ -128,7 +128,7 @@ def tab_flex(board,force,thickness,moment,folded=True):
         removed = sum(2*math.sqrt(max(0,1.1**2-(station-hole.real)**2)) for hole in holes)
         net = np.ptp(span)-removed
         widths.append(net)
-        arm = complex(axis.real,strip.center_z)/direction-station-1j*np.mean(span)
+        arm = complex(axis.real,rail_height)/direction-station-1j*np.mean(span)
         inertia = net*thickness**3/12
         if folded and low<station<high:
             inertia += thickness*(lip**3/12+net*lip/(net+lip)*spacing**2)
@@ -189,9 +189,9 @@ def segments(wire,origin):
     return np.concatenate(pieces)
 
 
-def bend_width(face,origin,flank,tangent):
+def bend_width(face,origin,flank,tangent,width=drive.blade_width):
     boundary = face.outerWire().Edges()
-    target = origin+flank+1j*drive.blade_width*tangent/abs(tangent)
+    target = origin+flank+1j*width*tangent/abs(tangent)
     probes = [cq.Vertex.makeVertex(point.real,point.imag,face.Center().z) for point in target[::20]]
     rim = min(boundary,key=lambda edge:probes[len(probes)//2].distance(edge))
     deviation = max(probe.distance(rim) for probe in probes)
@@ -200,9 +200,9 @@ def bend_width(face,origin,flank,tangent):
               for other in arcs[:index] if (edge.arcCenter()-other.arcCenter()).Length<1e-6]
     assert not widths
     sides = [edge for edge in boundary if edge.geomType()=="LINE"]
-    assert len(sides)==2 and abs(sides[0].distance(sides[1])-drive.blade_width)<1e-6
+    assert len(sides)==2 and abs(sides[0].distance(sides[1])-width)<1e-6
     assert deviation<.001,deviation
-    return {"width_mm":drive.blade_width,"arc_widths_mm":widths,"samples":len(probes),
+    return {"width_mm":width,"arc_widths_mm":widths,"samples":len(probes),
             "max_outer_offset_error_mm":deviation}
 
 

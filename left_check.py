@@ -122,6 +122,11 @@ def verify_arm(trial):
     stations = np.linspace(profile[0],profile[-1],1561)
     error = max(before.Value(value).Distance(after.Value(value)) for value in stations)
     assert error<1e-7
+    return dict(contour_samples=len(stations),peak_step_difference_mm=error,
+                bare_arm_holes=len(plate.innerWires()),**hook_insertion(trial))
+
+
+def hook_insertion(trial):
     parked = trial.pose(end)
     spring_body = parked['C_trial_spring'][0]
     cover = parked['C_trial_cover'][0]
@@ -131,8 +136,7 @@ def verify_arm(trial):
         raised = (0,0,height)
         assert abs(cover.intersect(spring_body.translate(raised)).Volume())<1e-6
         assert abs(blade.translate(raised).intersect(spring_body).Volume())<1e-6
-    return dict(contour_samples=len(stations),peak_step_difference_mm=error,
-                bare_arm_holes=len(plate.innerWires()),axial_insertion_steps_per_hook=len(lifts),
+    return dict(axial_insertion_steps_per_hook=len(lifts),
                 coil_to_face_mm=(77.05-72.5-hook_arm.outside)/2)
 
 

@@ -45,8 +45,8 @@ def extrude(contour,low,high):
             tangents = [cq.Vector(axis.real,axis.imag,0) for axis in (entry,exit_axis)]
             edge = cq.Edge.makeSpline(list(map(vector,path)),tangents=tangents)
         elif kind=="nose":
-            center,axis,radius = points
-            edge = cq.Edge.makeEllipse(radius,.60*radius,vector(center),
+            center,axis,radius,depth = points
+            edge = cq.Edge.makeEllipse(radius,depth,vector(center),
                 xdir=(axis.real,axis.imag,0),angle1=0,angle2=180)
         elif kind=="arc":
             edge = cq.Edge.makeThreePointArc(*map(vector,points))
@@ -67,7 +67,7 @@ def roller_bend(width):
     outside = state.contact+1j*width*direction
     tip_edges = [
         ("offset",[outside[::-1],-end,-start]),
-        ("nose",[first+1j*start*width/2,1j*start,width/2]),
+        ("nose",[first+1j*start*width/2,1j*start,width/2,.30*width]),
         ("profile",[])]
     return last,end,tip_edges
 
