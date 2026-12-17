@@ -4,7 +4,7 @@ import vtk
 from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray
 
 
-def thickness(mesh, samples=60000, limit=1.0):
+def polydata(mesh):
     points = vtk.vtkPoints()
     points.SetData(numpy_to_vtk(mesh.vertices,deep=True))
     cells = vtk.vtkCellArray()
@@ -12,8 +12,12 @@ def thickness(mesh, samples=60000, limit=1.0):
     data = vtk.vtkPolyData()
     data.SetPoints(points)
     data.SetPolys(cells)
+    return data
+
+
+def thickness(mesh, samples=60000, limit=1.0):
     locator = vtk.vtkStaticCellLocator()
-    locator.SetDataSet(data)
+    locator.SetDataSet(polydata(mesh))
     locator.BuildLocator()
     start,faces = trimesh.sample.sample_surface(mesh,samples,seed=6704)
     normals = mesh.face_normals[faces]

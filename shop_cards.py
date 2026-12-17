@@ -12,6 +12,7 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
 
 from body import layout, support_sections, wall_sites
+from infill import infill_report
 from mechanism import CFG, OUT, drive, head_shift, mount, output, pivot
 from mounting import return_point, sites, strip, strip_sections, top
 from sourcing import budget
@@ -346,7 +347,8 @@ def rows(name):
 
 def package():
     budget()
-    for guide in ("budget.csv","budget.md","assembly.md","readiness.md","jlc_inquiry.txt"):
+    infill_report()
+    for guide in ("budget.csv","budget.md","assembly.md","readiness.md","infill.md","jlc_inquiry.txt"):
         assert (folder/guide).stat().st_size>0,guide
     manifest = rows("manifest.csv")
     parts = rows("hardware.csv")
