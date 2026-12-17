@@ -138,9 +138,13 @@
       "height_mm": 3,
       "tap_pilots": 4,
       "drill_mm": 1.6,
-      "laser_seat_pilot_mm": 6.5,
+      "laser_seat_pilot_mm": 5.5,
       "countersinks": 0,
       "stock": "304 stainless sheet",
+      "seat_limits_mm": [
+        6,
+        6.012
+      ],
       "thread_major_mm": 2.0,
       "bore_depth_mm": 3,
       "bearing_bores": 2
@@ -149,9 +153,13 @@
       "height_mm": 2,
       "tap_pilots": 2,
       "drill_mm": 2.05,
-      "laser_seat_pilot_mm": 6.5,
+      "laser_seat_pilot_mm": 5.5,
       "countersinks": 11,
       "stock": "304 stainless sheet",
+      "seat_limits_mm": [
+        6,
+        6.012
+      ],
       "thread_major_mm": 2.5,
       "bore_depth_mm": 2,
       "bearing_bores": 2

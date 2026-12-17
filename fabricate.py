@@ -40,8 +40,8 @@ routes = {
     "C_aux_shim_low":("black PET","0.50 sheet, inspect optical spacing."),
     "C_main_gasket":("soft opaque foam","2.00 free; verify compression against actual lens."),
     "C_bezel":("5052 aluminum","1.50 sheet; four M2 front countersinks per STEP must be supplied finished. No taps."),
-    "C_flush_service_cover":("304 stainless","2.00 laser sheet. DXF blank only: finish two Ø6.5 to Ø7 H7; drill two Ø2.05 and tap M2.5x0.45 through. Eleven underside countersinks per STEP + PDF. Bridge screw holes clear."),
-    "C_bearing_bridge":("304 stainless","3.00 laser sheet. DXF blank only: finish two Ø6.5 to Ø7 H7; drill four Ø1.60 and tap M2x0.4 through. Match to cover per STEP + PDF."),
+    "C_flush_service_cover":("304 stainless",f"Rev B6. 2.00 laser sheet. DXF blank only: finish two Ø{cassette.bush_pilot:g} to Ø{cassette.bush_OD:g} H7; drill two Ø2.05 and tap M2.5x0.45 through. Eleven underside countersinks per STEP + PDF. Bridge screw holes clear."),
+    "C_bearing_bridge":("304 stainless",f"Rev B6. 3.00 laser sheet. DXF blank only: finish two Ø{cassette.bush_pilot:g} to Ø{cassette.bush_OD:g} H7; drill four Ø1.60 and tap M2x0.4 through. Match to cover per STEP + PDF."),
     "C_profile_cam":("5052 aluminum","Flat 2.00; Ø4.15 bond, Ø2.00 hook. STEP controls edge. Inspect combined residual after calibration; no piercing on track."),
     "C_rocker":("5052 aluminum","Flat 2.50; Ø4.15 and 2.15 fixture bond bores. No threads. Check R3.50 contact and smooth edge."),
     "C_saddle":("304 stainless",f"{mount.strap:.2f} sheet. Quote formed STEP with step/C_saddle.pdf. Preserve rocker cutout R{cassette.bush_relief_radius:.2f}. One shop bend 90° rearward R{mount.bend_radius:.2f} inside; four underside countersinks. DXF reference only."),
@@ -205,7 +205,7 @@ def tapped_step(name,assembled):
     flat = sheet(name,rough)
     holes = ezdxf.readfile(flat).modelspace().query("CIRCLE")
     pilot_sites = {complex(hole.dxf.center.x,hole.dxf.center.y) for hole in holes
-                   if abs(hole.dxf.radius-3.25)<1e-5}
+                   if abs(2*hole.dxf.radius-cassette.bush_pilot)<1e-5}
     assert len(pilot_sites)==2 and all(min(abs(site-point) for point in pilot_sites)<1e-5 for site in axes)
     assert all(min(abs(site-complex(hole.dxf.center.x,hole.dxf.center.y)) for site in sites)>1 for hole in holes)
     path = single_step(name,blank.translate((0,0,-blank.BoundingBox().zmin)),STEP)
@@ -218,14 +218,16 @@ def tapped_step(name,assembled):
                      and abs(2*face._geomAdaptor().Cylinder().Radius()-diameter)<1e-5]
             assert abs(bore.BoundingBox().zlen-length)<1e-5
     inspect(sites,drill,depth)
-    inspect(axes,7.,seat_depth)
+    inspect(axes,cassette.bush_OD,seat_depth)
+    assert cassette.bush_OD-cassette.bush_pilot>=.50
     finished = vertical_holes(part,sites,-1,depth+1,major/2)
     assert abs(finished.Volume()-assembled.Volume())<1e-4
     assert abs(finished.cut(assembled).Volume())<1e-5
     sinks = sum(face.geomType()=="CONE" for face in part.Faces())
     assert sinks==(11 if name=="C_flush_service_cover" else 0)
     return path,str(flat.relative_to(ORDER)),{"height_mm":depth,"tap_pilots":len(sites),"drill_mm":drill,
-                 "laser_seat_pilot_mm":6.5,"countersinks":sinks,"stock":"304 stainless sheet",
+                 "laser_seat_pilot_mm":cassette.bush_pilot,"countersinks":sinks,"stock":"304 stainless sheet",
+                 "seat_limits_mm":[cassette.bush_OD,cassette.bush_OD+cassette.bush_H7],
                  "thread_major_mm":major,"bore_depth_mm":seat_depth,"bearing_bores":len(axes)}
 
 

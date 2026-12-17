@@ -124,7 +124,10 @@ def cards():
     page.showPage()
 
     post_xy = [f"({east:g}, {north:g})" for east,north in CFG.cassette.posts]
-    heading(2,"Oil-bronze supports   /   matched through bores")
+    sizes = CFG.cassette
+    seat = f"Ø{sizes.bush_OD:g} H7"
+    limits = f"{sizes.bush_OD:.3f}-{sizes.bush_OD+sizes.bush_H7:.3f}"
+    heading(2,"B6   /   matched bronze sleeve seats")
     plate_view("C_flush_service_cover",1.6,30,120,475,122,"#C4DBE9")
     plate_view("C_bearing_bridge",.75,35,293,470,140,"#CAD4DA")
     label(31,262,"SERVICE COVER    /    section 1.60 above underside",10,blue,True)
@@ -133,7 +136,7 @@ def cards():
         f"{CFG.cassette.cover_thickness:.2f} flat laser sheet. No bosses.",
         "2 x Ø2.05 pilots: tap M2.5 x 0.45 THRU.",
         "Tap XY: (39, -6) and (53, -8). Only these tap.",
-        "Two Ø7 H7 through. Stop slot 2.10 wide.",
+        f"Two {seat} through. Stop slot 2.10 wide.",
         "Four bridge clearances Ø2.24: NO threads.",
         "11 sinks from below, 90° Ø4.20 per STEP."])
     notes(524,269,"C_bearing_bridge   /   304 stainless",[
@@ -141,7 +144,7 @@ def cards():
         "Tap all four M2 x 0.40 THRU.",
         f"XY: {post_xy[0]}, {post_xy[1]},",
         f"{post_xy[2]}, {post_xy[3]} in STEP axes.",
-        "Both Ø7 H7 through; finish to 7.000-7.015.",
+        f"Both {seat} through; finish to {limits}.",
         "Keep spring notch open. Match cover bore pitch."])
     notes(524,426,"C_yaw_carrier   /   HP PA12 MJF",[
         "Print unloaded. No taps. Open slots 4.35 x 2.10.",
@@ -208,10 +211,10 @@ def cards():
         else:
             notes(493,302,"Laser DXF + shop finish to STEP",[
                 "No tap holes in DXF. Drill orange sites per STEP.",
-                "Tap through. Finish Ø6.50 blanks to Ø7 H7.",
+                f"Tap through. Finish Ø{sizes.bush_pilot:.2f} pilots to {seat}.",
                 "Check flatness and matched centers as a pair."])
-            label(32,449,"Finished press bores for AM 04 07 03 bronze bushes",12,blue,True)
-            label(32,474,"Ø7 H7: 7.000-7.015 THRU. Bore centers in STEP XY: (14.75, 13.75) and (75, 0). Inspect before shipping.",11)
+            label(32,449,"REV B6   /   4 x 6 x 4 bronze sleeves   /   HOLD FOR LOT FIT CHECK",12,blue,True)
+            label(32,474,f"{seat}: {limits} THRU. STEP XY: ({pivot.real:g}, {pivot.imag:g}) and (75, 0). Report actual bore sizes and centers.",11)
         label(32,538,"Confirm ability to meet critical geometry before manufacture. No assembly or cosmetic processing.",11,orange,True)
         label(32,565,f"Use with {name}.step"+(" and cam_profile.csv." if name=="C_profile_cam" else "."),10,muted)
         page.save()

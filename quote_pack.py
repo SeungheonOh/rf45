@@ -1,7 +1,8 @@
-"""Create two supplier-only ZIPs for manual RFQs. Does not contact any vendor."""
+"""Create supplier-only ZIPs for manual RFQs. Does not contact any vendor."""
 from hashlib import sha256
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from mechanism import cassette
 from sourcing import ORDER, OUT, ROOT, records
 
 
@@ -25,7 +26,10 @@ requests = {
     "sheet": (
         "Raw sheet, laser cut and deburr. No cosmetic finishes, hardware or assembly. Quote required bends, "
         "counterseats, tapped holes, bore finishing and checks separately from laser blanks. See individual PDFs. "
-        "Please confirm the four 7.000-7.015 mm fitted bores and relative location in the paired plates. "
+        "REV B6 supersedes the prior bearing bridge and service cover only. "
+        f"Laser pilots {cassette.bush_pilot:.2f} mm; finish the four seats to "
+        f"{cassette.bush_OD:.3f}-{cassette.bush_OD+cassette.bush_H7:.3f} mm H7. "
+        "Report actual diameters and matched locations. Hold for measured sleeve fit approval. "
         "For the cam and rocker state achievable edge error, taper, roughness and any economical finishing cost. "
         "The calibrated mechanism permits only 0.010 mm combined residual normal error; standard laser tolerance "
         "is not approval. No substitution or billet CNC without separate review. Grip straps are flat blanks only."
@@ -69,17 +73,35 @@ def build():
             if name == "C_profile_cam":
                 paths.append(ORDER/"cam_profile.csv")
         assert count == {"prints": 11, "sheet": 13}[key]
-        target = OUT/("RFQ_"+key+".zip")
-        with ZipFile(target, "w", ZIP_DEFLATED) as archive:
-            archive.writestr("00_REQUEST.txt", "\n".join(lines))
-            for path in paths:
-                archive.write(path, path.name)
-        with ZipFile(target) as archive:
-            assert archive.testzip() is None
-            assert len(archive.namelist()) == len(set(archive.namelist())) == len(paths)+1
-            assert all(archive.read(path.name) == path.read_bytes() for path in paths)
-        assert target.stat().st_size < 10_000_000
-        print(target.name, count, "pieces", target.stat().st_size, "bytes")
+        package(key,count,lines,paths)
+        if key=="sheet":
+            names = {"C_bearing_bridge","C_flush_service_cover"}
+            plates = [path for path in paths if path.stem in names]
+            assert {(path.stem,path.suffix) for path in plates}=={
+                (name,suffix) for name in names for suffix in (".step",".dxf",".pdf")}
+            summary = [lines[0],"B6 | REPLACEMENT PAIR ONLY | Do not duplicate parts in the full sheet package.",
+                       "One each in raw 304. Quote in USD before freight and tax. Use STEP and PDF for finished holes.",
+                       "The DXF is a rough blank only. Match both plates. Report actual bore diameters and centers.",
+                       "Hold for sleeve sample approval. No assembly, coating or hardware.",""]
+            for index, line in enumerate(lines):
+                if any(line.startswith(f"1 x {name}.step |") for name in names):
+                    summary.extend([line, lines[index+1], ""])
+            assert sum("Ø6 H7" in line for line in summary) == len(names)
+            package("B6_plates",2,summary,plates)
+
+
+def package(key,count,lines,paths):
+    target = OUT/("RFQ_"+key+".zip")
+    with ZipFile(target, "w", ZIP_DEFLATED) as archive:
+        archive.writestr("00_REQUEST.txt", "\n".join(lines))
+        for path in paths:
+            archive.write(path,path.name)
+    with ZipFile(target) as archive:
+        assert archive.testzip() is None
+        assert len(archive.namelist()) == len(set(archive.namelist())) == len(paths)+1
+        assert all(archive.read(path.name) == path.read_bytes() for path in paths)
+    assert target.stat().st_size < 10_000_000
+    print(target.name,count,"pieces",target.stat().st_size,"bytes")
 
 
 if __name__ == "__main__":
