@@ -20,7 +20,7 @@ URLS = {
     "JD Industrial":"https://www.jdindustrialsupply.com/collections/vibra-tite-vc-series-threadlockers",
     "Silmid":"https://www.silmid.com/us/adhesives/Retaining-Compounds/loctite-641-10ml-bottle/",
     "MISUMI":"https://us.misumi-ec.com/pdf/fa/2019/2019_US_2452.pdf",
-    "Yokomo":"https://www.teamyokomo.com/en/collections/vintage-parts/products/zc-s350a",
+    "Super-G":"https://supergdrift.com/collections/turnbuckle-ballcup-rod-end-hardware/products/3-1x5-0x0-50mm-stainless-steel-shim-10pcs-yokomo-zc-s350a",
 }
 
 
@@ -34,10 +34,8 @@ def records(path):
 def source_link(source,row):
     if source.startswith("Bolt Depot "):
         return "https://boltdepot.com/Product-Details?product="+source.split()[-1]
-    if source=="Yokomo" and row["part"]=="pickup reach shim nominal":
-        return URLS[source]
     found = re.search(r"https://[^ ]+",row.get("procurement_and_check",""))
-    if source in ("Fix Supply","JD Industrial","Silmid") or not found:
+    if source in ("Fix Supply","JD Industrial","Silmid","Super-G") or not found:
         return URLS.get(source,"")
     return found.group()
 
@@ -99,9 +97,8 @@ def budget():
     assert suppliers["A_light_sleeve"]=="JLC3DP"
     assert all(suppliers[name]=="JLC sheet" for name in ("C_flush_service_cover","C_bearing_bridge","C_rocker","C_profile_cam"))
     totals = {build:Counter() for build in ("Toyo","Lomo","Both")}
-    comparison = {"axis bushing":Decimal("13.08"),"pickup trim shim selection":Decimal("7.47"),
-                  "thrust shim":Decimal("9.00"),"return spring":Decimal("8.00"),
-                  "RF retention compound":Decimal("13.66")}
+    purchases = []
+    unpriced = []
     columns = ["part","system","qty_per_scope","qty_both","spec","source","basis","Toyo_USD","Lomo_USD",
                "Both_USD","quote_input","url","check"]
     with (ORDER/"budget.csv").open("w",newline="") as stream:
@@ -114,7 +111,8 @@ def budget():
             assert int(price["qty"])==int(row["qty"]),name
             source = price["source"]
             basis = price["basis"]
-            assert basis=="RFQ" or (basis=="Preview")==source.startswith("JLC")
+            assert basis in ("Preview","Retail","Prior","RFQ","Included")
+            assert (basis=="Preview")==source.startswith("JLC")
             assert bool(price["line_usd"])==(basis!="RFQ"),name
             amount = Decimal(price["line_usd"] or 0)
             assert amount>0 or basis in ("Included","RFQ")
@@ -122,6 +120,13 @@ def budget():
                 assert source=="Owned" and not amount
             quantity = int(row["qty"])
             both_count = 2 if system=="per chamber" else 1
+            url = source_link(source,row)
+            if basis=="RFQ":
+                item = f"[{name}]({url})" if url else name
+                unpriced.append(f'| {system} | {both_count*quantity} | {item} | {price["check"]} |')
+            if basis in ("Retail","Prior"):
+                assert url,name
+                purchases.append(f'| {system} | {both_count*quantity} | {name} | [{source}]({url}) | {basis} | ${amount*both_count:.2f} |')
             costs = []
             for build,subtotal in totals.items():
                 count = both_count if build=="Both" else 1
@@ -130,10 +135,6 @@ def budget():
                 if count and basis=="RFQ":
                     costs.append("RFQ")
                     subtotal["holds"] += 1
-                    if name in comparison:
-                        subtotal["planning"] += count*comparison[name]
-                    else:
-                        subtotal["unknown"] += 1
                     continue
                 value = count*amount
                 costs.append(f"{value:.2f}")
@@ -146,38 +147,35 @@ def budget():
                 assert file.endswith(".step") and (ORDER/file).is_file()
             spec = row.get("nominal_spec_mm",row.get("stock"))
             writer.writerow([name,system,quantity,both_count*quantity,spec,source,basis,*costs,
-                             file,source_link(source,row),price["check"]])
+                             file,url,price["check"]])
     lines = ["# One camera · USD before shipping and tax","",
              "**Partial costs only.** RFQ means unpriced, not free. No parts are routed to billet CNC. The laser-cut plates require shop hole finishing.",
              "See [line items](budget.csv), [release checks](readiness.md) and [hardware](hardware.csv).","",
-             "| Scope | Black prints | Sheet | Retail | Prior + allowances | Priced subtotal | RFQ rows |",
+             "| Scope | JLC prints | JLC sheet | Catalog | Earlier listings | Partial subtotal | Unpriced lines |",
              "|---|---:|---:|---:|---:|---:|---:|"]
     for build,subtotal in totals.items():
-        columns = [subtotal[source] for source in ("JLC3DP","JLC sheet","Retail")]
-        columns.append(subtotal["Prior"]+subtotal["Allowance"])
+        columns = [subtotal[source] for source in ("JLC3DP","JLC sheet","Retail","Prior")]
         assert sum(columns)==subtotal["total"]
         values = " | ".join(f"${value:.2f}" for value in [*columns,subtotal["total"]])
         lines.append(f'| {build} | {values} | {subtotal["holds"]} |')
-    holds = [row["part"] for row in prices if row["basis"]=="RFQ"]
-    lines += ["","## Working estimate, not a supplier total","",
-              "| Scope | JLC previews | Other priced rows | Provisional hardware | Estimate before unquoted extras |",
-              "|---|---:|---:|---:|---:|"]
-    for build,subtotal in totals.items():
-        preview = subtotal["JLC3DP"]+subtotal["JLC sheet"]
-        estimate = subtotal["total"]+subtotal["planning"]
-        amount = "Incomplete" if subtotal["unknown"] else f"${estimate:.2f}"
-        lines.append(f'| {build} | ${preview:.2f} | ${subtotal["total"]-preview:.2f} | ${subtotal["planning"]:.2f} | {amount} |')
-    lines += ["","The estimate adds placeholders only for otherwise unpriced items: six trial Oilite sleeves "
-              "($13.08 including two test pieces), pickup shims ($7.47), thrust shims ($9), spring ($8) and "
-              "retaining compound ($13.66). Shim, spring and adhesive figures are comparators, not approved "
-              "substitutes. No matching spring quote yet. Replace allowances rather than adding them twice.","",
+    both = totals["Both"]
+    assert len(unpriced)==both["holds"]
+    lines += ["","## Purchases outside JLC · both backs","",
+              f'**${both["Retail"]+both["Prior"]:.2f} listed** including the earlier pin assortment price. '
+              "These rows are already in the subtotal. Quantity is the number needed; line price includes "
+              "the whole pack where noted in [budget.csv](budget.csv). Check availability, pack minimums and fit.","",
+              "| Scope | Qty | Part | Listing | Basis | Line USD |","|---|---:|---|---|---|---:|",*purchases,"",
+              "## Still needed · excluded from subtotals","",
+              "These are missing prices, not savings. Confirm the supplier and fit before ordering. "
+              "Check supplies on hand first; only buy each compatible material once. "
+              "Two mirror adjustments share a screw type. The two gap shields share one sheet.","",
+              "| Scope | Qty | Item | Check |","|---|---:|---|---|",*unpriced,"",
               "## Supplier checks","",
               "December 17: individual [JLC sheet](https://jlccnc.com/sheet-metal-quote) STEP previews for one bare "
               "304 cover and bridge, and [JLC3DP](https://jlc3dp.com/3d-printing-quote) black SLA sleeve STL. "
               "No order submitted. The plate previews do not confirm the technical drawings: get a finished price "
               "for all six taps, eleven countersinks and four matched H7 bores. Check for any extra cam finishing, "
               "connected-print fees, sleeve wall approval and pack minimums. These extras are not priced.","",
-              "## Replace outstanding hardware estimates","",", ".join(holds)+".","",
               "Shared parts are counted once. Do not add the Toyo and Lomo columns. Buy each blank once, "
               "not both STEP and DXF. If a supplier quotes finished arms, do not add separate blanks. "
               "Include inspection or finishing and any extra lots needed to match the journals.","",
@@ -185,7 +183,7 @@ def budget():
               "are not included: if approved, add $8.72 for four plus $4.36 for two test pieces instead of Bowman. "
               "The PA12 spacer tree is one quote; do not add a second charge for individual posts or collars.","",
               "Preview = JLC estimator, not purchase approval. Dec 17 indicates a refreshed line; other previews carried over. Retail = catalog; "
-              "Prior = previous price; Allowance = unconfirmed estimate. No freight, tax, tools, labor, "
+              "Prior = earlier listing, not reverified. No freight, tax, tools, labor, "
               "owned inserts, lens, RF optics, helicoid, adapter, flange or backs. Check minimums and pack sizes.","",
               stock_springs()]
     (ORDER/"budget.md").write_text("\n".join(lines)+"\n")

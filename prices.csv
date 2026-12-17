@@ -22,40 +22,40 @@ C_flush_service_cover,1,4.90,JLC sheet,Preview,Dec 17; 2 mm 304; unreviewed esti
 C_bearing_bridge,1,2.82,JLC sheet,Preview,Dec 17; 3 mm 304; unreviewed estimate; confirm four M2 taps and both Ø7 H7 seats
 C_rocker,1,2.27,JLC sheet,Preview,Dec 17; 5052 laser 2.50; inspect right contact arc and flatness
 C_profile_cam,1,2.29,JLC sheet,Preview,Dec 17; 5052 laser 2.00; inspect calibrated face; extra finishing unpriced
-C_aux_shim_low,1,2.00,DIY,Allowance,Small black PET sheet
-C_main_gasket,1,3.00,DIY,Allowance,Soft foam sheet for glass
-D_gap_seal_left,1,3.00,DIY,Allowance,One small sheet covers both M65 gap shields
+C_aux_shim_low,1,,DIY,RFQ,Small black PET sheet
+C_main_gasket,1,,DIY,RFQ,Soft foam sheet for glass
+D_gap_seal_left,1,,DIY,RFQ,One small sheet covers both M65 gap shields
 D_gap_seal_right,1,0,DIY,Included,Same sheet as left gap shield
 inner flange screw,4,0.32,Bolt Depot 7215,Retail,Confirm DIN 7991 head not larger ISO
 inner nut,4,0.28,Bolt Depot 4773,Retail,Also buy two of the same for the trigger
 outer chamber screw,4,0.32,Bolt Depot 6620,Retail,Reused between backs
 flange insert,4,0,Owned,Included,Four per chamber; eight for both
-pickup screw,2,0.24,Bolt Depot 6365,Prior,M2 x 10; confirm fully threaded
+pickup screw,2,0.24,Bolt Depot 6365,Retail,M2 x 10; confirm fully threaded
 pickup nut,2,0.14,Bolt Depot 18057,Retail,Check flats
-pickup washer,2,0.50,Metric stock,Allowance,DIN 125 A M2
-pickup reach shim nominal,8,2.49,Yokomo,Retail,One pack of ten
+pickup washer,2,0.10,Bolt Depot 7364,Retail,DIN 125 M2; match thickness within 0.25–0.35
+pickup reach shim nominal,8,2.49,Super-G,Retail,One pack of ten Yokomo ZC-S350A; confirm stock
 pickup trim shim selection,1,,Shim stock,RFQ,Include 0.010 increments for matched stacks
-grip through bolt,1,4.50,KL Jack,Allowance,150 under head; price proxy not confirmed by KL Jack
+grip through bolt,1,1.96,Bolt Depot 15449,Retail,150 under head; check at least 24 threaded length and head OD up to 10.22
 grip locknut,1,0.11,Bolt Depot 4795,Retail,Check full nylon engagement
 grip top washer,1,0.14,Bolt Depot 23040,Retail,Confirm 1.60 gauge
-grip bottom washer,1,0.20,Metric stock,Allowance,DIN 125 A M6
-grip standoff,1,2.00,Vital Parts,Allowance,Stock and minimum pack unconfirmed
-grip collars,2,4.00,Vital Parts,Allowance,Stock and minimum pack unconfirmed
+grip bottom washer,1,0.05,Bolt Depot 4527,Retail,DIN 125 M6; check actual gauge 1.4–1.8
+grip standoff,1,,Vital Parts,RFQ,Stock and minimum pack unconfirmed
+grip collars,2,,Vital Parts,RFQ,Stock and minimum pack unconfirmed
 grip tube,1,3.99,ServoCity,Retail,4100-0810-0100
-release clamp screw,2,0.60,Metric stock,Allowance,ISO 7380-1 M3 x 18
+release clamp screw,2,,Metric stock,RFQ,ISO 7380-1 M3 x 18
 release clamp nut,2,0.14,Bolt Depot 4773,Retail,Six total M3 nuts including four at flange
 cable release,1,5.99,B&H,Retail,TSR-40; the physical interfaces are estimates
-grip bonding supply,1,15.00,DIY,Allowance,Qualify PLA and PA12 bonds to aluminum first
+grip bonding supply,1,,DIY,RFQ,Qualify PLA and PA12 bonds to aluminum first
 front retainer screw,4,0.24,Bolt Depot 6809,Retail,Confirm head
 front brass insert,4,0,Owned,Included,Use actual kit on coupon first
-head clamp screw,5,2.50,SKDIN,Allowance,Confirm M2 x 25 length and head
+head clamp screw,5,,SKDIN,RFQ,Confirm M2 x 25 length and head
 head clamp insert,5,0,Owned,Included,Same M2 insert lot as retainer
 service cover screw,4,0.24,Bolt Depot 6844,Retail,Confirm head
 service cover insert,4,0,Owned,Included,Same M2 insert lot as retainer
 support insert,2,0,Owned,Included,Two M2.5 only
 support screw left,2,0.14,Bolt Depot 6853,Retail,Four total
 support screw right,2,0.14,Bolt Depot 6853,Retail,Two right into taps
-mirror shaft,1,17.99,Amazon,Retail,One 225-piece assortment for all four pins; trial only until diameter finish and wear checks; excludes hardened fallback
+mirror shaft,1,17.99,Amazon,Prior,One 225-piece assortment for all four pins; recheck listing and diameter finish and wear; excludes hardened fallback
 rocker pivot,1,0,Amazon,Included,From same pin pack
 axis bushing,4,,Bowman,RFQ,AM 04 07 03; select installed ID; see rf_sourcing.md for conditional Amazon set at $8.72 plus $4.36 test stock
 C_spacer_tree,1,1.05,JLC3DP,Preview,Dec 17; PA12-HP black; before review of gates and connected-part charges
@@ -65,16 +65,16 @@ follower axle,1,0,Amazon,Included,From same pin pack; do not assume hardened
 park stop,1,0,Amazon,Included,Second 2 x 6 from same pack
 bridge spacer,4,0,Spacer tree,Included,Select four under clamp and recheck creep; metal backup not included
 bridge screw,4,0.28,Bolt Depot 6848,Retail,Confirm DIN head
-yaw lock,1,1.50,Bossard,Allowance,Two 1080741 in total
-mirror vertical screw,1,1.50,Bossard,Allowance,Same 1080741
+yaw lock,1,,Bossard,RFQ,Two 1080741 in total
+mirror vertical screw,1,,Bossard,RFQ,Same 1080741
 adjuster thread drag,1,6.49,JD Industrial,Retail,VC-3 5 ml
 return spring,1,,Spring supplier,RFQ,Closed eye and upturned leg; no verified matching SKU
 carrier nuts,2,0.44,Fix Supply,Retail,Check nut slot and flats
 RF retention compound,1,,Adhesive supplier,RFQ,Select for measured gaps and full stop slot
-guide shoulder screw,4,32.00,AMPG,Allowance,STR601M3X14; exact unit price not confirmed
+guide shoulder screw,4,,AMPG,RFQ,STR601M3X14; exact unit price not confirmed
 guide insert,4,0,Owned,Included,Same M2 insert lot
-compression spring,4,8.00,Lee Spring,Allowance,LCM045B 05S candidate; verify forces and pack minimum; not a confirmed price
-pressure pads,4,2.00,DIY,Allowance,One adhesive strip
+compression spring,4,,Lee Spring,RFQ,LCM045B 05S candidate; verify forces and pack minimum; not a confirmed price
+pressure pads,4,,DIY,RFQ,One adhesive strip
 keeper screw,4,0.24,Bolt Depot 7218,Retail,Two for each lock
 keeper insert,4,0,Owned,Included,M3
-assembly supplies,1,12.00,DIY,Allowance,Matte lining shim stock and optical adhesive
+assembly supplies,1,,DIY,RFQ,Matte lining shim stock and optical adhesive; do not repurchase common supplies
