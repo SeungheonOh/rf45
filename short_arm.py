@@ -1,30 +1,47 @@
-"""Short tangent cam with a solid direct-input rocker. Finder-local fit study."""
+"""Monotone contact and folded pickup, in finder coordinates."""
 import json
 
 import numpy as np
+from scipy.optimize import brentq
 
 import audit
 import finder
+import mounting
 from accuracy import bend_width, top_face
 from angle_parts import rotate
 from angle_study import xy
-from body import block, pin
+from body import axial, block, pin
 from build import assembly
-from fabricate import single_step
+from fabricate import sheet, single_step
 from hook_arm import DirectTrial, hole_radius
 from left_check import calibrated_states, evaluate, hook_insertion
-from left_spring import cam_hole, cover_hole
+from left_spring import cover_hole
 from linkage import extrude, roller_bend
-from mechanism import drive, mirror, travel
+from mechanism import drive, head_shift, lens, mirror, mount, travel
 from pin_accuracy import focus, recover
 from pin_cam import Geometry, extensions, folder, profile, selected
 from pin_parts import clearances
 from render import render
+from straight_loads import compliance
 
 directory = folder/'short_arm'
-geometry = Geometry(-4.60+.25j,input_radius=3.50)
-width = 5.75
+width = 4.90
 nose_depth = 1.20
+cam_hole = 15.55+7.35j
+
+
+def horizontal_exit():
+    def layout(abscissa):
+        return Geometry(complex(abscissa,.12),input_radius=3.50,close_weight=1.20)
+
+    root = brentq(lambda value:layout(value).path(profile[-1]).direction.imag,-6.,-1.)
+    result = layout(root)
+    direction = result.path(profile).direction
+    assert direction.real.min()>0 and direction.imag.min()>-1e-12 and abs(direction[-1].imag)<1e-12
+    return result
+
+
+geometry = horizontal_exit()
 
 
 def tangent_arm(layout,hook):
@@ -52,6 +69,7 @@ def tangent_arm(layout,hook):
 
 class ShortTrial(DirectTrial):
     arm_shape = staticmethod(tangent_arm)
+    fixture = mounting.PickupLayout(levels=(55,65),bottom=49.5,angle=63.5,start=10,end=90)
 
     @staticmethod
     def pickup_slot():
@@ -80,8 +98,19 @@ def check_shape(turn):
     blade = parts['C_mirror_arm']
     face = top_face(blade)
     assert len(face.innerWires())==2
-    path = geometry.path(np.linspace(profile[0],profile[-1],1561))
+    stations = np.linspace(profile[0],profile[-1],15601)
+    path = geometry.path(stations)
     check = bend_width(face,mirror,path.flank,path.direction,width)
+    curves = [edge._geomAdaptor() for edge in face.outerWire().Edges()]
+    working, = [curve for curve in curves if np.allclose(
+        [curve.FirstParameter(),curve.LastParameter()],profile[[0,-1]])]
+    edge_points = np.array([complex(point.X(),point.Y()) for point in map(working.Value,stations)])
+    span = min((edge for edge in face.outerWire().Edges() if edge.geomType()=='LINE'),
+               key=lambda edge:edge.Center().y)
+    assert span.BoundingBox().ylen<1e-6 and abs(span.Center().y-edge_points[-1].imag)<1e-6
+    assert min(np.diff(edge_points.real))>0 and min(np.diff(edge_points.imag))>=0
+    check.update(profile_stations=len(stations),drop_mm=max(edge_points.imag)-edge_points.imag[-1],
+                 straight_run_mm=span.Length())
     angles = [turn.min(),turn[:,extensions<=travel].max(),turn.max()]
     extremes = []
     for angle in angles:
@@ -91,6 +120,35 @@ def check_shape(turn):
         assert min(case,washer)>.30,(angle,case,washer)
         extremes.append(dict(angle_deg=np.degrees(angle),case_mm=case,washer_mm=washer))
     return dict(offset=check,layouts=len(turn),sampled_extremes=extremes)
+
+
+def pickup_set(trial,parts):
+    fixture = trial.fixture
+    height = (73.10+75.60-mount.strap)/2
+    tip = geometry.pickup.imag+geometry.input_radius
+    front = mounting.pickup(height,tip,fixture)
+    board = front['A_pickup_plate'][0]
+    rod = front['A_pushrod'][0]
+    for name,(solid,kind,color) in front.items():
+        if name!='A_pushrod':
+            parts[name] = solid.translate((-head_shift.real,-head_shift.imag,0)),kind,color
+        if name not in ('A_pickup_plate','A_pushrod'):
+            assert all(abs(solid.intersect(part).Volume())<1e-6 for part in (board,rod)),name
+    assert abs(rod.distance(board)-mounting.strip.shim)<1e-6
+    tools = [axial(xpos,zpos,mounting.layout.fork_front-travel,150,3.8)
+             for xpos,zpos in mounting.layout.receiver_sites()]
+    tool_gap = min(solid.distance(tool) for solid,_,_ in front.values() for tool in tools)
+    assert tool_gap>1
+    def check_lens(name,solid,kind,color):
+        assert abs(solid.intersect(board).Volume())<1e-6,name
+    mounting.nikkor(check_lens,lens.register)
+    base = mounting.connector()
+    sheet("connector_blank",mounting.connector(flat=True,fixture=fixture),directory)
+    flat,allowance = mounting.pickup_blank(height,tip,fixture)
+    sheet("pushrod_blank",flat,directory)
+    return dict(screw_heights_mm=fixture.levels,tool_clearance_mm=tool_gap,
+                bend_allowance_mm=allowance,baseline_mm_per_N=compliance(base,rod),
+                revised_mm_per_N=compliance(board,rod,fixture))
 
 
 def previews(trial):
@@ -112,18 +170,22 @@ def export():
     trial,case = ShortTrial(),section()
     parts = trial.pose(0)
     parts['C_section'] = case,'study','body'
+    pickup = pickup_set(trial,parts)
     assembly(parts,'checks/pin_cam/short_arm/curved_pin_trial')
     for name,key in [('cam_2mm','C_mirror_arm'),('rocker_2p5mm','C_rocker'),
-                     ('cover','C_trial_cover'),('pushrod','A_pushrod')]:
+                     ('cover','C_trial_cover'),('pushrod','A_pushrod'),('connector','A_pickup_plate')]:
         single_step(name,parts[key][0],directory)
+        if key in ('C_mirror_arm','C_rocker'):
+            sheet(name,parts[key][0],directory)
     previews(trial)
     stressed = calibrated_states(geometry)
-    result = dict(step=recover(directory,geometry),contour=check_shape(stressed['turn']),
+    result = dict(step=recover(directory,geometry),pickup=pickup,contour=check_shape(stressed['turn']),
                   hooks=hook_insertion(trial),nose_depth_mm=nose_depth,
                   original_exit_deg=np.angle(roller_bend(drive.blade_width)[1],deg=True),
                   longer=contour_metrics(selected()[0]),short=contour_metrics(geometry))
     result.update(clearances(trial,case))
     result['performance'] = evaluate(trial,stressed)
+    result['close_calibration_weight'] = geometry.close_weight
     (directory/'checks.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
 
 

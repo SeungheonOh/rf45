@@ -81,9 +81,9 @@ def blank_section(shape,normal,depth,thick):
     return flat.translate((0,0,-bottom-depth))
 
 
-def sheet(name,shape):
+def sheet(name,shape,folder=FLATS):
     assert shape.isValid() and len(shape.Solids())==1
-    path = FLATS/(name+".dxf")
+    path = folder/(name+".dxf")
     doc = ezdxf.new("R2010",units=ezdxf.units.MM)
     space = doc.modelspace()
     faces = cq.Workplane(obj=shape).faces(">Z").vals()

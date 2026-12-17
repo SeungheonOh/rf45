@@ -91,8 +91,9 @@ def focus(geometry):
                 normal_budget_um=allowance,limiting_extension_mm=grid[worst(allowance).argmax()])
 
 
-def calibrated_layout(geometry,tolerance,three_point,bias=None):
-    corners = np.array(list(product((-tolerance,tolerance),repeat=6)))
+def calibrated_layout(geometry,tolerance,three_point,bias=None,*,offsets=None):
+    corners = np.array(list(product((-tolerance,tolerance),repeat=6))) if offsets is None else offsets
+    assert corners.shape[1]==6 and np.max(abs(corners))<=tolerance
     axis,arm,tip = (corners[:,site,None]+1j*corners[:,site+1,None] for site in (0,2,4))
     axis += pivot
     arm += geometry.pickup-pivot
@@ -111,7 +112,8 @@ def calibrated_layout(geometry,tolerance,three_point,bias=None):
         target = motion(grid[index])
         delta = rotation(grid[index]+changes)-zero-target.theta
         error = abs(delta) if bias is None else np.max(abs(delta[:,:,None]+bias[:,index]),axis=2)
-        residual = np.maximum(residual,error/target.slope)
+        weight = geometry.close_weight if index==-1 else 1.
+        residual = np.maximum(residual,weight*error/target.slope)
     valid = np.isfinite(residual) & np.isfinite(rotation(end+changes))
     score = np.where(valid,residual,np.inf)
     shifts = changes[np.argmin(score,axis=1),None]

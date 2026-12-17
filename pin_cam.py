@@ -27,6 +27,7 @@ class Geometry:
     tip: complex
     pickup: complex = site
     input_radius: float = pin_radius
+    close_weight: float = 1.
 
     @property
     def direct_input(self):
