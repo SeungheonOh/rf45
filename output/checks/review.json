@@ -131,10 +131,10 @@
     "limits": "Nominal only. Verify actual plug passage, fixed shoulder, lock access, return, hand clearance and resistance to lift. Test printed core load and creep."
   },
   "mirror_fit": {
-    "glass_bottom_above_hub_base_mm": 2.700000099999997,
+    "glass_bottom_above_hub_base_mm": 2.7000001003576415,
     "glass_z_mm": [
-      85.5,
-      105.5
+      86.0,
+      106.0
     ],
     "land_contact_mm2": [
       23.399999884190255,
@@ -144,23 +144,25 @@
     "top_lift_samples": 17
   },
   "infinity": {
-    "front_hex_key_clear_diameter": 1.0,
-    "driver_window_gap_mm": 0.6500000000000199,
+    "front_hex_key_clear_diameter": 1.8,
+    "driver_window_gap_mm": 0.7500000000000142,
     "yaw_lift_checked_mm": 9,
     "open_nut_insertion": "Bare PA12 carrier: lock from below, vertical trim from above",
-    "insertion_samples_each": 13,
-    "preinstalled_yaw_screw_backoff_mm": 0.35,
-    "lid_off_V_driver_clear_diameter": 1.0,
+    "insertion_samples_each": 15,
+    "preinstalled_yaw_screw_backoff_mm": 0.4,
+    "vertical_preload_degrees": 13.499999999999998,
+    "lid_off_V_driver_clear_diameter": 1.8,
     "horizontal_zero": "Clock carrier on spindle"
   },
   "close": {
-    "front_hex_key_clear_diameter": 1.0,
-    "driver_window_gap_mm": 0.6500000000000483,
+    "front_hex_key_clear_diameter": 1.8,
+    "driver_window_gap_mm": 0.7500000000000142,
     "yaw_lift_checked_mm": 9,
     "open_nut_insertion": "Bare PA12 carrier: lock from below, vertical trim from above",
-    "insertion_samples_each": 13,
-    "preinstalled_yaw_screw_backoff_mm": 0.35,
-    "lid_off_V_driver_clear_diameter": 1.0,
+    "insertion_samples_each": 15,
+    "preinstalled_yaw_screw_backoff_mm": 0.4,
+    "vertical_preload_degrees": 13.499999999999998,
+    "lid_off_V_driver_clear_diameter": 1.8,
     "horizontal_zero": "Clock carrier on spindle"
   },
   "pickup": {
@@ -288,9 +290,9 @@
           83.447
         ],
         "gaps_mm": {
-          "C_yaw_carrier": 0.393,
-          "C_yaw_lock": 0.343,
-          "C_yaw_lock_nut": 0.63
+          "C_yaw_carrier": 0.68,
+          "C_yaw_lock": 0.643,
+          "C_yaw_lock_nut": 0.83
         }
       }
     }

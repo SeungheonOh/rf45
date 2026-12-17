@@ -1,10 +1,10 @@
 {
   "integral_rims_and_cover_within_blank": true,
   "gasket_squeeze_percent": 17.50000000000007,
-  "mirror_center_above_axis_mm": 5.0,
+  "mirror_center_above_axis_mm": 5.5,
   "mirror_axial_probe_min_margin_mm": {
     "horizontal": 8.32937680773087,
-    "vertical": 3.818691011938981
+    "vertical": 3.318691011938981
   },
   "window_shell_probe": {
     "diameter_mm": 13.0,

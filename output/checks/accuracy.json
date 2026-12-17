@@ -45,20 +45,13 @@
     "spindles": {
       "B08MT3QPMB/4x16": {
         "ends_mm": [
-          69.25,
-          85.25
+          69.75,
+          85.75
         ],
         "lower_land_mm": 3.0
-      },
-      "MSHHM4-15": {
-        "ends_mm": [
-          70.25,
-          85.25
-        ],
-        "lower_land_mm": 2.799999999999997
       }
     },
-    "carrier_gap_mm": 0.8602325267042569,
+    "carrier_gap_mm": 1.2206555615733472,
     "minimum_follower_band_mm": 1.7900001000000145,
     "housing_mm": [
       7.0,

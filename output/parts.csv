@@ -167,11 +167,11 @@ C_saddle,common,metal,144.0,64.58,122.5,16.31636,saddle
 C_shell_lower,common,print,192.0,35.0,20.0,65.0436,body
 C_shell_upper,common,print,192.0,35.0,21.8,95.87818,body
 C_spindle,common,reference,3.989,3.989,16.0,0.19996,hardware
-C_yaw_V,common,reference,4.667,4.667,1.6,0.00942,brass
-C_yaw_V_nut,common,reference,3.182,3.182,3.695,0.00891,metal
-C_yaw_carrier,common,print,18.854,18.854,21.7,1.74329,sleeve
-C_yaw_lock,common,reference,1.6,5.0,1.6,0.00942,hardware
-C_yaw_lock_nut,common,reference,3.2,1.3,3.695,0.00891,metal
+C_yaw_V,common,reference,7.051,7.051,4.0,0.03303,brass
+C_yaw_V_nut,common,reference,3.96,3.96,4.619,0.01714,metal
+C_yaw_carrier,common,print,18.854,18.854,21.7,1.72183,sleeve
+C_yaw_lock,common,reference,4.0,7.3,4.0,0.03303,hardware
+C_yaw_lock_nut,common,reference,4.0,1.6,4.619,0.01714,metal
 D_cylindrical_grip,common,print,39.959,83.543,138.0,127.7505,handle
 D_gap_seal_left,common,reference,7.881,1.5,6.89,0.05101,seal
 D_gap_seal_right,common,reference,7.881,1.5,6.89,0.05101,seal

@@ -31,9 +31,9 @@
       "cover": 150388,
       "cover_ends": 29848
     },
-    "direct_paths_found": 2151,
+    "direct_paths_found": 2116,
     "direct_paths_by_origin": {
-      "window_edges": 1087,
+      "window_edges": 1052,
       "eyepiece_edges": 1064
     }
   }
