@@ -67,6 +67,7 @@
     "residual_mm": 0.04686840731931479,
     "cases": 2916,
     "normal_allowance_mm": 0.02073344203105576,
+    "minimum_infinity_face_mm": 0.8090429864817064,
     "min_park_gap_mm": 0.20478549974836335,
     "min_rod_edge_mm": 1.3176165481119768,
     "within_limit": true,
@@ -145,5 +146,42 @@
     "rocker_input_beam_mm": 0.0033965945623528203,
     "input_budget_left_at_105_percent_spring_mm": 0.0023276557988548404
   },
-  "residual_at_1.5x_flex_mm": 0.049376876885192246
+  "residual_at_1.5x_flex_mm": 0.049376876885192246,
+  "cam_tolerance_at_nominal_flex": [
+    {
+      "normal_error_mm": 0.003,
+      "peak_blur_mm": 0.04686840731931479,
+      "infinity_face_mm": 0.8090429864817064,
+      "blur_ok": true,
+      "reserve_ok": true
+    },
+    {
+      "normal_error_mm": 0.005,
+      "peak_blur_mm": 0.04780335652954197,
+      "infinity_face_mm": 0.8056324708084167,
+      "blur_ok": true,
+      "reserve_ok": true
+    },
+    {
+      "normal_error_mm": 0.01,
+      "peak_blur_mm": 0.05014007831055421,
+      "infinity_face_mm": 0.7970980891183237,
+      "blur_ok": false,
+      "reserve_ok": true
+    },
+    {
+      "normal_error_mm": 0.02,
+      "peak_blur_mm": 0.05481073305860335,
+      "infinity_face_mm": 0.7799945744010355,
+      "blur_ok": false,
+      "reserve_ok": true
+    },
+    {
+      "normal_error_mm": 0.1,
+      "peak_blur_mm": 0.09230027014168507,
+      "infinity_face_mm": 0.6414870515206723,
+      "blur_ok": false,
+      "reserve_ok": false
+    }
+  ]
 }

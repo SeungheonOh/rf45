@@ -363,7 +363,7 @@ def adjusted_loads(grid,phase,arm,turn,gravity):
             min(returned-envelope-.05*rates),max(push+envelope))
 
 
-def trim_screen(parts,grid,curve,flex,gravity=None):
+def trim_screen(parts,grid,curve,flex,gravity=None,*,trial_cam_error=None):
     shaft = audit.center(parts,"C_spindle")
     fulcrum = audit.center(parts,"C_fulcrum")
     center = audit.bush_axis(parts)-fulcrum
@@ -371,7 +371,8 @@ def trim_screen(parts,grid,curve,flex,gravity=None):
     horizontal = audit.front_normal(parts)
     boss = audit.center(parts,"C_park_stop")-fulcrum
     radius = parts["C_park_stop"].BoundingBox().xlen/2
-    normal = fits.cam_error+fits.follower_error+2*fits.axis_excursion+flex
+    cam_error = fits.cam_error if trial_cam_error is None else trial_cam_error
+    normal = cam_error+fits.follower_error+2*fits.axis_excursion+flex
     zero_curve = curve(0.)
     variations = [curve(-normal),curve(normal)]
     drift = fits.input_error+fits.axis_excursion
@@ -398,7 +399,7 @@ def trim_screen(parts,grid,curve,flex,gravity=None):
                         for solve in variations:
                             turn = solve(phase)
                             reserve = solve(phase[0],face_distance=True)
-                            assert reserve>.66,reserve
+                            assert reserve>0,reserve
                             minimum_face = min(minimum_face,reserve)
                             if gravity is not None:
                                 adjusted_cases.append(adjusted_loads(grid,phase,arm,turn,gravity))
@@ -413,7 +414,10 @@ def trim_screen(parts,grid,curve,flex,gravity=None):
                                 worst[index] = max(worst[index],blur)
                                 count += 1
     assert clearance>.10 and margin>1
+    if trial_cam_error is None:
+        assert minimum_face>.66,minimum_face
     result = {"neutral_mm":worst[0],"residual_mm":worst[1],"cases":count,"normal_allowance_mm":normal,
+              "minimum_infinity_face_mm":minimum_face,
               "min_park_gap_mm":clearance,"min_rod_edge_mm":margin,"within_limit":bool(max(worst)<lens.blur_limit)}
     if adjusted_cases:
         force,pressure,push,returned,reserve,low_return,high_push = np.array(adjusted_cases).T
@@ -453,6 +457,14 @@ def stress_screen(parts,grid,curve,results):
     stress = trim_screen(parts,grid,curve,1.5*results["flex"]["combined_mm"])
     assert trim_results["within_limit"] and stress["within_limit"]
     results["residual_at_1.5x_flex_mm"] = stress["residual_mm"]
+    trials = []
+    for error in sorted({fits.cam_error,.005,.010,.020,.100}):
+        case = trim_results if error==fits.cam_error else trim_screen(
+            parts,grid,curve,results["flex"]["combined_mm"],trial_cam_error=error)
+        trials.append({"normal_error_mm":error,"peak_blur_mm":max(case["neutral_mm"],case["residual_mm"]),
+                       "infinity_face_mm":case["minimum_infinity_face_mm"],"blur_ok":case["within_limit"],
+                       "reserve_ok":bool(case["minimum_infinity_face_mm"]>.66)})
+    results["cam_tolerance_at_nominal_flex"] = trials
 
 
 def fit_screen(parts):
