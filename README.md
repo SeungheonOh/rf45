@@ -66,6 +66,10 @@ Both cells seat on the shutter, not on the plate. Adding material between the sh
 
 The rectangular pickup pushes the gold rocker directly. Its single Ø2 × 6 follower slides on the orange cam. Both arms are flat 5052 sheet blanks. The cam has a 4.90 mm wide contact region with a monotone running edge and horizontal exit, not a U-shaped groove. The mirror rotates 8.62522° over 14 mm. Its vertical screw sets patch height; clock the carrier for infinity and adjust equal pickup shim stacks for tracking.
 
+[Bridge and spring access](output/bridge.png) · [Hook detail](output/hook_clearance.png) · [Finder underside](output/finder_underside.png)
+
+The 3 mm [bridge](output/order/step/C_bearing_bridge.pdf) has a flared opening over the spring hook. Four M2 × 12 screws go into it from below. Four short M2 × 5 screws retain the [cover](output/order/step/C_flush_service_cover.pdf); five long M2 × 25 screws clamp the shell. The two individual machining STEP files show tap drills, not finished threads. Send the corresponding PDFs.
+
 One existing M2 × 12 bridge screw doubles as the spring anchor. The closed eye goes around the **smooth Ø4 × 7 spacer**, not the thread. The bridge traps it against the service cover. The upward leg enters the Ø2 cam hole 1.60 mm. The level-coil check retained 1.015 mm engagement at the floor with 0.06 cam lift; check for twist, wear and unhooking under shock. The spring is a fit and force specification, **not a verified stock SKU**.
 
 Steel shafts turn in four stationary [4 × 7 × 3 oil-bronze bushes](https://old.bowman.co.uk/bearing-selector?code=BI/4/7X3). Press the outside only, into matched shop-finished bores. Select 0.010–0.012 diametral running clearance after pressing and set 0.08–0.12 end float with loose thrust packs. Do not bond the journals. Verify smooth rotation with the bridge fully tightened.

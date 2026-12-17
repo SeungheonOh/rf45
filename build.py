@@ -290,6 +290,11 @@ def generate():
          "C_bearing","C_pivot","C_mirror","C_fulcrum","C_bridge","C_yaw","C_first_surface"))}
     assembly(drive_parts,"cassette")
     spring_section(drive_parts)
+    bare = {name:item for name,item in drive_parts.items() if not name.startswith(("C_yaw","C_first_surface"))}
+    render(bare,"bridge.png",(0,-.32,1),(35.4,-8.6,76),53,(1730,605))
+    render(bare,"hook_clearance.png",(0,-.30,1),(31,-7,77),38,(1240,835))
+    underside = {name:item for name,item in head.items() if not name.startswith(("C_saddle","C_fork_screw"))}
+    render(underside,"finder_underside.png",(0,-.08,-1),(13,-8.28,72),55,(1690,455))
     carrier = {name:item for name,item in drive_parts.items() if name.startswith(("C_yaw","C_first_surface","C_spindle"))}
     render(carrier,"mirror_holder.png",(1,-.3,.7),(88,-12,90),35,(1240,970))
     underside = {name:item for name,item in drive_parts.items() if name.startswith(("C_bridge_spacer_0","C_bridge_screw_0","C_output_pin","C_fulcrum","C_extension","C_profile","C_spindle","C_rocker"))}

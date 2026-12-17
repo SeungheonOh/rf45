@@ -31,13 +31,13 @@ common,1,beam splitter,15.5 x 16 x 15,Verify coating plane and actual block size
 common,1,first surface mirror,26 x 10 x 1.5,Cut to size; verify flatness and reflective face
 common,4,front retainer screw,DIN 965 M2 x 4 head OD3.8,Lightly seat against housing lands; verify noncontact with glass
 common,4,front brass insert,M2 knurl OD3.2 x 3 heat-set,Pilot 2.9 x 4; seat flush before glass
-common,6,head clamp screw,DIN 965 M2 x 25 head OD3.8,Insert in upper half only; check full entry and pullout; https://www.skdin.com/products/productid-0321FA00075
-common,6,head clamp insert,M2 knurl OD3.2 x 3 heat-set,Pilot 2.9 x 5.9; keep tail of hole clear
-common,8,service cover screw,DIN 965 M2 x 5 head OD3.8,Fit flush under support; https://www.tme.com/us/en-us/details/m2x5_d965b/bolts/kraftberg/
-common,8,service cover insert,M2 knurl OD3.2 x 3 heat-set,Pilot 2.9 x 4; press from rebate
+common,5,head clamp screw,DIN 965 M2 x 25 head OD3.8,Insert in upper half only; check full entry and pullout; https://www.skdin.com/products/productid-0321FA00075
+common,5,head clamp insert,M2 knurl OD3.2 x 3 heat-set,Pilot 2.9 x 5.9; keep tail of hole clear
+common,4,service cover screw,DIN 965 M2 x 5 head OD3.8,Fit flush under support; https://www.tme.com/us/en-us/details/m2x5_d965b/bolts/kraftberg/
+common,4,service cover insert,M2 knurl OD3.2 x 3 heat-set,Pilot 2.9 x 4; press from rebate
 common,2,support insert,M2.5 knurl OD4 x 4 heat-set,Left end of pad only; pilot 3.6 x 5.20; press from below
 common,2,support screw left,DIN 965 M2.5 x 6 countersunk 90 degrees,Use under large lens; verify head OD4.7 and seating depth
-common,2,support screw right,DIN 965 M2.5 x 6 countersunk 90 degrees,Metal taps in two cover bosses; not inserts; 0.35 tip recess
+common,2,support screw right,DIN 965 M2.5 x 6 countersunk 90 degrees,Metal taps in two cover bosses; not inserts; 0.45 tip recess
 common,1,mirror shaft,MISUMI MSHHM4-15 4 h7 x 15,Rotates with cam and mirror in two matched bronze bushes; select 3.988–3.990 shafts; https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-15
 common,1,rocker pivot,MISUMI MSHHM4-10 4 h7 x 10,Rotates with rocker in two matched bronze bushes; select 3.988–3.990 shafts; https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-10
 common,4,axis bushing,Bowman AM 04 07 03 oil bronze ID4 OD7 x 3,Press OD in shop Ø7 H7 seats; match fitted ID to shaft after pressing; https://old.bowman.co.uk/bearing-selector?code=BI/4/7X3

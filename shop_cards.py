@@ -123,6 +123,7 @@ def cards():
     label(30,528,"Bond holes are not running fits. Reject taper or dross that spoils fit. No tapped arm holes.   /   mm",10,muted)
     page.showPage()
 
+    post_xy = [f"({east:g}, {north:g})" for east,north in CFG.cassette.posts]
     heading(2,"Oil-bronze supports   /   matched through bores")
     plate_view("C_flush_service_cover",1.6,30,120,475,122,"#C4DBE9")
     plate_view("C_bearing_bridge",.75,35,293,470,140,"#CAD4DA")
@@ -138,10 +139,10 @@ def cards():
     notes(524,269,"C_bearing_bridge   /   304 stainless",[
         f"{CFG.cassette.bridge:.2f} thick. 4 x Ø1.60 tap pilots.",
         "Tap all four M2 x 0.40 THRU.",
-        "XY: (35.35, -10.45), (-14, 15.8),",
-        "(70, -9.65), (82, 6.8) in STEP axes.",
+        f"XY: {post_xy[0]}, {post_xy[1]},",
+        f"{post_xy[2]}, {post_xy[3]} in STEP axes.",
         "Both Ø7 H7 through; finish to 7.000-7.015.",
-        "Match center distances to the service cover."])
+        "Keep spring notch open. Match cover bore pitch."])
     notes(524,426,"C_yaw_carrier   /   HP PA12 MJF",[
         "Print unloaded. No taps. Open nut slots 3.55 x 1.80.",
         "Clear the V seat and both nut paths of powder.",
