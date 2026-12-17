@@ -1,0 +1,67 @@
+{
+  "status": "Connector contribution only; nominal springs and gravity-neutral reversal.",
+  "compliance_mm_per_N": {
+    "curved": 0.048561639992565256,
+    "straight": 0.04856252416586322
+  },
+  "straight_gravity_Nmm": [
+    1.15972315526252,
+    0.17959402338777702
+  ],
+  "curved": {
+    "peak_push_N": 0.2669198579442739,
+    "minimum_return_N": 0.03143745381364888,
+    "peak_connector_flex_um": 12.962066048356489,
+    "connector_reversal_um": 4.655209406056293,
+    "full_split_blur_equivalent_um": 1.2000797343975138
+  },
+  "straight": {
+    "0.1": {
+      "peak_push_N": 0.6828107977665292,
+      "minimum_return_N": 0.11173979029638571,
+      "peak_connector_flex_um": 33.15901586724942,
+      "connector_reversal_um": 13.895253320694474,
+      "full_split_blur_equivalent_um": 3.621090717322259,
+      "adverse_gravity_push_N": 0.7158077136935933,
+      "adverse_gravity_return_N": 0.09848211607515846
+    },
+    "0.2": {
+      "peak_push_N": 0.8489835882064121,
+      "minimum_return_N": 0.08345195989461461,
+      "peak_connector_flex_um": 41.22878601869516,
+      "connector_reversal_um": 25.023411816550865,
+      "full_split_blur_equivalent_um": 6.522846207077883,
+      "adverse_gravity_push_N": 0.8884455788736237,
+      "adverse_gravity_return_N": 0.07212561956153973
+    },
+    "0.3": {
+      "peak_push_N": 1.0856049115907036,
+      "minimum_return_N": 0.060848120676207686,
+      "peak_connector_flex_um": 52.71971475370335,
+      "connector_reversal_um": 38.9840773687797,
+      "full_split_blur_equivalent_um": 10.16542684614148,
+      "adverse_gravity_push_N": 1.1342216574241895,
+      "adverse_gravity_return_N": 0.051100694180546545
+    },
+    "0.4": {
+      "peak_push_N": 1.4471210092175744,
+      "minimum_return_N": 0.04259029499407245,
+      "peak_connector_flex_um": 70.27584898105682,
+      "connector_reversal_um": 58.56948037178838,
+      "full_split_blur_equivalent_um": 15.279783699551583,
+      "adverse_gravity_push_N": 1.5096567529466152,
+      "adverse_gravity_return_N": 0.03414932292665786
+    }
+  },
+  "original_post_control_02": {
+    "peak_push_N": 0.3811361399164552,
+    "minimum_return_N": 0.025648972374669097,
+    "peak_connector_flex_um": 18.50893300517668,
+    "connector_reversal_um": 11.949335583619032,
+    "full_split_blur_equivalent_um": 3.1138387901028475
+  },
+  "torque_infinity_Nmm": {
+    "curved": 12.336376116592186,
+    "straight": 28.83986566385201
+  }
+}
