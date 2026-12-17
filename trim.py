@@ -38,7 +38,7 @@ def compliance(thickness=trim.wall):
         reach = height-trim.root_z-stations
         return np.sum(np.maximum(reach,0)*curvature+shear*(reach>0))*step
     lands = np.array([travel_at(level) for level in trim.land_z])
-    post = 4*length**3/(trim.modulus*17*trim.web**3)
+    post = 4*length**3/(trim.modulus*trim.post_width*trim.web**3)
     return travel_at(trim.screw_z),post,lands
 
 
@@ -75,8 +75,9 @@ def carrier(free):
     root = trim.root_z
     underside = roof+.30
     half = trim.width/2
-    body = pin(0,underside,root,hub_radius).fuse(block(-8.5,8.5,rear,-3,underside,root),
-            block(-half,half,back-.6,front+.6,underside,root),block(-8.5,8.5,rear,face,root,top),
+    post_half = trim.post_width/2
+    body = pin(0,underside,root,hub_radius).fuse(block(-post_half,post_half,rear,-3,underside,root),
+            block(-half,half,back-.6,front+.6,underside,root),block(-post_half,post_half,rear,face,root,top),
             block(-half,half,back,front,root,blade_top)).clean()
     roots = [edge for edge in body.Edges() if edge.BoundingBox().xlen>trim.width-.1
              and abs(edge.Center().z-root)<1e-5 and min(abs(edge.Center().y-side) for side in (front,back))<1e-6]

@@ -15,6 +15,9 @@ mirror_bay_half_width = 13.5
 mirror_bay_front = beam+13
 relay_radius = 6.5
 window_reach = relay_radius+.5
+rear_clear = rf.rear+2*rf.lap_wall+rf.lap_gap+.05
+front_clear = rf.front-2*rf.lap_wall-rf.lap_gap-.05
+window_lap = 1.85
 main_front = beam+rf.main_front
 main_radius = rf.main_OD/2+rf.main_radial_clearance
 eye_rim = eye_plane-rf.eye_thickness+rf.eye_sag
@@ -101,10 +104,8 @@ def main_profile(pocket):
     path = cq.Workplane("XY",origin=origin).moveTo(0,sphere(start))
     if pocket:
         path = path.lineTo(start,land)
-    path = path.threePointArc((mid,sphere(mid)),(join,sphere(join))).lineTo(rf.main_cone_end,rf.main_cone_y)
     shelf = rf.main_cone_y+(rf.main_relief if pocket else 0)
-    if pocket:
-        path = path.lineTo(rf.main_cone_end,shelf)
+    path = path.threePointArc((mid,sphere(mid)),(join,sphere(join))).lineTo(rf.main_cone_end,shelf)
     return (path.lineTo(outside,shelf).lineTo(outside,end).lineTo(0,end)
             .close().revolve(360,(0,0),(0,1)).val())
 
@@ -149,6 +150,30 @@ def finder_blank():
     return rounded(case,">Y or <Y",rf.edge_radius)
 
 
+def split_shell(body):
+    end_wall = left-main_radius+96
+    end_gap = .20
+    assert end_wall>=2+end_gap
+    def skirt(gap):
+        level = axis-rf.lap_height-gap
+        side = -96+(end_wall-end_gap)/2+(end_gap if gap else 0)
+        far = 96-rf.lap_wall-gap
+        rear = rf.rear+rf.lap_wall+gap
+        nose = rf.front-rf.lap_wall-gap
+        shoulder = left+21.15-gap
+        profile = [(side,rear-.3),(-57-gap,rear-.3),(-57-gap,rear),(far,rear),
+                   (far,nose),(shoulder,nose),(shoulder,21),(side,21)]
+        inset = cq.Workplane("XY",origin=(0,0,65)).polyline(profile).close().extrude(axis+1-65).val()
+        hem = block(-97,97,-16,21,level,axis).cut(inset)
+        eye = axial(left,axis,rf.rear-1,rear-.3,12.45+gap)
+        window = rounded(block(right-mirror_bay_half_width-4-gap,right+window_reach+4+gap,
+                               nose,rf.front+1,axis-window_reach-window_lap-gap,axis+3),"|Y",3+gap)
+        return hem.fuse(eye,window).clean()
+    lower = body.intersect(block(-97,97,-16,21,65,axis)).cut(skirt(rf.lap_gap))
+    upper = body.intersect(block(-97,97,-16,21,axis,112).fuse(skirt(0)))
+    return lower.clean(),upper.clean()
+
+
 def housing(pickup_slot=None):
     from linkage import cavity
     body = finder_blank().cut(skin(69,72.5,.12),pin(mirror,77,83,3.5+fits.pocket_relief))
@@ -176,7 +201,7 @@ def housing(pickup_slot=None):
     body = body.cut(cross(beam,axis,left+7,aux_end,rf.aux_OD/2+.2),
                     cross(beam,axis,aux_end-.1,left+29,6),cross(beam,axis,left+29,right-10,relay_radius))
     mirror_space = block(right-mirror_bay_half_width,right+mirror_bay_half_width,
-                         beam-13.25,mirror_bay_front,81.3,mirror_top+1)
+                         rear_clear,mirror_bay_front,81.3,mirror_top+1)
     corner = max((edge for edge in mirror_space.Edges() if edge.BoundingBox().zlen>1),
                  key=lambda edge:edge.Center().x+edge.Center().y)
     body = body.cut(mirror_space.fillet(2.5,[corner]),patch_window(),
@@ -193,8 +218,7 @@ def optics(add,pickup_slot=None):
     add("C_NMN_blank",cross(beam,axis,aux_start,aux_end,rf.aux_OD/2),BUY,"glass")
     faceplate(add)
     body = housing(pickup_slot)
-    for label,low,high in [("lower",65,axis),("upper",axis,112)]:
-        half = body.intersect(block(left-26,right+26,-37,45,low,high))
+    for label,half in zip(("lower","upper"),split_shell(body)):
         add("C_shell_"+label,half,PRINT,"body")
     start = left+cube_x/2
     shim = cross(beam,axis,start,aux_start,6.5).cut(cross(beam,axis,start-1,aux_start+1,5.7))
