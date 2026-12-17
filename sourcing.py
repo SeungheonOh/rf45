@@ -5,7 +5,7 @@ from decimal import Decimal
 import json
 import re
 
-from mechanism import OUT, ROOT, back
+from mechanism import OUT, ROOT, back, rf
 
 ORDER = OUT/"order"
 OWNED = {"taking lens and shutter","focusing unit","shutter adapter","flange","main glass","eyepiece",
@@ -45,6 +45,8 @@ def source_link(source,row):
 
 def validate(hardware):
     requirements = {row["part"]:int(row["qty"]) for row in hardware}
+    glass, = [row for row in hardware if row["part"]=="first surface mirror"]
+    assert glass["nominal_spec_mm"]==f"{rf.mirror_width:g} x {rf.mirror_height:g} x {rf.mirror_thickness:g}"
     stock = Counter(row["stock"] for row in records(ORDER/"pins.csv"))
     purchases = Counter()
     for row in hardware:

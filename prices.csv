@@ -2,7 +2,7 @@ part,qty,line_usd,source,basis,check
 heatset_coupon,1,2.12,JLC3DP,Preview,Black PLA-P 48 × 36 × 11; use owned inserts
 B_dark_chamber,1,,JLC3DP,RFQ,Black PLA-P continuous rectangular taper; check infill register and opacity
 L_short_chamber,1,,JLC3DP,RFQ,Black PLA-P continuous rectangular taper; check infill register and opacity
-C_shell_upper,1,11.50,JLC3DP,Preview,Black PLA-P integrated trim; thin walls need approval
+C_shell_upper,1,,JLC3DP,RFQ,Black PLA-P; deeper pocket for 20 mm mirror; previous $11.50 preview predates the change
 C_shell_lower,1,,JLC3DP,RFQ,Black PLA-P; new drive clearances and port; confirm printability
 C_yaw_carrier,1,,JLC3DP,RFQ,PA12 HP black; confirm carrier clearance nut and V fit
 D_cylindrical_grip,1,7.33,JLC3DP,Preview,Black PLA-P; clear channels; tube fit and load test

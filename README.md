@@ -68,6 +68,8 @@ The rectangular pickup pushes the gold rocker directly. Its single Ø2 × 6 foll
 
 [Bridge and spring access](output/bridge.png) · [Hook detail](output/hook_clearance.png) · [Mirror lock and driver access](output/mirror_lock.png) · [Finder underside](output/finder_underside.png)
 
+Use the full [20 × 20 × 2 mm first-surface mirror](output/mirror.png). The reflective plane passes through the spindle axis. The beam strikes 5 mm above the lower edge, so the extra glass extends into the upper shell, not into the drive. Use the revised upper shell and [two-land carrier](output/mirror_holder.png) together. The [beam check](output/checks/optics.json) covers the on-axis probe, not off-axis image quality.
+
 The 3 mm [bridge](output/order/step/C_bearing_bridge.pdf) has a flared opening over the spring hook. Four M2 × 12 screws go into it from below. Four short M2 × 5 screws retain the [cover](output/order/step/C_flush_service_cover.pdf); five long M2 × 25 screws clamp the shell. The two individual machining STEP files show tap drills, not finished threads. Send the corresponding PDFs.
 
 One existing M2 × 12 bridge screw doubles as the spring anchor. The closed eye goes around the **smooth Ø4 × 7 spacer**, not the thread. The bridge traps it against the service cover. The upward leg enters the Ø2 cam hole 1.60 mm. The level-coil check retained 1.015 mm engagement at the floor with 0.06 cam lift; check for twist, wear and unhooking under shock. The spring is a fit and force specification, **not a verified stock SKU**.
