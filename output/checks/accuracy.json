@@ -1,6 +1,6 @@
 {
   "step": {
-    "solids": 85,
+    "solids": 75,
     "points": 1401,
     "peak_arcsec": 0.004925859011068949,
     "straight_pickup_length_mm": 53.58,
@@ -32,7 +32,7 @@
           0.04999999999999716
         ],
         "full_diameter_min_engagement_mm": [
-          2.8999999999999915,
+          2.799999999999997,
           3.0
         ],
         "installed_stack_mm": [
@@ -42,7 +42,7 @@
         ]
       }
     },
-    "carrier_gap_mm": 0.15000000000000568,
+    "carrier_gap_mm": 0.5,
     "minimum_follower_band_mm": 1.7900001000000145,
     "housing_mm": [
       7.0,
@@ -128,7 +128,7 @@
     "pickup_pitch_limit_deg": 1,
     "corridor_clearances_mm": {
       "C_saddle": 3.4396,
-      "C_flush_service_cover": 1.3179,
+      "C_flush_service_cover": 1.3235,
       "C_shell_lower": 0.1401
     },
     "corridor_half_width_allowance_mm": 0.5,

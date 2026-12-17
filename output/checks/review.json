@@ -1,4 +1,17 @@
 {
+  "bridge_fit": {
+    "underside_M2_count": 13,
+    "minimum_M2_spacing_mm": 7.566372975210764,
+    "bridge_shell_clearance_mm": 0.45000000000000284,
+    "screw_shell_gaps_mm": [
+      0.6000000000000085,
+      0.6000000000000085,
+      1.370000000000001,
+      2.5
+    ],
+    "lock_below_full_land_end_mm": 0.2499999999999858,
+    "shaft_tip_center_clearance_mm": 0.8602325267007191
+  },
   "support": {
     "bend_radii_mm": [
       1.25,
@@ -18,7 +31,6 @@
     "clamp_tool_OD4.6_edge_margin_mm": [
       0.8021,
       1.38,
-      1.68,
       1.68,
       1.52,
       29.0303
@@ -69,6 +81,11 @@
     ]
   },
   "spring_install": {
+    "hook_lane_diameter_mm": 5,
+    "hook_lane_length_mm": 10,
+    "guide_probe_OD_mm": 0.75,
+    "guide_clearance_mm": 0.32499999999999835,
+    "relief_side_bore_wall_min_mm": 2.0,
     "insertion_lift_mm": 7.0,
     "samples_per_part": 15,
     "eye_diametral_clearance_mm": 0.40000000000000036,
@@ -208,16 +225,11 @@
     "C_cover_screw_1",
     "C_cover_screw_2",
     "C_cover_screw_3",
-    "C_cover_screw_4",
-    "C_cover_screw_5",
-    "C_cover_screw_6",
-    "C_cover_screw_7",
     "C_clamp_screw_0",
     "C_clamp_screw_1",
     "C_clamp_screw_2",
     "C_clamp_screw_3",
     "C_clamp_screw_4",
-    "C_clamp_screw_5",
     "C_fork_screw_0",
     "C_fork_screw_1",
     "C_fork_screw_2",
@@ -244,7 +256,7 @@
     "L_lip_screw_1_-30",
     "L_lip_screw_1_30"
   ],
-  "insert_gauges": 36,
+  "insert_gauges": 31,
   "insertion_offsets_mm": [
     16,
     14,

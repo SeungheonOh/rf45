@@ -19,7 +19,7 @@
       "shell_count": 1,
       "smallest_flag_xyz_mm": null,
       "smallest_flag_mm": null,
-      "triangles": 4218,
+      "triangles": 3426,
       "watertight": true
     },
     "D_release_cap": {
@@ -68,22 +68,22 @@
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 8911,
+      "opposed_hits_in_screen": 10245,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
-        -7.46,
-        16.37,
-        0.28
+        31.56,
+        -2.5,
+        12.45
       ],
-      "smallest_flag_mm": 1.0132,
-      "triangles": 53532,
+      "smallest_flag_mm": 1.0501,
+      "triangles": 46070,
       "watertight": true
     },
     "C_shell_upper": {
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 185,
+      "opposed_hits_in_screen": 201,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
         -75.0,
@@ -91,7 +91,7 @@
         20.0
       ],
       "smallest_flag_mm": 1.2501,
-      "triangles": 34578,
+      "triangles": 33138,
       "watertight": true
     },
     "D_cylindrical_grip": {
@@ -122,6 +122,24 @@
       "edge_margin_vs_Toyo_mm": 1.5,
       "frame_to_mouth_extra_clearance_mm": 0.35,
       "unbroken_STL_wall_traces": 1224
+    }
+  },
+  "tapped_plates": {
+    "C_bearing_bridge": {
+      "height_mm": 3,
+      "tap_pilots": 4,
+      "drill_mm": 1.6,
+      "thread_major_mm": 2.0,
+      "bore_depth_mm": 3,
+      "bearing_bores": 2
+    },
+    "C_flush_service_cover": {
+      "height_mm": 5,
+      "tap_pilots": 2,
+      "drill_mm": 2.05,
+      "thread_major_mm": 2.5,
+      "bore_depth_mm": 2.0,
+      "bearing_bores": 2
     }
   },
   "forming": {

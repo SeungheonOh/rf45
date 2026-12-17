@@ -5,9 +5,9 @@ See [line items](budget.csv), [release checks](readiness.md) and [hardware](hard
 
 | Scope | Black prints | Sheet | CNC | Retail | Prior + allowances | Priced subtotal | RFQ rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Toyo | $25.99 | $21.73 | $43.20 | $23.92 | $112.20 | $227.04 | 14 |
-| Lomo | $23.89 | $19.46 | $43.20 | $24.16 | $70.20 | $180.91 | 14 |
-| Both | $25.99 | $24.31 | $43.20 | $24.16 | $112.20 | $229.86 | 15 |
+| Toyo | $25.99 | $21.73 | $43.20 | $23.68 | $111.70 | $226.30 | 14 |
+| Lomo | $23.89 | $19.46 | $43.20 | $23.92 | $69.70 | $180.17 | 14 |
+| Both | $25.99 | $24.31 | $43.20 | $23.92 | $111.70 | $229.12 | 15 |
 
 ## Add current quotes once
 

@@ -2,4 +2,4 @@ name,stock,finder_X,finder_Y,Z_low,Z_high,set_from
 C_output_pin,MSHHM2-6,-3.29133,0.12,73.29,79.29,top
 C_park_stop,MSHHM2-6,28.75092,16.64556,70.8,76.8,bottom
 C_fulcrum,MSHHM4-10,14.75,13.75,71.4,81.4,bottom
-C_spindle,MSHHM4-15,75.0,0.0,70.15,85.15,top
+C_spindle,MSHHM4-15,75.0,0.0,70.25,85.25,top
