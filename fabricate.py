@@ -11,12 +11,12 @@ import trimesh
 
 import audit
 import insert_check
-import linkage
 from body import layout, support_blank
 from build import solid_volume
-from mechanism import OUT, cam_stations, drive, head_shift, lomo, mirror, motion, mount, pivot, rf
+from mechanism import OUT, drive, head_shift, lomo, mirror, mount, pivot, rf
 from mounting import connector, pickup_blank, strip
-from pins import pins
+from direct import geometry, inventory as pins
+from pin_cam import profile
 from printcheck import assess
 from straps import preform
 from trim import carrier
@@ -38,11 +38,10 @@ routes = {
     "C_aux_shim_low":("black PET","0.50 sheet, inspect optical spacing."),
     "C_main_gasket":("soft opaque foam","2.00 free; verify compression against actual lens."),
     "C_bezel":("5052 aluminum","1.50 sheet; four M2 front countersinks per STEP must be supplied finished. No taps."),
-    "C_flush_service_cover":("6061-T6","2.00 floor plus integral bosses; tap both M2.5x0.45; MR74 seats and stop bore per fit card."),
-    "C_bearing_bridge":("304 stainless","2.50 plate; underside seats at different depths. Tap four M2x0.4 through."),
-    "C_profile_cam":("6061-T6","2.15 finished. Critical roller face per STEP; no laser finish. Check loaded contact."),
-    "C_rocker":("7075-T651","2.50 finished; 4, 5, 2 H7; radial M1.6x0.35 at 51 degrees."),
-    "C_input_eccentric":("7075-T651","Finish eccentric pin seat and screwdriver slot; no retaining compound on shank."),
+    "C_flush_service_cover":("6061-T6","2.00 floor plus integral bosses; tap both M2.5x0.45; Two through Ø7 H7 press seats; stop slot per fit card."),
+    "C_bearing_bridge":("304 stainless","2.50 plate; two Ø7 H7 bush seats through. Tap four M2x0.4 through."),
+    "C_profile_cam":("5052 aluminum","Flat 2.00; Ø4.15 bond, Ø2.00 hook. STEP controls edge. Inspect combined residual after calibration; no piercing on track."),
+    "C_rocker":("5052 aluminum","Flat 2.50; Ø4.15 and 2.15 fixture bond bores. No threads. Check R3.50 contact and smooth edge."),
     "C_saddle":("304 stainless",f"{mount.strap:.2f} sheet. Quote formed STEP with step/C_saddle.pdf. One shop bend 90° rearward R{mount.bend_radius:.2f} inside; four underside countersinks. DXF reference only."),
     "D_upper_arm":("304 stainless","1.50 annealed sheet. Laser only. Upper: 12 and 3 o'clock from rear. Hand twist."),
     "D_lower_arm":("304 stainless","1.50 annealed sheet. Laser only. Lower: 6 and 9 o'clock from rear. Hand twist opposite."),
@@ -136,13 +135,9 @@ def localize(name,shape):
         return shape.translate((0,0,-shape.BoundingBox().zmin))
     if name.startswith("C_") and name!="C_saddle":
         shape = shape.translate((-head_shift.real,-head_shift.imag,0))
-    if name in ("C_rocker","C_input_eccentric","C_profile_cam"):
+    if name in ("C_rocker","C_profile_cam"):
         center = mirror if name=="C_profile_cam" else pivot
         shape = shape.translate((-center.real,-center.imag,0))
-        if name!="C_profile_cam":
-            shape = shape.rotate(ORIGIN,(0,0,1),-math.degrees(motion(0).phi))
-            if name=="C_input_eccentric":
-                shape = shape.translate((-linkage.boss,0,0))
     return shape.translate((0,0,-shape.BoundingBox().zmin))
 
 
@@ -150,10 +145,10 @@ def cam_check(path):
     part = cq.importers.importStep(str(path)).val()
     face = max(part.Faces(),key=lambda item:item.Center().z)
     curve, = [edge._geomAdaptor() for edge in face.outerWire().Edges() if edge._geomAdaptor().FirstParameter()<-.5]
-    samples = cam_stations(.005)
+    samples = np.linspace(profile[0],profile[-1],3121)
     assert abs(curve.FirstParameter()-samples[0])<1e-7 and abs(curve.LastParameter()-samples[-1])<1e-7
     points = np.array([complex(value.X(),value.Y()) for value in map(curve.Value,samples)])
-    error = max(abs(motion(samples).contact-points))
+    error = max(abs(geometry.path(samples).flank-points))
     assert error<5e-6
     with (ORDER/"cam_profile.csv").open("w",newline="") as stream:
         writer = csv.writer(stream,lineterminator="\n")
@@ -181,6 +176,8 @@ def generate():
     blanks["C_saddle"],allowance = support_blank()
     blanks["A_pushrod"],pickup_allowance = pickup_blank()
     blanks["A_pickup_plate"] = connector(flat=True)
+    for arm in ("C_profile_cam","C_rocker"):
+        blanks[arm] = shapes[arm]
     straps,development = preform()
     blanks.update(straps)
     report["forming"] = {"support":{"bend_degrees":90,"width_mm":mount.support_width,
@@ -233,7 +230,7 @@ def generate():
             stock,notes = routes[name]
             flat = sheet(name,blanks[name])
             path = flat
-            if name in ("C_saddle","A_pushrod","A_pickup_plate","C_bezel","B_pressure_frame"):
+            if name in ("C_saddle","A_pushrod","A_pickup_plate","C_bezel","B_pressure_frame","C_profile_cam","C_rocker"):
                 path = single_step(name,shape,STEP)
                 reference = str(flat.relative_to(ORDER))
             elif name in ("D_upper_arm","D_lower_arm"):
@@ -244,8 +241,8 @@ def generate():
         else:
             stock,notes = routes[name]
             path = single_step(name,shape,STEP)
-            if name=="C_profile_cam":
-                report["cam"] = cam_check(path)
+        if name=="C_profile_cam":
+            report["cam"] = cam_check(path)
         add(roles[name]["system"],name,2 if name in pairs else 1,stock,path,reference,notes)
         print(name,flush=True)
     with (ORDER/"manifest.csv").open("w",newline="") as stream:
@@ -262,6 +259,8 @@ def generate():
             bounds = parts[name].BoundingBox()
             assert np.allclose([bounds.zmin,bounds.zmax],pin.ends(),atol=1e-5,rtol=0)
             writer.writerow([name,pin.sku,round(point.real,5),round(point.imag,5),*pin.ends(),"top" if pin.from_top else "bottom"])
+    for obsolete in [STEP/"C_input_eccentric.step",STEP/"C_input_eccentric.pdf",OUT/"C_input_eccentric.zip"]:
+        obsolete.unlink(missing_ok=True)
     (OUT/"checks"/"fabrication.json").write_text(json.dumps(report,indent=2,default=float,allow_nan=False)+"\n")
 
 
