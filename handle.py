@@ -40,8 +40,8 @@ def route(extension):
     start = np.array([axis.real-release.inset,axis.imag+release.offset,shoulder])+barrel_length*np.array(outlet)
 
     def draft(offset):
-        guides = np.array([[68.3,104.3,-5.3],[1.7,104.9,-66.1],[23.6,99.1,-108.2],
-                           [58.1,90.2,-107],[75.1,82,-70.7]])
+        guides = np.array([[71.3,103.3,-10.8],[6.8,100.1,-90.5],[19.7,90.9,-112.4],
+                           [47.2,82,-117.2],[65.9,78.7,-103.5]])
         guides[1:4,2] -= offset
         points = np.array([start,*guides,end])
         distances = np.r_[0,np.cumsum(np.linalg.norm(np.diff(points,axis=0),axis=1))]

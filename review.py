@@ -144,10 +144,14 @@ def check_stations(extensions):
             data.update(loop_min_radius_mm=round(radius,4),loop_grip_gap_mm=gap("D_release_loop","D_cylindrical_grip"))
             grasp = pin(handle.axis,-55,25,CFG.grip.diameter/2)
             casing = parts["D_release_loop"]
+            tools = [axial(xpos,zpos,layout.fork_front,layout.fork_front+100,3.8)
+                     for xpos,zpos in layout.receiver_sites()]
             data.update(cable_to_grasp_mm=round(casing.distance(grasp),4),
+                        cable_to_chamber_driver_mm=round(min(casing.distance(tool) for tool in tools),4),
                         cable_behind_lens_rim_mm=round(CFG.taking.register+CFG.taking.front_projection+
                                                        extension-casing.BoundingBox().ymax,4))
             assert data["cable_to_grasp_mm"]>18 and data["cable_behind_lens_rim_mm"]>0
+            assert data["cable_to_chamber_driver_mm"]>.5
             assert radius>25 and data["loop_grip_gap_mm"]>5
         assert min(value for key,value in data.items() if key not in ("extension_mm","stop_gap_mm"))>.15,data
         assert min(data["spring_to_rocker_mm"],data["spring_to_cover_mm"],data["blade_bush_mm"])>.15
