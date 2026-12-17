@@ -28,7 +28,9 @@ Camera X is right from behind, Y toward subject, Z up. Add (+13, −10.78) to th
 | Stack from lower bush upward | Arm Z | Shaft position | Below arm | Above arm |
 |---|---|---|---|---|
 | Gold rocker | 73.85–76.35 | Ø4 × 10, bottom 71.40 | 0.20 shim | 3.00 spacer |
-| Orange mirror cam | 77.05–79.05 | Ø4 × 15, top 85.25 | 3.00 spacer then 0.40 shim | 0.20 shim |
+| Orange mirror cam | 77.05–79.05 | Ø4 × 16, top 85.25 | 3.00 spacer then 0.40 shim | 0.20 shim |
+
+The 16 mm spindle runs down to Z69.25. The 15 mm alternative ends at 70.25. Always locate from the **top**, never by resting the drive on a flat table. Provide clearance beneath the exposed ends in the assembly fixture. Use the [pin inspection limits](rf_sourcing.md#pivots-and-contacts) on either supply route. The mixed pack is trial stock, not a hardness or h7 certificate.
 
 Shims are ID4.1 OD7. The two [3 mm spacers](https://www.gobilda.com/1502-series-4mm-id-spacer-6mm-od-3mm-length-4-pack/) are nominal ID4 **OD6**; check for free slip. Do not use OD7 for the tall spacers. Stack loose, not bonded. With the bridge tight, select to **0.08–0.12 total axial float** on each shaft, nominally 0.05 each side. Check 0.70 nominal separation between arm faces, the follower's full working band and clearance above the moving pin. Set the upper bushes from the **underside** of the thicker bridge. The nominal rocker and mirror bushes project down 0.10 and 0.20, respectively. The mirror carrier underside at 82.80 clears the upper bush by 0.50 and the plate by 0.30 before axial float. Dry-fit both shafts simultaneously before bonding the arms; reject binding when the screws are snug.
 

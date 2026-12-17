@@ -55,13 +55,13 @@ service cover insert,4,0,Owned,Included,Same M2 insert lot as retainer
 support insert,2,0,Owned,Included,Two M2.5 only
 support screw left,2,0.14,Bolt Depot 6853,Retail,Four total
 support screw right,2,0.14,Bolt Depot 6853,Retail,Two right into taps
-mirror shaft,1,2.54,MISUMI,Prior,Previous retail capture eff39cf; recheck availability
-rocker pivot,1,2.54,MISUMI,Allowance,Price proxy from 4 x 15
+mirror shaft,1,17.99,Amazon,Retail,One 225-piece assortment for all four pins; trial only until diameter finish and wear checks; excludes hardened fallback
+rocker pivot,1,0,Amazon,Included,From same pin pack
 axis bushing,4,,Bowman,RFQ,AM 04 07 03; check installed ID and stock lots
 thrust spacer,2,1.79,goBILDA,Retail,One pack of four 1502-0006-0030; check running fit
 thrust shim,3,,Shim stock,RFQ,Select to measured end float
-follower axle,1,2.54,MISUMI,Allowance,Fixed 2 x 6; price proxy from 4 x 15
-park stop,1,2.54,MISUMI,Allowance,Same stock as follower axle
+follower axle,1,0,Amazon,Included,From same pin pack; do not assume hardened
+park stop,1,0,Amazon,Included,Second 2 x 6 from same pack
 bridge spacer,4,7.00,Spacer stock,Allowance,Select four out of one small lot; 0.02 spread not guaranteed
 bridge screw,4,0.28,Bolt Depot 6848,Retail,Confirm DIN head
 yaw lock,1,1.50,Bossard,Allowance,Two 1080741 in total

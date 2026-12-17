@@ -1,4 +1,4 @@
-"""Unmodified MISUMI MSHHM dowels; installed dimensions in mm."""
+"""Dowel installation and inspection limits in mm, not retailer guarantees."""
 from dataclasses import dataclass
 
 
@@ -8,9 +8,12 @@ class Dowel:
     length: int
     datum_z: float
     from_top: bool = False
+    assortment: str = ""
 
     @property
     def sku(self):
+        if self.assortment:
+            return f"{self.assortment}/{self.diameter}x{self.length}"
         return f"MSHHM{self.diameter}-{self.length}"
 
     @property

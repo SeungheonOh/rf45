@@ -35,7 +35,7 @@
 
 Start with the [rangefinder shopping list](rf_sourcing.md). The 4 × 7 × 4 and 4 × 8 × 3 sleeves are not substitutes for 4 × 7 × 3. The stock spring comparison does not qualify its hooks for these arms.
 
-- **Four dowels:** [MISUMI MSHHM](https://us.misumi-ec.com/pdf/fa/2019/2019_US_2452.pdf) Ø4 × 10 and Ø4 × 15, one each. Two Ø2 × 6: output contact and park stop. [Shaft heights](pins.csv). No input pin.
+- **Four dowels:** [one mixed pack](https://www.amazon.com/dp/B08MT3QPMB) Ø4 × 10 and Ø4 × 16, one each; two Ø2 × 6 for output contact and park stop. Select and inspect, not guaranteed ground or hardened. [MISUMI MSHHM](https://us.misumi-ec.com/pdf/fa/2019/2019_US_2452.pdf) fallback uses Ø4 × 15 at the same top datum. [Shaft heights](pins.csv). No input pin.
 - **Pivots:** four [Bowman AM 04 07 03](https://old.bowman.co.uk/bearing-selector?code=BI/4/7X3) 4 × 7 × 3 bushes. Two OD6 thrust spacers × 3, two OD7 × 0.20 shims, one OD7 × 0.40 shim. See [fitting procedure](assembly.md#prepare-the-two-plates-and-shafts); allow for spare stock to select a match.
 - **Bridge:** four M2 × 12 countersunk screws and four smooth metal spacers ID2.1 OD4 × 7. The spring fits over spacer 0 before tightening. Check that the eye never sees a thread and the leg does not unhook.
 - **Adjustments:** two M1.6 × 5 flat points in two M1.6 nuts. Two M2 × 10 pickup screws with washers, nuts and measured shim packs. Four 0.50 shims per screw at nominal; also source 0.010 mm adjustment increments.

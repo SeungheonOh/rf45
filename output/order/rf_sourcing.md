@@ -6,6 +6,10 @@ One finder for either back · US retail check, 2026-12-17 · dimensions in mm, s
 
 ## Pivots and contacts
 
+**One [225-piece assortment](https://www.amazon.com/dp/B08MT3QPMB), $17.99 per pack** covers the four nominal pins. The seller lists 15 each of 4 × 10 (rocker), 4 × 16 (mirror), 2 × 6 (use two: follower and stop). Buy once, not once per pin. Locate the mirror spindle **from Z85.25 at the top**. The extra millimeter projects down, not toward the glass. The hardened 15 mm alternative uses exactly the same setup.
+
+These are candidate blanks. The seller does not guarantee h7, hardness or polish. Inspect Ø4 to 3.988–3.990 and Ø2 to 1.990–2.000 with a micrometer along and across each pin. Require lengths within ±0.20 for the pivots and ±0.10 for the Ø2 pins and end breaks ≤0.30. Inspect for taper, flats and burrs. Reject binding, scoring or changed zero after cycling. If hardness or wear cannot be qualified, use the hardened alternatives below, particularly at the sliding follower. Do not abrade a shaft to size.
+
 | Qty | Where it goes | Source and buying decision |
 |---:|---|---|
 | 4 | Two in the bridge, two in the cover | **Bowman AM 04 07 03**, straight oil-impregnated sintered bronze, **4 × 7 × 3**. [Search4Parts](https://www.search4parts.co.uk/product/am040703-4x7x3-metric-oilite-plain-bearing) lists £1.02 each, £4.08 for four or £4.60 for five. UK listing; confirm US delivery. [Henderson Bearings](https://www.ebay.com/itm/284309196667) lists the exact AM040703 option but warns it may not ship to the US. Do not use the listing's default size or price. |

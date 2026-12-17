@@ -50,7 +50,7 @@ def validate(hardware):
     stock = Counter(row["stock"] for row in records(ORDER/"pins.csv"))
     purchases = Counter()
     for row in hardware:
-        if "MSHHM" in row["nominal_spec_mm"]:
+        if row["part"] in ("mirror shaft","rocker pivot","park stop","follower axle"):
             purchases[row["nominal_spec_mm"].split()[1]] += int(row["qty"])
     assert purchases==stock,(purchases,stock)
     parts = [row["name"] for row in records(OUT/"parts.csv")]

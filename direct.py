@@ -73,12 +73,14 @@ def rocker(geometry):
 
 unit = (geometry.pickup-pivot)*np.exp(1j*geometry.path(end).turn)/geometry.reach
 limit = pivot+unit*(14+2.90j)
+pack = "B08MT3QPMB"
 inventory = {
-    "C_output_pin": Dowel(2,6,79.29,True),
-    "C_park_stop": Dowel(2,6,70.80),
-    "C_fulcrum": Dowel(4,10,71.40),
-    "C_spindle": Dowel(4,15,85.25,True),
+    "C_output_pin": Dowel(2,6,79.29,True,pack),
+    "C_park_stop": Dowel(2,6,70.80,assortment=pack),
+    "C_fulcrum": Dowel(4,10,71.40,assortment=pack),
+    "C_spindle": Dowel(4,16,85.25,True,pack),
 }
+alternate_spindle = Dowel(4,15,inventory["C_spindle"].datum_z,True)
 wire = .40
 outside = 3.50
 turns = 36
