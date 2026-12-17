@@ -14,9 +14,10 @@ front = -rf.mirror_thickness-trim.pad
 back = front-trim.wall
 face = back-trim.gap
 rear = face-trim.web
-lock_stop = 5.45
+lock_stop = 5.95
 hub_radius = 8
-lock_pocket_top = cassette.lock_height+2.1
+nut_space = 2.60
+lock_pocket_top = cassette.lock_height+nut_space
 vertical_stop = rear+(trim.web-trim.slot_depth)/2
 
 
@@ -50,7 +51,7 @@ def nut(low,height):
     high = low+trim.nut_thickness
     hexagon = (cq.Workplane("XZ",origin=(0,high,height)).polygon(6,2*trim.nut_af/math.sqrt(3))
                .extrude(trim.nut_thickness).val().rotate((0,0,height),(0,1,height),90))
-    return hexagon.cut(axial(0,height,low-1,high+1,.8))
+    return hexagon.cut(axial(0,height,low-1,high+1,1))
 
 
 def lock_crown():
@@ -73,7 +74,7 @@ def carrier(free):
     top = trim.screw_z+2.7
     blade_top = trim.land_z[-1]+1.5
     root = trim.root_z
-    underside = roof+.30
+    underside = roof+.80
     half = trim.width/2
     post_half = trim.post_width/2
     body = pin(0,underside,root,hub_radius).fuse(block(-post_half,post_half,rear,-3,underside,root),
@@ -86,18 +87,20 @@ def carrier(free):
     for level,shift in zip(trim.land_z,shifts):
         body = body.fuse(block(-half,half,front,-rf.mirror_thickness-shift,level-.65,level+.65))
     throat = CFG.direct.shaft/math.sqrt(2)
-    saddle = (cq.Workplane("XY",origin=(0,0,82)).polyline([(0,-throat),(2.4,2.4-throat),
+    saddle = (cq.Workplane("XY",origin=(0,0,roof)).polyline([(0,-throat),(2.4,2.4-throat),
               (2.4,2.4),(-2.4,2.4),(-2.4,2.4-throat)]).close().extrude(3.7).val())
     slot = trim.slot_width/2
     bore = trim.clearance/2
     driver = axial(0,cassette.lock_height,0,9,bore).fuse(
         block(-bore,bore,0,9,82,cassette.lock_height)).clean()
     key = block(-slot,slot,lock_stop-trim.slot_depth,lock_stop,82,lock_pocket_top)
-    pocket = block(-slot,slot,vertical_stop,vertical_stop+trim.slot_depth,trim.screw_z-2.1,top+1)
-    relief = block(-13,13,-11,11,82,83).cut(pin(0,81,84,hub_radius))
+    pocket = block(-slot,slot,vertical_stop,vertical_stop+trim.slot_depth,trim.screw_z-nut_space,top+1)
+    relief = block(-13,13,-11,11,82,underside+.2).cut(pin(0,81,84,hub_radius))
     journal = pin(0,82,cassette.hub_pocket_top,4.2)
+    lock_head = axial(0,cassette.lock_height,hub_radius-.60,11,trim.head_relief/2)
+    mouth = block(-slot,slot,0,lock_stop,82,cassette.hub_pocket_top)
     return body.fuse(lock_crown()).clean().cut(relief,journal,radial(saddle),radial(key),pocket,
-        radial(driver),axial(0,trim.screw_z,rear-1,face+.25,bore)).clean()
+        radial(driver),radial(lock_head),radial(mouth),axial(0,trim.screw_z,rear-1,face+.25,bore)).clean()
 
 
 def mirror_stage(add,theta):

@@ -211,7 +211,7 @@ def housing(pickup_slot=None):
     body = body.cut(cross(beam,axis,left+7,aux_end,rf.aux_OD/2+.2),
                     cross(beam,axis,aux_end-.1,left+29,6),cross(beam,axis,left+29,right-10,relay_radius))
     mirror_space = block(right-mirror_bay_half_width,right+mirror_bay_half_width,
-                         rear_clear,mirror_bay_front,81.3,mirror_top+1)
+                         rear_clear,mirror_bay_front,81.3,mirror_top+.50)
     corner = max((edge for edge in mirror_space.Edges() if edge.BoundingBox().zlen>1),
                  key=lambda edge:edge.Center().x+edge.Center().y)
     body = body.cut(mirror_space.fillet(2.5,[corner]),patch_window(),

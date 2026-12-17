@@ -19,7 +19,7 @@ import linkage
 import mounting
 from body import axial, block, sleeve, layout, pin, ring, support_sections, wall_sites
 from dry_seals import seal_check
-from mechanism import CFG, OUT, head_shift, lomo, mirror, motion, rf, travel
+from mechanism import CFG, OUT, direct_path, folded_path, head_shift, lomo, mirror, motion, rf, travel
 from mounting import floor, top
 
 
@@ -131,6 +131,12 @@ def check_stations(extensions):
                     glass_lower_shell_mm=gap("C_first_surface","C_shell_lower"),
                     glass_spindle_mm=gap("C_first_surface","C_spindle"),
                     rocker_cover_mm=gap("C_rocker","C_flush_service_cover"))
+        angle = 2*motion(extension).theta
+        origin = mirror+head_shift
+        beam = cq.Solid.makeCylinder(max(direct_path["gain"],folded_path["gain"])*rf.pupil_diameter/2,28,
+                    (origin.real,origin.imag,rf.axis_z),(-np.sin(angle),np.cos(angle),0))
+        data["lock_beam_gap_mm"] = min(parts[key].distance(beam) for key in ("C_yaw_lock","C_yaw_lock_nut"))
+        data["nut_bridge_after_float_mm"] = data["bridge_to_lock_nut_mm"]-.06
         assert min(data["bridge_to_carrier_mm"],data["bridge_to_lock_nut_mm"])-.06>.20
         for contact in ("C_profile_cam","C_bridge_spacer_0"):
             assert gap("C_extension_return",contact)<1e-5,(extension,contact)

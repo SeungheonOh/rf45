@@ -71,12 +71,8 @@ def supports(add):
 
 
 def lock_screw():
-    start = CFG.direct.shaft/2
-    end = start+cassette.lock_length
-    height = cassette.lock_height
-    screw = cq.Solid.makeCylinder(.8,cassette.lock_length,(0,start,height),(0,1,0))
-    key = cq.Workplane("XZ",origin=(0,end+.1,height)).polygon(6,1.4/math.sqrt(3)).extrude(1.6)
-    return screw.cut(key.val())
+    screw = fasteners.button(2,cassette.lock_length)
+    return fasteners.along_y(screw,0,CFG.direct.shaft/2+cassette.lock_length,cassette.lock_height,-1)
 
 
 def spring_eyes(theta):

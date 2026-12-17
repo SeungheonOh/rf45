@@ -71,15 +71,14 @@ def fit(parts):
         assert parts[key].distance(parts["C_shell_lower"])>.3
     carrier_gap = parts["C_mirror_upper_bush"].distance(parts["C_yaw_carrier"])
     assert carrier_gap-.05>.09
-    spindle_lengths = {}
-    for candidate in (direct.inventory["C_spindle"],direct.alternate_spindle):
-        bottom,top = candidate.full_land()
-        assert candidate.from_top and candidate.ends()[1]==85.25
-        assert top-parts["C_yaw_lock"].Center().z>.20
-        assert box("C_first_surface").zmin-candidate.envelope()[1]>.19
-        overlap = min(top,box("C_mirror_lower_bush").zmax)-max(bottom,box("C_mirror_lower_bush").zmin)
-        assert overlap>2.7
-        spindle_lengths[candidate.sku] = dict(ends_mm=candidate.ends(),lower_land_mm=overlap)
+    spindle = direct.inventory["C_spindle"]
+    bottom,top = spindle.full_land()
+    assert spindle.from_top and spindle.length==16 and spindle.ends()[1]==85.75
+    assert top-parts["C_yaw_lock"].Center().z>.20
+    assert box("C_first_surface").zmin-spindle.envelope()[1]>.19
+    overlap = min(top,box("C_mirror_lower_bush").zmax)-max(bottom,box("C_mirror_lower_bush").zmin)
+    assert overlap>2.7
+    spindle_lengths = {spindle.sku:dict(ends_mm=spindle.ends(),lower_land_mm=overlap)}
     coupled = box("C_rocker")
     rail = min(parts["A_pushrod"].Faces(),key=lambda face:face.Center().y).BoundingBox()
     assert min(rail.zmin-coupled.zmin,coupled.zmax-rail.zmax)>.49

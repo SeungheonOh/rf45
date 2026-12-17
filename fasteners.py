@@ -33,7 +33,7 @@ def countersunk(diameter,length,seat,thin_at=None):
 
 
 def button(diameter,length):
-    radius,height,key = {3:(2.85,1.65,2),4:(3.8,2.2,2.5),6:(5.25,3.3,4)}[diameter]
+    radius,height,key = {2:(2,1.3,1.5),3:(2.85,1.65,2),4:(3.8,2.2,2.5),6:(5.25,3.3,4)}[diameter]
     cap = cq.Workplane(obj=cylinder(radius,-height,0)).edges("<Z").fillet(.28*diameter).val()
     return recess(cap.fuse(cylinder(diameter/2,0,length)),-height,"hex",key,.35*diameter)
 
