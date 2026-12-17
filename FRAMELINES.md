@@ -1,5 +1,7 @@
 # TOYO / 65 · dual bright frames
 
+This page covers the manual card comparison. For the **focus-driven, no-swap design**, use the [mechanical finder](MECHANICAL.md) and its matching shells and masks instead.
+
 [Infinity STEP](output/framelines/finder.step) · [Close STEP](output/framelines/finder_near.step) · [Sight and 1:1 artwork](output/pdf/framelines.pdf) · [Card table](output/framelines/calibration.csv) · [Verification](output/framelines/verification.json)
 
 ![Infinity and close focus with both film gates and camera obstruction](output/framelines/sight.png)
