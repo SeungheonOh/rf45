@@ -37,6 +37,8 @@ def top_view(trial):
     visible = {key:value for key,value in parts.items()
                if not key.startswith(('C_trial_bridge','C_upper','C_shell_clamp'))}
     render(visible,directory/'arm.png',(0,-.42,1),(32,4,77),39,(2160,756))
+    render({'arm':parts['C_mirror_arm']},directory/'profile.png',(0,-.40,1),(30,3.3,78),
+           23,(1980,414))
 
 
 def export():
