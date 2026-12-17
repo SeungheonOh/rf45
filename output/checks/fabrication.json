@@ -36,6 +36,33 @@
       "triangles": 4218,
       "watertight": true
     },
+    "D_cylindrical_grip": {
+      "rays": 60000,
+      "opposed_hits_under_1mm": 0,
+      "shell_count": 1,
+      "smallest_flag_xyz_mm": null,
+      "smallest_flag_mm": null,
+      "triangles": 150336,
+      "watertight": true
+    },
+    "D_release_cap": {
+      "rays": 60000,
+      "opposed_hits_under_1mm": 0,
+      "shell_count": 1,
+      "smallest_flag_xyz_mm": null,
+      "smallest_flag_mm": null,
+      "triangles": 2192,
+      "watertight": true
+    },
+    "D_release_saddle": {
+      "rays": 60000,
+      "opposed_hits_under_1mm": 0,
+      "shell_count": 1,
+      "smallest_flag_xyz_mm": null,
+      "smallest_flag_mm": null,
+      "triangles": 3316,
+      "watertight": true
+    },
     "L_short_chamber": {
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
@@ -91,6 +118,6 @@
     "points": 3081,
     "max_error_mm": 5.161519311403107e-08
   },
-  "order_lines_including_coupon": 28,
-  "units_including_coupon": 30
+  "order_lines_including_coupon": 30,
+  "units_including_coupon": 32
 }
