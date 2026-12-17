@@ -17,11 +17,15 @@ One camera front, one 192 × 35 × 40 mm finder, two interchangeable light boxes
 
 [Trigger detail](output/grip.png) · [Grip STEP](output/grip.step) · [Hardware and installation](output/order/assembly.md#grip-and-cable-release)
 
-One **M6 × 150** bolt clamps the two steel straps against a 130 mm metal stack (15 + 100 + 15). The Ø36 PA12 grip shell is 129 mm tall to leave 0.50 mm relief at each end. The old grip inserts are gone. Form one of each **flat** blank by hand. The two individual arm STEPs are flat for JLC sheet quoting; see the assembly for the twists.
+One **M6 × 150** bolt clamps the two steel straps against a 130 mm metal stack (15 + 100 + 15). The Ø36 black PLA-P prototype grip shell is 129 mm tall to leave 0.50 mm relief at each end. The old grip inserts are gone. Form one of each **flat** blank by hand. The two individual arm STEPs are flat for JLC sheet quoting; see the assembly for the twists.
 
 A detachable two-screw V-clamp carries a [mechanical cable release](https://www.bhphotovideo.com/c/product/1425606-REG/vello_tsr_40_threaded_shutter_release_cable.html). The stationary collar sits on the saddle, not on the moving plunger. The modeled route retains the same free cable length over the full stroke. Socket angle, collar dimensions, casing length and button travel are adjustable estimates, not measured Copal or Vello geometry. Disconnect and move the cable aside **before** turning the lensboard.
 
 ## Back interfaces
+
+[Section through Toyo](output/Toyo_section.png) · [Section through Lomo](output/Lomo_section.png) · [Infill comparison](output/order/infill.md)
+
+The relieved chambers have nominal 2.60 mm skins and four 2.80 mm ribs behind the M4 supports. Gold highlights the cut, not a separate part. The CAD palette separates components; all print previews use black material. The low-cost PLA-P configuration is for fit testing, not hot or load-bearing use. Confirm the [finder walls, back flatness and finished cam profile](output/order/readiness.md#fabrication-changes) before ordering.
 
 Both backs use full top and bottom rails, a right stop and an open blade side. The [Lomo chamber](output/lomo_lip.png) is 179.50 mm wide. It takes two identical [stainless strips](output/order/cut_mm/L_keeper_1.dxf) with two round holes each and four M3 × 6 screws. Carry the upper strip in the case slot during left entry, seat the rib, then fit the lower strip from below. See [loaded view](output/lomo_seated.png) and [instructions](output/order/assembly.md#lomograflok-loading).
 
@@ -74,14 +78,14 @@ The 150 mm base calls for a half-angle mirror rotation of 0–8.62522° as the s
 
 The [LE 014A 03 M](https://www.lily-bearing.com/products/le-014a-03-m/) pulls between two additional stock Ø2 × 6 dowels. Select coplanar loops. The model measures length inside the eyes, computes tension from initial tension plus rate × stretch, then multiplies by the perpendicular moment arm. Torque drops from 12.34 to 9.12 N·mm as the lens extends. With 5% less force and the extra bearing drag allowance, the worst modeled return margin is only **0.007 N**. Check free return in both directions and at different camera orientations. The coil in STEP is a clearance envelope.
 
-The PA12 mirror holder seats against a V and uses two captive DIN 934 M1.6 nuts. Only the holder changes material; keep the cam, pivots, bridge and screws metal. Gauge each print, set the height and optical zero, then recheck after settling. [Assembly and fit checks](output/order/assembly.md#optics-and-trim) are required, particularly for creep and shaft retention.
+The PA12 mirror holder seats against a V and uses two captive DIN 934 M1.6 nuts. Keep the cam, pivots, bridge and screws metal. Gauge each print, set the height and optical zero, then recheck after settling. [Assembly and fit checks](output/order/assembly.md#optics-and-trim) are required, particularly for creep and shaft retention.
 
 ## Verification and release conditions
 
 - [Contact and focus](output/checks/accuracy.json): 1,401 focus positions, 3,001 runout positions, 2,916 optical combinations. Maximum modeled on-axis f/4 defocus blur **0.04687 mm** against 0.050 mm; 0.04938 mm at 1.5× estimated mechanism flex. This is a conditional model, not an uncertainty guarantee.
 - [Motion](output/checks/motion.json) and [assembly](output/checks/review.json): 15 working stations plus park, loaded backs, pin envelopes, pickup withdrawal, offset tool access, 43 screw-head approaches, 36 heat-set gauges and 16 cassette insertion heights.
 - [Toyo](output/checks/Toyo.json) and [Lomo](output/checks/Lomo.json): independent flange screws and nuts, dry sleeve seat, support around inserts, holder loading, back removal and ideal capped-volume tests. [Finder optics](output/checks/optics.json) covers insertion and nominal probe paths, not a lens prescription.
-- [Fabrication](output/checks/fabrication.json): single-solid STEP reimports, closed 1:1 DXFs in mm, eight watertight nylon parts plus a test coupon, 60,000 sampled thickness rays per print and 3,081 points on the actual order cam. Use the formed plate STEP with its bend drawing; no custom M65 thread. The grip arms are laser blanks, not CNC orders.
+- [Fabrication](output/checks/fabrication.json): single-solid STEP reimports, closed 1:1 DXFs in mm, five FDM and four MJF designs plus an FDM test coupon, 60,000 sampled thickness rays per print and 3,081 points on the actual order cam. Use the formed plate STEP with its bend drawing; no custom M65 thread. The grip arms are laser blanks, not CNC orders.
 
 **Do not release a complete order on nominal measurements.** Confirm the owned flange seats and thread engagement, both helicoid stops and rotation, the two loaded film planes, actual glass and heat-set kit, and spring torque. Test intrinsic light tightness, repeatability and loaded focus on the built camera. A centered ray or sealed CAD volume is not a physical light test. See the [assembly guide](output/order/assembly.md) for the specific holds.
 
@@ -96,4 +100,4 @@ Python 3.12 with the packages in [requirements.txt](requirements.txt); FFmpeg on
     python shop_cards.py
     python animate.py
 
-The [parameters](design.json), [drive equations](mechanism.py) and [linkage geometry](linkage.py) define one configuration. When changing a datum, requalify the hard dimensions, stock hardware, drawings and instructions as well as the checks. The final two commands produce five individual RF drawing packets and separate formed-part quote pairs in `output/C_saddle.zip`, `output/A_pickup_plate.zip` and `output/A_pushrod.zip`, the full production ZIP and the 55-second MP4. The ZIP includes the heat-set coupon, quote manifest with SHA-256 hashes, cost and readiness sheets, assembly guide and matching individual fabrication files. Running the build does not refresh external prices. The budget refers to the 2026-12-16 quote session; requote changed parts.
+The [parameters](design.json), [drive equations](mechanism.py) and [linkage geometry](linkage.py) define one configuration. When changing a datum, requalify the hard dimensions, stock hardware, drawings and instructions as well as the checks. The final two commands produce five individual RF drawing packets and separate formed-part quote pairs in `output/C_saddle.zip`, `output/A_pickup_plate.zip` and `output/A_pushrod.zip`, the full production ZIP and the 55-second MP4. The ZIP includes the heat-set coupon, quote manifest with SHA-256 hashes, infill comparison, cost and readiness sheets, assembly guide and matching individual fabrication files. Running the build does not refresh external prices. The budget refers to the 2026-12-16 quote session; requote changed parts.

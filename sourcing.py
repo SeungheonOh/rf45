@@ -15,7 +15,7 @@ URLS = {
     "JLC3DP":"https://jlc3dp.com/3d-printing-quote",
     "JLC sheet":"https://jlccnc.com/sheet-metal-quote",
     "JLCCNC":"https://jlccnc.com/cnc-machining-quote",
-    "Insert stock":"https://www.amazon.com/dp/B0D2KB8743",
+    "Owned":"https://www.amazon.com/dp/B0D2KB8743",
     "Metric stock":"https://jlcmc.com/product/E02/screws-%26-bolts/",
     "Fix Supply":"https://www.fixsupply.com/bulk-nut-1641-hex-nut-18-8-stainless-steel-m1-6-x-0-35-mm-thread-x-3-2-mm-width",
     "JD Industrial":"https://www.jdindustrialsupply.com/collections/vibra-tite-vc-series-threadlockers",
@@ -132,6 +132,8 @@ def budget():
             assert (basis=="Preview")==source.startswith("JLC")
             amount = Decimal(price["line_usd"])
             assert amount>0 or basis=="Included"
+            if "heat-set" in row.get("nominal_spec_mm",""):
+                assert source=="Owned" and not amount
             quantity = int(row["qty"])
             both_count = 2 if system=="per chamber" else 1
             costs = []
@@ -144,23 +146,33 @@ def budget():
                 subtotal["total"] += value
                 subtotal[source if basis=="Preview" else basis] += value
             file = row.get("quote_file","")
-            if source in ("JLC sheet","JLCCNC") and file.endswith(".dxf"):
+            if (source in ("JLC sheet","JLCCNC") and file.endswith(".dxf")) or (
+                    source=="JLC3DP" and file.startswith(("FDM/","PA12/"))):
                 file = row["reference_not_second_order"]
-                assert file.endswith(".step")
+                assert file.endswith(".step") and (ORDER/file).is_file()
             spec = row.get("nominal_spec_mm",row.get("stock"))
             writer.writerow([name,system,quantity,both_count*quantity,spec,source,basis,*costs,
                              file,source_link(source,row),price["check"]])
     lines = ["# One camera · USD before shipping and tax","",
              "2026-12-16 · [Every priced item](budget.csv) · [Order holds](readiness.md) · [Hardware dimensions](hardware.csv)","",
-             "| Scope | PA12 | Sheet | CNC | JLC subtotal | Retail | Prior + allowances | Planning total |",
+             "| Scope | Black prints | Sheet | CNC | JLC subtotal | Retail | Prior + allowances | Planning total |",
              "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for build,subtotal in totals.items():
         services = [subtotal[source] for source in ("JLC3DP","JLC sheet","JLCCNC")]
         columns = [*services,sum(services),subtotal["Retail"],subtotal["Prior"]+subtotal["Allowance"],subtotal["total"]]
         assert sum(columns[3:6])==subtotal["total"]
         lines.append("| "+build+" | "+" | ".join(f"${value:.2f}" for value in columns)+" |")
-    lines += ["",stock_springs(),"","One shared front, grip, cable, finder and coupon. Both means two complete chambers, one fitted at a time. "
-              "Includes stock hardware, eight dowels including setup, trim shims, insert allowances, adhesives and DIY seals. "
+    both = totals["Both"]["total"]
+    lines += ["", "## Which back adds what?", "",
+              f"- Adding Toyo to Lomo: **${both-totals['Lomo']['total']:.2f}**. "
+              f"Adding Lomo to Toyo: **${both-totals['Toyo']['total']:.2f}**. No second finder, grip or M65 assembly.",
+              f"- Both cost **${Decimal('787.83')-both:.2f} less** than the previous $787.83 plan. "
+              "The previous $191.34 Toyo increment was $102.52 for nylon, $43.82 for the machined frame and pulls, "
+              "$42 for hardware and pads, and $3 for inserts. It was not a single print price.",
+              "- See [core infill vs hollowing](infill.md) and the [CNC changes and print holds](readiness.md#fabrication-changes). "
+              "Heat-set inserts are on hand ($0); no shop installation or labor is included.", "",
+              stock_springs(),"","One shared front, grip, cable, finder and coupon. Both means two complete chambers, one fitted at a time. "
+              "Includes stock hardware, eight dowels including setup, trim shims, adhesives and DIY seals. "
               "Excludes all optics including the 26 × 10 mirror, lens/shutter, adapter, helicoid, flange, holders, tools, film, labor, "
               "freight, tax, spare builds and cosmetic finishes. If the mirror is missing, source it separately before assembly.","",
               "Preview = individual web estimator, not an accepted drawing. Threads were selected on the rocker, cover and bridge. "

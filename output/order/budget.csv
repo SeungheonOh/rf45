@@ -1,25 +1,23 @@
 part,system,qty_per_scope,qty_both,spec,source,basis,Toyo_USD,Lomo_USD,Both_USD,quote_input,url,check
-heatset_coupon,test,1,1,PA12,JLC3DP,Preview,4.99,4.99,4.99,00_heatset_coupon.stl,https://jlc3dp.com/3d-printing-quote,Raw PA12 HP MJF natural gray
-B_dark_chamber,Toyo,1,1,PA12 MJF/SLS,JLC3DP,Preview,102.52,0.00,102.52,PA12/B_dark_chamber.stl,https://jlc3dp.com/3d-printing-quote,302.16 cm³
-L_short_chamber,Lomo,1,1,PA12 MJF/SLS,JLC3DP,Preview,0.00,59.49,59.49,PA12/L_short_chamber.stl,https://jlc3dp.com/3d-printing-quote,175.33 cm³
-C_shell_upper,common,1,1,PA12 MJF/SLS,JLC3DP,Preview,31.27,31.27,31.27,PA12/C_shell_upper.stl,https://jlc3dp.com/3d-printing-quote,92.16 cm³
-C_shell_lower,common,1,1,PA12 MJF/SLS,JLC3DP,Preview,21.17,21.17,21.17,PA12/C_shell_lower.stl,https://jlc3dp.com/3d-printing-quote,62.38 cm³
-C_yaw_carrier,common,1,1,PA12 HP MJF,JLC3DP,Preview,0.95,0.95,0.95,PA12/C_yaw_carrier.stl,https://jlc3dp.com/3d-printing-quote,2.36 cm³; nut and V fit test
-D_cylindrical_grip,common,1,1,PA12 MJF/SLS,JLC3DP,Preview,21.26,21.26,21.26,PA12/D_cylindrical_grip.stl,https://jlc3dp.com/3d-printing-quote,62.66 cm³; powder exits and tube fit
-D_release_cap,common,1,1,PA12 MJF/SLS,JLC3DP,Preview,0.95,0.95,0.95,PA12/D_release_cap.stl,https://jlc3dp.com/3d-printing-quote,1.74 cm³; match actual release
-D_release_saddle,common,1,1,PA12 MJF/SLS,JLC3DP,Preview,1.70,1.70,1.70,PA12/D_release_saddle.stl,https://jlc3dp.com/3d-printing-quote,5.01 cm³; match actual release
+heatset_coupon,test,1,1,PLA-P black FDM,JLC3DP,Preview,2.12,2.12,2.12,00_heatset_coupon.stl,https://jlc3dp.com/3d-printing-quote,Black PLA-P 48 × 36 × 11; use owned inserts
+B_dark_chamber,Toyo,1,1,PLA-P black FDM,JLC3DP,Preview,23.09,0.00,23.09,step/B_dark_chamber.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P relieved; check register and opacity
+L_short_chamber,Lomo,1,1,PLA-P black FDM,JLC3DP,Preview,0.00,17.38,17.38,step/L_short_chamber.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P relieved; check register and opacity
+C_shell_upper,common,1,1,PLA-P black FDM,JLC3DP,Preview,11.50,11.50,11.50,step/C_shell_upper.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P integrated trim; thin walls need approval
+C_shell_lower,common,1,1,PLA-P black FDM,JLC3DP,Preview,8.02,8.02,8.02,step/C_shell_lower.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P integrated trim; thin walls need approval
+C_yaw_carrier,common,1,1,PA12 HP MJF black,JLC3DP,Preview,1.05,1.05,1.05,step/C_yaw_carrier.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; nut and V fit test
+D_cylindrical_grip,common,1,1,PLA-P black FDM,JLC3DP,Preview,7.33,7.33,7.33,step/D_cylindrical_grip.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P; clear channels; tube fit and load test
+D_release_cap,common,1,1,PA12 HP MJF black,JLC3DP,Preview,1.05,1.05,1.05,step/D_release_cap.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; match actual release
+D_release_saddle,common,1,1,PA12 HP MJF black,JLC3DP,Preview,1.89,1.89,1.89,step/D_release_saddle.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; match actual release
+B_pull_-1,Toyo,2,2,PA12 HP MJF black,JLC3DP,Preview,2.10,0.00,2.10,step/B_pull_-1.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; two pieces in price; verify bond
 C_saddle,common,1,1,304 stainless,JLC sheet,Preview,6.58,6.58,6.58,step/C_saddle.step,https://jlccnc.com/sheet-metal-quote,304 formed STEP; verify bend and four countersinks
 A_pickup_plate,common,1,1,304 stainless,JLC sheet,Preview,3.85,3.85,3.85,step/A_pickup_plate.step,https://jlccnc.com/sheet-metal-quote,304 formed STEP; check bend relief
 A_pushrod,common,1,1,304 stainless,JLC sheet,Preview,2.97,2.97,2.97,step/A_pushrod.step,https://jlccnc.com/sheet-metal-quote,304 formed STEP; confirm short bend and working edge
 D_upper_arm,common,1,1,304 stainless,JLC sheet,Preview,3.60,3.60,3.60,step/D_upper_arm.step,https://jlccnc.com/sheet-metal-quote,Upper flat STEP; 304 laser only; confirm annealed
 D_lower_arm,common,1,1,304 stainless,JLC sheet,Preview,3.63,3.63,3.63,step/D_lower_arm.step,https://jlccnc.com/sheet-metal-quote,Lower flat STEP; 304 laser only; confirm annealed
 L_keeper_1,Lomo,2,2,304 stainless,JLC sheet,Preview,0.00,2.58,2.58,step/L_keeper_1.step,https://jlccnc.com/sheet-metal-quote,304 flat STEP; two pieces in price
+B_pressure_frame,Toyo,1,1,5052 aluminum,JLC sheet,Preview,4.85,0.00,4.85,step/B_pressure_frame.step,https://jlccnc.com/sheet-metal-quote,Raw 5052 3 mm; confirm bevel and guide pattern
+C_bezel,common,1,1,5052 aluminum,JLC sheet,Preview,3.07,3.07,3.07,step/C_bezel.step,https://jlccnc.com/sheet-metal-quote,Raw 5052 1.50 mm; confirm four countersinks included
 A_light_sleeve,common,1,1,6061-T6,JLCCNC,Preview,43.20,43.20,43.20,step/A_light_sleeve.step,https://jlccnc.com/cnc-machining-quote,6061 ISO medium; review flatness and spigot clearance
-B_pressure_frame,Toyo,1,1,6061-T6,JLCCNC,Preview,23.02,0.00,23.02,step/B_pressure_frame.step,https://jlccnc.com/cnc-machining-quote,6061 ISO medium; STEP includes bevel; check guide pattern
-B_pull_-1,Toyo,2,2,6061-T6,JLCCNC,Preview,20.80,0.00,20.80,step/B_pull_-1.step,https://jlccnc.com/cnc-machining-quote,6061 ISO medium; two pieces in price
-C_bezel,common,1,1,brass,JLCCNC,Preview,16.54,16.54,16.54,step/C_bezel.step,https://jlccnc.com/cnc-machining-quote,H59 ISO medium; check front countersinks and 1.50 stock
-C_eye_surround,common,1,1,brass,JLCCNC,Preview,16.28,16.28,16.28,step/C_eye_surround.step,https://jlccnc.com/cnc-machining-quote,H59 ISO medium; confirm thin 1.20 sheet
-C_window_surround,common,1,1,brass,JLCCNC,Preview,15.00,15.00,15.00,step/C_window_surround.step,https://jlccnc.com/cnc-machining-quote,H59 ISO medium; confirm thin 1.20 sheet
 C_flush_service_cover,common,1,1,6061-T6,JLCCNC,Preview,54.44,54.44,54.44,step/C_flush_service_cover.step,https://jlccnc.com/cnc-machining-quote,6061 ±0.02 threads Yes + PDF; confirm two M2.5 taps and H7 seats
 C_bearing_bridge,common,1,1,304 stainless,JLCCNC,Preview,45.41,45.41,45.41,step/C_bearing_bridge.step,https://jlccnc.com/cnc-machining-quote,SUS304 ±0.05 threads Yes + PDF; confirm four M2 taps and 0.40 lip
 C_rocker,common,1,1,7075-T651,JLCCNC,Preview,34.59,34.59,34.59,step/C_rocker.step,https://jlccnc.com/cnc-machining-quote,7075 ±0.02 threads Yes + PDF; confirm radial M1.6 tap and H7 seats
@@ -32,7 +30,7 @@ D_gap_seal_right,common,1,1,opaque foam,DIY,Included,0.00,0.00,0.00,cut_mm/D_gap
 inner flange screw,common,4,4,DIN 7991 M3 x 12 head OD6 height 1.7 hex 2,Bolt Depot 7215,Retail,0.32,0.32,0.32,,https://boltdepot.com/Product-Details?product=7215,Confirm DIN 7991 head not larger ISO
 inner nut,common,4,4,DIN 934 M3 full 5.5 AF x 2.4,Bolt Depot 4773,Retail,0.28,0.28,0.28,,https://boltdepot.com/Product-Details?product=4773,Also buy two of the same for the trigger
 outer chamber screw,common,4,4,ISO 7380-1 M4 x 6 head OD7.6 x 2.2,Bolt Depot 6620,Retail,0.32,0.32,0.32,,https://boltdepot.com/Product-Details?product=6620,Reused between backs
-flange insert,per chamber,4,8,M4 knurl OD5 x 5 heat-set,Insert stock,Allowance,2.00,2.00,4.00,,https://www.amazon.com/dp/B0D2KB8743,Four per chamber; eight for both
+flange insert,per chamber,4,8,M4 knurl OD5 x 5 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Four per chamber; eight for both
 pickup screw,common,2,2,ISO 4762 M2 x 10 thread 0.4 head OD3.8 x 2,Bolt Depot 6365,Retail,0.24,0.24,0.24,,https://boltdepot.com/Product-Details?product=6365,Confirm fully threaded
 pickup nut,common,2,2,DIN 934 M2 x 0.4 4 AF x 1.60,Bolt Depot 18057,Retail,0.14,0.14,0.14,,https://boltdepot.com/Product-Details?product=18057,Check flats
 pickup washer,common,2,2,DIN 125 A M2 steel ID2.2 OD5 THK0.3,Metric stock,Allowance,0.50,0.50,0.50,,https://spaenaur.com/products/657-002,DIN 125 A M2
@@ -48,14 +46,14 @@ grip tube,common,1,1,ServoCity 4100-0810-0100 aluminum ID8 OD10 x 100,ServoCity,
 release clamp screw,common,2,2,ISO 7380-1 M3 x 18 OD5.7 x 1.65 hex 2,Metric stock,Allowance,0.60,0.60,0.60,,https://jlcmc.com/product/E02/screws-%26-bolts/,ISO 7380-1 M3 x 18
 release clamp nut,common,2,2,DIN 934 M3 full 5.5 AF x 2.4,Bolt Depot 4773,Retail,0.14,0.14,0.14,,https://boltdepot.com/Product-Details?product=4773,Six total M3 nuts including four at flange
 cable release,common,1,1,Vello TSR-40 mechanical cable 400 nominal,B&H,Retail,5.99,5.99,5.99,,https://www.bhphotovideo.com/c/product/1425606-REG/vello_tsr_40_threaded_shutter_release_cable.html,TSR-40; the physical interfaces are estimates
-grip bonding supply,common,1,1,Gap filling adhesive compatible with PA12 and aluminum,DIY,Allowance,15.00,15.00,15.00,,,PA12 to metal adhesive; qualify first
+grip bonding supply,common,1,1,Gap filling adhesive compatible with PLA and PA12 to aluminum,DIY,Allowance,15.00,15.00,15.00,,,Qualify PLA and PA12 bonds to aluminum first
 front retainer screw,common,4,4,DIN 965 M2 x 4 head OD3.8,Bolt Depot 6809,Retail,0.24,0.24,0.24,,https://boltdepot.com/Product-Details?product=6809,Confirm head
-front brass insert,common,4,4,M2 knurl OD3.2 x 3 heat-set,Insert stock,Allowance,2.00,2.00,2.00,,https://www.amazon.com/dp/B0D2KB8743,Insert cost allowance includes coupon extras across sizes
+front brass insert,common,4,4,M2 knurl OD3.2 x 3 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Use actual kit on coupon first
 head clamp screw,common,6,6,DIN 965 M2 x 25 head OD3.8,SKDIN,Allowance,3.00,3.00,3.00,,https://www.skdin.com/products/productid-0321FA00075,Confirm M2 x 25 length and head
-head clamp insert,common,6,6,M2 knurl OD3.2 x 3 heat-set,Insert stock,Allowance,2.00,2.00,2.00,,https://www.amazon.com/dp/B0D2KB8743,Same M2 insert lot as retainer
+head clamp insert,common,6,6,M2 knurl OD3.2 x 3 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Same M2 insert lot as retainer
 service cover screw,common,8,8,DIN 965 M2 x 5 head OD3.8,Bolt Depot 6844,Retail,0.48,0.48,0.48,,https://boltdepot.com/Product-Details?product=6844,Confirm head
-service cover insert,common,8,8,M2 knurl OD3.2 x 3 heat-set,Insert stock,Allowance,2.00,2.00,2.00,,https://www.amazon.com/dp/B0D2KB8743,Same M2 insert lot as retainer
-support insert,common,2,2,M2.5 knurl OD4 x 4 heat-set,Insert stock,Allowance,1.50,1.50,1.50,,https://www.amazon.com/dp/B0D2KB8743,Two M2.5 only
+service cover insert,common,8,8,M2 knurl OD3.2 x 3 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Same M2 insert lot as retainer
+support insert,common,2,2,M2.5 knurl OD4 x 4 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Two M2.5 only
 support screw left,common,2,2,DIN 965 M2.5 x 6 countersunk 90 degrees,Bolt Depot 6853,Retail,0.14,0.14,0.14,,https://boltdepot.com/Product-Details?product=6853,Four total
 support screw right,common,2,2,DIN 965 M2.5 x 6 countersunk 90 degrees,Bolt Depot 6853,Retail,0.14,0.14,0.14,,https://boltdepot.com/Product-Details?product=6853,Two right into taps
 mirror shaft,common,1,1,MISUMI MSHHM4-15 4 h7 x 15,MISUMI,Prior,2.54,2.54,2.54,,https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-15,Previous retail capture eff39cf; recheck availability
@@ -76,9 +74,9 @@ carrier nuts,common,2,2,DIN 934 M1.6 x 0.35 steel 3.20 AF x 1.30,Fix Supply,Reta
 temporary spring lock,tool,1,1,MISUMI MSHHM2-10 2 h7 x 10,MISUMI,Allowance,2.54,2.54,2.54,,https://us.misumi-ec.com/pdf/fa/2019/2019_US_2452.pdf,Required setup pin removed after assembly
 RF retention compound,tool,1,1,LOCTITE 641 candidate,Silmid,Retail,13.66,13.66,13.66,,https://www.silmid.com/us/adhesives/Retaining-Compounds/loctite-641-10ml-bottle/,641 10 ml; check regional pricing
 guide shoulder screw,Toyo,4,4,AMPG STR601M3X14 OD3 x 14 shoulder M2 x 3.8 tip,AMPG,Allowance,32.00,0.00,32.00,,https://us.c.misumi-ec.com/book/1AM1_USA_02/pdf/0020.pdf,STR601M3X14; exact unit price not confirmed
-guide insert,Toyo,4,4,M2 knurl OD3.2 x 3 heat-set,Insert stock,Allowance,1.00,0.00,1.00,,https://www.amazon.com/dp/B0D2KB8743,Same M2 insert lot
+guide insert,Toyo,4,4,M2 knurl OD3.2 x 3 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Same M2 insert lot
 compression spring,Toyo,4,4,Lee LCM045B 05S candidate Ø4.60 OD Ø3.70 ID wire 0.45 free 12.50 solid 3.20,Lee Spring,Allowance,8.00,0.00,8.00,,https://www.leespring.com/sites/default/files/2021-02/compression-springs-lee-spring-us.pdf,LCM045B 05S candidate; verify forces and pack minimum; not a confirmed price
 pressure pads,Toyo,4,4,14 x 7 x 1 seated,DIY,Allowance,2.00,0.00,2.00,,,One adhesive strip
 keeper screw,Lomo,4,4,ISO 7380-1 M3 x 6 OD5.7 x 1.65 hex 2,Bolt Depot 7218,Retail,0.00,0.24,0.24,,https://boltdepot.com/Product-Details?product=7218,Two for each lock
-keeper insert,Lomo,4,4,M3 knurl OD4.2 x 4 heat-set,Insert stock,Allowance,0.00,1.50,1.50,,https://www.amazon.com/dp/B0D2KB8743,M3
-assembly supplies,common,1,1,shim film matte black flock and suitable adhesives,DIY,Allowance,12.00,12.00,12.00,,,Matte lining shim stock and adhesive for optics and pull bars
+keeper insert,Lomo,4,4,M3 knurl OD4.2 x 4 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,M3
+assembly supplies,common,1,1,shim film matte black flock and suitable adhesives,DIY,Allowance,12.00,12.00,12.00,,,Matte lining shim stock and optical adhesive

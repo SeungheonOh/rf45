@@ -23,7 +23,7 @@ common,1,grip tube,ServoCity 4100-0810-0100 aluminum ID8 OD10 x 100,Do not subst
 common,2,release clamp screw,ISO 7380-1 M3 x 18 OD5.7 x 1.65 hex 2,Front to rear through split V; confirm clearance and thread length
 common,2,release clamp nut,DIN 934 M3 full 5.5 AF x 2.4,Hold before putting saddle on grip; same stock as inner nuts
 common,1,cable release,Vello TSR-40 mechanical cable 400 nominal,Check mating socket and button on actual shutter; barrel and route estimated; https://www.bhphotovideo.com/c/product/1425606-REG/vello_tsr_40_threaded_shutter_release_cable.html
-common,1,grip bonding supply,Gap filling adhesive compatible with PA12 and aluminum,For grip hub to tube and collars only; coupon test first; not for the bolt or its metal bearing surfaces
+common,1,grip bonding supply,Gap filling adhesive compatible with PLA and PA12 to aluminum,Test grip to tube and collars and Toyo pulls to frame; keep off bolt and metal bearing faces
 common,1,main glass,L6008 negative meniscus OD37 f=-28,Measure rim bearings and sag before final bore and gasket cut
 common,1,eyepiece,L11191 PCX OD19 f=59,Verify orientation
 common,1,RF negative,negative meniscus OD13 f=-28,Check clear aperture at spacer
