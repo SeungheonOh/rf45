@@ -7,7 +7,7 @@ import fasteners
 import numpy as np
 
 from body import BUY, METAL, pin, ring, rounded, vertical_holes
-from mechanism import cassette, drive, fits, foot_hook, mirror, pivot, return_load, setup_hole, spring
+from mechanism import CFG, cassette, drive, fits, foot_hook, mirror, pivot, return_load, setup_hole, spring
 from pins import pins
 
 posts = [complex(*point) for point in cassette.posts]
@@ -16,8 +16,8 @@ deck = 72.5+cassette.spacer
 roof = deck+cassette.bridge
 foot_z = 70.5+cassette.lower_lip
 upper_z = roof-cassette.upper_lip-cassette.upper_reserve-2
-outline = [(-28.3,.5),(17.5,.5),(33,4),(54,4),(66,-13),(79,-13),(85,-3),
-           (85,10.5),(29,10.5),(17,18.25),(-17,18.25),(-28.3,8.8)]
+outline = [(-18,.5),(17.5,.5),(32,-13.05),(39,-13.05),(47,4),(54,4),(66,-13),(79,-13),(85,-3),
+           (85,10.5),(29,10.5),(17,18.25),(-18,18.25)]
 lift = cassette.mirror_lift
 
 
@@ -42,10 +42,7 @@ def seats(cover,axes=axes,posts=posts):
 
 
 def supports(add,axes=axes,posts=posts,outline=outline,lift=lift):
-    plate = vertical_holes(bridge(deck,roof+lift,outline),axes,deck-1,roof+lift+1,cassette.shoulder_id/2)
-    plate = vertical_holes(plate,axes,deck-1,roof-cassette.upper_lip,cassette.upper_seat/2)
-    if lift:
-        plate = vertical_holes(plate,[mirror],deck-1,roof+lift-cassette.upper_lip,cassette.upper_seat/2)
+    plate = vertical_holes(bridge(deck,roof+lift,outline),axes,deck-1,roof+lift+1,3.5)
     plate = vertical_holes(plate,posts,deck-1,roof+lift+1,1)
     add("C_bearing_bridge",plate,METAL,"metal")
     for index,point in enumerate(posts):
@@ -55,7 +52,7 @@ def supports(add,axes=axes,posts=posts,outline=outline,lift=lift):
 
 
 def lock_screw():
-    start = drive.shaft/2-.003
+    start = CFG.direct.shaft/2
     end = start+cassette.lock_length
     height = cassette.lock_height
     screw = cq.Solid.makeCylinder(.8,cassette.lock_length,(0,start,height),(0,1,0))

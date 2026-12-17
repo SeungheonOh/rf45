@@ -3,20 +3,23 @@ import numpy as np
 from vtk.util.numpy_support import vtk_to_numpy
 from PIL import Image
 from body import COLORS
-from mechanism import OUT, head_shift, spring
-from cassette import spring_eyes
+from mechanism import OUT, head_shift
+import direct as spring
 
 
 def spring_mesh():
-    start,end = spring_eyes(0)
+    start,end = spring.spring_eyes(0)
     distance = abs(end-start)
     axis = (end-start)/distance
-    radius = (spring.od-spring.wire)/2
-    eye = radius*np.exp(1j*np.linspace(.45,2*np.pi,64))
-    turns = np.linspace(0,56*np.pi,1121)
-    coil = np.linspace(2,distance-2,len(turns))+1j*radius*np.cos(turns)
-    flat = start+head_shift+axis*np.r_[eye,coil,distance-eye[::-1].conjugate()]
-    height = spring.height+np.r_[np.zeros(len(eye)),radius*np.sin(turns),np.zeros(len(eye))]
+    radius = (spring.outside-spring.wire)/2
+    eye = (spring.eye_id+spring.wire)/2*np.exp(1j*np.linspace(.12,2*np.pi,72))
+    turns = np.linspace(0,spring.turns*2*np.pi,1441)
+    coil = np.linspace(spring.eye_tail,distance-spring.tail,len(turns))+1j*radius*np.cos(turns)
+    bend = np.linspace(0,np.pi/2,32)
+    hook = distance-spring.elbow*(1-np.sin(bend))
+    flat = start+head_shift+axis*np.r_[eye,spring.eye_tail,coil,distance-spring.tail,hook,distance]
+    height = spring.height+np.r_[np.zeros(len(eye)+1),radius*np.sin(turns),0,
+                                  spring.elbow*(1-np.cos(bend)),spring.reach]
     points = vtk.vtkPoints()
     line = vtk.vtkCellArray()
     line.InsertNextCell(len(flat))

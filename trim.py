@@ -1,4 +1,4 @@
-"""Full-width mirror carrier and input roller adjustment. +Y faces glass; mm."""
+"""Full-width mirror carrier and trim. +Y faces glass; mm."""
 import math
 
 import cadquery as cq
@@ -6,8 +6,7 @@ import numpy as np
 
 from body import BUY, PRINT, axial, block, pin
 from cassette import lock_screw
-from mechanism import CFG, cassette, drive, mirror, rf
-from pins import pins
+from mechanism import CFG, cassette, mirror, rf
 
 
 trim = CFG.trim
@@ -68,7 +67,7 @@ def carrier(free):
     for level,shift in zip(trim.land_z,shifts):
         body = body.fuse(block(-half,half,front,-rf.mirror_thickness-shift,level-.65,level+.65))
     boss = radial(block(-3.6,3.6,2.2,7,82.45,87.7)).cut(block(-12,12,-10,.45,root,90))
-    throat = pins["C_spindle"].reference_od/math.sqrt(2)
+    throat = CFG.direct.shaft/math.sqrt(2)
     saddle = (cq.Workplane("XY",origin=(0,0,82)).polyline([(0,-throat),(2.4,2.4-throat),
               (2.4,2.4),(-2.4,2.4),(-2.4,2.4-throat)]).close().extrude(3.7).val())
     slot = trim.slot_width/2
@@ -88,7 +87,7 @@ def mirror_stage(add,theta):
     mount("C_yaw_lock_nut",radial(nut(lock_stop-trim.nut_thickness,cassette.lock_height)),BUY,"metal")
     mount("C_yaw_V_nut",nut(vertical_stop,trim.screw_z),BUY,"metal")
     screw = lock_screw().rotate((0,0,0),(0,0,1),180)
-    mount("C_yaw_V",screw.translate((0,back+drive.shaft/2-.003,trim.screw_z-cassette.lock_height)),BUY,"brass")
+    mount("C_yaw_V",screw.translate((0,back+CFG.direct.shaft/2,trim.screw_z-cassette.lock_height)),BUY,"brass")
     width,height = rf.mirror_width/2,rf.mirror_height/2
     glass = block(-width,width,-rf.mirror_thickness,0,rf.axis_z-height,rf.axis_z+height)
     mount("C_first_surface",glass,BUY,"mirror")

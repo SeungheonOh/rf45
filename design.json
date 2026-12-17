@@ -129,10 +129,10 @@
       "skirt_ID": 60,
       "skirt_height": 3.5
     },
-    "return_angle": 61.5,
-    "return_start": 17.5,
-    "return_end": 77,
-    "return_tangent": 35,
+    "return_angle": 63.5,
+    "return_start": 10,
+    "return_end": 90,
+    "return_tangent": 38,
     "return_height": 9,
     "strap": 1.5,
     "bend_radius": 1.25,
@@ -234,7 +234,7 @@
   },
   "cassette": {
     "posts": [
-      [-25, 5],
+      [35.35, -10.45],
       [-14, 15.8],
       [70, -9.65],
       [82, 6.8]
@@ -282,19 +282,30 @@
   },
   "pickup": {
     "rail_width": 6.2,
-    "center_z": 71.85,
-    "bottom": 38.5,
+    "center_z": 75.10,
+    "bottom": 49.5,
     "slot_width": 2.3,
     "slot_length": 6.8,
-    "levels": [44,52],
+    "levels": [55,65],
     "shim": 2,
     "shim_min": 1.1,
     "shim_max": 2.9,
-    "shim_step": 0.05,
-    "screw": 10,
+    "shim_step": 0.01,
+    "spacer": 4,
+    "screw": 14,
     "washer": 0.3,
     "nut_depth": 1.6,
     "nut_af": 4
+  },
+  "direct": {
+    "post_index": 0,
+    "hook": [9.50, 7.35],
+    "input": [42.75, -0.75],
+    "pin_y": 0.12,
+    "radius": 3.50,
+    "rocker_z": 73.85,
+    "shaft": 3.989,
+    "close_weight": 1.20
   },
   "drive": {
     "pivot_x": 14.75,

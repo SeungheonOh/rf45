@@ -8,6 +8,7 @@ import numpy as np
 from OCP.BRepGProp import BRepGProp
 from OCP.GProp import GProp_GProps
 
+import direct
 import linkage
 import mounting
 from handle import handle
@@ -16,7 +17,7 @@ from graflok import graflok
 from body import COLORS, lightbox, bracket, handgrip, instant_back, block, axial, pin, turn_back, layout
 from finder import optics, platforms, finder_blank, plate_y, main_front, main_radius
 from mechanism import OUT, travel, back, motion, mirror, rf, head_shift, field_at, direct_path, folded_path, eye_plane
-from pins import pins
+from direct import inventory as pins
 from dry_seals import mount_seals
 from render import render
 
@@ -38,9 +39,9 @@ def scene():
     handgrip(add)
     handle(add)
     platforms(add)
-    optics(add)
+    optics(add,direct.pickup_slot())
     mounting.front(add)
-    linkage.linkage(add)
+    direct.components(add)
     return parts|mount_seals(layout)
 
 
@@ -77,7 +78,7 @@ def overlap_check(parts, ext, extra_only=False, grouping=linkage.group, profile=
 def check_pin_lengths(parts, moving=False,inventory=pins):
     margins = {}
     for name,stock in inventory.items():
-        if moving and name not in ("C_input_pin","C_output_pin"):
+        if moving and name not in ("C_output_pin",):
             continue
         center = parts[name][0].Center()
         guard = pin(complex(center.x,center.y),*stock.envelope(),stock.diameter/2)
@@ -273,14 +274,14 @@ def generate():
     assembly(drive_parts,"cassette")
     carrier = {name:item for name,item in drive_parts.items() if name.startswith(("C_yaw","C_first_surface","C_spindle"))}
     render(carrier,"mirror_holder.png",(1,-.3,.7),(88,-12,90),35,(1240,970))
-    underside = {name:item for name,item in drive_parts.items() if name.startswith(("C_spring","C_extension","C_profile","C_spindle","C_rocker"))}
-    render(underside,"extension.png",(.15,.5,-1),(74,-6,75),30,(1400,820))
+    underside = {name:item for name,item in drive_parts.items() if name.startswith(("C_bridge_spacer_0","C_bridge_screw_0","C_output_pin","C_fulcrum","C_extension","C_profile","C_spindle","C_rocker"))}
+    render(underside,"extension.png",(.15,.5,-1),(40,-12,75),41,(1400,820))
     assembly({name:close[name] for name in drive_parts},"cassette_near")
-    exposed = {name:item for name,item in drive_parts.items() if name!="C_bearing_bridge"}
+    exposed = {name:item for name,item in drive_parts.items() if name!="C_bearing_bridge" and "_upper_" not in name}
     exposed["A_pushrod"] = parts["A_pushrod"]
     render(exposed,"open.png",(.12,-.53,1),(44,-8,76),65,(1890,940))
     detail = {name:item for name,item in exposed.items() if not name.startswith("C_bridge_")}
-    render(detail,"infinity.png",(0,-.22,1),(9.6,-8.9,77.9),14.5,(1600,900))
+    render(detail,"infinity.png",(0,-.22,1),(10,-10.5,77.9),14.5,(1600,900))
     (checks/"optics.json").write_text(json.dumps(optical_paths(parts),indent=2,default=float)+"\n")
 
 

@@ -12,7 +12,7 @@ from vtk.util.numpy_support import vtk_to_numpy
 from audit import read_parts
 from linkage import group
 from mechanism import CFG, OUT, back, head_shift, lomo, mirror, motion, pivot, travel
-from cassette import spring_eyes
+from direct import eye_tail, geometry, spring_eyes, tail
 from render import aim, capture_frame, stage
 
 FPS = 24
@@ -22,7 +22,7 @@ CHAPTERS = [
     (6,"Split mount","Exploded assembly","4 × M3   /   lens flange","4 × M4   /   chamber"),
     (6,"Front cell","Ø37 negative","Compliant gasket","Four M2 screws"),
     (4,"Coupling","Push-only pickup","Infinity pushes in","Spring follows out"),
-    (8,"Focus track","Straight cam arm","Lens extension","Mirror rotation"),
+    (8,"Focus track","Sliding pin cam","Lens extension","Mirror rotation"),
     (7,"Sheet film","Double dark slide","Lift  /  slide  /  seat","Pull slide to the left"),
     (6,"Instax Wide","Swap the chamber","19.4 mm shorter","Same lens register"),
     (7,"Side entry","Upper strip rides in slot","Seat rib, fit lower strip","Four M3 × 6 screws"),
@@ -126,7 +126,7 @@ def shot(actors,display,index,phase,ext):
         elif index in [3,4]:
             moving = group(name)
             visible = moving in ("rocker","mirror") or name.startswith(("C_spindle","C_park","C_fulcrum",
-                      "C_pivot","C_mirror","C_spring","C_extension","A_pushrod"))
+                      "C_pivot","C_mirror","C_bridge_spacer_0","C_bridge_screw_0","C_extension","A_pushrod"))
             if index==3:
                 visible |= moving=="linear" or name.startswith(("A_female","A_male","C_cube","C_NMN","C_L11191","C_L6008"))
                 if name=="A_shutter_release_plug":
@@ -136,7 +136,7 @@ def shot(actors,display,index,phase,ext):
             if moving in ("rocker","mirror"):
                 center = head_shift+(pivot if moving=="rocker" else mirror)
                 origin = (center.real,center.imag,0)
-                angle = focus.phi-motion(0).phi if moving=="rocker" else focus.theta
+                angle = geometry.path(ext).turn if moving=="rocker" else focus.theta
             if name=="C_spindle":
                 origin = ((head_shift+mirror).real,(head_shift+mirror).imag,0)
                 angle = focus.theta
@@ -221,7 +221,7 @@ def main():
     vertices = vtk_to_numpy(wire.GetData())
     foot,tip = spring_eyes(0)
     offsets = vertices[:,0]+1j*vertices[:,1]-(head_shift+foot)
-    fractions = np.clip(((offsets/(tip-foot)).real*abs(tip-foot)-2)/(abs(tip-foot)-4),0,1)
+    fractions = np.clip(((offsets/(tip-foot)).real*abs(tip-foot)-eye_tail)/(abs(tip-foot)-eye_tail-tail),0,1)
     if args.proof:
         sheet = Image.new("RGB",(1200,math.ceil(len(CHAPTERS)/2)*338))
     else:

@@ -17,6 +17,7 @@ sites = tuple(bolt_sites(pattern))
 rod_x = drive.tab_x+head_shift.real
 width = drive.tab_width
 strip = CFG.pickup
+contact_y = CFG.direct.input[1]+CFG.direct.radius
 floor,top = strip.center_z-mount.strap/2,strip.center_z+mount.strap/2
 
 
@@ -117,8 +118,8 @@ def buttons():
             for index,(xpos,zpos) in enumerate(layout.receiver_sites())}
 
 
-def strip_sections(rail_floor=floor,tip=drive.input_y+drive.roller,fixture=standard_pickup):
-    front = lens.register-mount.plate-strip.shim
+def strip_sections(rail_floor=floor,tip=contact_y,fixture=standard_pickup):
+    front = lens.register-mount.plate-strip.spacer-strip.shim
     bend_y = front-mount.strap-mount.bend_radius
     bend_z = rail_floor-mount.bend_radius
     nose = tip+head_shift.imag
@@ -141,7 +142,7 @@ def strip_sections(rail_floor=floor,tip=drive.input_y+drive.roller,fixture=stand
     return root.val(),rail.val(),bend_y,bend_z
 
 
-def pickup_blank(rail_floor=floor,tip=drive.input_y+drive.roller,fixture=standard_pickup):
+def pickup_blank(rail_floor=floor,tip=contact_y,fixture=standard_pickup):
     root,rail,bend_y,bend_z = strip_sections(rail_floor,tip,fixture)
     allowance = math.pi/2*(mount.bend_radius+mount.bend_k*mount.strap)
     back = bend_y+mount.bend_radius
@@ -196,21 +197,23 @@ def connector(flat=False,fixture=standard_pickup):
     return plate.rotate((0,0,0),(1,0,0),90).translate((0,0,-back)) if flat else plate
 
 
-def pickup(rail_floor=floor,tip=drive.input_y+drive.roller,fixture=standard_pickup):
+def pickup(rail_floor=floor,tip=contact_y,fixture=standard_pickup):
     face = lens.register
     plate = face-mount.plate
     right = rod_x+width/2
     foot,rail,bend_y,bend_z = strip_sections(rail_floor,tip,fixture)
     corner = sheet_bend(bend_y,bend_z,mount.bend_radius,mount.strap,rod_x-width/2,right)
     rod = foot.fuse(corner,rail).clean()
-    back = plate-strip.shim-mount.strap
+    back = plate-strip.spacer-strip.shim-mount.strap
     nut_face = back-strip.washer
     count = round(strip.shim/.5)
     assert abs(count*.5-strip.shim)<1e-6
     parts = {}
     for level in fixture.levels:
+        spacer = sleeve(plate-strip.spacer,plate,2.5,1.1).translate((rod_x,0,level))
+        parts[f"A_pickup_spacer_{level}"] = spacer,BUY,"metal"
         for index in range(count):
-            high = plate-index*.5
+            high = plate-strip.spacer-index*.5
             shim = sleeve(high-.5,high,2.5,1.55).translate((rod_x,0,level))
             parts[f"A_pickup_shim_{level}_{index}"] = shim,BUY,"hardware"
         washer = sleeve(nut_face,back,2.5,1.1).translate((rod_x,0,level))

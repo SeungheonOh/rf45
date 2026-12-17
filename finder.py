@@ -4,7 +4,7 @@ import fasteners as stock
 import heatsets as heat
 from body import PRINT, BUY, METAL, CUT, block, pin, ring, axial, cross, rounded, wall_sites, vertical_holes, bevel
 from mechanism import drive, rf, pivot, mirror, eye_plane, aux_start, cube_x, cube_y, cube_z, fits
-from cassette import seats, supports, foot_z, upper_z, lift
+from cassette import supports
 from pins import pins
 
 axis = rf.axis_z
@@ -44,9 +44,12 @@ def dowel(add, name, center,stock=pins):
 
 
 def platforms(add):
-    from linkage import stop, opening
-    sites,studs,fulcrum = fasteners,clamps,pivot
-    access = seats(skin(70.5,72.5).cut(opening()))
+    from cassette import axes, posts
+    from direct import stop_slot
+    sites,studs = fasteners,clamps
+    access = skin(70.5,72.5).cut(stop_slot())
+    access = vertical_holes(access,axes,70,73,3.5)
+    access = vertical_holes(access,posts,70,73,1.12)
     supports(add)
     access = vertical_holes(access,sites,69,74,1.12)
     tapped = wall_sites()[2:]
@@ -54,20 +57,15 @@ def platforms(add):
     for site in tapped:
         access = access.fuse(pin(site,72.4,75.4,2.6)).clean().cut(pin(site,70,76,1.25))
     access = vertical_holes(access,studs,69,74,1.15)
-    for center in sites+studs[2:]:
+    for center in sites+studs[2:]+posts:
         access = access.cut(cq.Solid.makeCone(2.1,1.1,1,(center.real,center.imag,70.5)))
-    add("C_flush_service_cover",access.cut(pin(stop(),69,74,fits.pin_seat/2)),METAL,"body")
+    add("C_flush_service_cover",access,METAL,"body")
     for label,pattern,length,base in [("cover",sites,5,72.5),("clamp",studs,25,axis)]:
         for index,site in enumerate(pattern):
             insert = heat.installed(heat.kit.M2,heat.vertical(site,base),heat.below)
             add(f"C_{label}_insert_{index}",insert,BUY,"brass")
             screw = stock.countersunk(2,length,2.1)
             add(f"C_{label}_screw_{index}",screw.translate((site.real,site.imag,70.5)),BUY,"hardware")
-    dowel(add,"C_park_stop",stop())
-    for label,center in [("pivot",fulcrum),("mirror",mirror)]:
-        for side,start in [("foot",foot_z),("upper",upper_z+(lift if label=="mirror" else 0))]:
-            add(f"C_{label}_{side}_MR74",ring(center,start,start+2,3.5,drive.shaft/2),BUY,"hardware")
-    dowel(add,"C_fulcrum",fulcrum)
     for index,site in enumerate(wall_sites()):
         if site not in tapped:
             base = 70.5 if site.real < -47 else 72.5
@@ -176,14 +174,14 @@ def housing(pickup_slot=None):
     return body.clean()
 
 
-def optics(add):
+def optics(add,pickup_slot=None):
     splitter = block(left-cube_x/2,left+cube_x/2,beam-cube_y/2,beam+cube_y/2,axis-cube_z/2,axis+cube_z/2)
     add("C_cube",splitter,BUY,"glass")
     add("C_L6008_blank",main_profile(False),BUY,"glass")
     add("C_L11191_blank",pcx(),BUY,"glass")
     add("C_NMN_blank",cross(beam,axis,aux_start,aux_end,rf.aux_OD/2),BUY,"glass")
     faceplate(add)
-    body = housing()
+    body = housing(pickup_slot)
     for label,low,high in [("lower",65,axis),("upper",axis,112)]:
         half = body.intersect(block(left-26,right+26,-37,45,low,high))
         add("C_shell_"+label,half,PRINT,"body")

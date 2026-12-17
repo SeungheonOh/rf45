@@ -158,6 +158,9 @@ def cavity(body,pickup_slot=None):
         body = body.cut(rounded(block(xmin,xmax,11.8,rf.front-2,83.5,108),"|Z",2.8))
     for xmin,xmax in [(-51,-41),(-23,20),(28,54)]:
         body = body.cut(rounded(block(xmin,xmax,rf.rear+1.8,-9,83.5,108),"|Z",1.8))
+    if pickup_slot is not None:
+        return body.cut(block(-24,80,-13.6,18.75,72,79.66),cassette.pocket(),
+                        pin(pivot,79,82.85,4),pin(mirror,79,82.65,4))
     state = motion(0)
     driver = lock(axial(boss,74.35,4,35,.80))
     return body.cut(block(-24,80,-13.6,18.75,72,79.66),cassette.pocket(),
@@ -169,11 +172,11 @@ def group(name):
         return "cable"
     if name=="C_extension_return":
         return "spring"
-    if name=="C_spring_cam_pin":
+    if name=="C_spindle":
         return "mirror"
     if name.startswith(("A_pickup","A_M65_adapter","A_pushrod","A_translating","A_shutter","A_rear","A_front","A_filter")):
         return "linear"
-    if name.startswith(("C_rocker","C_input","C_output")):
+    if name in ("C_rocker","C_output_pin","C_fulcrum"):
         return "rocker"
     if name.startswith("C_yaw_") or name in ("C_first_surface","C_profile_cam"):
         return "mirror"
@@ -181,20 +184,21 @@ def group(name):
 
 
 def pose(parts,extension):
-    state = motion(extension)
+    import direct
+    state = direct.geometry.path(extension)
     result = {}
     for name,part in parts.items():
         kind = group(name)
         if kind in ("rocker","mirror"):
             center = head_shift+(pivot if kind=="rocker" else mirror)
-            angle = state.phi-motion(0).phi if kind=="rocker" else state.theta
+            angle = state.turn if kind=="rocker" else state.target.theta
             part = part.rotate((center.real,center.imag,0),(center.real,center.imag,1),np.degrees(angle))
         elif kind=="linear":
             if extension>travel:
                 continue
             part = part.translate((0,extension,0))
         elif kind=="spring":
-            part = cassette.return_spring(state.theta).translate((head_shift.real,head_shift.imag,0))
+            part = direct.return_spring(state.target.theta).translate((head_shift.real,head_shift.imag,0))
         elif kind=="cable":
             if extension>travel:
                 continue
