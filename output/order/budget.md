@@ -2,16 +2,17 @@
 
 **Partial costs only.** RFQ means unpriced, not free. No parts are routed to billet CNC. The laser-cut plates require shop hole finishing.
 See [line items](budget.csv), [release checks](readiness.md) and [hardware](hardware.csv).
+Compare [JLC material options and submitted requests](quote_review.md), [single screws](screw_sources.md) and [sleeve alternatives](rf_sourcing.md#faster-sleeve-options). The PLA-P grip is a fit prototype only.
 
 | Scope | JLC prints | JLC sheet | Catalog | Earlier listings | Partial subtotal | Unpriced lines |
 |---|---:|---:|---:|---:|---:|---:|
-| Toyo | $62.38 | $41.08 | $28.68 | $17.99 | $150.13 | 14 |
-| Lomo | $47.98 | $38.81 | $28.92 | $17.99 | $133.70 | 11 |
-| Both | $84.53 | $43.66 | $28.92 | $17.99 | $175.10 | 14 |
+| Toyo | $77.32 | $41.08 | $51.72 | $17.99 | $188.11 | 11 |
+| Lomo | $62.92 | $38.81 | $36.36 | $17.99 | $156.08 | 9 |
+| Both | $99.47 | $43.66 | $51.96 | $17.99 | $213.08 | 11 |
 
 ## Purchases outside JLC · both backs
 
-**$46.91 listed** including the earlier pin assortment price. These rows are already in the subtotal. Quantity is the number needed; line price includes the whole pack where noted in [budget.csv](budget.csv). Check availability, pack minimums and fit.
+**$69.95 listed** including the earlier pin assortment price. These rows are already in the subtotal. Quantity is the number needed; line price includes the whole pack where noted in [budget.csv](budget.csv). Check availability, pack minimums and fit.
 
 | Scope | Qty | Part | Listing | Basis | Line USD |
 |---|---:|---|---|---|---:|
@@ -21,11 +22,12 @@ See [line items](budget.csv), [release checks](readiness.md) and [hardware](hard
 | common | 2 | pickup nut | [Bolt Depot 18057](https://boltdepot.com/Product-Details?product=18057) | Retail | $0.14 |
 | common | 2 | pickup washer | [Bolt Depot 7364](https://boltdepot.com/Product-Details?product=7364) | Retail | $0.10 |
 | common | 8 | pickup reach shim nominal | [Super-G](https://supergdrift.com/collections/turnbuckle-ballcup-rod-end-hardware/products/3-1x5-0x0-50mm-stainless-steel-shim-10pcs-yokomo-zc-s350a) | Retail | $2.49 |
-| common | 1 | grip through bolt | [Bolt Depot 15449](https://boltdepot.com/Product-Details?product=15449) | Retail | $1.96 |
+| common | 1 | grip through bolt | [Bolt Depot 15449](https://boltdepot.com/Product-Details?product=15449) | Retail | $2.15 |
 | common | 1 | grip locknut | [Bolt Depot 4795](https://boltdepot.com/Product-Details?product=4795) | Retail | $0.11 |
 | common | 1 | grip top washer | [Bolt Depot 4527](https://boltdepot.com/Product-Details?product=4527) | Retail | $0.05 |
 | common | 1 | grip bottom washer | [Bolt Depot 23040](https://boltdepot.com/Product-Details?product=23040) | Retail | $0.14 |
 | common | 4 | front retainer screw | [Bolt Depot 6809](https://boltdepot.com/Product-Details?product=6809) | Retail | $0.24 |
+| common | 5 | head clamp screw | [Accu SPK-M2-25-A2](https://accu-components.com/us/pozi-countersunk-screws/9504-SPK-M2-25-A2) | Retail | $7.25 |
 | common | 4 | service cover screw | [Bolt Depot 6844](https://boltdepot.com/Product-Details?product=6844) | Retail | $0.24 |
 | common | 2 | support screw left | [Bolt Depot 6853](https://boltdepot.com/Product-Details?product=6853) | Retail | $0.14 |
 | common | 2 | support screw right | [Bolt Depot 6853](https://boltdepot.com/Product-Details?product=6853) | Retail | $0.14 |
@@ -33,6 +35,7 @@ See [line items](budget.csv), [release checks](readiness.md) and [hardware](hard
 | common | 4 | axis bushing | [Amazon](https://www.amazon.com/dp/B006AWJREC) | Retail | $8.72 |
 | common | 4 | bridge screw | [Bolt Depot 6848](https://boltdepot.com/Product-Details?product=6848) | Retail | $0.28 |
 | common | 1 | adjuster thread drag | [JD Industrial](https://www.jdindustrialsupply.com/collections/vibra-tite-vc-series-threadlockers) | Retail | $6.49 |
+| Toyo | 4 | guide shoulder screw | [Accu SSH-M2-3-14-A2](https://accu-components.com/us/metric-socket-shoulder-screws/436236-SSH-M2-3-14-A2) | Retail | $15.60 |
 | Lomo | 4 | keeper screw | [Bolt Depot 7218](https://boltdepot.com/Product-Details?product=7218) | Retail | $0.24 |
 
 ## Still needed · excluded from subtotals
@@ -41,17 +44,14 @@ These are missing prices, not savings. Confirm the supplier and fit before order
 
 | Scope | Qty | Item | Check |
 |---|---:|---|---|
-| common | 1 | [D_cylindrical_grip](https://jlc3dp.com/3d-printing-quote) | Requote smooth black PLA-P prototype with integrated inboard release and reinforced core |
 | common | 1 | C_aux_shim_low | Small black PET sheet |
 | common | 1 | C_main_gasket | Soft foam sheet for glass |
 | common | 1 | D_gap_seal_left | One small sheet covers both M65 gap shields |
 | common | 1 | pickup trim shim selection | Include 0.010 increments for matched stacks |
 | common | 1 | [grip standoff](https://www.vital-parts.co.uk/round-metal-spacers/52820-rs-64-100-50-alu) | Stock and minimum pack unconfirmed |
-| common | 5 | [head clamp screw](https://www.skdin.com/products/productid-0321FA00075) | Confirm M2 x 25 length and head |
 | common | 3 | thrust shim | Select to measured end float |
 | common | 1 | return spring | Closed eye and upturned leg; no verified matching SKU |
 | common | 1 | RF retention compound | Select for measured gaps and full stop slot |
-| Toyo | 4 | [guide shoulder screw](https://us.c.misumi-ec.com/book/1AM1_USA_02/pdf/0020.pdf) | STR601M3X14; exact unit price not confirmed |
 | Toyo | 4 | [compression spring](https://www.leespring.com/sites/default/files/2021-02/compression-springs-lee-spring-us.pdf) | LCM045B 05S candidate; verify forces and pack minimum; not a confirmed price |
 | Toyo | 4 | pressure pads | One adhesive strip |
 | common | 1 | assembly supplies | Matte lining shim stock and adhesives including Toyo pull bond if applicable; do not repurchase common supplies |

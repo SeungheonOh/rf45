@@ -367,7 +367,8 @@ def rows(name):
 def package():
     budget()
     infill_report()
-    for guide in ("budget.csv","budget.md","assembly.md","readiness.md","rf_sourcing.md","infill.md","jlc_inquiry.txt","spring_section.png"):
+    for guide in ("budget.csv","budget.md","assembly.md","readiness.md","rf_sourcing.md","infill.md","jlc_inquiry.txt",
+                  "spring_section.png","quote_review.md","screw_sources.md","register_audit.md"):
         assert (folder/guide).stat().st_size>0,guide
     manifest = rows("manifest.csv")
     parts = rows("hardware.csv")

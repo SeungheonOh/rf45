@@ -15,6 +15,8 @@ URLS = {
     "JLC3DP":"https://jlc3dp.com/3d-printing-quote",
     "JLC sheet":"https://jlccnc.com/sheet-metal-quote",
     "Owned":"https://www.amazon.com/dp/B0D2KB8743",
+    "Accu SPK-M2-25-A2":"https://accu-components.com/us/pozi-countersunk-screws/9504-SPK-M2-25-A2",
+    "Accu SSH-M2-3-14-A2":"https://accu-components.com/us/metric-socket-shoulder-screws/436236-SSH-M2-3-14-A2",
     "Metric stock":"https://jlcmc.com/product/E02/screws-%26-bolts/",
     "JD Industrial":"https://www.jdindustrialsupply.com/collections/vibra-tite-vc-series-threadlockers",
     "Silmid":"https://www.silmid.com/us/adhesives/Retaining-Compounds/loctite-641-10ml-bottle/",
@@ -34,7 +36,7 @@ def source_link(source,row):
     if source.startswith("Bolt Depot "):
         return "https://boltdepot.com/Product-Details?product="+source.split()[-1]
     found = re.search(r"https://[^ ]+",row.get("procurement_and_check",""))
-    if source in ("JD Industrial","Silmid","Super-G") or not found:
+    if source.startswith("Accu ") or source in ("JD Industrial","Silmid","Super-G") or not found:
         return URLS.get(source,"")
     return found.group()
 
@@ -151,7 +153,9 @@ def budget():
                              file,url,price["check"]])
     lines = ["# One camera · USD before shipping and tax","",
              "**Partial costs only.** RFQ means unpriced, not free. No parts are routed to billet CNC. The laser-cut plates require shop hole finishing.",
-             "See [line items](budget.csv), [release checks](readiness.md) and [hardware](hardware.csv).","",
+             "See [line items](budget.csv), [release checks](readiness.md) and [hardware](hardware.csv).",
+             "Compare [JLC material options and submitted requests](quote_review.md), [single screws](screw_sources.md) "
+             "and [sleeve alternatives](rf_sourcing.md#faster-sleeve-options). The PLA-P grip is a fit prototype only.","",
              "| Scope | JLC prints | JLC sheet | Catalog | Earlier listings | Partial subtotal | Unpriced lines |",
              "|---|---:|---:|---:|---:|---:|---:|"]
     for build,subtotal in totals.items():

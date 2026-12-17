@@ -2,6 +2,8 @@
 
 [Priced subtotal and unquoted items](output/order/budget.md) · [Parts and prices](output/order/budget.csv) · [Order readiness](output/order/readiness.md) · [Camera walkthrough](output/toyo65.mp4) · [Assembly sequence](output/order/assembly.md) · [Parts to quote](output/order/manifest.csv) · [Shop drawings](output/order/shop_cards.pdf) · [Hardware](output/order/hardware.csv)
 
+[JLC submissions and material prices](output/order/quote_review.md) · [Mount audit](output/order/register_audit.md) · [Per-piece screws](output/order/screw_sources.md) · [Sleeve alternatives](output/order/rf_sourcing.md#faster-sleeve-options)
+
 ![Toyo 4×5 camera with the coupled finder](output/Toyo.png)
 
 One camera front, one 192 × 35 × 40 mm finder, two interchangeable light boxes. Camera and module STEP assemblies use common coordinates; individual shop files use local part datums. The lens faces +Y. Camera right as viewed from behind is +X. The film plane is Y=0.
@@ -118,6 +120,7 @@ Python 3.12 with the packages in [requirements.txt](requirements.txt); FFmpeg on
     python review.py
     python fabricate.py
     python shop_cards.py
+    python quote_pack.py
     python animate.py
 
-[Parameters](design.json) → [optical target](mechanism.py) → [cam equations](pin_cam.py) → [production geometry and spring](direct.py) → [assembled checks](drive_check.py). The direct drive uses the `direct` and `pickup` settings and `cassette.posts`; the legacy roller and spring definitions are not a shopping list. When changing a datum, requalify the hard dimensions, stock hardware, drawings and instructions as well as the checks. The final two commands produce four individual RF drawing packets and separate formed-part quote pairs in `output/C_saddle.zip`, `output/A_pickup_plate.zip` and `output/A_pushrod.zip`, the full production ZIP and the 55-second MP4. The ZIP includes the heat-set coupon, quote manifest with SHA-256 hashes, infill comparison, cost and readiness sheets, assembly guide and matching individual fabrication files. Running the build does not refresh external prices. The budget combines December 16–17 previews; confirm the shop operations and material approvals before ordering.
+[Parameters](design.json) → [optical target](mechanism.py) → [cam equations](pin_cam.py) → [production geometry and spring](direct.py) → [assembled checks](drive_check.py). The direct drive uses the `direct` and `pickup` settings and `cassette.posts`; the legacy roller and spring definitions are not a shopping list. When changing a datum, requalify the hard dimensions, stock hardware, drawings and instructions as well as the checks. The final three commands produce four individual RF drawing packets and separate formed-part quote pairs in `output/C_saddle.zip`, `output/A_pickup_plate.zip` and `output/A_pushrod.zip`, the full production ZIP, two supplier-only ZIPs (no automatic submission) and the 55-second MP4. The ZIP includes the heat-set coupon, quote manifest with SHA-256 hashes, infill comparison, cost and readiness sheets, assembly guide and matching individual fabrication files. Running the build does not refresh external prices. The budget combines December 16–17 previews; confirm the shop operations and material approvals before ordering.

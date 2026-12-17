@@ -4,8 +4,8 @@ B_dark_chamber,Toyo,1,1,PLA-P black FDM,JLC3DP,Preview,34.45,0.00,34.45,step/B_d
 L_short_chamber,Lomo,1,1,PLA-P black FDM,JLC3DP,Preview,0.00,22.15,22.15,step/L_short_chamber.step,https://jlc3dp.com/3d-printing-quote,Dec 17; Black PLA-P continuous rectangular taper; confirm infill register and opacity
 C_shell_upper,common,1,1,PLA-P black FDM,JLC3DP,Preview,11.98,11.98,11.98,step/C_shell_upper.step,https://jlc3dp.com/3d-printing-quote,Dec 17; Black PLA-P; mirror pocket and split; confirm thin walls
 C_shell_lower,common,1,1,PLA-P black FDM,JLC3DP,Preview,8.30,8.30,8.30,step/C_shell_lower.step,https://jlc3dp.com/3d-printing-quote,Dec 17; Black PLA-P; drive relief and rod port; confirm thin walls
-C_yaw_carrier,common,1,1,PA12 HP MJF black,JLC3DP,Preview,1.05,1.05,1.05,step/C_yaw_carrier.step,https://jlc3dp.com/3d-printing-quote,Earlier PA12-HP preview before M2 revision; requote and confirm nut capture and head clearance
-D_cylindrical_grip,common,1,1,PLA-P black FDM,JLC3DP,RFQ,RFQ,RFQ,RFQ,step/D_cylindrical_grip.step,https://jlc3dp.com/3d-printing-quote,Requote smooth black PLA-P prototype with integrated inboard release and reinforced core
+C_yaw_carrier,common,1,1,PA12 HP MJF black,JLC3DP,Preview,1.05,1.05,1.05,step/C_yaw_carrier.step,https://jlc3dp.com/3d-printing-quote,Dec 17; PA12-HP black current M2 revision; confirm nut capture and head clearance
+D_cylindrical_grip,common,1,1,PLA-P black FDM,JLC3DP,Preview,14.94,14.94,14.94,step/D_cylindrical_grip.step,https://jlc3dp.com/3d-printing-quote,Dec 17; black PLA-P fit prototype only; not load rated; verify cable socket and support grip separately
 B_pull_-1,Toyo,2,2,PA12 HP MJF black,JLC3DP,Preview,2.10,0.00,2.10,step/B_pull_-1.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; two pieces in price; verify bond
 C_saddle,common,1,1,304 stainless,JLC sheet,Preview,6.58,6.58,6.58,step/C_saddle.step,https://jlccnc.com/sheet-metal-quote,Dec 17; 304 formed STEP with rocker relief; confirm bend and underside countersinks
 A_pickup_plate,common,1,1,304 stainless,JLC sheet,Preview,4.14,4.14,4.14,step/A_pickup_plate.step,https://jlccnc.com/sheet-metal-quote,Dec 17; 304 formed STEP; check fold and holes
@@ -33,7 +33,7 @@ pickup nut,common,2,2,DIN 934 M2 x 0.4 4 AF x 1.60,Bolt Depot 18057,Retail,0.14,
 pickup washer,common,2,2,DIN 125 A M2 steel ID2.2 OD5 THK0.3,Bolt Depot 7364,Retail,0.10,0.10,0.10,,https://boltdepot.com/Product-Details?product=7364,DIN 125 M2; match thickness within 0.25–0.35
 pickup reach shim nominal,common,8,8,Yokomo ZC-S350A 3.1 x 5 x 0.50 stainless,Super-G,Retail,2.49,2.49,2.49,,https://supergdrift.com/collections/turnbuckle-ballcup-rod-end-hardware/products/3-1x5-0x0-50mm-stainless-steel-shim-10pcs-yokomo-zc-s350a,One pack of ten Yokomo ZC-S350A; confirm stock
 pickup trim shim selection,common,1,1,ID2.2 to 3.1 OD5 matched stock shims incl 0.010 mm increments,Shim stock,RFQ,RFQ,RFQ,RFQ,,,Include 0.010 increments for matched stacks
-grip through bolt,common,1,1,DIN 912 M6 x 1 x 150 head OD10 x 6 hex 5,Bolt Depot 15449,Retail,1.96,1.96,1.96,,https://boltdepot.com/Product-Details?product=15449,150 under head; check at least 24 threaded length and head OD up to 10.22
+grip through bolt,common,1,1,DIN 912 M6 x 1 x 150 head OD10 x 6 hex 5,Bolt Depot 15449,Retail,2.15,2.15,2.15,,https://boltdepot.com/Product-Details?product=15449,150 under head; check at least 24 threaded length and head OD up to 10.22
 grip locknut,common,1,1,DIN 985 M6 x 1 AF10 height 6,Bolt Depot 4795,Retail,0.11,0.11,0.11,,https://boltdepot.com/Product-Details?product=4795,Check full nylon engagement
 grip top washer,common,1,1,DIN 125 A M6 ID6.4 OD12 x 1.6,Bolt Depot 4527,Retail,0.05,0.05,0.05,,https://boltdepot.com/Product-Details?product=4527,DIN 125 M6; check actual gauge 1.4–1.8
 grip bottom washer,common,1,1,DIN 9021 M6 ID6.4 OD18 x 1.6,Bolt Depot 23040,Retail,0.14,0.14,0.14,,https://boltdepot.com/Product-Details?product=23040,Confirm 1.60 gauge
@@ -41,7 +41,7 @@ grip standoff,common,1,1,RS-64-100-50-ALU ID6.4 OD10 x 5,Vital Parts,RFQ,RFQ,RFQ
 cable release,common,1,1,Owned eTone mechanical release 400 nominal,Owned,Included,0.00,0.00,0.00,,https://www.ebay.com/itm/187153365165,40 cm eTone; verify plug barrel shoulder and free length before printing
 front retainer screw,common,4,4,DIN 965 M2 x 4 head OD3.8,Bolt Depot 6809,Retail,0.24,0.24,0.24,,https://boltdepot.com/Product-Details?product=6809,Confirm head
 front brass insert,common,4,4,M2 knurl OD3.2 x 3 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Use actual kit on coupon first
-head clamp screw,common,5,5,DIN 965 M2 x 25 head OD3.8,SKDIN,RFQ,RFQ,RFQ,RFQ,,https://www.skdin.com/products/productid-0321FA00075,Confirm M2 x 25 length and head
+head clamp screw,common,5,5,DIN 965 M2 x 25 head OD3.8,Accu SPK-M2-25-A2,Retail,7.25,7.25,7.25,,https://accu-components.com/us/pozi-countersunk-screws/9504-SPK-M2-25-A2,DIN 965Z PZ0 90 deg OD3.8; confirm flush fit and full reach
 head clamp insert,common,5,5,M2 knurl OD3.2 x 3 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Same M2 insert lot as retainer
 service cover screw,common,4,4,DIN 965 M2 x 5 head OD3.8,Bolt Depot 6844,Retail,0.24,0.24,0.24,,https://boltdepot.com/Product-Details?product=6844,Confirm head
 service cover insert,common,4,4,M2 knurl OD3.2 x 3 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Same M2 insert lot as retainer
@@ -64,7 +64,7 @@ adjuster thread drag,common,1,1,Vibra-Tite VC-3 candidate,JD Industrial,Retail,6
 return spring,common,1,1,Extension wire 0.40 OD3.50 36 active turns free pitch 20.50 closed eye ID4.4 + upward leg 3.875,Spring supplier,RFQ,RFQ,RFQ,RFQ,,,Closed eye and upturned leg; no verified matching SKU
 carrier nuts,common,2,2,M2 x 0.4 steel 4 AF x 1.60,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0DRCG3418,Kadrick M2 full nuts; verify 4 AF x 1.60
 RF retention compound,common,1,1,Gap-filling structural metal bond qualified for measured joints including stop slot,Adhesive supplier,RFQ,RFQ,RFQ,RFQ,,,Select for measured gaps and full stop slot
-guide shoulder screw,Toyo,4,4,AMPG STR601M3X14 OD3 x 14 shoulder M2 x 3.8 tip,AMPG,RFQ,RFQ,0.00,RFQ,,https://us.c.misumi-ec.com/book/1AM1_USA_02/pdf/0020.pdf,STR601M3X14; exact unit price not confirmed
+guide shoulder screw,Toyo,4,4,AMPG STR601M3X14 OD3 x 14 shoulder M2 x 3.8 tip,Accu SSH-M2-3-14-A2,Retail,15.60,0.00,15.60,,https://accu-components.com/us/metric-socket-shoulder-screws/436236-SSH-M2-3-14-A2,AMPG candidate OD3 x 14; verify tip 4 vs CAD 3.8 and clear depth after heat setting
 guide insert,Toyo,4,4,M2 knurl OD3.2 x 3 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Same M2 insert lot
 compression spring,Toyo,4,4,Lee LCM045B 05S candidate Ø4.60 OD Ø3.70 ID wire 0.45 free 12.50 solid 3.20,Lee Spring,RFQ,RFQ,0.00,RFQ,,https://www.leespring.com/sites/default/files/2021-02/compression-springs-lee-spring-us.pdf,LCM045B 05S candidate; verify forces and pack minimum; not a confirmed price
 pressure pads,Toyo,4,4,14 x 7 x 1 seated,DIY,RFQ,RFQ,0.00,RFQ,,,One adhesive strip
