@@ -24,13 +24,11 @@ def bridge_outline():
     toward = posts[CFG.direct.post_index]-hook
     slope = toward.imag/toward.real
     crest = hook.imag+corner_radius*math.hypot(1,slope)
-    flare = .55
-    mouth = hook.real-flare*(hook.imag-.5)-corner_radius*math.hypot(1,flare)
-    peak = (mouth+flare*(crest-.5-slope*hook.real))/(1-flare*slope)
-    def tangent(xpos):
-        return (xpos,crest+slope*(xpos-hook.real))
-    return [(-4,.5),(mouth,.5),tangent(peak),tangent(20),(32,-13),(85,-13),
-            (85,10.5),(53,10.5),(18,18.25),(-4,18.25)]
+    upper = 18.25
+    shoulder = 2*posts[1].imag-upper
+    knee = hook.real+(shoulder-crest)/slope
+    return [(-4,shoulder),(knee,shoulder),(20,crest+slope*(20-hook.real)),(32,-13),(85,-13),
+            (85,10.5),(53,10.5),(18,upper),(-4,upper)]
 
 
 outline = bridge_outline()
