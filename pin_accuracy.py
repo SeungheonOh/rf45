@@ -77,7 +77,7 @@ def focus(geometry):
                 normal_budget_um=allowance,limiting_extension_mm=grid[worst(allowance).argmax()])
 
 
-def calibrated_layout(geometry,tolerance,three_point):
+def calibrated_layout(geometry,tolerance,three_point,bias=None):
     corners = np.array(list(product((-tolerance,tolerance),repeat=6)))
     axis,arm,tip = (corners[:,site,None]+1j*corners[:,site+1,None] for site in (0,2,4))
     axis += pivot
@@ -87,21 +87,22 @@ def calibrated_layout(geometry,tolerance,three_point):
     def rotation(extension):
         return solve(pin_center(geometry,axis,arm,tip,extension))
 
-    baseline = motion(travel).theta
     strip = CFG.pickup
     step = .01 if three_point else strip.shim_step
     changes = np.arange(strip.shim_min,strip.shim_max+.001,step)-strip.shim
-    delta = rotation(travel+changes)-rotation(changes)-baseline
-    residual = abs(delta)/motion(travel).slope
-    if three_point:
-        middle = motion(travel/2)
-        middle_error = rotation(travel/2+changes)-rotation(changes)-middle.theta
-        residual = np.maximum(residual,abs(middle_error)/middle.slope)
-    valid = np.isfinite(delta) & np.isfinite(rotation(end+changes))
+    center = 0. if bias is None else bias[:,0].mean()
+    zero = rotation(changes)+center
+    residual = np.zeros_like(zero)
+    for index in ([len(grid)//2,-1] if three_point else [-1]):
+        target = motion(grid[index])
+        delta = rotation(grid[index]+changes)-zero-target.theta
+        error = abs(delta) if bias is None else np.max(abs(delta[:,:,None]+bias[:,index]),axis=2)
+        residual = np.maximum(residual,error/target.slope)
+    valid = np.isfinite(residual) & np.isfinite(rotation(end+changes))
     score = np.where(valid,residual,np.inf)
     shifts = changes[np.argmin(score,axis=1),None]
     assert valid.any(axis=1).all()
-    return axis,arm,tip,shifts,rotation(shifts),step
+    return axis,arm,tip,shifts,rotation(shifts)+center,step
 
 
 def pin_center(geometry,axis,arm,tip,extension):
@@ -143,7 +144,9 @@ def calibration(trial,tolerance,spread,three_point=False):
                 worst_calibrated_link_alone_um=blur(result,0).max(),peak_blur_um_per_residual_um=stress)
 
 
-def blade_deflection(solid,point,normal,force):
+def blade_deflection(solid,point,normal,force,site=None):
+    if site is None:
+        site = point
     lines = np.concatenate([segments(wire,mirror) for wire in top_face(solid).Wires()])
     first,last = lines.T
     thickness = solid.BoundingBox().zlen
@@ -157,14 +160,14 @@ def blade_deflection(solid,point,normal,force):
         assert width>0
         center = sum(high**2-low**2)/(2*width)
         inertia = thickness*sum((high-center)**3-(low-center)**3)/3
-        def moment(vector):
-            return (vector.conjugate()*(point-complex(station,center))).imag
-        response = moment(force)*moment(normal)/inertia+force.real*normal.real/(thickness*width)
-        bend += (point.real<station)*response*.1/69000
+        def moment(vector,application):
+            return (vector.conjugate()*(application-complex(station,center))).imag
+        response = moment(force,site)*moment(normal,point)/inertia+force.real*normal.real/(thickness*width)
+        bend += (np.maximum(point.real,site.real)<station)*response*.1/69000
     return bend
 
 
-def elastic(trial,friction):
+def elastic_response(trial,friction):
     geometry = trial.geometry
     data = geometry.path(grid)
     state = geometry.state(grid)
@@ -180,10 +183,19 @@ def elastic(trial,friction):
     pressed,forward,push = direction(-1)
     released,back,returned = direction(1)
     spread = abs(pressed-released)/state['lever']+abs(forward-back)*data.target.slope
-    return spread,dict(peak_push_N=push.max(),minimum_return_N=returned.min(),
+    hook = trial.hook-mirror
+    line = (trial.base-mirror)*np.exp(-1j*data.target.theta)-hook
+    spring_bend = blade_deflection(blade,data.flank,normal,action[1]*line/abs(line),hook)
+    bias = (np.array([pressed,released])-spring_bend)/state['lever']
+    bias += data.target.slope*np.array([forward,back])
+    return bias,spread,dict(peak_push_N=push.max(),minimum_return_N=returned.min(),
                 peak_blade_deflection_um=1000*abs(pressed).max(),peak_connector_um=1000*forward.max(),
                 reversal_blade_um=1000*abs(pressed-released).max(),reversal_connector_um=1000*abs(forward-back).max(),
                 full_reversal_blur_equivalent_um=max(blur(data.target.theta+sign*spread,0).max() for sign in (-1,1)))
+
+
+def elastic(trial,friction):
+    return elastic_response(trial,friction)[1:]
 
 
 def main():

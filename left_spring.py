@@ -6,7 +6,7 @@ import numpy as np
 from angle_parts import extension_spring
 from build import assembly
 from fabricate import single_step
-from mechanism import mirror, pivot
+from mechanism import mirror, pivot, travel
 from pin_accuracy import recover
 from pin_cam import folder
 from pin_parts import Trial, clearances, shell
@@ -40,7 +40,7 @@ def export():
     for name,key in [('cam_2mm','C_mirror_arm'),('cover','C_trial_cover')]:
         single_step(name,parts[key][0],directory)
     underside(trial,0,'infinity.png')
-    underside(trial,14,'close.png')
+    underside(trial,travel,'close.png')
     result = dict(step=recover(directory),gravity_Nmm=[weight_moment(trial.long,mirror),
                                                        weight_moment(trial.short,pivot)])
     result.update(clearances(trial,section))
