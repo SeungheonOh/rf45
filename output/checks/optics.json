@@ -11,6 +11,7 @@
     "stations": 15,
     "min_gap_mm": 0.461758521154674
   },
+  "trigger_below_relay_probe_mm": 2.056766544402862,
   "front_insertion_nominal_radial_gap_mm": 0.25,
   "main_taper": {
     "axial_per_radial": 0.58,
