@@ -183,10 +183,24 @@ def optical_paths(parts):
     lateral = cq.Solid.makeCylinder(radius,rf.base,(-mirror.real,mirror.imag,axis),(1,0,0))
     for ray in [direct,lateral]:
         assert body.intersect(ray).Volume()<1e-6
+    glass = parts["C_first_surface"][0]
+    hub = mirror+head_shift
+    face = min(glass.Faces(),key=lambda surface:abs(complex(surface.Center().x,surface.Center().y)-hub))
+    assert abs(face.Area()-rf.mirror_width*rf.mirror_height)<1e-5
+    assert abs(glass.Volume()/face.Area()-rf.mirror_thickness)<1e-6
+    assert abs(complex(face.Center().x,face.Center().y)-hub)<1e-6
+    normal = complex(face.normalAt().x,face.normalAt().y)
+    vertical_margin = rf.mirror_height/2-abs(axis-face.Center().z)-radius
+    margins = []
     for ext in np.linspace(0,travel,15):
         angle = 2*motion(ext).theta
+        direction = normal*np.exp(.5j*angle)
+        reflected = 1-2*direction.real*direction
+        assert abs(reflected-1j*np.exp(1j*angle))<1e-6
+        margins.append(rf.mirror_width/2-radius/abs(direction.real))
         patch = cq.Solid.makeCylinder(radius,48,(mirror.real,mirror.imag,axis),(-math.sin(angle),math.cos(angle),0))
         assert body.intersect(patch).Volume()<1e-6
+    assert min(vertical_margin,min(margins))>0
     field = min(field_at(station,aperture) for station,aperture in
                 [(rf.rear,8.75),(eye_plane,7.25),(8,7.25),(rf.main_seat_land,7.6),
                  (main_front,rf.gasket_ID/2),(rf.front,16.4)])
@@ -202,6 +216,8 @@ def optical_paths(parts):
     for pair in [("C_shell_lower","C_L6008_blank"),("C_L6008_blank","C_main_gasket"),("C_main_gasket","C_bezel")]:
         assert parts[pair[0]][0].distance(parts[pair[1]][0])<1e-6
     return {"integral_rims_and_cover_within_blank":True,"gasket_squeeze_percent":100*compression,
+            "mirror_center_above_axis_mm":face.Center().z-axis,
+            "mirror_axial_probe_min_margin_mm":{"horizontal":min(margins),"vertical":vertical_margin},
             "front_insertion_nominal_radial_gap_mm":rf.main_radial_clearance,
             "clear_shell_probe_diameter_mm":2*radius,"proxy_full_pupil_field_at_stops_deg":field}
 
@@ -296,8 +312,9 @@ def generate():
     underside = {name:item for name,item in head.items() if not name.startswith(("C_saddle","C_fork_screw"))}
     render(underside,"finder_underside.png",(0,-.08,-1),(13,-8.28,72),55,(1690,455))
     carrier = {name:item for name,item in drive_parts.items() if name.startswith(("C_yaw","C_first_surface","C_spindle"))}
-    render(carrier,"mirror_holder.png",(1,-.3,.7),(88,-12,90),35,(1240,970))
     hub = mirror+head_shift
+    render(carrier,"mirror_holder.png",(1,-.3,.7),(hub.real,hub.imag-2,91),39,(1240,970))
+    render(carrier,"mirror.png",(.16,1,.34),(hub.real,hub.imag,93),31,(1060,980))
     render(carrier,"mirror_lock.png",(.14,1,.34),(hub.real,hub.imag+3,85.8),14,(1360,700))
     underside = {name:item for name,item in drive_parts.items() if name.startswith(("C_bridge_spacer_0","C_bridge_screw_0","C_output_pin","C_fulcrum","C_extension","C_profile","C_spindle","C_rocker"))}
     render(underside,"extension.png",(.15,.5,-1),(40,-12,75),41,(1400,820))

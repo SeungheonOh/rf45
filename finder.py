@@ -3,7 +3,7 @@ import cadquery as cq
 import fasteners as stock
 import heatsets as heat
 from body import PRINT, BUY, METAL, CUT, block, pin, ring, axial, cross, rounded, wall_sites, vertical_holes, bevel
-from mechanism import cassette, drive, rf, pivot, mirror, eye_plane, aux_start, cube_x, cube_y, cube_z, fits
+from mechanism import cassette, drive, rf, pivot, mirror, mirror_top, eye_plane, aux_start, cube_x, cube_y, cube_z, fits
 from cassette import supports
 from pins import pins
 
@@ -170,7 +170,7 @@ def housing(pickup_slot=None):
         body = body.cut(heat.pilot(heat.kit.M2,(xpos,plate_y,zpos),heat.front))
     body = body.cut(cross(beam,axis,left+7,aux_end,rf.aux_OD/2+.2),
                     cross(beam,axis,aux_end-.1,left+29,6),cross(beam,axis,left+29,right-10,6.5))
-    mirror_space = block(right-13.5,right+13.5,beam-13.25,beam+13,81.3,axis+10.5)
+    mirror_space = block(right-13.5,right+13.5,beam-13.25,beam+13,81.3,mirror_top+1)
     corner = max((edge for edge in mirror_space.Edges() if edge.BoundingBox().zlen>1),
                  key=lambda edge:edge.Center().x+edge.Center().y)
     body = body.cut(mirror_space.fillet(2.5,[corner]),

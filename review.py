@@ -97,6 +97,9 @@ def check_stations(extensions):
                     blade_bush_mm=gap("C_profile_cam","C_mirror_upper_bush"))
         data.update(bridge_to_carrier_mm=gap("C_bearing_bridge","C_yaw_carrier"),
                     bridge_to_lock_nut_mm=gap("C_bearing_bridge","C_yaw_lock_nut"),
+                    glass_roof_mm=gap("C_first_surface","C_shell_upper"),
+                    glass_lower_shell_mm=gap("C_first_surface","C_shell_lower"),
+                    glass_spindle_mm=gap("C_first_surface","C_spindle"),
                     rocker_cover_mm=gap("C_rocker","C_flush_service_cover"))
         assert min(data["bridge_to_carrier_mm"],data["bridge_to_lock_nut_mm"])-.06>.20
         for contact in ("C_profile_cam","C_bridge_spacer_0"):
@@ -486,12 +489,42 @@ def bridge_fit(parts):
             "lock_below_full_land_end_mm":lock_margin,"shaft_tip_center_clearance_mm":cap.distance(carrier)}
 
 
+def mirror_install(parts):
+    glass = parts["C_first_surface"]
+    carrier = parts["C_yaw_carrier"]
+    spindle = audit.center(parts,"C_spindle")
+    normal = audit.front_normal(parts)
+    bounds = glass.BoundingBox()
+    assert abs(bounds.zlen-rf.mirror_height)<1e-5
+    assert abs(glass.Center().z-rf.axis_z-rf.mirror_center_rise)<1e-5
+    assert abs(audit.center(parts,"C_first_surface")+normal*rf.mirror_thickness/2-spindle)<1e-5
+    assert glass.distance(carrier)<1e-6 and abs(glass.intersect(carrier).Volume())<1e-6
+    depth = .001
+    contact = glass.translate((-depth*normal.real,-depth*normal.imag,0)).intersect(carrier)
+    lands = sorted(contact.Solids(),key=lambda land:land.Center().z)
+    assert len(lands)==2
+    assert np.allclose([land.Center().z for land in lands],CFG.trim.land_z,atol=1e-5)
+    areas = [land.Volume()/depth for land in lands]
+    assert np.allclose(areas,CFG.trim.width*1.3,atol=1e-4)
+    approach = glass.translate((.1*normal.real,.1*normal.imag,0))
+    for lift in np.linspace(0,rf.mirror_height,11):
+        assert approach.translate((0,0,lift)).distance(carrier)>.09
+    stage = [shape for name,shape in parts.items() if name.startswith("C_yaw_") or name=="C_first_surface"]
+    group = cq.Compound.makeCompound(stage)
+    roof = parts["C_shell_upper"]
+    gaps = [roof.translate((0,0,lift)).distance(group) for lift in range(17)]
+    assert min(gaps)>.2
+    return {"glass_bottom_above_hub_base_mm":bounds.zmin-carrier.BoundingBox().zmin,
+            "glass_z_mm":[bounds.zmin,bounds.zmax],"land_contact_mm2":areas,
+            "top_lift_min_gap_mm":min(gaps),"top_lift_samples":len(gaps)}
+
+
 def review():
     (OUT/"order").mkdir(exist_ok=True)
     first,second,shared = cameras()
     near = linkage.pose(first,travel)
     data = {"bridge_fit":bridge_fit(first),"support":support_check(first|second),"spring_install":spring_install(first),"handle":grip_access(first|second),
-            "infinity":audit.cassette_access(first,0),
+            "mirror_fit":mirror_install(first),"infinity":audit.cassette_access(first,0),
             "close":audit.cassette_access(near,motion(travel).theta),
             "pickup":access(near,linkage.pose(first,linkage.park))}
     settings = json.loads((audit.ROOT/"design.json").read_text())

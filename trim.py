@@ -6,7 +6,7 @@ import numpy as np
 
 from body import BUY, PRINT, axial, block, pin
 from cassette import lock_screw, roof
-from mechanism import CFG, cassette, mirror, rf
+from mechanism import CFG, cassette, mirror, mirror_top, rf
 
 
 trim = CFG.trim
@@ -70,14 +70,15 @@ def lock_crown():
 def carrier(free):
     blade,post,lands = compliance()
     shifts = trim.preload*lands/(blade+post) if free else [0.,0.]
-    top = 100
+    top = trim.screw_z+2.7
+    blade_top = trim.land_z[-1]+1.5
     root = trim.root_z
     underside = roof+.30
     half = trim.width/2
     body = pin(0,underside,root,hub_radius).fuse(block(-8.5,8.5,rear,-3,underside,root),
             block(-half,half,back-.6,front+.6,underside,root),block(-8.5,8.5,rear,face,root,top),
-            block(-half,half,back,front,root,top)).clean()
-    roots = [edge for edge in body.Edges() if edge.BoundingBox().xlen>23.9
+            block(-half,half,back,front,root,blade_top)).clean()
+    roots = [edge for edge in body.Edges() if edge.BoundingBox().xlen>trim.width-.1
              and abs(edge.Center().z-root)<1e-5 and min(abs(edge.Center().y-side) for side in (front,back))<1e-6]
     assert len(roots)==2
     body = body.fillet(trim.blend,roots)
@@ -106,6 +107,6 @@ def mirror_stage(add,theta):
     mount("C_yaw_V_nut",nut(vertical_stop,trim.screw_z),BUY,"metal")
     screw = lock_screw().rotate((0,0,0),(0,0,1),180)
     mount("C_yaw_V",screw.translate((0,back+CFG.direct.shaft/2,trim.screw_z-cassette.lock_height)),BUY,"brass")
-    width,height = rf.mirror_width/2,rf.mirror_height/2
-    glass = block(-width,width,-rf.mirror_thickness,0,rf.axis_z-height,rf.axis_z+height)
+    width = rf.mirror_width/2
+    glass = block(-width,width,-rf.mirror_thickness,0,mirror_top-rf.mirror_height,mirror_top)
     mount("C_first_surface",glass,BUY,"mirror")
