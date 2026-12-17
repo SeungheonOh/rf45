@@ -238,6 +238,8 @@ def generate():
             render({key:item for key,item in camera.items() if key.startswith("L_")},
                    "lomo_seated.png",(-.55,-1,.47),(4,4,0),207,(1520,1120))
         if label=="Toyo":
+            mount_view = {key:item for key,item in camera.items() if not key.startswith("B_")}
+            render(mount_view,"mount_rear.png",(0,-1,0),(23,40,21),205,(1650,1350))
             render(camera,"chamber_access.png",(0,1,0),(9,45,8),128,(1570,1250))
             render(camera,"support.png",(.25,1,.29),(5,26,60),93,(1520,900))
             render(camera,"pickup.png",(.86,1,.47),(45,40,57),93,(1500,950))
