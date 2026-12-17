@@ -54,7 +54,6 @@ Toyo,4,guide insert,M2 knurl OD3.2 x 3 heat-set,Pilot 2.9 x 4.65; seat flush
 Toyo,4,compression spring,wire 0.5 mean OD4.4 free 12.5 active turns 7,About 1 N per mm; check solid length at 6.25 installed
 Toyo,4,pressure pads,14 x 7 x 1 seated,Compliant non-marking; thickness includes adhesive
 Lomo,1,instant back,LomoGraflok Instax Wide landscape,Measure setback slots housing and ejection envelope
-Lomo,2,lower keeper screw,ISO 7380-1 M3 x 14 OD5.7 x 1.65 hex 2,Removable lower strip
-Lomo,2,lower spacer,OD6 ID3.2 length 8,Loose stock spacers under bottom strip
-Lomo,2,lower keeper insert,M3 knurl OD4.2 x 4 heat-set,Pilot 4 x 5.30; seat flush
+Lomo,4,keeper screw,ISO 7380-1 M3 x 6 OD5.7 x 1.65 hex 2,Two per removable strip; no spacers
+Lomo,4,keeper insert,M3 knurl OD4.2 x 4 heat-set,Pilot 4 x 5.30; seat flush on printed rails
 common,1,assembly supplies,shim film matte black flock and suitable adhesives,Test adhesion thickness opacity outgassing and edge compatibility on scrap

@@ -6,7 +6,7 @@
       "shell_count": 1,
       "smallest_flag_xyz_mm": null,
       "smallest_flag_mm": null,
-      "triangles": 415870,
+      "triangles": 415838,
       "watertight": true
     },
     "C_shell_lower": {
@@ -42,7 +42,7 @@
       "shell_count": 1,
       "smallest_flag_xyz_mm": null,
       "smallest_flag_mm": null,
-      "triangles": 228618,
+      "triangles": 478672,
       "watertight": true
     }
   },
@@ -91,6 +91,6 @@
     "points": 3081,
     "max_error_mm": 5.161519311403107e-08
   },
-  "order_lines_including_coupon": 29,
-  "units_including_coupon": 31
+  "order_lines_including_coupon": 27,
+  "units_including_coupon": 30
 }
