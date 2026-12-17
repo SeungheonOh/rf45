@@ -3,14 +3,18 @@
     "angular_gain": 0.4782608695652174,
     "reduced_spacing_mm": 12,
     "entrance_film_y_mm": -9.468414088150436,
+    "estimated_Lomo_gate_from_rear_XZ_mm": [
+      -1.9,
+      9.85
+    ],
     "field_deg": {
       "Toyo": [
         85.41877991472295,
-        72.31637087961664
+        72.31637087961666
       ],
       "Lomo": [
-        74.58133383993214,
-        50.99510298667557
+        74.55146758035255,
+        50.17187273310714
       ]
     },
     "H_local_Y_mm": 9.223684210526315,
@@ -18,26 +22,31 @@
     "foil_local_X_mm": -54.861842105263165,
     "full_field_pupil_diameter_mm": 2,
     "clearance_mm": {
-      "direct_cube_horizontal": 0.18054281338251865,
+      "direct_cube_horizontal": 0.18054281338251776,
       "direct_cube_vertical": 1.3860404485202382,
       "ocular": 2.1198701943345837,
       "bezel": 0.2769540855267678,
-      "folded_cube_horizontal": 0.46632576504060097,
+      "folded_cube_horizontal": 0.4663257650406001,
       "folded_cube_vertical": 1.4129444042115988,
       "RF_glass": 0.5434782608695652,
       "RF_port": 0.6434782608695653,
-      "RF_port_to_line": 1.9390313253187537,
-      "spider_ring": 0.08702318629244576,
-      "spider_web": 0.7329101292482448
+      "RF_port_to_line": 1.9557524917416145,
+      "spider_ring": 0.0987943817099759,
+      "spider_web": 0.7329101292482457,
+      "between_frame_marks": 0.33169802155475037
     },
     "continuous_stations": 1401,
-    "ideal_projection_residual_mm": 3.552713678800501e-14,
+    "ideal_projection_residual_mm": 4.7664655742347644e-14,
     "nearest_card_worst_edge_error_percent_of_axis": {
-      "Toyo": 1.7178137239722329,
-      "Lomo": 2.1078489858241376
+      "Toyo": 1.7178137239722386,
+      "Lomo": 1.7948667604436745
     }
   },
   "installation": {
+    "Lomo_film_face_XZ_mm": [
+      -1.9000000000000057,
+      9.849999999999998
+    ],
     "insert_gauges": 36,
     "screw_access": 43,
     "vertical_exchange": true,
@@ -58,15 +67,15 @@
       },
       "Lomo_0mm": {
         "top": 0,
-        "bottom": 33,
+        "bottom": 72,
         "left": 0,
-        "right": 13
+        "right": 45
       },
       "Lomo_14mm": {
         "top": 0,
-        "bottom": 71,
+        "bottom": 87,
         "left": 0,
-        "right": 11
+        "right": 38
       }
     }
   },
@@ -86,12 +95,12 @@
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 127,
+      "opposed_hits_in_screen": 120,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
-        -54.84,
-        10.6,
-        3.95
+        -54.65,
+        9.32,
+        16.47
       ],
       "smallest_flag_mm": 1.28
     },
@@ -99,7 +108,7 @@
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 9424,
+      "opposed_hits_in_screen": 9409,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
         78.77,
