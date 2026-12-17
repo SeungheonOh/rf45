@@ -54,11 +54,11 @@ def dowel(add, name, center,stock=pins):
 
 
 def service_cover(*,pilots=False,laser=False):
-    from cassette import axes, posts
+    from cassette import journal_holes, posts
     from direct import stop_slot
     sites,studs = fasteners,clamps
     access = skin(70.5,70.5+cassette.cover_thickness).cut(stop_slot())
-    access = vertical_holes(access,axes,70,73,3.25 if laser else 3.5)
+    access = journal_holes(access,70.5,70.5+cassette.cover_thickness,laser)
     access = vertical_holes(access,posts,70,73,1.12)
     access = vertical_holes(access,sites,69,74,1.12)
     tapped = wall_sites()[2:]

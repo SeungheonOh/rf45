@@ -20,6 +20,22 @@
           1.8499999999999943,
           1.4500000000000028
         ],
+        "engagement_after_float_and_placement_mm": [
+          1.7699999999999942,
+          1.3700000000000028
+        ],
+        "adjacent_thrust_contacts": [
+          {
+            "pad": "C_pivot_lower_thrust",
+            "radial_overlap_mm": 0.9500000000000002,
+            "contact_area_mm2": 15.071790755597034
+          },
+          {
+            "pad": "C_pivot_upper_thrust",
+            "radial_overlap_mm": 0.98,
+            "contact_area_mm2": 15.455379218600346
+          }
+        ],
         "installed_stack_mm": [
           0.20000000000000284,
           3.0
@@ -32,8 +48,24 @@
           0.04999999999999716
         ],
         "full_diameter_min_engagement_mm": [
-          3.0,
-          3.0
+          3.299999999999997,
+          4.0
+        ],
+        "engagement_after_float_and_placement_mm": [
+          3.219999999999997,
+          3.92
+        ],
+        "adjacent_thrust_contacts": [
+          {
+            "pad": "C_mirror_lower_thrust",
+            "radial_overlap_mm": 0.98,
+            "contact_area_mm2": 15.455379218600346
+          },
+          {
+            "pad": "C_mirror_upper_thrust",
+            "radial_overlap_mm": 0.9500000000000002,
+            "contact_area_mm2": 15.071790755597034
+          }
         ],
         "installed_stack_mm": [
           3.0,
@@ -48,32 +80,35 @@
           69.75,
           85.75
         ],
-        "lower_land_mm": 3.0
+        "lower_land_mm": 3.299999999999997
       }
     },
-    "carrier_gap_mm": 1.2206555615733472,
+    "carrier_gap_mm": 1.1000000000000085,
     "minimum_follower_band_mm": 1.7900001000000145,
     "housing_mm": [
-      7.0,
-      7.015
+      6,
+      6.012
     ],
-    "press_interference_mm": [
-      0.008,
-      0.038
+    "sleeve_ID_OD_length_mm": [
+      4,
+      6,
+      4
     ],
-    "fitted_ID_mm": [
-      4.0,
-      4.012
-    ],
+    "measured_press_fit_required": true,
     "shaft_selection_mm": [
       3.988,
       3.99
     ],
-    "catalog_diametral_gap_mm": [
+    "required_diametral_gap_mm": [
       0.01,
-      0.024
+      0.012
     ],
-    "nominal_diametral_gap_mm": 0.017,
+    "nominal_diametral_gap_mm": 0.01100000000000012,
+    "minimum_flat_thrust_land_ID_OD_mm": [
+      4.4,
+      5.6
+    ],
+    "minimum_flat_thrust_area_mm2": 9.424777960769374,
     "installed_float_target_mm": [
       0.08,
       0.12
@@ -81,12 +116,12 @@
   },
   "loads": {
     "seating_model": "Planar journal seating in load direction, nominal gravity-neutral; not a bore tolerance",
-    "peak_journal_reaction_N": 2.657143975840918,
+    "peak_journal_reaction_N": 2.766999658887168,
     "projected_after_zero_um": {
-      "10": 4.314197292678869,
-      "12": 5.177036751214642,
-      "17": 7.334135397554077,
-      "24": 10.354073502429284
+      "10": 4.371103945771822,
+      "12": 5.245324734926188,
+      "17": 7.430876707812098,
+      "24": 10.490649469852375
     },
     "spring_pitch_mm": [
       26.42435466427929,

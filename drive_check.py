@@ -44,14 +44,21 @@ def mechanism(parts):
 def fit(parts):
     def box(name):
         return parts[name].BoundingBox()
+    size = CFG.cassette
+    clearance = size.bush_ID-stock.shaft
+    assert .010 <= clearance <= .012
+    assert (size.bush_ID,size.bush_OD,size.bush_length)==(4,6,4)
+    assert size.bush_H7==.012 and size.bush_pilot==5.5
     spans = {}
     for axis,label,arm,shaft in [(pivot,"pivot","C_rocker","C_fulcrum"),(mirror,"mirror","C_profile_cam","C_spindle")]:
         lower,upper = [f"C_{label}_{side}_bush" for side in ("lower","upper")]
         for key,plate in [(lower,"C_flush_service_cover"),(upper,"C_bearing_bridge")]:
             assert abs(audit.center(parts,key)-axis)<1e-6
-            assert np.allclose([box(key).xlen,box(key).zlen],[7,CFG.cassette.bush_length])
+            assert np.allclose([box(key).xlen,box(key).zlen],[size.bush_OD,size.bush_length])
             assert parts[key].distance(parts[plate])<1e-6
-            assert abs(parts[key].distance(parts[shaft])-.0085)<1e-5
+            assert abs(parts[key].intersect(parts[plate]).Volume())<1e-6
+            assert abs(parts[key].distance(parts[shaft])-clearance/2)<1e-5
+            assert box(key).zmin < box(plate).zmin and box(key).zmax > box(plate).zmax
         pads = [f"C_{label}_lower_thrust",f"C_{label}_upper_thrust"]
         if label=="mirror":
             pads.insert(1,"C_mirror_trim_thrust")
@@ -61,11 +68,27 @@ def fit(parts):
             assert parts[key].distance(parts[shaft])>.005
         gaps = [parts[arm].distance(parts[key]) for key in (pads[-2],pads[-1])]
         assert np.allclose(gaps,[.05,.05],atol=1e-5)
+        seats = []
+        for key,pad in [(lower,pads[0]),(upper,pads[-1])]:
+            assert parts[key].distance(parts[pad])<1e-6
+            assert abs(audit.center(parts,pad)-axis)<1e-6
+            pad_min = box(pad).zlen
+            inner,outer = sorted(face._geomAdaptor().Cylinder().Radius() for face in parts[pad].Faces()
+                                 if face.geomType()=="CYLINDER")
+            assert abs(pad_min-(3. if outer<3.1 else .2))<1e-5
+            radius = min(outer,size.bush_OD/2)
+            offset = inner-3.988/2+.012/2
+            assert inner+offset<2.20 and outer-offset>2.80
+            assert radius-inner>.94
+            seats.append(dict(pad=pad,radial_overlap_mm=radius-inner,
+                              contact_area_mm2=np.pi*(radius**2-inner**2)))
         bottom,top = direct.inventory[shaft].full_land()
         lands = [min(box(key).zmax,top)-max(box(key).zmin,bottom) for key in (lower,upper)]
-        assert min(lands)>1.25
+        assert min(lands)-.06-.02>1.25
         spans[label] = dict(total_float_mm=float_mm,thrust_gaps_mm=gaps,
                             full_diameter_min_engagement_mm=lands,
+                            engagement_after_float_and_placement_mm=[length-.06-.02 for length in lands],
+                            adjacent_thrust_contacts=seats,
                             installed_stack_mm=[box(key).zlen for key in pads])
     for key in ["C_pivot_upper_bush","C_mirror_upper_bush"]:
         assert parts[key].distance(parts["C_shell_lower"])>.3
@@ -88,9 +111,12 @@ def fit(parts):
     engaged = min(cam.zmax,high-.10)-max(cam.zmin,low+.10)
     assert engaged>1.75
     return dict(axes=spans,spindles=spindle_lengths,carrier_gap_mm=carrier_gap,minimum_follower_band_mm=engaged,
-                housing_mm=[7.,7.015],press_interference_mm=[.008,.038],
-                fitted_ID_mm=[4.,4.012],shaft_selection_mm=[3.988,3.990],
-                catalog_diametral_gap_mm=[.010,.024],nominal_diametral_gap_mm=.017,
+                housing_mm=[size.bush_OD,size.bush_OD+size.bush_H7],
+                sleeve_ID_OD_length_mm=[size.bush_ID,size.bush_OD,size.bush_length],
+                measured_press_fit_required=True,shaft_selection_mm=[3.988,3.990],
+                required_diametral_gap_mm=[.010,.012],nominal_diametral_gap_mm=clearance,
+                minimum_flat_thrust_land_ID_OD_mm=[4.4,5.6],
+                minimum_flat_thrust_area_mm2=np.pi*(2.8**2-2.2**2),
                 installed_float_target_mm=[.08,.12])
 
 
@@ -102,8 +128,13 @@ def loading():
     anchor = mirror+(direct.cam_hole-mirror)*np.exp(1j*state["turn"])
     spring_force = tension*(direct.base-anchor)/abs(direct.base-anchor)
     results = {}
-    def seats(loads,upper):
-        bottom = 72.10
+    def seats(loads,label,shaft):
+        low_end,high_end = direct.inventory[shaft].full_land()
+        length = CFG.cassette.bush_length
+        lower_face = direct.lower_face
+        upper_face = direct.upper_faces[label]
+        bottom = (max(lower_face-length,low_end)+lower_face)/2
+        upper = (min(upper_face+length,high_end)+upper_face)/2
         total = sum(force for force,level in loads)
         high = sum(force*(level-bottom)/(upper-bottom) for force,level in loads)
         low = total-high
@@ -117,8 +148,8 @@ def loading():
         assert min(normal)>0 and min(force)>0
         contact = normal*state["normal"]*(1-sign*.20j)
         input_force = force*(-1j-sign*.20)
-        rocker,rocker_peak = seats([(contact,78.05),(input_force,75.10)],80.90)
-        blade,blade_peak = seats([(-contact,78.05),(spring_force,78.05)],80.80)
+        rocker,rocker_peak = seats([(contact,78.05),(input_force,75.10)],"pivot","C_fulcrum")
+        blade,blade_peak = seats([(-contact,78.05),(spring_force,78.05)],"mirror","C_spindle")
         tip = rocker(78.05)-1j*(path.follower-pivot)*rocker(75.10).imag/path.lateral
         projected = ((tip-blade(78.05))*state["normal"].conjugate()).real
         results[label] = normal,force,projected,max(rocker_peak,blade_peak)

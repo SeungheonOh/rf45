@@ -55,8 +55,13 @@ def seats(cover,axes=axes,posts=posts):
     return cover.cut(pin(mirror+foot_hook,70,73,fits.pin_seat/2),pin(mirror+setup_hole,70,73,1.10))
 
 
+def journal_holes(plate,bottom,top,laser):
+    diameter = cassette.bush_pilot if laser else cassette.bush_OD
+    return vertical_holes(plate,axes,bottom-1,top+1,diameter/2)
+
+
 def bearing_plate(*,pilots=False,laser=False):
-    plate = vertical_holes(bridge(deck,roof),axes,deck-1,roof+1,3.25 if laser else 3.5)
+    plate = journal_holes(bridge(deck,roof),deck,roof,laser)
     if laser:
         return plate
     return vertical_holes(plate,posts,deck-1,roof+1,.8 if pilots else 1.)

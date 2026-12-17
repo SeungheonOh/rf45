@@ -137,11 +137,16 @@ def stop_slot():
     return tangent_link(limit-.385j*unit,1.05,limit+.385j*unit,1.05,70,73)
 
 
-def journals(length,offset=0):
-    assert length in (3,4)
-    for label,site,upper in (("pivot",pivot,79.40),("mirror",mirror,79.30)):
-        for face,start in (("lower",73.60-length),("upper",upper)):
-            yield f"C_{label}_{face}_bush",ring(site+offset,start,start+length,3.50,2.003)
+lower_face = 73.60
+upper_faces = {"pivot":79.40,"mirror":79.30}
+
+
+def journals(offset=0):
+    sizes = CFG.cassette
+    length = sizes.bush_length
+    for label,site in (("pivot",pivot),("mirror",mirror)):
+        for face,start in (("lower",lower_face-length),("upper",upper_faces[label])):
+            yield f"C_{label}_{face}_bush",ring(site+offset,start,start+length,sizes.bush_OD/2,sizes.bush_ID/2)
 
 
 def components(add):
@@ -156,7 +161,7 @@ def components(add):
     add("C_profile_cam",tangent_arm(geometry,cam_hole),METAL,"cam")
     add("C_extension_return",return_spring(0),BUY,"spring")
     sizes = CFG.cassette
-    for name,journal in journals(sizes.bush_length):
+    for name,journal in journals():
         add(name,journal,BUY,"brass")
     for label,site,start in [("pivot_upper",pivot,76.40),("mirror_lower",mirror,73.60)]:
         spacer = ring(site,start,start+sizes.thrust_length,sizes.thrust_OD/2,sizes.thrust_ID/2)

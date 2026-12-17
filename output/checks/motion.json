@@ -26,7 +26,7 @@
       "cable_to_grasp_mm": 19.6837,
       "cable_to_chamber_driver_mm": 5.162,
       "cable_behind_lens_rim_mm": 2.7033,
-      "Toyo_pairs": 509,
+      "Toyo_pairs": 511,
       "additional_Lomo_pairs": 78
     },
     {
@@ -55,7 +55,7 @@
       "cable_to_grasp_mm": 19.6839,
       "cable_to_chamber_driver_mm": 5.1763,
       "cable_behind_lens_rim_mm": 3.6987,
-      "Toyo_pairs": 96,
+      "Toyo_pairs": 97,
       "additional_Lomo_pairs": 2
     },
     {
@@ -84,7 +84,7 @@
       "cable_to_grasp_mm": 19.684,
       "cable_to_chamber_driver_mm": 5.1865,
       "cable_behind_lens_rim_mm": 4.6947,
-      "Toyo_pairs": 90,
+      "Toyo_pairs": 91,
       "additional_Lomo_pairs": 2
     },
     {
@@ -113,7 +113,7 @@
       "cable_to_grasp_mm": 19.684,
       "cable_to_chamber_driver_mm": 5.1928,
       "cable_behind_lens_rim_mm": 5.6914,
-      "Toyo_pairs": 89,
+      "Toyo_pairs": 90,
       "additional_Lomo_pairs": 2
     },
     {
@@ -142,7 +142,7 @@
       "cable_to_grasp_mm": 19.684,
       "cable_to_chamber_driver_mm": 5.1952,
       "cable_behind_lens_rim_mm": 6.6887,
-      "Toyo_pairs": 80,
+      "Toyo_pairs": 81,
       "additional_Lomo_pairs": 2
     },
     {
@@ -171,7 +171,7 @@
       "cable_to_grasp_mm": 19.6839,
       "cable_to_chamber_driver_mm": 5.1935,
       "cable_behind_lens_rim_mm": 7.6867,
-      "Toyo_pairs": 79,
+      "Toyo_pairs": 80,
       "additional_Lomo_pairs": 2
     },
     {
@@ -200,7 +200,7 @@
       "cable_to_grasp_mm": 19.6838,
       "cable_to_chamber_driver_mm": 5.188,
       "cable_behind_lens_rim_mm": 8.6854,
-      "Toyo_pairs": 77,
+      "Toyo_pairs": 78,
       "additional_Lomo_pairs": 2
     },
     {
@@ -229,7 +229,7 @@
       "cable_to_grasp_mm": 19.6837,
       "cable_to_chamber_driver_mm": 5.1784,
       "cable_behind_lens_rim_mm": 9.6847,
-      "Toyo_pairs": 76,
+      "Toyo_pairs": 77,
       "additional_Lomo_pairs": 2
     },
     {
@@ -258,7 +258,7 @@
       "cable_to_grasp_mm": 19.6835,
       "cable_to_chamber_driver_mm": 5.1649,
       "cable_behind_lens_rim_mm": 10.6846,
-      "Toyo_pairs": 78,
+      "Toyo_pairs": 79,
       "additional_Lomo_pairs": 2
     },
     {
@@ -287,7 +287,7 @@
       "cable_to_grasp_mm": 19.6832,
       "cable_to_chamber_driver_mm": 5.1473,
       "cable_behind_lens_rim_mm": 11.6853,
-      "Toyo_pairs": 74,
+      "Toyo_pairs": 75,
       "additional_Lomo_pairs": 2
     },
     {
@@ -316,7 +316,7 @@
       "cable_to_grasp_mm": 19.6829,
       "cable_to_chamber_driver_mm": 5.1257,
       "cable_behind_lens_rim_mm": 12.6866,
-      "Toyo_pairs": 74,
+      "Toyo_pairs": 75,
       "additional_Lomo_pairs": 2
     },
     {
@@ -345,7 +345,7 @@
       "cable_to_grasp_mm": 19.6826,
       "cable_to_chamber_driver_mm": 5.1001,
       "cable_behind_lens_rim_mm": 13.6886,
-      "Toyo_pairs": 74,
+      "Toyo_pairs": 75,
       "additional_Lomo_pairs": 2
     },
     {
@@ -374,7 +374,7 @@
       "cable_to_grasp_mm": 19.6822,
       "cable_to_chamber_driver_mm": 5.0703,
       "cable_behind_lens_rim_mm": 14.6912,
-      "Toyo_pairs": 75,
+      "Toyo_pairs": 76,
       "additional_Lomo_pairs": 2
     },
     {
@@ -403,7 +403,7 @@
       "cable_to_grasp_mm": 19.6817,
       "cable_to_chamber_driver_mm": 5.0364,
       "cable_behind_lens_rim_mm": 15.6946,
-      "Toyo_pairs": 77,
+      "Toyo_pairs": 78,
       "additional_Lomo_pairs": 2
     },
     {
@@ -432,7 +432,7 @@
       "cable_to_grasp_mm": 19.6812,
       "cable_to_chamber_driver_mm": 4.9982,
       "cable_behind_lens_rim_mm": 16.6986,
-      "Toyo_pairs": 76,
+      "Toyo_pairs": 77,
       "additional_Lomo_pairs": 2
     },
     {
@@ -456,7 +456,7 @@
       "spring_to_bridge_mm": 2.975,
       "spring_to_cover_mm": 0.525,
       "spring_to_rocker_mm": 0.755166,
-      "Toyo_pairs": 41,
+      "Toyo_pairs": 42,
       "additional_Lomo_pairs": 0
     }
   ],

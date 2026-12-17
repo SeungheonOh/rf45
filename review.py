@@ -52,18 +52,20 @@ def cameras():
 
 
 def sleeve_clearance(parts):
-    long_set = audit.read_parts("finder_amazon_fit.step")
+    mounted = audit.read_parts("finder_amazon_fit.step")
+    sizes = CFG.cassette
+    max_length = sizes.bush_length+.10
+    max_diameter = sizes.bush_OD+.04
+    placement = .02
     measured = {}
-    for name,solid in direct.journals(4,head_shift):
-        actual = long_set[name]
-        assert abs(actual.cut(solid).Volume())<1e-6 and abs(solid.cut(actual).Volume())<1e-6
-        installed = parts[name].BoundingBox()
-        bounds = actual.BoundingBox()
+    for name,solid in direct.journals(head_shift):
+        for actual in (mounted[name],parts[name]):
+            assert abs(actual.cut(solid).Volume())<1e-6 and abs(solid.cut(actual).Volume())<1e-6
+        bounds = parts[name].BoundingBox()
         lower = "_lower_" in name
-        tip = installed.zmax if lower else installed.zmin
-        assert abs(tip-(bounds.zmax if lower else bounds.zmin))<1e-5
-        ends = (tip-4.127-.02,tip-3) if lower else (tip+3,tip+4.127+.02)
-        guard = ring(audit.center(parts,name),*ends,3.52,2.)
+        tip = bounds.zmax if lower else bounds.zmin
+        ends = (tip-max_length-placement,tip+placement) if lower else (tip-placement,tip+max_length+placement)
+        guard = ring(audit.center(parts,name),*ends,max_diameter/2,sizes.bush_ID/2)
         gaps = {}
         for target in ("C_saddle","C_shell_lower","C_yaw_carrier","C_yaw_lock","C_yaw_lock_nut",
                        "B_dark_chamber","L_short_chamber","L_Graflok_case"):
@@ -76,8 +78,8 @@ def sleeve_clearance(parts):
                 gaps[target] = round(gap,5)
         measured[name] = dict(thrust_face_mm=round(tip,3),extended_envelope_mm=np.round(ends,3).tolist(),
                               gaps_mm=gaps)
-    return dict(geometry_only=True,press_and_shaft_fit_verified=False,seat_depth_error_mm=.02,
-                outside_envelope_diameter_mm=7.04,max_length_mm=4.127,carrier_drop_mm=.06,
+    return dict(geometry_only=True,press_and_shaft_fit_verified=False,seat_depth_error_mm=placement,
+                outside_envelope_diameter_mm=max_diameter,max_length_mm=max_length,carrier_drop_mm=.06,
                 measured_from_step=measured)
 
 
@@ -221,11 +223,12 @@ def spring_install(parts):
     probe_gap = min(guide.distance(target) for target in (blade,plate,spring,parts["C_rocker"]))
     assert probe_gap>.30
     center = audit.center(parts,"C_pivot_upper_bush")
-    rim = pin(center,79.51,82.49,5.50).cut(pin(center,79,83,3.501))
+    bore_radius = CFG.cassette.bush_OD/2
+    rim = pin(center,79.51,82.49,5.50).cut(pin(center,79,83,bore_radius+.001))
     lower = block(center.real-6,center.real+6,center.imag-6,center.imag,79,83)
     assert abs(rim.intersect(lower).cut(plate).Volume())<1e-5
     return {"hook_lane_diameter_mm":5,"hook_lane_length_mm":10,"guide_probe_OD_mm":.75,
-            "guide_clearance_mm":probe_gap,"relief_side_bore_wall_min_mm":2.,
+            "guide_clearance_mm":probe_gap,"relief_side_bore_wall_min_mm":5.50-bore_radius,
             "insertion_lift_mm":lift,"samples_per_part":15,"eye_diametral_clearance_mm":eye_clear,
             "screw_to_spacer_radial_mm":clearance,"verified_capture_land_OD_mm":4.88,
             "settling_check":"Level coil at floor, cam 0.06 above center; excludes coil tilt, hook twist and shock.",

@@ -85,7 +85,7 @@
     "hook_lane_length_mm": 10,
     "guide_probe_OD_mm": 0.75,
     "guide_clearance_mm": 0.32499999999999835,
-    "relief_side_bore_wall_min_mm": 2.0,
+    "relief_side_bore_wall_min_mm": 2.5,
     "insertion_lift_mm": 7.0,
     "samples_per_part": 15,
     "eye_diametral_clearance_mm": 0.30000000000000604,
@@ -249,50 +249,50 @@
     "geometry_only": true,
     "press_and_shaft_fit_verified": false,
     "seat_depth_error_mm": 0.02,
-    "outside_envelope_diameter_mm": 7.04,
-    "max_length_mm": 4.127,
+    "outside_envelope_diameter_mm": 6.04,
+    "max_length_mm": 4.1,
     "carrier_drop_mm": 0.06,
     "measured_from_step": {
       "C_pivot_lower_bush": {
         "thrust_face_mm": 73.6,
         "extended_envelope_mm": [
-          69.453,
-          70.6
+          69.48,
+          73.62
         ],
         "gaps_mm": {
-          "C_saddle": 1.08,
-          "C_shell_lower": 1.35,
-          "B_dark_chamber": 1.453
+          "C_saddle": 1.58,
+          "C_shell_lower": 1.85,
+          "B_dark_chamber": 1.48
         }
       },
       "C_pivot_upper_bush": {
         "thrust_face_mm": 79.4,
         "extended_envelope_mm": [
-          82.4,
-          83.547
+          79.38,
+          83.52
         ],
         "gaps_mm": {
-          "C_shell_lower": 0.453
+          "C_shell_lower": 0.48
         }
       },
       "C_mirror_lower_bush": {
         "thrust_face_mm": 73.6,
         "extended_envelope_mm": [
-          69.453,
-          70.6
+          69.48,
+          73.62
         ],
         "gaps_mm": {}
       },
       "C_mirror_upper_bush": {
         "thrust_face_mm": 79.3,
         "extended_envelope_mm": [
-          82.3,
-          83.447
+          79.28,
+          83.42
         ],
         "gaps_mm": {
-          "C_yaw_carrier": 0.68,
-          "C_yaw_lock": 0.643,
-          "C_yaw_lock_nut": 0.83
+          "C_yaw_carrier": 0.92,
+          "C_yaw_lock": 0.67,
+          "C_yaw_lock_nut": 1.33
         }
       }
     }
