@@ -1,6 +1,8 @@
 # TOYO / 65 · straight-arm rangefinder
 
-**[In-line mechanical finder](INLINE.md)** · [Infinity STEP](output/framelines/inline/inline.step) · [Near STEP](output/framelines/inline/inline_near.step) · [Optics and prices](INLINE.md#glass-shortlist). One enclosed zoom relay and one translating dual reticle. Both backs track focus continuously. Experimental; the production files and prices below describe the original head.
+**[Compact rangefinder](COMPACT.md)** · [Infinity STEP](output/framelines/compact/compact.step) · [Near STEP](output/framelines/compact/compact_near.step) · [Fixed frame foil](output/framelines/compact/foil.dxf). 107 × 35 × 34 mm, a 70 mm baseline and one direct mirror cam. Both frames stay fixed at infinity. Experimental; the production files and prices below describe the original head.
+
+[Earlier in-line zoom experiment](INLINE.md) · [Infinity STEP](output/framelines/inline/inline.step) · [Near STEP](output/framelines/inline/inline_near.step).
 
 [Earlier sliding-mask prototype](MECHANICAL.md) · [Infinity STEP](output/framelines/live/coupled.step) · [Near STEP](output/framelines/live/coupled_near.step) · [Sliding transparency proof](output/framelines/live/proof.pdf).
 
