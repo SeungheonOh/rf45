@@ -15,7 +15,15 @@ One camera front, one 192 × 35 × 40 mm finder, two interchangeable light boxes
 
 The Ø36 × **130 mm grip** extends 4.5 mm past each edge of the 121 mm Toyo holder. Both backs use full top and bottom rails, a right stop and an open blade side. The [Lomo chamber](output/lomo_lip.png) is 179.50 mm wide. It takes two identical [stainless strips](output/order/cut_mm/L_keeper_1.dxf) with two round holes each and four M3 × 6 screws. Carry the upper strip in the case slot during left entry, seat the rib, then fit the lower strip from below. See [loaded view](output/lomo_seated.png) and [instructions](output/order/assembly.md#lomograflok-loading).
 
-Neither rear seat has a gasket or foam recess. Both have a continuous 2.50 mm contact band in the nominal model; a simulated 0.10 mm lift opens a path. Check real mating faces and fog-test both backs. The front sleeve, grip gap shields and finder glass gasket are unchanged.
+Neither rear seat has a gasket or foam recess. Both have a continuous 2.50 mm contact band in the nominal model; a simulated 0.10 mm lift opens a path. Check real mating faces and fog-test both backs. The front sleeve, grip gap shields and finder glass gasket remain in use.
+
+## M65 mount
+
+[Rear view with chamber off](output/mount_rear.png) · [Upper strap DXF](output/order/cut_mm/D_upper_arm.dxf) · [Lower strap DXF](output/order/cut_mm/D_lower_arm.dxf)
+
+The four inner M3s are at **12, 3, 6 and 9 o’clock** on the estimated Ø72.50 circle. Viewed from behind, the upper strap takes 12 and 3; the lower takes 6 and 9. Laser cut one of each, not mirrored copies. Both twists and grip ends retain their original locations. The outer M4 circle and optical register do not change.
+
+This moves the nut shadows away from the Toyo diagonals. It does not eliminate clipping by the sleeve or lens; a small shadow can move to the side edges at close focus. Verify the purchased flange, seating and pickup alignment before ordering.
 
 ## Finder support
 
