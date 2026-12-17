@@ -119,7 +119,7 @@ def buttons():
 
 
 def strip_sections(rail_floor=floor,tip=contact_y,fixture=standard_pickup):
-    front = lens.register-mount.plate-strip.spacer-strip.shim
+    front = lens.register-mount.plate-strip.shim
     bend_y = front-mount.strap-mount.bend_radius
     bend_z = rail_floor-mount.bend_radius
     nose = tip+head_shift.imag
@@ -204,16 +204,14 @@ def pickup(rail_floor=floor,tip=contact_y,fixture=standard_pickup):
     foot,rail,bend_y,bend_z = strip_sections(rail_floor,tip,fixture)
     corner = sheet_bend(bend_y,bend_z,mount.bend_radius,mount.strap,rod_x-width/2,right)
     rod = foot.fuse(corner,rail).clean()
-    back = plate-strip.spacer-strip.shim-mount.strap
+    back = plate-strip.shim-mount.strap
     nut_face = back-strip.washer
     count = round(strip.shim/.5)
     assert abs(count*.5-strip.shim)<1e-6
     parts = {}
     for level in fixture.levels:
-        spacer = sleeve(plate-strip.spacer,plate,2.5,1.1).translate((rod_x,0,level))
-        parts[f"A_pickup_spacer_{level}"] = spacer,BUY,"metal"
         for index in range(count):
-            high = plate-strip.spacer-index*.5
+            high = plate-index*.5
             shim = sleeve(high-.5,high,2.5,1.55).translate((rod_x,0,level))
             parts[f"A_pickup_shim_{level}_{index}"] = shim,BUY,"hardware"
         washer = sleeve(nut_face,back,2.5,1.1).translate((rod_x,0,level))

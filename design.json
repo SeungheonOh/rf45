@@ -291,8 +291,7 @@
     "shim_min": 1.1,
     "shim_max": 2.9,
     "shim_step": 0.01,
-    "spacer": 4,
-    "screw": 14,
+    "screw": 10,
     "washer": 0.3,
     "nut_depth": 1.6,
     "nut_af": 4
