@@ -92,24 +92,36 @@ def platforms(add):
         add(f"C_fork_screw_{index}",screw.translate((site.real,site.imag,69)),BUY,"metal")
 
 
-def main_profile(pocket):
-    def sphere(radius):
-        return rf.main_seat_center + math.sqrt(rf.main_seat_R**2-radius**2)
+def main_taper(radius):
+    return rf.main_cone_y+rf.main_cone_slope*(radius-rf.main_cone_reference_radius)
 
-    origin = (left,beam+(0 if pocket else rf.main_relief),axis)
-    join = rf.main_cone_start
+
+def main_join(relief):
+    rise = main_taper(0)-rf.main_seat_center-relief
+    factor = 1+rf.main_cone_slope**2
+    return (math.sqrt(factor*rf.main_seat_R**2-rise**2)-rise*rf.main_cone_slope)/factor
+
+
+def main_profile(pocket):
+    relief = 0 if pocket else rf.main_relief
+
+    def sphere(radius):
+        return rf.main_seat_center+relief+math.sqrt(rf.main_seat_R**2-radius**2)
+
+    origin = (left,beam,axis)
+    join = main_join(relief)
     land = rf.main_seat_land
-    end = rf.front+1 if pocket else rf.main_front-rf.main_relief
+    end = rf.front+1 if pocket else rf.main_front
     outside = main_radius if pocket else rf.main_OD/2
-    assert outside>rf.main_cone_end and rf.main_cone_y<end
     start = math.sqrt(rf.main_seat_R**2-(land-rf.main_seat_center)**2) if pocket else 0
+    assert start<join<outside and main_taper(outside)<end
+    assert abs(sphere(join)-main_taper(join))<1e-8
     mid = (start+join)/2
     path = cq.Workplane("XY",origin=origin).moveTo(0,sphere(start))
     if pocket:
         path = path.lineTo(start,land)
-    shelf = rf.main_cone_y+(rf.main_relief if pocket else 0)
-    path = path.threePointArc((mid,sphere(mid)),(join,sphere(join))).lineTo(rf.main_cone_end,shelf)
-    return (path.lineTo(outside,shelf).lineTo(outside,end).lineTo(0,end)
+    path = path.threePointArc((mid,sphere(mid)),(join,sphere(join)))
+    return (path.lineTo(outside,main_taper(outside)).lineTo(outside,end).lineTo(0,end)
             .close().revolve(360,(0,0),(0,1)).val())
 
 

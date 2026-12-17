@@ -15,7 +15,8 @@ from handle import handle
 from holder import toyo_holder
 from graflok import graflok
 from body import COLORS, lightbox, bracket, handgrip, instant_back, block, axial, pin, turn_back, layout
-from finder import optics, platforms, finder_blank, plate_y, main_front, main_radius, relay_radius
+from finder import (optics, platforms, finder_blank, plate_y, main_front, main_radius,
+                    main_join, main_taper, relay_radius)
 from mechanism import OUT, travel, back, motion, mirror, rf, head_shift, field_at, direct_path, folded_path, eye_plane
 from direct import inventory as pins
 from dry_seals import mount_seals
@@ -219,17 +220,25 @@ def optical_paths(parts):
         assert shell.intersect(lens_blank.translate((0,distance,0))).Volume()<1e-6
     for pair in [("C_shell_lower","C_L6008_blank"),("C_L6008_blank","C_main_gasket"),("C_main_gasket","C_bezel")]:
         assert parts[pair[0]][0].distance(parts[pair[1]][0])<1e-6
-    seat = head_shift.imag+rf.mirror_y+rf.main_cone_y+rf.main_relief
-    support = axial(main_axis,axis,seat-.10,seat,rf.main_OD/2).cut(
-        axial(main_axis,axis,seat-1,seat+1,rf.main_cone_end))
-    assert abs(support.cut(shell).Volume())<1e-6
-    assert abs(support.translate((0,.10,0)).cut(lens_blank).Volume())<1e-6
+    assert sorted(face.geomType() for face in lens_blank.Faces())==["CONE","CYLINDER","PLANE","SPHERE"]
+    taper, = [face for face in lens_blank.Faces() if face.geomType()=="CONE"]
+    rim = rf.main_OD/2
+    inside,outside = sorted(edge.radius() for edge in taper.Edges() if edge.geomType()=="CIRCLE")
+    assert abs(inside-main_join(rf.main_relief))<1e-6 and abs(outside-rim)<1e-6
+    assert abs(taper.cut(shell).Area())<1e-6
+    assert abs(lens_blank.intersect(shell).Volume())<1e-6
+    support = sum(face.Area() for face in shell.Faces() if face.geomType()=="CONE" and
+                  abs(face._geomAdaptor().Cone().SemiAngle()-math.atan2(1,rf.main_cone_slope))<1e-7)
+    expected = math.pi*(main_radius**2-main_join(0)**2)*math.hypot(1,rf.main_cone_slope)
+    assert abs(support-expected)<1e-5
     return {"integral_rims_and_cover_within_blank":True,"gasket_squeeze_percent":100*compression,
             "mirror_center_above_axis_mm":face.Center().z-axis,
             "mirror_axial_probe_min_margin_mm":{"horizontal":min(margins),"vertical":vertical_margin},
             "window_shell_probe":{"diameter_mm":2*relay_radius,"stations":len(window_gaps),"min_gap_mm":min(window_gaps)},
             "front_insertion_nominal_radial_gap_mm":rf.main_radial_clearance,
-            "main_lens_rim_contact_width_mm":rf.main_OD/2-rf.main_cone_end,
+            "main_taper":{"axial_per_radial":rf.main_cone_slope,"glass_join_radius_mm":main_join(rf.main_relief),
+                          "seat_join_radius_mm":main_join(0),"glass_edge_thickness_mm":rf.main_front-main_taper(rim),
+                          "glass_contact_area_mm2":taper.Area(),"seat_area_mm2":support},
             "clear_shell_probe_diameter_mm":2*radius,"proxy_full_pupil_field_at_stops_deg":field}
 
 

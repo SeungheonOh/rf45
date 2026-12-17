@@ -12,7 +12,14 @@
     "min_gap_mm": 0.461758521154674
   },
   "front_insertion_nominal_radial_gap_mm": 0.25,
-  "main_lens_rim_contact_width_mm": 0.3999999999999986,
+  "main_taper": {
+    "axial_per_radial": 0.58,
+    "glass_join_radius_mm": 13.1923372895858,
+    "seat_join_radius_mm": 12.995700750309895,
+    "glass_edge_thickness_mm": 5.525602768133002,
+    "glass_contact_area_mm2": 610.9078309008974,
+    "seat_area_mm2": 663.4305521576073
+  },
   "clear_shell_probe_diameter_mm": 2.3626179761220376,
   "proxy_full_pupil_field_at_stops_deg": 44.46211505176932
 }

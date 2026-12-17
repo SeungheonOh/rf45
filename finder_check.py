@@ -10,7 +10,7 @@ import vtk
 import audit
 from direct import pickup_slot
 from finder import (axis, eye_mouth_radius, eye_recess_depth, eye_recess_radius, left,
-                    mirror_bay_half_width, plate_y, right, split_level, window_reach)
+                    main_taper, mirror_bay_half_width, plate_y, right, split_level, window_reach)
 from mechanism import OUT, head_shift, mirror, mirror_top, motion, rf, travel
 from printcheck import polydata
 
@@ -44,7 +44,7 @@ def optical_targets():
         for offset in (-half_y,0,half_y):
             for height in (-half_z,0,half_z):
                 yield xpos,offset,axis+height
-    for diameter,station in [(rf.main_OD,rf.main_cone_y+rf.main_relief+.1),
+    for diameter,station in [(rf.main_OD,main_taper(rf.main_OD/2)+.1),
                              (rf.main_OD,rf.main_front-.1),(rf.eye_OD,-10.4)]:
         for angle in np.arange(24)*math.pi/12:
             for radius in (diameter/2-.05,diameter/4):
