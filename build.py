@@ -100,7 +100,7 @@ def check_pin_lengths(parts, moving=False,inventory=pins):
     return margins
 
 
-def assembly(parts,name,include="ABCDL"):
+def assembly(parts,name,include="ABCDL",folder=OUT):
     model = cq.Assembly(name=name)
     for key,(shape,_,color) in parts.items():
         if key[0] in include:
@@ -108,8 +108,8 @@ def assembly(parts,name,include="ABCDL"):
             rgb = [int(hex_color[index:index+2],16)/255 for index in [0,2,4]]
             rgb = [value/12.92 if value<=.04045 else ((value+.055)/1.055)**2.4 for value in rgb]
             model.add(shape,name=key,color=cq.Color(*rgb,0.52 if color=="glass" else 1.))
-    model.export(str(OUT/(name+".step")))
-    loaded = cq.importers.importStep(str(OUT/(name+".step"))).solids().vals()
+    model.export(str(folder/(name+".step")))
+    loaded = cq.importers.importStep(str(folder/(name+".step"))).solids().vals()
     assert len(loaded) == sum(key[0] in include for key in parts)
     assert all(item.isValid() for item in loaded)
 
