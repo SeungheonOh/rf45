@@ -66,7 +66,7 @@
   "pilot_floor_gap_mm": 2.0,
   "air_connected_to_outside": {
     "both_capped": false,
-    "rear_notch_0.10": true,
+    "back_lift_0.10": true,
     "rim_lift_0.10": true,
     "without_nuts": true
   },
@@ -77,19 +77,27 @@
     "floor_mm": 1.3,
     "continuous_stepped_wall": true
   },
-  "rear_footprint_supported": true,
-  "gate_contact_mm2": 744.0,
-  "gate_squeeze_percent": 21.429,
+  "rear_contact": "Rigid mating faces, no gasket. Ideal CAD contact only.",
+  "continuous_contact_band_checked_mm": 2.5,
   "lomo_exit_direction": "-Z",
   "lomo_clear_run_below_case_mm": 100,
   "lomo_external_pull_sweep_minus_X_mm": 180,
   "lomo_rib_each_side_mm": 0.5,
   "bare_helicoid_axial_envelope_clear_without_heads": true,
-  "printed_lip_engagement_mm": 2.8,
-  "printed_lip_roof_z_mm": 68.0,
-  "keeper_route": "Integral top lip. Remove both bottom screws, lower strip and loose spacers. Slide the supported back down against its seat, then pull rearward.",
-  "case_drop_mm": 3.5,
-  "upper_keeper_clearance_after_drop_mm": 0.7,
-  "sweeps_clear_with_compressed_seal": true,
-  "seal_support_samples": 8
+  "rail_clearances_mm": {
+    "right": 0.6,
+    "top": 0.6,
+    "bottom": 0.6
+  },
+  "keeper_engagement_mm": {
+    "upper": 2.8,
+    "lower": 2.8
+  },
+  "keeper_side_clearance_mm": 5.0,
+  "keeper_slot_free_width_mm": 1.3,
+  "keeper_route": "Carry the unscrewed upper strip in the top slot. Slide from left off the seat, then seat the rib. Offer the lower strip from below. Two screws per strip.",
+  "left_entry_sweep_mm": 181.0,
+  "loading_lift_mm": 2.5,
+  "rib_to_seat_during_slide_mm": 0.7,
+  "entry_seating_and_lower_strip_sweeps_clear": true
 }

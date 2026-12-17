@@ -14,8 +14,8 @@
       "spring_to_rocker_mm": 5.097969,
       "C_spring_base_pin_tip_gap_mm": 0.2,
       "C_spring_cam_pin_tip_gap_mm": 0.2,
-      "Toyo_pairs": 536,
-      "additional_Lomo_pairs": 72
+      "Toyo_pairs": 532,
+      "additional_Lomo_pairs": 78
     },
     {
       "extension_mm": 1.0,
@@ -31,8 +31,8 @@
       "spring_to_rocker_mm": 4.293125,
       "C_spring_base_pin_tip_gap_mm": 0.2,
       "C_spring_cam_pin_tip_gap_mm": 0.2,
-      "Toyo_pairs": 85,
-      "additional_Lomo_pairs": 3
+      "Toyo_pairs": 84,
+      "additional_Lomo_pairs": 2
     },
     {
       "extension_mm": 2.0,
@@ -48,8 +48,8 @@
       "spring_to_rocker_mm": 3.594795,
       "C_spring_base_pin_tip_gap_mm": 0.2,
       "C_spring_cam_pin_tip_gap_mm": 0.2,
-      "Toyo_pairs": 75,
-      "additional_Lomo_pairs": 3
+      "Toyo_pairs": 74,
+      "additional_Lomo_pairs": 2
     },
     {
       "extension_mm": 3.0,
@@ -65,8 +65,8 @@
       "spring_to_rocker_mm": 3.020279,
       "C_spring_base_pin_tip_gap_mm": 0.2,
       "C_spring_cam_pin_tip_gap_mm": 0.2,
-      "Toyo_pairs": 74,
-      "additional_Lomo_pairs": 3
+      "Toyo_pairs": 73,
+      "additional_Lomo_pairs": 2
     },
     {
       "extension_mm": 4.0,
@@ -82,8 +82,8 @@
       "spring_to_rocker_mm": 2.587908,
       "C_spring_base_pin_tip_gap_mm": 0.2,
       "C_spring_cam_pin_tip_gap_mm": 0.2,
-      "Toyo_pairs": 70,
-      "additional_Lomo_pairs": 3
+      "Toyo_pairs": 69,
+      "additional_Lomo_pairs": 2
     },
     {
       "extension_mm": 5.0,
@@ -99,8 +99,8 @@
       "spring_to_rocker_mm": 2.314145,
       "C_spring_base_pin_tip_gap_mm": 0.2,
       "C_spring_cam_pin_tip_gap_mm": 0.2,
-      "Toyo_pairs": 68,
-      "additional_Lomo_pairs": 3
+      "Toyo_pairs": 67,
+      "additional_Lomo_pairs": 2
     },
     {
       "extension_mm": 6.0,
@@ -116,8 +116,8 @@
       "spring_to_rocker_mm": 2.209772,
       "C_spring_base_pin_tip_gap_mm": 0.2,
       "C_spring_cam_pin_tip_gap_mm": 0.2,
-      "Toyo_pairs": 65,
-      "additional_Lomo_pairs": 3
+      "Toyo_pairs": 64,
+      "additional_Lomo_pairs": 2
     },
     {
       "extension_mm": 7.0,
@@ -133,8 +133,8 @@
       "spring_to_rocker_mm": 2.276594,
       "C_spring_base_pin_tip_gap_mm": 0.2,
       "C_spring_cam_pin_tip_gap_mm": 0.2,
-      "Toyo_pairs": 65,
-      "additional_Lomo_pairs": 3
+      "Toyo_pairs": 64,
+      "additional_Lomo_pairs": 2
     },
     {
       "extension_mm": 8.0,
@@ -150,8 +150,8 @@
       "spring_to_rocker_mm": 2.506396,
       "C_spring_base_pin_tip_gap_mm": 0.2,
       "C_spring_cam_pin_tip_gap_mm": 0.2,
-      "Toyo_pairs": 65,
-      "additional_Lomo_pairs": 3
+      "Toyo_pairs": 64,
+      "additional_Lomo_pairs": 2
     },
     {
       "extension_mm": 9.0,
@@ -167,8 +167,8 @@
       "spring_to_rocker_mm": 2.882827,
       "C_spring_base_pin_tip_gap_mm": 0.2,
       "C_spring_cam_pin_tip_gap_mm": 0.2,
-      "Toyo_pairs": 59,
-      "additional_Lomo_pairs": 3
+      "Toyo_pairs": 58,
+      "additional_Lomo_pairs": 2
     },
     {
       "extension_mm": 10.0,
@@ -184,8 +184,8 @@
       "spring_to_rocker_mm": 3.385114,
       "C_spring_base_pin_tip_gap_mm": 0.2,
       "C_spring_cam_pin_tip_gap_mm": 0.2,
-      "Toyo_pairs": 59,
-      "additional_Lomo_pairs": 3
+      "Toyo_pairs": 58,
+      "additional_Lomo_pairs": 2
     },
     {
       "extension_mm": 11.0,
@@ -201,8 +201,8 @@
       "spring_to_rocker_mm": 3.991777,
       "C_spring_base_pin_tip_gap_mm": 0.2,
       "C_spring_cam_pin_tip_gap_mm": 0.2,
-      "Toyo_pairs": 59,
-      "additional_Lomo_pairs": 3
+      "Toyo_pairs": 58,
+      "additional_Lomo_pairs": 2
     },
     {
       "extension_mm": 12.0,
@@ -218,8 +218,8 @@
       "spring_to_rocker_mm": 4.683162,
       "C_spring_base_pin_tip_gap_mm": 0.2,
       "C_spring_cam_pin_tip_gap_mm": 0.2,
-      "Toyo_pairs": 58,
-      "additional_Lomo_pairs": 3
+      "Toyo_pairs": 57,
+      "additional_Lomo_pairs": 2
     },
     {
       "extension_mm": 13.0,
@@ -235,8 +235,8 @@
       "spring_to_rocker_mm": 5.442616,
       "C_spring_base_pin_tip_gap_mm": 0.2,
       "C_spring_cam_pin_tip_gap_mm": 0.2,
-      "Toyo_pairs": 58,
-      "additional_Lomo_pairs": 3
+      "Toyo_pairs": 57,
+      "additional_Lomo_pairs": 2
     },
     {
       "extension_mm": 14.0,
@@ -252,8 +252,8 @@
       "spring_to_rocker_mm": 6.256693,
       "C_spring_base_pin_tip_gap_mm": 0.2,
       "C_spring_cam_pin_tip_gap_mm": 0.2,
-      "Toyo_pairs": 58,
-      "additional_Lomo_pairs": 3
+      "Toyo_pairs": 57,
+      "additional_Lomo_pairs": 2
     },
     {
       "extension_mm": 14.49,

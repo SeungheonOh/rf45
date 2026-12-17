@@ -39,7 +39,7 @@
         "height_change_mm": -0.3,
         "nearest_back_gap_mm": {
           "B_dark_chamber": 0.0,
-          "L_short_chamber": 0.2919
+          "L_short_chamber": 0.3303
         }
       },
       {
@@ -55,7 +55,7 @@
         "height_change_mm": -0.3,
         "nearest_back_gap_mm": {
           "B_dark_chamber": 0.4736,
-          "L_short_chamber": 0.5831
+          "L_short_chamber": 0.5941
         }
       },
       {
@@ -220,10 +220,12 @@
     "B_guide_-55_1",
     "B_guide_55_-1",
     "B_guide_55_1",
+    "L_lip_screw_-1_-30",
+    "L_lip_screw_-1_30",
     "L_lip_screw_1_-30",
     "L_lip_screw_1_30"
   ],
-  "insert_gauges": 34,
+  "insert_gauges": 36,
   "insertion_offsets_mm": [
     16,
     14,
