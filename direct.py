@@ -77,7 +77,7 @@ inventory = {
     "C_output_pin": Dowel(2,6,79.29,True),
     "C_park_stop": Dowel(2,6,70.80),
     "C_fulcrum": Dowel(4,10,71.40),
-    "C_spindle": Dowel(4,15,85.15,True),
+    "C_spindle": Dowel(4,15,85.25,True),
 }
 wire = .40
 outside = 3.50

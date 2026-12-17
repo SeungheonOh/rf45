@@ -95,6 +95,10 @@ def check_stations(extensions):
                     rocker_shell_mm=gap("C_rocker","C_shell_lower"),
                     blade_bridge_mm=gap("C_profile_cam","C_bearing_bridge"),
                     blade_bush_mm=gap("C_profile_cam","C_mirror_upper_bush"))
+        data.update(bridge_to_carrier_mm=gap("C_bearing_bridge","C_yaw_carrier"),
+                    bridge_to_lock_nut_mm=gap("C_bearing_bridge","C_yaw_lock_nut"),
+                    rocker_cover_mm=gap("C_rocker","C_flush_service_cover"))
+        assert min(data["bridge_to_carrier_mm"],data["bridge_to_lock_nut_mm"])-.06>.20
         for contact in ("C_profile_cam","C_bridge_spacer_0"):
             assert gap("C_extension_return",contact)<1e-5,(extension,contact)
         data.update(level_hook_depth_at_floor_mm=settled_hook(parts),
@@ -436,11 +440,37 @@ def grip_access(parts):
             "limits":"Nominal dimensions only. Button, socket, travel, cable curvature and return need physical checks. No proof load implied."}
 
 
+def bridge_fit(parts):
+    plate,cover,shell = (parts[name] for name in ("C_bearing_bridge","C_flush_service_cover","C_shell_lower"))
+    assert abs(plate.BoundingBox().zlen-CFG.cassette.bridge)<1e-5
+    assert abs(cover.BoundingBox().zlen-CFG.cassette.cover_boss_height)<1e-5
+    clearance = plate.distance(shell)
+    assert clearance>.40
+    post_gaps = []
+    for index in range(4):
+        screw = parts[f"C_bridge_screw_{index}"]
+        spacer = parts[f"C_bridge_spacer_{index}"]
+        assert abs(screw.distance(spacer)-.05)<1e-5
+        assert spacer.distance(plate)<1e-5 and spacer.distance(cover)<1e-5
+        assert screw.distance(plate)<1e-5
+        post_gaps.append(screw.distance(shell))
+    assert min(post_gaps)>.50
+    spindle = direct.inventory["C_spindle"]
+    lock_margin = spindle.full_land()[1]-parts["C_yaw_lock"].Center().z
+    assert lock_margin>.2
+    tip = spindle.envelope()[1]
+    cap = pin(audit.center(parts,"C_spindle"),tip-.1,tip,1.)
+    carrier = parts["C_yaw_carrier"]
+    assert cap.distance(carrier)>.30
+    return {"bridge_shell_clearance_mm":clearance,"screw_shell_gaps_mm":post_gaps,
+            "lock_below_full_land_end_mm":lock_margin,"shaft_tip_center_clearance_mm":cap.distance(carrier)}
+
+
 def review():
     (OUT/"order").mkdir(exist_ok=True)
     first,second,shared = cameras()
     near = linkage.pose(first,travel)
-    data = {"support":support_check(first|second),"spring_install":spring_install(first),"handle":grip_access(first|second),
+    data = {"bridge_fit":bridge_fit(first),"support":support_check(first|second),"spring_install":spring_install(first),"handle":grip_access(first|second),
             "infinity":audit.cassette_access(first,0),
             "close":audit.cassette_access(near,motion(travel).theta),
             "pickup":access(near,linkage.pose(first,linkage.park))}

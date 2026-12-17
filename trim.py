@@ -5,7 +5,7 @@ import cadquery as cq
 import numpy as np
 
 from body import BUY, PRINT, axial, block, pin
-from cassette import lock_screw
+from cassette import lock_screw, roof
 from mechanism import CFG, cassette, mirror, rf
 
 
@@ -56,9 +56,10 @@ def carrier(free):
     shifts = trim.preload*lands/(blade+post) if free else [0.,0.]
     top = 100
     root = trim.root_z
+    underside = roof+.30
     half = trim.width/2
-    body = pin(0,82.45,root,8).fuse(block(-8.5,8.5,rear,-3,82.45,root),
-            block(-half,half,back-.6,front+.6,82.45,root),block(-8.5,8.5,rear,face,root,top),
+    body = pin(0,underside,root,8).fuse(block(-8.5,8.5,rear,-3,underside,root),
+            block(-half,half,back-.6,front+.6,underside,root),block(-8.5,8.5,rear,face,root,top),
             block(-half,half,back,front,root,top)).clean()
     roots = [edge for edge in body.Edges() if edge.BoundingBox().xlen>23.9
              and abs(edge.Center().z-root)<1e-5 and min(abs(edge.Center().y-side) for side in (front,back))<1e-6]
@@ -66,17 +67,19 @@ def carrier(free):
     body = body.fillet(trim.blend,roots)
     for level,shift in zip(trim.land_z,shifts):
         body = body.fuse(block(-half,half,front,-rf.mirror_thickness-shift,level-.65,level+.65))
-    boss = radial(block(-3.6,3.6,2.2,7,82.45,87.7)).cut(block(-12,12,-10,.45,root,90))
+    boss = radial(block(-3.6,3.6,2.2,7,underside,cassette.lock_height+3.15)).cut(block(-12,12,-10,.45,root,90))
     throat = CFG.direct.shaft/math.sqrt(2)
     saddle = (cq.Workplane("XY",origin=(0,0,82)).polyline([(0,-throat),(2.4,2.4-throat),
               (2.4,2.4),(-2.4,2.4),(-2.4,2.4-throat)]).close().extrude(3.7).val())
     slot = trim.slot_width/2
     bore = trim.clearance/2
+    driver = axial(0,cassette.lock_height,0,9,bore).fuse(
+        block(-bore,bore,0,9,82,cassette.lock_height)).clean()
     key = block(-slot,slot,lock_stop-trim.slot_depth,lock_stop,82,cassette.lock_height+2.1)
     pocket = block(-slot,slot,vertical_stop,vertical_stop+trim.slot_depth,trim.screw_z-2.1,top+1)
     relief = block(-13,13,-11,11,82,83).cut(pin(0,81,84,8))
     return body.fuse(boss).clean().cut(relief,radial(saddle),radial(key),pocket,
-        radial(axial(0,cassette.lock_height,0,9,bore)),axial(0,trim.screw_z,rear-1,face+.25,bore)).clean()
+        radial(driver),axial(0,trim.screw_z,rear-1,face+.25,bore)).clean()
 
 
 def mirror_stage(add,theta):

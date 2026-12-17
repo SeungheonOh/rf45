@@ -3,7 +3,7 @@ import cadquery as cq
 import fasteners as stock
 import heatsets as heat
 from body import PRINT, BUY, METAL, CUT, block, pin, ring, axial, cross, rounded, wall_sites, vertical_holes, bevel
-from mechanism import drive, rf, pivot, mirror, eye_plane, aux_start, cube_x, cube_y, cube_z, fits
+from mechanism import cassette, drive, rf, pivot, mirror, eye_plane, aux_start, cube_x, cube_y, cube_z, fits
 from cassette import supports
 from pins import pins
 
@@ -43,23 +43,30 @@ def dowel(add, name, center,stock=pins):
     add(name,bevel(shape,"%Circle",.30),BUY,"hardware")
 
 
-def platforms(add):
+def service_cover(*,pilots=False):
     from cassette import axes, posts
     from direct import stop_slot
     sites,studs = fasteners,clamps
     access = skin(70.5,72.5).cut(stop_slot())
     access = vertical_holes(access,axes,70,73,3.5)
     access = vertical_holes(access,posts,70,73,1.12)
-    supports(add)
     access = vertical_holes(access,sites,69,74,1.12)
     tapped = wall_sites()[2:]
     access = vertical_holes(access,[site for site in wall_sites() if site not in tapped],69,74,1.35)
     for site in tapped:
-        access = access.fuse(pin(site,72.4,75.4,2.6)).clean().cut(pin(site,70,76,1.25))
+        boss = pin(site,72.4,70.5+cassette.cover_boss_height,2.6)
+        access = access.fuse(boss).clean().cut(pin(site,70,76,1.025 if pilots else 1.25))
     access = vertical_holes(access,studs,69,74,1.15)
     for center in sites+studs[2:]+posts:
         access = access.cut(cq.Solid.makeCone(2.1,1.1,1,(center.real,center.imag,70.5)))
-    add("C_flush_service_cover",access,METAL,"body")
+    return access
+
+
+def platforms(add):
+    sites,studs = fasteners,clamps
+    tapped = wall_sites()[2:]
+    supports(add)
+    add("C_flush_service_cover",service_cover(),METAL,"body")
     for label,pattern,length,base in [("cover",sites,5,72.5),("clamp",studs,25,axis)]:
         for index,site in enumerate(pattern):
             insert = heat.installed(heat.kit.M2,heat.vertical(site,base),heat.below)
@@ -167,7 +174,7 @@ def housing(pickup_slot=None):
     corner = max((edge for edge in mirror_space.Edges() if edge.BoundingBox().zlen>1),
                  key=lambda edge:edge.Center().x+edge.Center().y)
     body = body.cut(mirror_space.fillet(2.5,[corner]),
-                    patch_window(10,rf.front+1),patch_window(rf.front-.3,rf.front+1,2.3),
+                    patch_window(12.5,rf.front+1),patch_window(rf.front-.3,rf.front+1,2.3),
                     patch_window(rf.front-1.55,rf.front+1,.15),
                     axial(left,axis,rf.rear-1,rf.rear+.15,12.45),
                     axial(left,axis,rf.rear-1,rf.rear+1.4,8.9))

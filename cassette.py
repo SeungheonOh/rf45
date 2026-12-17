@@ -18,7 +18,7 @@ foot_z = 70.5+cassette.lower_lip
 upper_z = roof-cassette.upper_lip-cassette.upper_reserve-2
 outline = [(-18,.5),(17.5,.5),(32,-13.05),(39,-13.05),(47,4),(54,4),(66,-13),(79,-13),(85,-3),
            (85,10.5),(29,10.5),(17,18.25),(-18,18.25)]
-lift = cassette.mirror_lift
+
 
 
 def bridge(bottom,top,outline=outline):
@@ -26,9 +26,10 @@ def bridge(bottom,top,outline=outline):
     return rounded(plate,"|Z",2.7)
 
 
-def pocket(outline=outline,posts=posts,lift=lift):
-    rim = cq.Workplane("XY",origin=(0,0,72)).polyline(outline).close().offset2D(.5)
-    space = rim.extrude(roof+lift+.45-72).val()
+def pocket(outline=outline,posts=posts):
+    edge = cq.Workplane(obj=bridge(72,73,outline)).faces("<Z").val().outerWire()
+    rim, = edge.offset2D(.5)
+    space = cq.Solid.extrudeLinear(rim,[],(0,0,roof+.45-72))
     return space.fuse(*[pin(point,72,70.5+cassette.bolt+.65,2.6) for point in posts])
 
 
@@ -41,10 +42,13 @@ def seats(cover,axes=axes,posts=posts):
     return cover.cut(pin(mirror+foot_hook,70,73,fits.pin_seat/2),pin(mirror+setup_hole,70,73,1.10))
 
 
-def supports(add,axes=axes,posts=posts,outline=outline,lift=lift):
-    plate = vertical_holes(bridge(deck,roof+lift,outline),axes,deck-1,roof+lift+1,3.5)
-    plate = vertical_holes(plate,posts,deck-1,roof+lift+1,1)
-    add("C_bearing_bridge",plate,METAL,"metal")
+def bearing_plate(*,pilots=False):
+    plate = vertical_holes(bridge(deck,roof),axes,deck-1,roof+1,3.5)
+    return vertical_holes(plate,posts,deck-1,roof+1,.8 if pilots else 1.)
+
+
+def supports(add):
+    add("C_bearing_bridge",bearing_plate(),METAL,"metal")
     for index,point in enumerate(posts):
         add(f"C_bridge_spacer_{index}",ring(point,72.5,deck,2,1.05),BUY,"brass")
         screw = fasteners.countersunk(2,cassette.bolt,2.1)

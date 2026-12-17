@@ -23,7 +23,7 @@ class Joint:
 
 
 joints = [
-    Joint("C_bridge_screw",4,"-z",3.8,0,cassette.bolt,2+cassette.spacer,cassette.bridge+cassette.mirror_lift,"bare cassette",.05),
+    Joint("C_bridge_screw",4,"-z",3.8,0,cassette.bolt,2+cassette.spacer,cassette.bridge,"bare cassette",.05),
     Joint("C_cover_screw",8,"-z",3.8,0,5,2,heat.kit.M2.depth,"before support",.05),
     Joint("C_clamp_screw",6,"-z",3.8,0,25,20,heat.clamp_depth,"before support",.05),
     Joint("C_fork_screw",4,"-z",4.7,0,6,1.5,heat.kit.M25.depth,"before chamber",.05),
@@ -95,7 +95,7 @@ def check(joint,name,parts,boxes):
     assert parts[name].distance(parts[contact])<1e-5,(name,contact)
     stack = joint.stack+extra
     reach = length+joint.inset-stack
-    depth = 4.9 if name.startswith("C_fork_screw") and name.replace("screw","insert") not in parts else joint.depth
+    depth = cassette.cover_boss_height if name.startswith("C_fork_screw") and name.replace("screw","insert") not in parts else joint.depth
     spare = depth-reach
     if joint.prefix=="A_pickup_screw":
         level = name.split("_")[-1]
@@ -106,7 +106,11 @@ def check(joint,name,parts,boxes):
         assert abs(boxes[stack_names[-1]].ymin-bounds.ymin+spare)<1e-5
         assert -spare-(CFG.pickup.shim_max-CFG.pickup.shim)>=.4-1e-6
     elif joint.prefix=="C_bridge_screw":
-        assert .5<=-spare<=1.35
+        plate = boxes["C_bearing_bridge"]
+        spacer = boxes[name.replace("screw","spacer")]
+        assert abs(plate.zlen-depth)<1e-5 and abs(plate.zmin-spacer.zmax)<1e-5
+        assert abs(bounds.zmax-plate.zmax+spare)<1e-5
+        assert min(reach,depth)>=3 and 0<=-spare<=.1
     elif name.startswith("D_"):
         lock = "D_locknut" if name=="D_grip_bolt" else name.replace("screw","nut")
         assert abs(getattr(boxes[lock],axis+"min")-getattr(bounds,axis+"min")+spare)<1e-5
