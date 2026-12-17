@@ -1,0 +1,255 @@
+{
+  "status": "Planar sensitivity study only; hardware, friction and fits are not qualified.",
+  "original_span": {
+    "span_mm": 59.80571856661535,
+    "pivot_xy_mm": [
+      14.84877,
+      -6.28639
+    ],
+    "pin_xy_mm": [
+      16.72036,
+      13.42414
+    ],
+    "normal_rad": -2.814173,
+    "face_offset_mm": -7.111085324439328,
+    "effective_arm_mm": [
+      31.453767987475263,
+      45.88185420652379
+    ],
+    "edge_run_mm": 10.883900560923824,
+    "peak_pressure_deg": 58.26896355264522,
+    "pickup_x_mm": [
+      40.82150883349425,
+      47.20000000000001
+    ],
+    "sliding": {
+      "0.1": {
+        "min_return_N": 0.03152560447657766,
+        "max_push_N": 0.511737559347656,
+        "max_pin_N": 0.8211196893408396
+      },
+      "0.2": {
+        "min_return_N": 0.020923727822026613,
+        "max_push_N": 0.6739839723789325,
+        "max_pin_N": 1.0252378308960308
+      },
+      "0.3": {
+        "min_return_N": 0.012768097472559692,
+        "max_push_N": 0.9461139580585447,
+        "max_pin_N": 1.36457353573443
+      },
+      "0.4": {
+        "min_return_N": 0.006419559166132836,
+        "max_push_N": 1.4916445115911823,
+        "max_pin_N": 2.0400089033522217
+      }
+    },
+    "peak_10um_mirror_change_arcsec": 65.59400515599839,
+    "fixed_hole": {
+      "cases": 2049,
+      "max_pin_slide_mm": 0.0,
+      "max_pickup_adjust_mm": 1.1,
+      "max_clock_deg": 0.7874471862635569,
+      "outside_shim_range": 58,
+      "pickup_margin_focus_mm": -0.11550559637328206,
+      "pickup_margin_park_mm": -0.5467594166642513,
+      "remaining_normal_um": -24.77792944154089,
+      "limiting_extension_mm": 7.640000000000001,
+      "peak_blur_um_by_total_normal_um": {
+        "0": 65.87071757937504,
+        "5": 69.1060605243396,
+        "10": 72.35231897740458,
+        "15": 75.60945666663491,
+        "20": 78.87743724130316,
+        "50": 98.71126903945567
+      }
+    },
+    "radial_adjustment": {
+      "cases": 2049,
+      "max_pin_slide_mm": 0.715679890536677,
+      "max_pickup_adjust_mm": 0.65,
+      "max_clock_deg": 0.6123172453800505,
+      "outside_shim_range": 0,
+      "pickup_margin_focus_mm": -0.13433570960611263,
+      "pickup_margin_park_mm": -0.5500660060883504,
+      "remaining_normal_um": 18.075619754595706,
+      "limiting_extension_mm": 12.83,
+      "peak_blur_um_by_total_normal_um": {
+        "0": 37.191159271812516,
+        "5": 40.67091121756225,
+        "10": 44.211712317472546,
+        "15": 47.78593073557769,
+        "20": 51.391015425544026,
+        "50": 73.70850344044827
+      }
+    }
+  },
+  "mid_span": {
+    "span_mm": 62.0,
+    "pivot_xy_mm": [
+      12.699243512460908,
+      -5.8668592093626835
+    ],
+    "pin_xy_mm": [
+      14.601324517833909,
+      13.9999999999996
+    ],
+    "normal_rad": -2.8585778544614633,
+    "face_offset_mm": -6.374268002726311,
+    "effective_arm_mm": [
+      30.309488293388416,
+      44.28115513408459
+    ],
+    "edge_run_mm": 10.8459352989695,
+    "peak_pressure_deg": 60.7341415305244,
+    "pickup_x_mm": [
+      41.50948718290416,
+      47.2
+    ],
+    "sliding": {
+      "0.1": {
+        "min_return_N": 0.03424793768414243,
+        "max_push_N": 0.5166175932054532,
+        "max_pin_N": 0.8700627957930177
+      },
+      "0.2": {
+        "min_return_N": 0.02398433381049334,
+        "max_push_N": 0.6971585705443597,
+        "max_pin_N": 1.1212873355579365
+      },
+      "0.3": {
+        "min_return_N": 0.01609521711599576,
+        "max_push_N": 1.0264644082586314,
+        "max_pin_N": 1.5767054570463122
+      },
+      "0.4": {
+        "min_return_N": 0.009951090706649561,
+        "max_push_N": 1.8102715832482843,
+        "max_pin_N": 2.6556639427534616
+      }
+    },
+    "peak_10um_mirror_change_arcsec": 68.07292915266555,
+    "fixed_hole": {
+      "cases": 2049,
+      "max_pin_slide_mm": 0.0,
+      "max_pickup_adjust_mm": 1.1,
+      "max_clock_deg": 0.8013066258061037,
+      "outside_shim_range": 58,
+      "pickup_margin_focus_mm": 0.3264273530112831,
+      "pickup_margin_park_mm": 0.29504448636955516,
+      "remaining_normal_um": -23.900259602517515,
+      "limiting_extension_mm": 7.54,
+      "peak_blur_um_by_total_normal_um": {
+        "0": 65.90649417543362,
+        "5": 69.26679386505043,
+        "10": 72.63832244597046,
+        "15": 76.02101826949412,
+        "20": 79.41485530271136,
+        "50": 100.0103921658718
+      }
+    },
+    "radial_adjustment": {
+      "cases": 2049,
+      "max_pin_slide_mm": 0.7210596527374594,
+      "max_pickup_adjust_mm": 0.65,
+      "max_clock_deg": 0.5933186710118803,
+      "outside_shim_range": 0,
+      "pickup_margin_focus_mm": 0.3183693831811496,
+      "pickup_margin_park_mm": 0.25720932157964427,
+      "remaining_normal_um": 17.657194402528553,
+      "limiting_extension_mm": 14.0,
+      "peak_blur_um_by_total_normal_um": {
+        "0": 37.43127381578732,
+        "5": 40.94105855267227,
+        "10": 44.47474890045085,
+        "15": 48.039368807814526,
+        "20": 51.81222842021169,
+        "50": 75.07614488783126
+      }
+    }
+  },
+  "longer_span": {
+    "span_mm": 70.0,
+    "pivot_xy_mm": [
+      6.38777669599713,
+      -5.932080650145464
+    ],
+    "pin_xy_mm": [
+      6.414287202071009,
+      13.999999999999998
+    ],
+    "normal_rad": -2.9458029972659814,
+    "face_offset_mm": -2.9036141956220725,
+    "effective_arm_mm": [
+      27.07526543389142,
+      39.90956702928387
+    ],
+    "edge_run_mm": 10.803513650302236,
+    "peak_pressure_deg": 67.24511998751322,
+    "pickup_x_mm": [
+      42.49233752716806,
+      47.2
+    ],
+    "sliding": {
+      "0.1": {
+        "min_return_N": 0.039514931601356856,
+        "max_push_N": 0.5412784888912747,
+        "max_pin_N": 1.0533648980242571
+      },
+      "0.2": {
+        "min_return_N": 0.030264864936687084,
+        "max_push_N": 0.8189816098787416,
+        "max_pin_N": 1.555373321840792
+      },
+      "0.3": {
+        "min_return_N": 0.02329461209634163,
+        "max_push_N": 1.604382984635954,
+        "max_pin_N": 2.972312747932463
+      },
+      "0.4": {
+        "min_return_N": 0.017927695846349893,
+        "max_push_N": 18.53716478510628,
+        "max_pin_N": 33.48710810764179
+      }
+    },
+    "peak_10um_mirror_change_arcsec": 76.21558006481551,
+    "fixed_hole": {
+      "cases": 2049,
+      "max_pin_slide_mm": 0.0,
+      "max_pickup_adjust_mm": 1.1500000000000001,
+      "max_clock_deg": 0.8361771812665768,
+      "outside_shim_range": 82,
+      "pickup_margin_focus_mm": 0.330135505417978,
+      "pickup_margin_park_mm": 0.330135505417978,
+      "remaining_normal_um": -26.521941643385283,
+      "limiting_extension_mm": 7.08,
+      "peak_blur_um_by_total_normal_um": {
+        "0": 69.9311272451247,
+        "5": 73.72397044319031,
+        "10": 77.52792715563103,
+        "15": 81.3429619404838,
+        "20": 85.16902406583836,
+        "50": 108.3627085673618
+      }
+    },
+    "radial_adjustment": {
+      "cases": 2049,
+      "max_pin_slide_mm": 0.6852869478357178,
+      "max_pickup_adjust_mm": 0.65,
+      "max_clock_deg": 0.5231004852939566,
+      "outside_shim_range": 0,
+      "pickup_margin_focus_mm": 0.330135505417978,
+      "pickup_margin_park_mm": 0.330135505417978,
+      "remaining_normal_um": 14.731878138477317,
+      "limiting_extension_mm": 12.11,
+      "peak_blur_um_by_total_normal_um": {
+        "0": 38.42247147033724,
+        "5": 42.34090275896311,
+        "10": 46.27090924746628,
+        "15": 50.21157398221456,
+        "20": 54.162093016268244,
+        "50": 79.37341391315775
+      }
+    }
+  }
+}
