@@ -2,7 +2,7 @@ part,system,qty_per_scope,qty_both,spec,source,basis,Toyo_USD,Lomo_USD,Both_USD,
 heatset_coupon,test,1,1,PLA-P black FDM,JLC3DP,Preview,2.12,2.12,2.12,00_heatset_coupon.stl,https://jlc3dp.com/3d-printing-quote,Black PLA-P 48 × 36 × 11; use owned inserts
 B_dark_chamber,Toyo,1,1,PLA-P black FDM,JLC3DP,RFQ,RFQ,0.00,RFQ,step/B_dark_chamber.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P continuous rectangular taper; check infill register and opacity
 L_short_chamber,Lomo,1,1,PLA-P black FDM,JLC3DP,RFQ,0.00,RFQ,RFQ,step/L_short_chamber.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P continuous rectangular taper; check infill register and opacity
-C_shell_upper,common,1,1,PLA-P black FDM,JLC3DP,Preview,11.50,11.50,11.50,step/C_shell_upper.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P integrated trim; thin walls need approval
+C_shell_upper,common,1,1,PLA-P black FDM,JLC3DP,RFQ,RFQ,RFQ,RFQ,step/C_shell_upper.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P; deeper pocket for 20 mm mirror; previous $11.50 preview predates the change
 C_shell_lower,common,1,1,PLA-P black FDM,JLC3DP,RFQ,RFQ,RFQ,RFQ,step/C_shell_lower.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P; new drive clearances and port; confirm printability
 C_yaw_carrier,common,1,1,PA12 HP MJF black,JLC3DP,RFQ,RFQ,RFQ,RFQ,step/C_yaw_carrier.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; confirm carrier clearance nut and V fit
 D_cylindrical_grip,common,1,1,PLA-P black FDM,JLC3DP,Preview,7.33,7.33,7.33,step/D_cylindrical_grip.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P; clear channels; tube fit and load test

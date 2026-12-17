@@ -10,7 +10,7 @@
       2.5
     ],
     "lock_below_full_land_end_mm": 0.2499999999999858,
-    "shaft_tip_center_clearance_mm": 0.8602325267007191
+    "shaft_tip_center_clearance_mm": 0.994499999996351
   },
   "support": {
     "bend_radii_mm": [
@@ -117,6 +117,19 @@
     "button_head_travel_mm": 6,
     "free_casing_mm": 335.35,
     "limits": "Nominal dimensions only. Button, socket, travel, cable curvature and return need physical checks. No proof load implied."
+  },
+  "mirror_fit": {
+    "glass_bottom_above_hub_base_mm": 2.700000099999997,
+    "glass_z_mm": [
+      85.5,
+      105.5
+    ],
+    "land_contact_mm2": [
+      23.399999884190255,
+      23.399999884190255
+    ],
+    "top_lift_min_gap_mm": 0.2745905652299996,
+    "top_lift_samples": 17
   },
   "infinity": {
     "front_hex_key_clear_diameter": 1.0,

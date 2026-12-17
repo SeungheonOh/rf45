@@ -5,13 +5,13 @@ See [line items](budget.csv), [release checks](readiness.md) and [hardware](hard
 
 | Scope | Black prints | Sheet | CNC | Retail | Prior + allowances | Priced subtotal | RFQ rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Toyo | $25.99 | $21.73 | $43.20 | $23.68 | $111.70 | $226.30 | 14 |
-| Lomo | $23.89 | $19.46 | $43.20 | $23.92 | $69.70 | $180.17 | 14 |
-| Both | $25.99 | $24.31 | $43.20 | $23.92 | $111.70 | $229.12 | 15 |
+| Toyo | $14.49 | $21.73 | $43.20 | $23.68 | $111.70 | $214.80 | 15 |
+| Lomo | $12.39 | $19.46 | $43.20 | $23.92 | $69.70 | $168.67 | 15 |
+| Both | $14.49 | $24.31 | $43.20 | $23.92 | $111.70 | $217.62 | 16 |
 
 ## Add current quotes once
 
-B_dark_chamber, L_short_chamber, C_shell_lower, C_yaw_carrier, A_pickup_plate, A_pushrod, C_flush_service_cover, C_bearing_bridge, C_rocker, C_profile_cam, pickup trim shim selection, axis bushing, thrust shim, return spring, RF retention compound.
+B_dark_chamber, L_short_chamber, C_shell_upper, C_shell_lower, C_yaw_carrier, A_pickup_plate, A_pushrod, C_flush_service_cover, C_bearing_bridge, C_rocker, C_profile_cam, pickup trim shim selection, axis bushing, thrust shim, return spring, RF retention compound.
 
 Shared parts are counted once. Do not add the Toyo and Lomo columns. Buy each blank once, not both STEP and DXF. If a supplier quotes finished arms, do not add separate blanks. Include inspection or finishing and any extra lots needed to match the journals.
 
