@@ -11,7 +11,7 @@ from vtk.util.numpy_support import vtk_to_numpy
 
 from audit import read_parts
 from linkage import group
-from mechanism import OUT, back, head_shift, mirror, motion, pivot, travel
+from mechanism import OUT, back, head_shift, lomo, mirror, motion, pivot, travel
 from cassette import spring_eyes
 from render import aim, capture_frame, stage
 
@@ -25,6 +25,7 @@ CHAPTERS = [
     (8,"Focus track","Straight cam arm","Lens extension","Mirror rotation"),
     (7,"Sheet film","Double dark slide","Lift  /  slide  /  seat","Pull slide to the left"),
     (6,"Instax Wide","Swap the chamber","19.4 mm shorter","Same lens register"),
+    (7,"Side entry","Upper strip rides in slot","Seat rib, fit lower strip","Four M3 × 6 screws"),
     (4,"LomoGraflok","Instax Wide back","99 × 62 mm gate","Exit facing down")]
 TOTAL = sum(item[0] for item in CHAPTERS)
 
@@ -48,7 +49,7 @@ def layout(view,index,elapsed,ext):
     label(98,"R A N G E F I N D E R",15,soft)
     pen.line((38,155,345,155),fill="#40596A",width=2)
     duration,title,caption,first,second = CHAPTERS[index]
-    label(297,f"0{index+1}   /   08",22,gold,True)
+    label(297,f"{index+1:02}   /   {len(CHAPTERS):02}",22,gold,True)
     label(345,title,42,white,True)
     label(414,caption,24,soft)
     pen.line((38,495,91,495),fill=gold,width=4)
@@ -78,6 +79,8 @@ def shot(actors,display,index,phase,ext):
     lift = back.frame_lift*opening
     load = 1-ease(phase,.04,.41)
     draw = ease(phase,.56,.76)-ease(phase,.8,.99)
+    entry = 1-ease(phase,.07,.45)
+    held = 1-ease(phase,.45,.54)
     for name,actor in actors.items():
         visible = not name.startswith("L_")
         shift = np.zeros(3)
@@ -142,12 +145,23 @@ def shot(actors,display,index,phase,ext):
                 shift[1] = -133*ease(phase,.12,.42)
                 shift[2] = -260*ease(phase,.26,.49)
             elif name.startswith("L_"):
-                visible = phase>=.49
+                visible = phase>=.49 and not name.startswith(("L_Graflok_","L_lip_screw_","L_keeper_"))
                 shift[1] = -133*(1-ease(phase,.58,.88))
                 shift[2] = -260*(1-ease(phase,.49,.72))
             elif name.startswith("A_outer_screw"):
                 shift[1] = 96*(ease(phase,0,.12)-ease(phase,.88,1))
         elif index==7:
+            visible = not name.startswith("B_")
+            if name.startswith("L_Graflok_") or name=="L_keeper_-1":
+                shift[0] = -(lomo.width/2-back.left_edge+5)*entry
+                shift[1] = -lomo.loading_lift*held
+            elif name=="L_keeper_1":
+                visible = phase>=.54
+                shift[2] = -48*(1-ease(phase,.54,.74))
+            elif name.startswith("L_lip_screw_"):
+                visible = phase>=.74
+                shift[1] = -35*(1-ease(phase,.74,.93))
+        elif index==8:
             visible = not name.startswith("B_")
         actor.SetVisibility(bool(visible))
         if visible:
@@ -171,6 +185,9 @@ def shot(actors,display,index,phase,ext):
         aim(display,(-.22,-1,.41),(7-85*load-77*draw,25,12),260+110*load+90*draw)
     elif index==6:
         aim(display,(-1,-.29,.21),(0,27-39*spread,11-45*spread),260+92*spread)
+    elif index==7:
+        detail = ease(phase,.38,.62)
+        aim(display,(-.25,-1,.24-.66*detail),(4-90*entry,14,9-37*detail),250+95*entry-32*detail)
     else:
         swing = -1.85+2.38*ease(phase,-.09,1.09)
         aim(display,(math.sin(swing),math.cos(swing),.35),(20,32,22),270)
@@ -192,7 +209,7 @@ def main():
     offsets = vertices[:,0]+1j*vertices[:,1]-(head_shift+foot)
     fractions = np.clip(((offsets/(tip-foot)).real*abs(tip-foot)-2)/(abs(tip-foot)-4),0,1)
     if args.proof:
-        sheet = Image.new("RGB",(1200,4*338))
+        sheet = Image.new("RGB",(1200,math.ceil(len(CHAPTERS)/2)*338))
     else:
         encoder = subprocess.Popen(["ffmpeg","-loglevel","error","-y","-f","rawvideo","-pix_fmt","rgb24",
                     "-s","1600x900","-r",str(FPS),"-i","-","-c:v","libx264","-threads","6","-preset","fast",
@@ -200,7 +217,7 @@ def main():
     elapsed = 0
     for index,(duration,title,*rest) in enumerate(CHAPTERS):
         print(title,flush=True)
-        times = [[.12,.5,.12,.57,.55,.18,.28,.87][index]] if args.proof else np.linspace(0,1,duration*FPS)
+        times = [[.12,.5,.12,.57,.55,.18,.28,.21,.87][index]] if args.proof else np.linspace(0,1,duration*FPS)
         for phase in times:
             ext = travel*(ease(phase,.14 if index==4 else .05,.53)-ease(phase,.61,.99))
             if index in (3,4,5):

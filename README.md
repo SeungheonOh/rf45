@@ -9,11 +9,13 @@ One camera front, one 192 × 35 × 40 mm finder, two interchangeable light boxes
 | Assembly | Infinity | Close (+14 mm) | Rear module |
 |---|---|---|---|
 | Toyo 4×5, holder and slides pull left | [STEP](output/Toyo.step) | [STEP](output/Toyo_near.step) | [34.48 mm chamber](output/Toyo_chamber.step) |
-| LomoGraflok, bottom keeper removable, exit down | [STEP](output/Lomo.step) | [STEP](output/Lomo_near.step) | [15.08 mm chamber](output/Lomo_chamber.step) |
+| LomoGraflok, left entry, exit down | [STEP](output/Lomo.step) | [STEP](output/Lomo_near.step) | [15.08 mm chamber](output/Lomo_chamber.step) |
 
 [Mounted front and sleeve](output/front.step) · [Grip and straps](output/grip.step) · [Optical finder](output/finder.step) · [Single-arm support](output/order/step/C_saddle.step) · [Cassette at infinity](output/cassette.step) · [Cassette at close focus](output/cassette_near.step) · [All modeled parts](output/parts.csv)
 
-The Ø36 × **130 mm grip** extends 4.5 mm past each edge of the 121 mm Toyo holder. The [Lomo chamber](output/lomo_lip.png) has a flush integral upper lip. Only the lower stainless strip, two spacers and two M3 × 14 screws come off to remove the back.
+The Ø36 × **130 mm grip** extends 4.5 mm past each edge of the 121 mm Toyo holder. Both backs use full top and bottom rails, a right stop and an open blade side. The [Lomo chamber](output/lomo_lip.png) is 179.50 mm wide. It takes two identical [stainless strips](output/order/cut_mm/L_keeper_1.dxf) with two round holes each and four M3 × 6 screws. Carry the upper strip in the case slot during left entry, seat the rib, then fit the lower strip from below. See [loaded view](output/lomo_seated.png) and [instructions](output/order/assembly.md#lomograflok-loading).
+
+Neither rear seat has a gasket or foam recess. Both have a continuous 2.50 mm contact band in the nominal model; a simulated 0.10 mm lift opens a path. Check real mating faces and fog-test both backs. The front sleeve, grip gap shields and finder glass gasket are unchanged.
 
 ## Finder support
 
@@ -59,7 +61,7 @@ The PA12 mirror holder seats against a V and uses two captive DIN 934 M1.6 nuts.
 ## Verification and release conditions
 
 - [Contact and focus](output/checks/accuracy.json): 1,401 focus positions, 3,001 runout positions, 2,916 optical combinations. Maximum modeled on-axis f/4 defocus blur **0.04687 mm** against 0.050 mm; 0.04938 mm at 1.5× estimated mechanism flex. This is a conditional model, not an uncertainty guarantee.
-- [Motion](output/checks/motion.json) and [assembly](output/checks/review.json): 15 working stations plus park, loaded backs, pin envelopes, pickup withdrawal, offset tool access, 40 screw-head approaches, 34 heat-set gauges and 16 cassette insertion heights.
+- [Motion](output/checks/motion.json) and [assembly](output/checks/review.json): 15 working stations plus park, loaded backs, pin envelopes, pickup withdrawal, offset tool access, 42 screw-head approaches, 36 heat-set gauges and 16 cassette insertion heights.
 - [Toyo](output/checks/Toyo.json) and [Lomo](output/checks/Lomo.json): independent flange screws and nuts, dry sleeve seat, support around inserts, holder loading, back removal and ideal capped-volume tests. [Finder optics](output/checks/optics.json) covers insertion and nominal probe paths, not a lens prescription.
 - [Fabrication](output/checks/fabrication.json): single-solid STEP reimports, closed 1:1 DXFs in mm, five watertight nylon prints, 60,000 sampled thickness rays per print and 3,081 points on the actual order cam. Use the formed plate STEP with its bend drawing; no custom M65 thread. The grip arms are laser blanks, not CNC orders.
 
@@ -76,4 +78,4 @@ Python 3.12 with the packages in [requirements.txt](requirements.txt); FFmpeg on
     python shop_cards.py
     python animate.py
 
-The [parameters](design.json), [drive equations](mechanism.py) and [linkage geometry](linkage.py) define one configuration. When changing a datum, requalify the hard dimensions, stock hardware, drawings and instructions as well as the checks. The final two commands produce separate formed-part quote pairs in `output/C_saddle.zip`, `output/A_pickup_plate.zip` and `output/A_pushrod.zip`, the full production ZIP and the 48-second MP4. The ZIP includes the heat-set coupon, quote manifest with SHA-256 hashes, assembly guide and matching individual fabrication files.
+The [parameters](design.json), [drive equations](mechanism.py) and [linkage geometry](linkage.py) define one configuration. When changing a datum, requalify the hard dimensions, stock hardware, drawings and instructions as well as the checks. The final two commands produce separate formed-part quote pairs in `output/C_saddle.zip`, `output/A_pickup_plate.zip` and `output/A_pushrod.zip`, the full production ZIP and the 55-second MP4. The ZIP includes the heat-set coupon, quote manifest with SHA-256 hashes, assembly guide and matching individual fabrication files.
