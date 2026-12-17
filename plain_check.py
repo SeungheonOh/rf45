@@ -44,7 +44,7 @@ def longer(span):
     return geometry(result.x)
 
 
-def setup(geometry, adjustable):
+def setup(geometry, adjustable, input_site=pickup, pad_x=drive.tab_x, pad_width=drive.tab_width):
     anchor, tip, angle, _, depth = geometry
     radial = (tip-mirror)/abs(tip-mirror)
     pattern = np.array(list(product((-1.,1.), repeat=11)))
@@ -52,7 +52,7 @@ def setup(geometry, adjustable):
     scatter = .2*pattern
     pivot = anchor + scatter[:,0] + 1j*scatter[:,1]
     pin = tip + scatter[:,2] + 1j*scatter[:,3]
-    arm = pickup-anchor + scatter[:,4] + 1j*scatter[:,5]
+    arm = input_site-anchor + scatter[:,4] + 1j*scatter[:,5]
     length = abs(arm)
     slope = angle + np.arcsin(-pivot.imag/length) - np.angle(arm) + .05/rail_length*pattern[:,6]
     level = depth + .10*pattern[:,7]
@@ -61,7 +61,7 @@ def setup(geometry, adjustable):
     slide = offset.copy()
 
     def raw(index, shift, advance):
-        return position(pivot, pin+radial*advance, slope, length, level, stations[index]+shift)
+        return position(pivot, pin+radial*advance, slope, length, level, stations[index]+shift+input_site.imag)
 
     def error(index, shift, advance):
         return raw(index,shift,advance)-raw(0,shift,advance)-goals[index]+goals[0]
@@ -90,12 +90,14 @@ def setup(geometry, adjustable):
             slide -= end/((error(2,offset,slide+.00001)-end)*1e5)
         assert np.max(abs(error(2,offset,slide))) < 1e-9
     zero = goals[0]-raw(0,offset,slide)
-    params = (pivot, pin+radial*slide, slope, length, level, offset, zero)
+    params = (pivot, pin+radial*slide, slope, length, level, offset+input_site.imag, zero)
+
     def pad_margin(end):
-        ends = np.asarray([[-input_drift],[end+input_drift]]) + offset
-        assert np.all(ends > pivot.imag)
-        contact_x = pivot.real + np.sqrt(length**2-(ends-pivot.imag)**2)
-        return drive.tab_width/2 - np.max(abs(contact_x-drive.tab_x))
+        ends = np.asarray([[-input_drift],[end+input_drift]]) + offset + input_site.imag
+        extreme = np.clip(pivot.imag,ends[0],ends[1])
+        heights = np.vstack([ends,extreme])
+        contact_x = pivot.real + np.sqrt(length**2-(heights-pivot.imag)**2)
+        return pad_width/2 - np.max(abs(contact_x-pad_x))
 
     stacks = shim.shim-offset
     limits = dict(cases=len(pivot), max_pin_slide_mm=max(abs(slide)),
