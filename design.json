@@ -217,6 +217,27 @@
     "mirror_height": 10,
     "mirror_thickness": 1.5
   },
+  "brightline": {
+    "negative": -11,
+    "positive": 23,
+    "eye_OD": 17,
+    "eye_CT": 4.8,
+    "eye_index": 1.52,
+    "relief": 9.5,
+    "full_field_pupil": 2,
+    "objective_OD": 36,
+    "objective_rear": 8.35,
+    "bezel_front": 14.6,
+    "gasket_seated": 0.85,
+    "patch_OD": 3,
+    "patch_CT": 1.2,
+    "spider_OD": 3.8,
+    "mask_thickness": 0.05,
+    "guide_thickness": 1.5,
+    "patch_port": 3.2,
+    "line": 0.15,
+    "step_mm": 1
+  },
   "fits": {
     "axis_excursion": 0.002,
     "pin_seat": 2.005,
