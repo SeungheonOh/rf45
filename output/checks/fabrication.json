@@ -68,30 +68,30 @@
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 10185,
+      "opposed_hits_in_screen": 10149,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
-        51.2,
-        -2.5,
-        13.5
+        50.91,
+        -2.51,
+        12.45
       ],
       "smallest_flag_mm": 1.0502,
-      "triangles": 45822,
+      "triangles": 45064,
       "watertight": true
     },
     "C_shell_upper": {
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 192,
+      "opposed_hits_in_screen": 184,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
         -75.0,
-        10.85,
-        20.0
+        15.94,
+        18.75
       ],
-      "smallest_flag_mm": 1.2501,
-      "triangles": 33138,
+      "smallest_flag_mm": 1.2502,
+      "triangles": 32380,
       "watertight": true
     },
     "D_cylindrical_grip": {

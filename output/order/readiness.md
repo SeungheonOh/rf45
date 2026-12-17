@@ -20,7 +20,7 @@
 | [Pickup](step/A_pushrod.pdf) and [connector](step/A_pickup_plate.pdf) | Two bare 304 blanks with one shop bend each | Confirm bend lines, short flange and flat seating; no taps. Retain 1.50 gauge and check reach with both shim packs. |
 | [Finder mount](step/C_saddle.pdf) | One formed stainless support | Four flush pad screws, bend inside R1.25. Check support square before setting rod. |
 | Toyo pressure frame and pulls | 3 mm 5052 sheet plus two PA12 pulls | Confirm bevel, guides, flatness and proof-test adhesive under spring load. |
-| Retainer and trim | 1.50 sheet 5052, trim printed with shell | Four flush countersinks; check glass and gasket clearance. |
+| Main lens retainer | 1.50 sheet 5052 | Four flush countersinks; check glass and gasket clearance. The mirror window is a plain through-opening in both shell halves. |
 | Dry M65 sleeve | Turned 6061 | Verify four nut clearances, land flatness and Ø58/57 stepped nose with 0.50 wall. |
 
 **CNC quote:** send the PDFs and matching individual STEP files together. The bridge meets the [published flat metal size minimum](https://jlccnc.com/) and the cover meets the shaped-part envelope, but neither is vendor-approved. Confirm the two 7.000–7.015 bores per plate, matched centers, flatness and completed threads in writing. Do not use the assembly bores as drill sizes. See [thread guidance](https://jlccnc.com/help/article/threaded-hole-guideline).

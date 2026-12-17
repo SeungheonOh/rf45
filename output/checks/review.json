@@ -133,6 +133,7 @@
   },
   "infinity": {
     "front_hex_key_clear_diameter": 1.0,
+    "driver_window_gap_mm": 0.6500000000000199,
     "yaw_lift_checked_mm": 9,
     "open_nut_insertion": "Bare PA12 carrier: lock from below, vertical trim from above",
     "insertion_samples_each": 13,
@@ -142,6 +143,7 @@
   },
   "close": {
     "front_hex_key_clear_diameter": 1.0,
+    "driver_window_gap_mm": 0.6500000000000483,
     "yaw_lift_checked_mm": 9,
     "open_nut_insertion": "Bare PA12 carrier: lock from below, vertical trim from above",
     "insertion_samples_each": 13,
