@@ -1,6 +1,8 @@
 # TOYO / 65 · straight-arm rangefinder
 
-**[Mechanical dual-frame finder](MECHANICAL.md)** · [Infinity STEP](output/framelines/live/coupled.step) · [Near STEP](output/framelines/live/coupled_near.step) · [Sliding transparency proof](output/framelines/live/proof.pdf). One cam drives both daylight frames through the entire focus stroke. No batteries, extra mirrors or insert changes. Experimental; the production files and prices below describe the original head.
+**[In-line mechanical finder](INLINE.md)** · [Infinity STEP](output/framelines/inline/inline.step) · [Near STEP](output/framelines/inline/inline_near.step) · [Optics and prices](INLINE.md#glass-shortlist). One enclosed zoom relay and one translating dual reticle. Both backs track focus continuously. Experimental; the production files and prices below describe the original head.
+
+[Earlier sliding-mask prototype](MECHANICAL.md) · [Infinity STEP](output/framelines/live/coupled.step) · [Near STEP](output/framelines/live/coupled_near.step) · [Sliding transparency proof](output/framelines/live/proof.pdf).
 
 [Manual card variant and shared glass](FRAMELINES.md) · [Card sight preview](output/framelines/sight.png) · [1:1 cards](output/pdf/framelines.pdf).
 
