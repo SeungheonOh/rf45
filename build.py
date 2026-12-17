@@ -297,6 +297,8 @@ def generate():
     render(underside,"finder_underside.png",(0,-.08,-1),(13,-8.28,72),55,(1690,455))
     carrier = {name:item for name,item in drive_parts.items() if name.startswith(("C_yaw","C_first_surface","C_spindle"))}
     render(carrier,"mirror_holder.png",(1,-.3,.7),(88,-12,90),35,(1240,970))
+    hub = mirror+head_shift
+    render(carrier,"mirror_lock.png",(.14,1,.34),(hub.real,hub.imag+3,85.8),14,(1360,700))
     underside = {name:item for name,item in drive_parts.items() if name.startswith(("C_bridge_spacer_0","C_bridge_screw_0","C_output_pin","C_fulcrum","C_extension","C_profile","C_spindle","C_rocker"))}
     render(underside,"extension.png",(.15,.5,-1),(40,-12,75),41,(1400,820))
     assembly({name:close[name] for name in drive_parts},"cassette_near")

@@ -15,6 +15,8 @@ back = front-trim.wall
 face = back-trim.gap
 rear = face-trim.web
 lock_stop = 5.45
+hub_radius = 8
+lock_pocket_top = cassette.lock_height+2.1
 vertical_stop = rear+(trim.web-trim.slot_depth)/2
 
 
@@ -51,6 +53,20 @@ def nut(low,height):
     return hexagon.cut(axial(0,height,low-1,high+1,.8))
 
 
+def lock_crown():
+    root = trim.root_z
+    top = lock_pocket_top+1.05
+    land = trim.slot_width/2
+    profile = (cq.Workplane("XZ",origin=(0,hub_radius+1,0))
+               .moveTo(-5.5,root-.25).lineTo(-5.5,root)
+               .bezier([(-3.7,root),(-3.65,top),(-land,top)],includeCurrent=True)
+               .lineTo(land,top)
+               .bezier([(3.65,top),(3.7,root),(5.5,root)],includeCurrent=True)
+               .lineTo(5.5,root-.25).close().extrude(hub_radius+1-2.2).val())
+    crown = profile.intersect(pin(0,root-1,top+1,hub_radius))
+    return radial(crown).cut(block(-12,12,-10,.45,root,90))
+
+
 def carrier(free):
     blade,post,lands = compliance()
     shifts = trim.preload*lands/(blade+post) if free else [0.,0.]
@@ -58,7 +74,7 @@ def carrier(free):
     root = trim.root_z
     underside = roof+.30
     half = trim.width/2
-    body = pin(0,underside,root,8).fuse(block(-8.5,8.5,rear,-3,underside,root),
+    body = pin(0,underside,root,hub_radius).fuse(block(-8.5,8.5,rear,-3,underside,root),
             block(-half,half,back-.6,front+.6,underside,root),block(-8.5,8.5,rear,face,root,top),
             block(-half,half,back,front,root,top)).clean()
     roots = [edge for edge in body.Edges() if edge.BoundingBox().xlen>23.9
@@ -67,7 +83,6 @@ def carrier(free):
     body = body.fillet(trim.blend,roots)
     for level,shift in zip(trim.land_z,shifts):
         body = body.fuse(block(-half,half,front,-rf.mirror_thickness-shift,level-.65,level+.65))
-    boss = radial(block(-3.6,3.6,2.2,7,underside,cassette.lock_height+3.15)).cut(block(-12,12,-10,.45,root,90))
     throat = CFG.direct.shaft/math.sqrt(2)
     saddle = (cq.Workplane("XY",origin=(0,0,82)).polyline([(0,-throat),(2.4,2.4-throat),
               (2.4,2.4),(-2.4,2.4),(-2.4,2.4-throat)]).close().extrude(3.7).val())
@@ -75,10 +90,10 @@ def carrier(free):
     bore = trim.clearance/2
     driver = axial(0,cassette.lock_height,0,9,bore).fuse(
         block(-bore,bore,0,9,82,cassette.lock_height)).clean()
-    key = block(-slot,slot,lock_stop-trim.slot_depth,lock_stop,82,cassette.lock_height+2.1)
+    key = block(-slot,slot,lock_stop-trim.slot_depth,lock_stop,82,lock_pocket_top)
     pocket = block(-slot,slot,vertical_stop,vertical_stop+trim.slot_depth,trim.screw_z-2.1,top+1)
-    relief = block(-13,13,-11,11,82,83).cut(pin(0,81,84,8))
-    return body.fuse(boss).clean().cut(relief,radial(saddle),radial(key),pocket,
+    relief = block(-13,13,-11,11,82,83).cut(pin(0,81,84,hub_radius))
+    return body.fuse(lock_crown()).clean().cut(relief,radial(saddle),radial(key),pocket,
         radial(driver),axial(0,trim.screw_z,rear-1,face+.25,bore)).clean()
 
 

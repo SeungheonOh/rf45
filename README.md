@@ -66,7 +66,7 @@ Both cells seat on the shutter, not on the plate. Adding material between the sh
 
 The rectangular pickup pushes the gold rocker directly. Its single Ø2 × 6 follower slides on the orange cam. Both arms are flat 5052 sheet blanks. The cam has a 4.90 mm wide contact region with a monotone running edge and horizontal exit, not a U-shaped groove. The mirror rotates 8.62522° over 14 mm. Its vertical screw sets patch height; clock the carrier for infinity and adjust equal pickup shim stacks for tracking.
 
-[Bridge and spring access](output/bridge.png) · [Hook detail](output/hook_clearance.png) · [Finder underside](output/finder_underside.png)
+[Bridge and spring access](output/bridge.png) · [Hook detail](output/hook_clearance.png) · [Mirror lock and driver access](output/mirror_lock.png) · [Finder underside](output/finder_underside.png)
 
 The 3 mm [bridge](output/order/step/C_bearing_bridge.pdf) has a flared opening over the spring hook. Four M2 × 12 screws go into it from below. Four short M2 × 5 screws retain the [cover](output/order/step/C_flush_service_cover.pdf); five long M2 × 25 screws clamp the shell. The two individual machining STEP files show tap drills, not finished threads. Send the corresponding PDFs.
 
