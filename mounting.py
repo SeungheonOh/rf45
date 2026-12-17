@@ -1,5 +1,6 @@
 """Ø82 flange, two bolt circles, dry sleeve and clocked pickup."""
 import math
+from dataclasses import dataclass
 
 import cadquery as cq
 
@@ -17,6 +18,18 @@ rod_x = drive.tab_x+head_shift.real
 width = drive.tab_width
 strip = CFG.pickup
 floor,top = strip.center_z-mount.strap/2,strip.center_z+mount.strap/2
+
+
+@dataclass(frozen=True)
+class PickupLayout:
+    levels: tuple = tuple(strip.levels)
+    bottom: float = strip.bottom
+    angle: float = mount.return_angle
+    start: float = mount.return_start
+    end: float = mount.return_end
+
+
+standard_pickup = PickupLayout()
 
 
 def spigot_end(layout):
@@ -104,15 +117,16 @@ def buttons():
             for index,(xpos,zpos) in enumerate(layout.receiver_sites())}
 
 
-def strip_sections(rail_floor=floor,tip=drive.input_y+drive.roller):
+def strip_sections(rail_floor=floor,tip=drive.input_y+drive.roller,fixture=standard_pickup):
     front = lens.register-mount.plate-strip.shim
     bend_y = front-mount.strap-mount.bend_radius
     bend_z = rail_floor-mount.bend_radius
     nose = tip+head_shift.imag
-    assert strip.slot_width<strip.slot_length<=strip.levels[1]-strip.levels[0]-1
-    root = (cq.Workplane("XZ",origin=(rod_x,front,0)).moveTo(0,(bend_z+strip.bottom)/2)
-            .rect(width,bend_z-strip.bottom).extrude(mount.strap).edges("|Y and <Z").fillet(1))
-    for level in strip.levels:
+    assert strip.slot_width<strip.slot_length<=fixture.levels[1]-fixture.levels[0]-1
+    assert min(bend_z-max(fixture.levels),min(fixture.levels)-fixture.bottom)>strip.slot_length/2+1
+    root = (cq.Workplane("XZ",origin=(rod_x,front,0)).moveTo(0,(bend_z+fixture.bottom)/2)
+            .rect(width,bend_z-fixture.bottom).extrude(mount.strap).edges("|Y and <Z").fillet(1))
+    for level in fixture.levels:
         tool = (cq.Workplane("XZ",origin=(rod_x,front+1,level))
                 .slot2D(strip.slot_length,strip.slot_width,90).extrude(mount.strap+2))
         root = root.cut(tool)
@@ -127,14 +141,14 @@ def strip_sections(rail_floor=floor,tip=drive.input_y+drive.roller):
     return root.val(),rail.val(),bend_y,bend_z
 
 
-def pickup_blank():
-    root,rail,bend_y,bend_z = strip_sections()
+def pickup_blank(rail_floor=floor,tip=drive.input_y+drive.roller,fixture=standard_pickup):
+    root,rail,bend_y,bend_z = strip_sections(rail_floor,tip,fixture)
     allowance = math.pi/2*(mount.bend_radius+mount.bend_k*mount.strap)
     back = bend_y+mount.bend_radius
     base = root.rotate((0,0,0),(1,0,0),90).translate((-rod_x,0,-back))
     link = (cq.Workplane("XY").center(0,-bend_z-allowance/2)
             .rect(width,allowance).extrude(mount.strap).val())
-    flat = rail.translate((-rod_x,-bend_z-allowance-bend_y,-floor))
+    flat = rail.translate((-rod_x,-bend_z-allowance-bend_y,-rail_floor))
     return base.fuse(link,flat).clean(),allowance
 
 
@@ -148,13 +162,13 @@ def adapter():
     return rim.fuse(thread).cut(axial(0,0,seat-stock.skirt_height-1,face-stock.web,stock.skirt_ID/2)).clean()
 
 
-def return_point(along,across):
-    angle = math.radians(mount.return_angle)
+def return_point(along,across,fixture=standard_pickup):
+    angle = math.radians(fixture.angle)
     return complex(along,-across)*complex(math.cos(angle),math.sin(angle))
 
 
-def connector(flat=False):
-    start,end = mount.return_start,mount.return_end
+def connector(flat=False,fixture=standard_pickup):
+    start,end = fixture.start,fixture.end
     tangent = mount.return_tangent
     radius = mount.bend_radius
     face = lens.register
@@ -175,18 +189,18 @@ def connector(flat=False):
         turn = sheet_bend(face+radius,tangent,radius,gauge,start,end).mirror("XZ",(0,face+radius,0))
         lip = block(start,end,face+radius,face+mount.return_height,tangent+radius,tangent+radius+gauge)
         edge = turn.fuse(lip)
-    plate = base.fuse(edge).clean().mirror("XY").rotate((0,0,0),(0,1,0),-mount.return_angle)
+    plate = base.fuse(edge).clean().mirror("XY").rotate((0,0,0),(0,1,0),-fixture.angle)
     cutters = [axial(0,0,back-1,face+1,mount.copal_bore/2)]
-    cutters.extend(axial(rod_x,level,back-1,face+1,1.1) for level in strip.levels)
+    cutters.extend(axial(rod_x,level,back-1,face+1,1.1) for level in fixture.levels)
     plate = plate.cut(*cutters)
     return plate.rotate((0,0,0),(1,0,0),90).translate((0,0,-back)) if flat else plate
 
 
-def pickup(rail_floor=floor,tip=drive.input_y+drive.roller):
+def pickup(rail_floor=floor,tip=drive.input_y+drive.roller,fixture=standard_pickup):
     face = lens.register
     plate = face-mount.plate
     right = rod_x+width/2
-    foot,rail,bend_y,bend_z = strip_sections(rail_floor,tip)
+    foot,rail,bend_y,bend_z = strip_sections(rail_floor,tip,fixture)
     corner = sheet_bend(bend_y,bend_z,mount.bend_radius,mount.strap,rod_x-width/2,right)
     rod = foot.fuse(corner,rail).clean()
     back = plate-strip.shim-mount.strap
@@ -194,7 +208,7 @@ def pickup(rail_floor=floor,tip=drive.input_y+drive.roller):
     count = round(strip.shim/.5)
     assert abs(count*.5-strip.shim)<1e-6
     parts = {}
-    for level in strip.levels:
+    for level in fixture.levels:
         for index in range(count):
             high = plate-index*.5
             shim = sleeve(high-.5,high,2.5,1.55).translate((rod_x,0,level))
@@ -207,7 +221,7 @@ def pickup(rail_floor=floor,tip=drive.input_y+drive.roller):
         screw = fasteners.cylinder(1.9,-2,0).fuse(fasteners.cylinder(1,0,strip.screw))
         screw = fasteners.recess(screw,-2,"hex",1.5,1)
         parts[f"A_pickup_screw_{level}"] = fasteners.along_y(screw,rod_x,face,level,-1),BUY,"metal"
-    parts["A_pickup_plate"] = connector(),METAL,"sleeve"
+    parts["A_pickup_plate"] = connector(fixture=fixture),METAL,"sleeve"
     parts["A_pushrod"] = rod.clean(),METAL,"metal"
     return parts
 

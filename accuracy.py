@@ -12,7 +12,7 @@ import audit
 import linkage
 from body import pin, support_sections
 from mechanism import OUT, arcmin, drive, fits, head_shift, lens, mag, mirror, motion, mount, output, pivot, return_load, rf, spring, travel
-from mounting import pickup, return_point, strip, strip_sections
+from mounting import pickup, return_point, standard_pickup, strip, strip_sections
 from trim import compliance as carrier_compliance, trim
 
 
@@ -105,15 +105,15 @@ def pickup_adjustment():
             "outer_race_height_margin_mm":wheel,"pad_gap_bound_mm":lower,"opening_roof_gap_bound_mm":upper}
 
 
-def tab_flex(board,force,thickness,moment,folded=True,rail_height=strip.center_z):
-    axis = complex(drive.tab_x+head_shift.real,np.mean(strip.levels))
+def tab_flex(board,force,thickness,moment,folded=True,rail_height=strip.center_z,fixture=standard_pickup):
+    axis = complex(drive.tab_x+head_shift.real,np.mean(fixture.levels))
     direction = axis/abs(axis)
     front = max((face for face in board.Faces() if face.geomType()=="PLANE" and abs(face.Center().y-lens.register)<.01),
                 key=lambda part:part.Area())
     outline = np.array([complex(point.x,point.z)/direction for point in front.outerWire().sample(.002)[0]])
     right = np.roll(outline,-1)
-    holes = [complex(axis.real,level)/direction for level in strip.levels]
-    fold = [(return_point(along,across)/direction).real for along in (mount.return_start,mount.return_end)
+    holes = [complex(axis.real,level)/direction for level in fixture.levels]
+    fold = [(return_point(along,across,fixture)/direction).real for along in (fixture.start,fixture.end)
             for across in (mount.return_tangent,mount.return_tangent+mount.bend_radius+mount.plate)]
     low,high = max(fold[:2]),min(fold[2:])
     lip = mount.return_height-mount.bend_radius

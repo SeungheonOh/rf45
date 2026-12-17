@@ -11,7 +11,7 @@ from accuracy import segments, top_face
 from angle_parts import stop_range
 from angle_study import factors
 from mechanism import CFG, lens, mirror, motion, pivot, travel
-from mounting import pickup
+from mounting import connector
 from pin_cam import (Geometry, balance, end, extensions, folder, gravity, pad_width, pad_x, pin_radius,
                      profile, selected)
 from pin_parts import Trial
@@ -186,7 +186,7 @@ def elastic_response(trial,friction):
     data = geometry.path(grid)
     state = geometry.state(grid)
     action = trial.spring_action(state['turn'],trial.base,trial.hook)
-    stiffness = compliance(pickup()['A_pickup_plate'][0],trial.strip)
+    stiffness = compliance(connector(fixture=trial.fixture),trial.strip,trial.fixture)
     normal = data.normal*np.exp(-1j*data.target.theta)
     blade = trial.long['C_mirror_arm'][0]
     def direction(sign):

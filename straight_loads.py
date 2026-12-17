@@ -5,19 +5,19 @@ import numpy as np
 from accuracy import tab_flex
 from angle_study import factors, frictions, spring_action, sweep
 from mechanism import CFG, OUT, cam_hook, drive, foot_hook, lens, mirror, motion, mount
-from mounting import pickup as hardware
+from mounting import pickup as hardware, standard_pickup
 from sheet_check import grid, image_extension, pickup
 from straight_parts import Straight
 from straight_track import folder, pad_width, pad_x, setup
 
 
-def compliance(board,rod):
+def compliance(board,rod,fixture=standard_pickup):
     thickness = mount.strap-.05
     height = rod.BoundingBox().zmax-mount.strap/2
-    leg = height-max(CFG.pickup.levels)+2
+    leg = height-max(fixture.levels)+2
     inertia = (drive.tab_width-CFG.pickup.slot_width-.3)*thickness**3/12
     section = (CFG.pickup.rail_width-.2)*thickness
-    _,bending,twist = tab_flex(board,1.,mount.plate-.05,0.,rail_height=height)
+    _,bending,twist = tab_flex(board,1.,mount.plate-.05,0.,rail_height=height,fixture=fixture)
     upright = leg**3/(3*drive.steel_modulus*inertia)
     compression = (rod.BoundingBox().ylen+1)/(drive.steel_modulus*section)
     return bending+twist+upright+compression

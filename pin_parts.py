@@ -64,9 +64,9 @@ def blade(geometry,hook):
     return plate.cut(pin(mirror,76,80,2.075),pin(hook,76,80,1.075),pin(mirror+setup_hole,76,80,1.1))
 
 
-def straight_pickup(geometry):
+def straight_pickup(geometry,fixture=mounting.standard_pickup):
     height = (73.10+75.60-mount.strap)/2 if geometry.direct_input else mounting.floor
-    strip = mounting.pickup(height,geometry.pickup.imag+geometry.input_radius)['A_pushrod'][0]
+    strip = mounting.pickup(height,geometry.pickup.imag+geometry.input_radius,fixture)['A_pushrod'][0]
     return strip.translate((-head_shift.real,-head_shift.imag,0))
 
 
@@ -80,6 +80,7 @@ def shell():
 
 class Trial(angle_parts.Trial):
     pivot = pivot
+    fixture = mounting.standard_pickup
     pickup_slot = staticmethod(opening)
     arm_shape = staticmethod(blade)
     spring_action = staticmethod(spring_action)
@@ -105,7 +106,7 @@ class Trial(angle_parts.Trial):
         for index,(axis,below,above) in enumerate([(pivot,.45,3.85),(mirror,4.4,.4)]):
             self.static[f'C_lower_thrust_{index}'] = ring(axis,72.60,72.60+below,3,2.05),'metal'
             self.static[f'C_upper_thrust_{index}'] = ring(axis,79.50-above,79.50,3,2.05),'metal'
-        self.strip = straight_pickup(self.geometry)
+        self.strip = straight_pickup(self.geometry,self.fixture)
         self.short = dict(C_rocker=(rocker(self.geometry),'arm'),
                           C_rocker_shaft=(pin(pivot,70.95,80.95,2),'hardware'),
                           C_contact_pin=(pin(self.geometry.tip,73.29,79.29,1),'hardware'))
