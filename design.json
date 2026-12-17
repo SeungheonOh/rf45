@@ -387,8 +387,9 @@
   "sleeve": {
     "rim_thickness": 1.2,
     "pocket_clearance": 0.25,
-    "tube_OD": 58,
+    "tube_OD": 58.6,
     "tube_ID": 57,
+    "bore_lead": 0.25,
     "engagement": 4
   },
   "retention": {

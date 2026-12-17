@@ -21,7 +21,7 @@
 | [Finder mount](step/C_saddle.pdf) | One formed stainless support | Four flush pad screws, R4.60 rocker relief and bend inside R1.25. Check support square before setting rod. |
 | Toyo pressure frame and pulls | 3 mm 5052 sheet plus two PA12 pulls | Confirm bevel, guides, flatness and proof-test adhesive under spring load. |
 | Main lens retainer | 1.50 sheet 5052 | Four flush countersinks; check glass and gasket clearance. The mirror window is a plain through-opening in both shell halves. |
-| Dry M65 sleeve | Turned 6061 | Verify four nut clearances, land flatness and Ø58/57 stepped nose with 0.50 wall. |
+| [Dry M65 sleeve](SLA/A_light_sleeve.stl) | One black SLA print | Ø58.60/57 nose, 0.80 wall, 1.20 rim. Get print approval and test opacity, four direct nut seats and creep. |
 
 **Sheet quote, not a second order:** send the [cover blank](cut_mm/C_flush_service_cover.dxf) and [bridge blank](cut_mm/C_bearing_bridge.dxf) with their individual PDF and STEP files. DXFs define raw sheet cuts: 6.50 journal pilots, no tap holes and no countersinks. STEP defines finished geometry with tap-drill diameters. Supply one of each, shop drilled, tapped, countersunk where shown, deburred and gauged. Do not laser the bushings to final size. [JLC lists ±0.1 mm cutting tolerance](https://jlccnc.com/capabilities/sheet-metal-fabrication), not the 7.000–7.015 required here. Confirm completion and price in writing, including the four matched bores and actual stock thickness. Pressing sleeves at home is not a substitute for finishing the holes.
 
@@ -49,7 +49,7 @@ Start with the [rangefinder shopping list](rf_sourcing.md). The 4 × 7 × 4 slee
 
 | Interface | Check on the bench |
 |---|---|
-| Owned M65 and shutter | Ø82 × 5, Ø72.50 screw circle, Ø4.50 bores with recessed M3 seats. Check Ø58 sleeve in fixed bore, lens rear clearance and non-rotating pickup. Confirm retainer and cell seating with 1.50 assumed board web and 1.50 pickup. Measure from rear of helicoid to shutter shoulder: 23.50 / 37.50 assumed, not measured. |
+| Owned M65 and shutter | Ø82 × 5, Ø72.50 screw circle, Ø4.50 bores with recessed M3 seats. Check Ø58.60 sleeve in fixed bore, lens rear clearance and non-rotating pickup. Confirm retainer and cell seating with 1.50 assumed board web and 1.50 pickup. Measure from rear of helicoid to shutter shoulder: 23.50 / 37.50 assumed, not measured. |
 | Film position | 70.80 at infinity and 84.80 at close, shoulder to film. Check both sides of a loaded Toyo and the real Instax plane. Verify register ±0.040 and lens-fit contribution ≤0.020. Calibrate actual image focus before adjusting coincidence. |
 | Prints and glass | Neither [PLA-P](https://jlc3dp.com/help/article/pla-plastic) nor [PA12 MJF](https://jlc3dp.com/help/article/pa12-hp-nylon) at ±0.30 mm through 100 mm and ±0.4% above guarantees register, flatness or pilot sizes. Check 3.55 nut slots against 3.20 flats, mirror V seat, actual large negative taper and edge thickness (5.526 estimated), 0.25 radial main pocket clearance and actual splitter gaps. Inspect powder evacuation and opacity. |
 | Grip and release | Trial-form the two roots: 1.00 nominal ligament and 4.52% estimated peak developed edge strain. Check the bracket within 0.25 over 50. Prove load over padding before carrying. Validate shutter connector, plunger, hand clearance and cable return through focus. Unplug and swing clear for service. |

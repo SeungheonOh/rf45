@@ -37,6 +37,8 @@ Neither rear seat has a gasket or foam recess. Both have a continuous 2.50 mm co
 
 The four inner M3s are at **12, 3, 6 and 9 o’clock** on the estimated Ø72.50 circle. Viewed from behind, the upper strap takes 12 and 3; the lower takes 6 and 9. Laser cut one of each, not mirrored copies. Both twists and grip ends retain their original locations. The outer M4 circle and optical register do not change.
 
+The [dry sleeve](output/order/SLA/A_light_sleeve.stl) is now a single black SLA print. The Ø57 throat starts 0.25 earlier to support the nose root. Check the Ø58.60 exterior in the actual helicoid. The M3 × 12 screws and full nuts stay in place without added shims. [Test the rim under load](output/order/assembly.md#mount-and-backs) before relying on the grip.
+
 This moves the nut shadows away from the Toyo diagonals. It does not eliminate clipping by the sleeve or lens; a small shadow can move to the side edges at close focus. Verify the purchased flange, seating and pickup alignment before ordering.
 
 ## Finder support

@@ -78,9 +78,19 @@ def seal_check(parts,layout,instant,closures=()):
     spigot = parts["A_male_M65x1_envelope"][0]
     tip = layout.box_front+layout.pattern.collar.height
     baffle = parts["A_light_sleeve"][0]
-    assert abs(baffle.distance(spigot)-(spigot_end(layout)-tip))<1e-5
+    axial_gap = spigot_end(layout)-tip
+    radial_gap = (layout.pattern.male_bore-layout.baffle.tube_OD)/2
+    wall = (layout.baffle.tube_OD-layout.baffle.tube_ID)/2
+    assert min(axial_gap,radial_gap)>=.20-1e-6 and wall>=.80-1e-6
+    assert abs(baffle.distance(spigot)-min(axial_gap,radial_gap))<1e-5
+    clearance = axial(0,0,layout.insert_face-.1,spigot_end(layout)+layout.baffle.engagement+.1,28.5)
+    assert abs(clearance.intersect(baffle).Volume())<1e-5
+    assert abs(layout.baffle.tube_ID-57)<1e-6
     assert box.distance(parts["A_female_M65x1_envelope"][0])>layout.pattern.collar.axial_allowance
     checks = {"air_connected_to_outside":air_test(box,holder,layout,seat,baffle,closures),
+              "black_sla_sleeve":{"clear_ID_mm":layout.baffle.tube_ID,"wall_mm":round(wall,4),
+                                  "radial_gap_mm":round(radial_gap,4),"axial_gap_mm":round(axial_gap,4),
+                                  "clamp_strength_verified":False,"opacity_verified":False},
               "printed_supports":check_supports(box,layout),
               "rear_contact":"Rigid mating faces, no gasket. Ideal CAD contact only.",
               "continuous_contact_band_checked_mm":2.5}

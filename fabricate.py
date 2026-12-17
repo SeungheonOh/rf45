@@ -28,12 +28,12 @@ ORDER = OUT/"order"
 FLATS = ORDER/"cut_mm"
 STEP = ORDER/"step"
 NYLON = ORDER/"PA12"
+RESIN = ORDER/"SLA"
 FDM = ORDER/"FDM"
 filament_parts = {"C_shell_lower","C_shell_upper","B_dark_chamber","L_short_chamber","D_cylindrical_grip"}
 ORIGIN = (0,0,0)
 
 routes = {
-    "A_light_sleeve":("6061-T6","Turn dry baffle; 1.20 rim and four Ø3.4 through. Inspect flatness, bore and axial clearance."),
     "A_pickup_plate":("304 stainless",f"{mount.plate:.2f} sheet; lower edge forward 90° return R{mount.bend_radius:.2f} inside. Quote STEP + step/A_pickup_plate.pdf; DXF reference only. No threads or countersinks."),
     "A_pushrod":("304 stainless",f"{mount.strap:.2f} sheet; laser two slots, one shop bend 90° inside R{mount.bend_radius:.2f}. Quote formed STEP with step/A_pushrod.pdf, not CNC. Check bearing edge. DXF reference only."),
     "B_pressure_frame":("5052 aluminum","3 sheet; quote STEP including edge breaks; verify four Ø3.4 guides together and deburr."),
@@ -150,14 +150,23 @@ def printable(name,shape):
     center = bounds.center
     part = shape.translate((-center.x,-center.y,-bounds.zmin))
     fdm = name in filament_parts
-    path = (FDM if fdm else NYLON)/(name+".stl")
-    assert part.exportStl(str(path),tolerance=.004 if name.endswith("_chamber") else .008,
-                          angularTolerance=.07,relative=False)
+    resin = name=="A_light_sleeve"
+    path = (RESIN if resin else FDM if fdm else NYLON)/(name+".stl")
+    tolerance = .003 if resin else .004 if name.endswith("_chamber") else .008
+    assert part.exportStl(str(path),tolerance=tolerance,angularTolerance=.05 if resin else .07,relative=False)
     mesh = trimesh.load_mesh(path)
     assert mesh.is_volume and mesh.is_watertight and mesh.body_count==1
     assert abs(mesh.volume/solid_volume(shape)-1)<.005
     report = assess(mesh,fdm=fdm)
-    assert report["opposed_hits_under_1mm"]==0,(name,report)
+    if resin:
+        sleeve = layout.baffle
+        wall = (sleeve.tube_OD-sleeve.tube_ID)/2
+        assert wall>=.8-1e-6 and report["smallest_flag_mm"]>=wall-tolerance,report
+        assert abs(2*np.linalg.norm(mesh.vertices[:,:2],axis=1).min()-57)<.001
+        assert abs(mesh.extents[2]-shape.BoundingBox().zlen)<.001
+        report.update(nose_wall_mm=round(wall,4),mesh_chord_mm=tolerance,supplier_wall_approval_required=True)
+    else:
+        assert report["opposed_hits_under_1mm"]==0,(name,report)
     if fdm:
         assert all(span>=minimum for span,minimum in zip(sorted(mesh.extents),(10,30,30)))
         if not name.startswith("C_shell"):
@@ -166,6 +175,9 @@ def printable(name,shape):
 
 
 def localize(name,shape):
+    if name=="A_light_sleeve":
+        upright = as_flat(shape,"Y")
+        return upright.translate((0,0,-upright.BoundingBox().zmin))
     if name=="C_yaw_carrier":
         shape = carrier(True)
         return shape.translate((0,0,-shape.BoundingBox().zmin))
@@ -258,7 +270,7 @@ def spacer_tree():
 
 def generate():
     assert __debug__
-    for directory in (STEP,NYLON,FDM,FLATS):
+    for directory in (STEP,NYLON,RESIN,FDM,FLATS):
         directory.mkdir(exist_ok=True,parents=True)
     insert_check.coupon()
     parts = audit.read_parts("Toyo.step")|audit.read_parts("Lomo_chamber.step")
@@ -267,10 +279,10 @@ def generate():
     assert parts.keys()==roles.keys()
     names = {name for name,row in roles.items() if row["role"]!="reference"}
     printable_names = {name for name in names if roles[name]["role"]=="print"}
-    assert printable_names==filament_parts|{"C_yaw_carrier","D_release_saddle","D_release_cap","B_pull_-1","B_pull_1"}
+    assert printable_names==filament_parts|{"A_light_sleeve","C_yaw_carrier","D_release_saddle","D_release_cap","B_pull_-1","B_pull_1"}
     assert names-printable_names-set(pairs.values())=={key for key in routes if "seal" not in key}
     shapes = {name:localize(name,parts[name]) for name in routes.keys()|names}
-    report = {"nylon":{},"fdm":{},"tapped_plates":{}}
+    report = {"nylon":{},"fdm":{},"sla":{},"tapped_plates":{}}
     blanks = {}
     blanks["C_saddle"],allowance = support_blank()
     blanks["A_pushrod"],pickup_allowance = pickup_blank()
@@ -329,7 +341,11 @@ def generate():
                 notes = "Clear six channels and stepped core. Check against actual metal stack before bonding."
             if name.startswith("D_release_"):
                 notes = "Split cable mount. Confirm actual barrel and shoulder before printing. No tapped holes."
-            path,report["fdm" if fdm else "nylon"][name] = printable(name,shape)
+            process = "fdm" if fdm else "nylon"
+            if name=="A_light_sleeve":
+                process,stock = "sla","JLC Black Resin SLA"
+                notes = "Confirm 0.80 nose wall and opacity before printing. Ø57 clear x Ø58.60 OD. 1.20 flat rim; four Ø3.4 clear. No support scars on lands. Check cure, fit and nut loading."
+            path,report[process][name] = printable(name,shape)
             reference = str(single_step(name,shape,STEP).relative_to(ORDER))
             if name.endswith("_chamber"):
                 report["fdm"][name].update(chamber_check(name))

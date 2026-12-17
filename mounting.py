@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import cadquery as cq
 
 import fasteners
-from body import BUY, METAL, axial, block, bolt_sites, bolts, layout, sheet_bend, shoulder, sleeve
+from body import BUY, METAL, PRINT, axial, block, bolt_sites, bolts, layout, sheet_bend, shoulder, sleeve
 from mechanism import CFG, drive, head_shift, lens, mount, travel
 from nikkor import nikkor
 
@@ -74,14 +74,19 @@ def flare():
     step,lip = face+collar.ledge_height,face+collar.height
     nose = spigot_end(layout)+layout.baffle.engagement
     inner,outer = layout.baffle.tube_ID/2,layout.baffle.tube_OD/2
+    transition = lip-layout.baffle.bore_lead
     profile = [(spec.mouth_radius,seat),(spec.rim_radius,seat),(spec.rim_radius,face),
                (collar.outer_radius,face),(collar.outer_radius,step),(collar.tip_radius,step),
-               (collar.tip_radius,lip),(outer,lip),(outer,nose),(inner,nose),(inner,lip)]
+               (collar.tip_radius,lip),(outer,lip),(outer,nose),(inner,nose),(inner,transition)]
     part = cq.Workplane("XY").polyline(profile).close().revolve(360,(0,0,0),(0,1,0)).val()
     for station,radius in ((face,collar.outer_radius),(step,collar.tip_radius),(lip,outer)):
         edge, = [item for item in part.Edges() if item.geomType()=="CIRCLE" and
                  abs(item.Center().y-station)<1e-5 and abs(item.radius()-radius)<1e-5]
         part = part.fillet(.2,[edge])
+    height = transition-seat
+    radial = spec.mouth_radius-inner
+    root_wall = ((outer+.2-inner)*height+(.2+lip-transition)*radial)/math.hypot(height,radial)-.2
+    assert root_wall>=outer-inner
     return bolts(part,seat-1,face+1,spec.sleeve_bore,pattern)
 
 
@@ -98,7 +103,7 @@ def fittings():
     bolt = fasteners.recess(bolt,0,"hex",2,1.2)
     nut = (cq.Workplane("XZ",origin=(0,seat,0)).polygon(6,2*spec.nut_AF/math.sqrt(3))
            .extrude(spec.nut_height).val().cut(axial(0,0,seat-spec.nut_height-1,seat+1,1.5)))
-    parts = {"A_light_sleeve":(flare(),METAL,"cam")}
+    parts = {"A_light_sleeve":(flare(),PRINT,"graphite")}
     for index,(xpos,zpos) in enumerate(sites):
         sink = cq.Solid.makeCone(mouth,mouth-depth,depth,(xpos,shoulder,zpos),(0,-1,0))
         ring = ring.cut(sink)

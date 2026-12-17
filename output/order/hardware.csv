@@ -4,7 +4,7 @@ common,1,focusing unit,M65 x 1 translating 17 to 31,Only non-rotating pickup com
 common,1,shutter adapter,Cnscope 34.6mm-M65x1 male - owned,Measure seated rise and web separately; estimated 5 and 1.5; https://www.ebay.com/itm/145732415424
 common,1,flange,M65x1 female OD82 x 5 - owned,Verify PCD72.5 and four Ø4.5 bores with front flush seats on actual part
 common,4,inner flange screw,DIN 7991 M3 x 12 head OD6 height 1.7 hex 2,Check 90 degree seat and 0.10 recess before fitting helicoid
-common,4,inner nut,DIN 934 M3 full 5.5 AF x 2.4,Socket OD9 or smaller; verify complete thread engagement and clock flat inward
+common,4,inner nut,DIN 934 M3 full 5.5 AF x 2.4,Seat directly on SLA rim; reject crushing and loss of preload; socket OD9 max; clock flat inward
 common,4,outer chamber screw,ISO 7380-1 M4 x 6 head OD7.6 x 2.2,Hex 2.5; through support; 4.50 reach into inserts
 per chamber,4,flange insert,M4 knurl OD5 x 5 heat-set,Pilot 4.6 x 6.50; proof test grip with dummy load
 common,2,pickup screw,ISO 4762 M2 x 10 thread 0.4 head OD3.8 x 2,Full thread; 1.5 mm hex from front; https://eshop.wuerth.com.mt/hexagon-socket-head-cap-screw-201
