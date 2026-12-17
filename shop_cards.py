@@ -13,7 +13,7 @@ from reportlab.pdfgen.canvas import Canvas
 
 from body import layout, support_sections, wall_sites
 from mechanism import CFG, OUT, drive, head_shift, mount, output, pivot
-from mounting import return_point, strip, strip_sections, top
+from mounting import return_point, sites, strip, strip_sections, top
 
 
 folder = OUT/"order"
@@ -145,23 +145,25 @@ def cards():
     for offset in [bend_z,bend_z+allowance]:
         page.line(origin-half,datum-offset*scale,origin+half,datum-offset*scale)
     page.setDash()
-    plot(flat("D_upper_arm"),32,387,342,135,"#E7D5B6")
+    for offset,name in [(32,"D_upper_arm"),(209,"D_lower_arm")]:
+        plot(flat(name),offset,377,162,117,"#E7D5B6")
+        label(offset+39,512,name,10,blue,True)
     notes(399,123,"C_saddle   /   one centered support   /   304 stainless",[
         "Order formed STEP with C_saddle.pdf. Do not order the flat.",
         f"One {mount.support_width:g} wide 90° rearward bend. Stock {mount.strap:.2f}. No coating.",
         f"Inside R{mount.bend_radius:.2f} / outside R{mount.bend_radius+mount.strap:.2f}. Shop to develop for tooling.",
-        "Inner 4 x Ø3.40 on Ø72.50. Outer 4 x Ø4.50 on Ø92.00.",
+        "Inner 4 x Ø3.40 on Ø72.50 at 12/3/6/9. Outer 4 x Ø4.50 on Ø92.",
         "Pad: 4 x Ø2.70 through; countersink Ø5.10 x 90° from below.",
         f"Flat only: estimated K {mount.bend_k:g}, allowance {allowance:.3f}. Not cut data.",
         f"Orange tangent lines Y {-bend_z:.3f} and {-bend_z-allowance:.3f} from main bore.",
         "Bench: check square, both pad ends and back clearance before fitting."])
-    notes(399,367,"D_upper_arm   /   two identical blanks   /   annealed 304",[
-        "Laser only, 1.50 stock. Reverse the second blank. No CNC grip arms.",
-        "Root pair Ø4.50. End Ø6.60. Twist opposite hands 90° on fixture.",
-        "Use grip_stations.csv: upper strap and its width direction.",
-        f"Reflect Z for lower arm. Grip axis X 111, Y {layout.grip_axis:.2f}. Ends Z ±{CFG.grip.length/2:g}.",
-        "Neutral development is approximate: qualify a trial before cutting",
-        "the pair. Keep the root plane flat and the screw heads clear."])
+    notes(399,367,"Grip straps   /   one of EACH   /   annealed 304",[
+        "Laser only, 1.50 sheet. Different roots. Do not mirror the DXFs.",
+        "Rear view: upper at 12 and 3; lower at 6 and 9. Root bores Ø4.50.",
+        "End Ø6.60. Hand twist 90° in opposite directions on fixture.",
+        "Use grip_stations.csv. Reflect Z only for the lower forming path.",
+        f"Grip axis X 111, Y {layout.grip_axis:.2f}. Ends Z ±{CFG.grip.length/2:g}. Keep both roots flat.",
+        "Neutral development is approximate. Qualify on scrap first."])
     page.save()
 
     page = Canvas(str(folder/"step"/"C_saddle.pdf"),pagesize=(840,595),invariant=True)
@@ -200,7 +202,7 @@ def cards():
     label(550,365,"Opposite face seats flat on finder.",10.5)
     notes(30,423,"Mount face",[
         f"Main aperture Ø66.50. Lower arc R{layout.web_radius:.2f}.",
-        "4 x Ø3.40 through on Ø72.50 PCD.",
+        "4 x Ø3.40 on Ø72.50 at 12/3/6/9.",
         "4 x Ø4.50 through on Ø92.00 PCD.",
         "Do not tap. Clocking per STEP."])
     notes(307,423,"Form once toward rear",[
@@ -315,6 +317,14 @@ def package():
     manifest = rows("manifest.csv")
     parts = rows("hardware.csv")
     checks = OUT/"checks"
+    for name,expected in (("D_upper_arm",sites[:2]),("D_lower_arm",sites[2:])):
+        item, = [row for row in manifest if row["part"]==name]
+        assert item["qty"]=="1" and item["quote_file"]==f"cut_mm/{name}.dxf"
+        blank = ezdxf.readfile(folder/item["quote_file"])
+        holes = blank.modelspace().query("CIRCLE")
+        roots = {(round(hole.dxf.center.x,6),round(hole.dxf.center.y,6)) for hole in holes
+                 if abs(2*hole.dxf.radius-layout.pattern.clearance_hole)<1e-5}
+        assert len(holes)==3 and roots==set(expected),(name,roots,expected)
     assert all(len(row)==5 and None not in row for row in parts)
     actual = Counter(row["thread"] for row in rows("heatsets.csv"))
     required = Counter()

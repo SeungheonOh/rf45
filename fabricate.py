@@ -46,11 +46,12 @@ routes = {
     "C_input_eccentric":("7075-T651","Finish eccentric pin seat and screwdriver slot; no retaining compound on shank."),
     "C_saddle":("304 stainless",f"{mount.strap:.2f} sheet. Quote formed STEP with step/C_saddle.pdf. One shop bend 90° rearward R{mount.bend_radius:.2f} inside; four underside countersinks. DXF reference only."),
     "D_cylindrical_grip":("wood","Turn grip; check end insert pilots."),
-    "D_upper_arm":("304 stainless","1.50 annealed sheet, two laser blanks only. Hand form opposite twists."),
+    "D_upper_arm":("304 stainless","1.50 annealed sheet. Laser only. Upper: 12 and 3 o'clock from rear. Hand twist."),
+    "D_lower_arm":("304 stainless","1.50 annealed sheet. Laser only. Lower: 6 and 9 o'clock from rear. Hand twist opposite."),
     "L_keeper_1":("304 stainless",f"Two identical flat locks, {lomo.keeper_thickness:.2f} sheet. Two round Ø3.4 holes each. Deburr both sides."),
     "D_gap_seal_left":("opaque foam","1.80 free; install in gap only. Not a flange shim."),
 }
-pairs = {"D_upper_arm":"D_lower_arm","B_pull_-1":"B_pull_1","L_keeper_1":"L_keeper_-1"}
+pairs = {"B_pull_-1":"B_pull_1","L_keeper_1":"L_keeper_-1"}
 routes["D_gap_seal_right"] = routes["D_gap_seal_left"]
 
 
@@ -177,7 +178,8 @@ def generate():
     blanks["C_saddle"],allowance = support_blank()
     blanks["A_pushrod"],pickup_allowance = pickup_blank()
     blanks["A_pickup_plate"] = connector(flat=True)
-    blanks["D_upper_arm"],development = preform()
+    straps,development = preform()
+    blanks.update(straps)
     report["forming"] = {"support":{"bend_degrees":90,"width_mm":mount.support_width,
                                     "inside_radius_mm":mount.bend_radius,"outside_radius_mm":mount.bend_radius+mount.strap,
                                     "reference_only_K":mount.bend_k,"reference_only_allowance_mm":allowance},
