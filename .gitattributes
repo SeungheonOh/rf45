@@ -5,4 +5,6 @@ output/framelines/*.step binary
 output/framelines/live/*.step binary
 output/framelines/live/*.dxf binary
 output/framelines/live/*.pdf binary
+output/framelines/inline/*.step binary
+output/framelines/inline/*.dxf binary
 output/framelines/cut_mm/*.dxf binary
