@@ -47,6 +47,12 @@ The trial uses the existing 150 mm base, Ø4 axes, Ø2 follower pin, shutter ext
 
 ## Does the optics model pass?
 
+![Required mirror angle, straight-track output, residual and f/4 blur](sheet_focus.png)
+
+[Vector graph](sheet_focus.pdf) · Regenerate with `python sheet_focus_plot.py` (Matplotlib). For extension `x` in mm, the model requires a mirror rotation in radians of `0.5 atan2(150 x, 4225 + 167.28 x + x²)`. The angle is half the triangulation angle. The track rotates while the follower swings about a different pivot, so the effective lever arms vary. At 7 mm, a constant ratio gives 4.313° instead of 5.457°. The calibrated straight track follows the nonlinear target; the sampled nominal peak residual is 0.332 arcseconds. The largest on-axis blur attributable to curve mismatch alone is 0.037 µm, not a prediction of physical resolution.
+
+At 14 mm extension the subject is 472.3 mm from the film. With perfect focus, hold the lens fixed and solve `16.6 |u − 14| / (64.4 + u) = 0.050` for the two required image extensions `u`. The corresponding subject distances are `91.5 + 14 + 65 + 4225/u`, or 467.3–477.4 mm. This leaves about 5 mm of subject motion in either direction **only before other errors**. The bottom plot includes those modeled errors, not subject motion. At 35 µm input drift, the 20.73 µm contact-error case first exceeds the target at 9.73 mm of extension; the 15 µm case stays below it. Verify on the intended film plane at f/4 approaching intermediate distances from both directions.
+
 Run `python sheet_check.py` from the repository root for [the numerical results](sheet_drive.json). The check solves the actual angular contact constraint rather than interpolating a focus table. It uses the existing lens and RF model at 1,401 positions over 0–14 mm. The setting solver changes only the three physical adjustments above. No software correction is applied between calibration points.
 
 Relative pivot, follower and input-arm offsets are tested at ±0.20 mm in each coordinate (two opposite 0.10 errors as a stress case, not a guaranteed position tolerance). This gives 64 corners plus nominal, or 513 cases when each calibration point also has an independent signed error. These are sampled combinations, not a proof over all tolerances. The main optical error terms are retained: 0.040 mm register, 0.020 mm lens fit, 0.4 arcmin mirror, 1 arcmin observer and 0.002 mm pivot contribution at the input. This is a planar horizontal test, not a new full 3D optical qualification.
