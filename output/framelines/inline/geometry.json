@@ -1,0 +1,36 @@
+{
+  "minimum_slot_radial_clearance_mm": {
+    "variator": 0.03442734235031231,
+    "compensator": 0.034478093560735945,
+    "input": 0.03460647179512455,
+    "reticle": 0.03460647179512211
+  },
+  "clear_corner_paths": 72,
+  "scene_blocked_per_201": {
+    "Toyo_left": 0,
+    "Toyo_right": 5,
+    "Toyo_bottom": 62,
+    "Toyo_top": 0,
+    "Lomo_left": 0,
+    "Lomo_right": 4,
+    "Lomo_bottom": 42,
+    "Lomo_top": 0
+  },
+  "Toyo": 706,
+  "Lomo": 78,
+  "clear_corner_paths_near": 72,
+  "scene_blocked_per_201_near": {
+    "Toyo_left": 0,
+    "Toyo_right": 25,
+    "Toyo_bottom": 77,
+    "Toyo_top": 0,
+    "Lomo_left": 0,
+    "Lomo_right": 30,
+    "Lomo_bottom": 66,
+    "Lomo_top": 0
+  },
+  "Toyo_near": 671,
+  "Lomo_near": 78,
+  "clear_corner_paths_mid": 72,
+  "mid_moving_head": 124
+}
