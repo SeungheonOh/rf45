@@ -7,8 +7,7 @@ common,4,inner flange screw,DIN 7991 M3 x 12 head OD6 height 1.7 hex 2,Check 90 
 common,4,inner nut,DIN 934 M3 full 5.5 AF x 2.4,Socket OD9 or smaller; verify complete thread engagement and clock flat inward
 common,4,outer chamber screw,ISO 7380-1 M4 x 6 head OD7.6 x 2.2,Hex 2.5; through support; 4.50 reach into inserts
 per chamber,4,flange insert,M4 knurl OD5 x 5 heat-set,Pilot 4.6 x 6.50; proof test grip with dummy load
-common,2,pickup screw,ISO 4762 M2 x 14 thread 0.4 head OD3.8 x 2,Full thread; 1.5 mm hex from front; https://eshop.wuerth.com.mt/hexagon-socket-head-cap-screw-201
-common,2,pickup spacer,Smooth rigid tube ID2.2 OD5 x 4,One per screw between folded connector and shim stack; match seat heights
+common,2,pickup screw,ISO 4762 M2 x 10 thread 0.4 head OD3.8 x 2,Full thread; 1.5 mm hex from front; https://eshop.wuerth.com.mt/hexagon-socket-head-cap-screw-201
 common,2,pickup nut,DIN 934 M2 x 0.4 4 AF x 1.60,Behind washer; hold with thin 4 mm wrench; https://hudsonfasteners.blob.core.windows.net/specs/MetDin934.pdf
 common,2,pickup washer,DIN 125 A M2 steel ID2.2 OD5 THK0.3,Under nut bridging slot; https://spaenaur.com/products/657-002
 common,8,pickup reach shim nominal,Yokomo ZC-S350A 3.1 x 5 x 0.50 stainless,Four per screw shown; one 10 pack covers five per screw; https://www.plazajapan.com/0639342218998/

@@ -29,8 +29,8 @@ A_outer_screw_0,front,+y,7.6,2.2,0,6.0,1.5,4.5,2.0
 A_outer_screw_1,front,+y,7.6,2.2,0,6.0,1.5,4.5,2.0
 A_outer_screw_2,front,+y,7.6,2.2,0,6.0,1.5,4.5,2.0
 A_outer_screw_3,front,+y,7.6,2.2,0,6.0,1.5,4.5,2.0
-A_pickup_screw_55,front,+y,3.8,2,0,14.0,9.3,4.7,-3.1
-A_pickup_screw_65,front,+y,3.8,2,0,14.0,9.3,4.7,-3.1
+A_pickup_screw_55,front,+y,3.8,2,0,10.0,5.3,4.7,-3.1
+A_pickup_screw_65,front,+y,3.8,2,0,10.0,5.3,4.7,-3.1
 D_grip_bolt,grip,+z,10.0,6,0,150.0,141.2,8.8,-2.8
 D_release_screw_-1,release,+y,5.7,1.65,0,18.0,15,3.0,-0.6
 D_release_screw_1,release,+y,5.7,1.65,0,18.0,15,3.0,-0.6

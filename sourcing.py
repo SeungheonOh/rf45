@@ -52,7 +52,7 @@ def validate(hardware):
             purchases[row["nominal_spec_mm"].split()[1]] += int(row["qty"])
     assert purchases==stock,(purchases,stock)
     parts = [row["name"] for row in records(OUT/"parts.csv")]
-    for label,prefix in [("axis bushing","_bush"),("pickup spacer","A_pickup_spacer"),("bridge spacer","C_bridge_spacer"),
+    for label,prefix in [("axis bushing","_bush"),("bridge spacer","C_bridge_spacer"),
                          ("return spring","C_extension_return"),("follower axle","C_output_pin"),("guide shoulder screw","B_guide_"),
                          ("compression spring","B_spring_"),("pressure pads","B_pad_"),
                          ("keeper screw","L_lip_screw_"),("pickup reach shim nominal","A_pickup_shim_"),

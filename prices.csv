@@ -1,7 +1,7 @@
 part,qty,line_usd,source,basis,check
 heatset_coupon,1,2.12,JLC3DP,Preview,Black PLA-P 48 × 36 × 11; use owned inserts
-B_dark_chamber,1,23.09,JLC3DP,Preview,Black PLA-P relieved; check register and opacity
-L_short_chamber,1,17.38,JLC3DP,Preview,Black PLA-P relieved; check register and opacity
+B_dark_chamber,1,,JLC3DP,RFQ,Black PLA-P continuous rectangular taper; check infill register and opacity
+L_short_chamber,1,,JLC3DP,RFQ,Black PLA-P continuous rectangular taper; check infill register and opacity
 C_shell_upper,1,11.50,JLC3DP,Preview,Black PLA-P integrated trim; thin walls need approval
 C_shell_lower,1,,JLC3DP,RFQ,Black PLA-P; new drive clearances and port; confirm printability
 C_yaw_carrier,1,,JLC3DP,RFQ,PA12 HP black; confirm carrier clearance nut and V fit
@@ -30,8 +30,7 @@ inner flange screw,4,0.32,Bolt Depot 7215,Retail,Confirm DIN 7991 head not large
 inner nut,4,0.28,Bolt Depot 4773,Retail,Also buy two of the same for the trigger
 outer chamber screw,4,0.32,Bolt Depot 6620,Retail,Reused between backs
 flange insert,4,0,Owned,Included,Four per chamber; eight for both
-pickup screw,2,,Metric stock,RFQ,Full thread M2 x 14
-pickup spacer,2,,Spacer stock,RFQ,Two matched ID2.2 OD5 x 4
+pickup screw,2,0.24,Bolt Depot 6365,Prior,M2 x 10; confirm fully threaded
 pickup nut,2,0.14,Bolt Depot 18057,Retail,Check flats
 pickup washer,2,0.50,Metric stock,Allowance,DIN 125 A M2
 pickup reach shim nominal,8,2.49,Yokomo,Retail,One pack of ten

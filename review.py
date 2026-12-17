@@ -4,7 +4,9 @@ import argparse
 import csv
 import json
 
+import cadquery as cq
 import numpy as np
+from scipy.spatial import ConvexHull
 from OCP.BRepAdaptor import BRepAdaptor_Surface
 
 import audit
@@ -165,14 +167,34 @@ def spring_install(parts):
             "hook_depth_mm":spring.BoundingBox().zmax-blade.BoundingBox().zmin}
 
 
+def pickup_swing(rod,knee,release,angle,approach):
+    half = CFG.pickup.rail_width/2
+    pivot = complex(rod.center.x+half,8.)
+    end = rod.ymax+CFG.pickup.shim-CFG.pickup.shim_min
+    bands = [(half,rod.ymin,knee-20,floor),(rod.xlen/2,knee-20,end,floor),
+             (rod.xlen/2,knee,end,rod.zmin)]
+    turns = np.linspace(0,np.deg2rad(angle),8)
+    for width,start,stop,bottom in bands:
+        corners = np.array([complex(rod.center.x+offset,level+release)
+                            for offset in (-width,width) for level in (start,stop)])
+        positions = pivot+(corners-pivot)*np.exp(-1j*turns[:,None])
+        sag = max(abs(corners-pivot))*(1-np.cos(turns[1]/2))+.002
+        square = sag*np.array([1+1j,1-1j,-1+1j,-1-1j])
+        for before,after in zip(positions,[*positions[1:],positions[-1]+1j*approach]):
+            points = (np.r_[before,after][:,None]+square).ravel()
+            coords = np.column_stack((points.real,points.imag))
+            outline = coords[ConvexHull(coords).vertices]
+            yield cq.Workplane("XY",origin=(0,0,bottom)).polyline(outline.tolist()).close().extrude(top-bottom).val()
+
+
 def access(parts,parked):
     rod = parts["A_pushrod"].BoundingBox()
     board = parts["A_pickup_plate"].BoundingBox()
     approach = board.ymax+rod.ylen
     knee = rod.ymax-CFG.mount.bend_radius-CFG.mount.strap
-    release,side = 4.30,25
-    assert linkage.park-travel<release<CFG.pickup.spacer+CFG.pickup.shim_min
-    assert rod.ymin+release>head_shift.imag+rf.front+1
+    release,swing = .64,21.
+    assert linkage.park-travel<release<CFG.pickup.shim_min
+    assert not any(name.startswith("A_pickup_spacer") for name in parts)
     def clear(path,targets):
         bounds = path.BoundingBox().wrapped
         for name,part in targets.items():
@@ -191,8 +213,8 @@ def access(parts,parked):
     obstacles = {name:parked.get(name,part) for name,part in fixed.items()}
     for start,bottom in ((rod.ymin,floor),(knee,rod.zmin)):
         clear(block(rod.xmin,rod.xmax,start,rod.ymax+release,bottom,top),fixed)
-        clear(block(rod.xmin,rod.xmax+side,start+release,rod.ymax+release,bottom,top),obstacles)
-        clear(block(rod.xmin+side,rod.xmax+side,start+release,approach,bottom,top),obstacles)
+    for path in pickup_swing(rod,knee,release,swing,approach):
+        clear(path,obstacles)
     stock = CFG.mount
     radius = np.hypot(stock.return_end,stock.return_tangent+stock.bend_radius+stock.plate)+.01
     clock = axial(0,0,board.ymin,approach,radius)
@@ -210,8 +232,8 @@ def access(parts,parked):
             "first_step":"Unscrew cable at shutter. Withdraw and park flexible loop outside lensboard swing.",
             "release_plug_withdrawal_mm":20,
             "shutter_lever_envelope_radius_mm":lever_radius,"plate_to_lever_envelope_mm":lever_gap,
-            "pickup_release":"Remove M2 hardware, spacers and shims; pull through front window, shift right then forward.",
-            "release_forward_mm":release,"right_mm":side}
+            "pickup_release":"Remove M2 hardware and shims; ease forward, swing foot toward grip then withdraw forward.",
+            "release_forward_mm":release,"swing_toward_grip_deg":swing}
 
 
 def service(parts):
