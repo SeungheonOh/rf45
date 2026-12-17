@@ -20,7 +20,7 @@ from mounting import top
 
 
 screen = optics.image_two
-front_eye = screen-optics.eye_gap
+front_eye = screen-optics.eye_gap-optics.plate_correction
 rear_eye = front_eye-optics.eye_space
 aux_shift = (cube_y-cube_x)/2*(1/optics.index-1)
 stroke = .64
@@ -57,7 +57,12 @@ def channel(add,patch):
     lens = axial(left,axis,start-.1,nose+.1,optics.front_radius)
     place("LN013_barrel",stock.cut(lens),BUY,"lens")
     place("LN013_core",axial(left,axis,start,nose,optics.front_radius),BUY,"glass")
-    place("L13903",lens_blank(optics.image_one-optics.field_gap,9.6,optics.field),BUY,"glass")
+    spacer = axial(left,axis,start+.1,nose-.1,7.14).cut(axial(left,axis,start,nose,7.01))
+    place("objective_wrap",spacer,CUT,"seal")
+    station = optics.image_one-optics.field_gap
+    place("L13903",lens_blank(station,9.6,optics.field),BUY,"glass")
+    sleeve = axial(left,axis,station-1,station+1,5.34).cut(axial(left,axis,station-2,station+2,4.83))
+    place("field_sleeve",sleeve,METAL,"sleeve")
     if patch:
         hole = optics.image_one
         aperture = block(left-.12,left+.12,hole-.2,hole+.2,axis-.066,axis+.066)
@@ -162,7 +167,7 @@ def cams(add):
 
 
 def bright_frame(add):
-    glass = block(left-9,left+9,screen-.2,screen+.2,axis-7,axis+7)
+    glass = block(left-9,left+9,screen-optics.plate_thickness,screen,axis-7,axis+7)
     add("C_reticle_glass",glass,CUT,"glass")
     frame = block(left-14,left+14,screen-.75,screen+.75,axis-9,axis+10)
     opening = block(left-9.02,left+9.02,screen-1,screen+1,axis-7.02,axis+7.02)
@@ -192,7 +197,7 @@ def bright_frame(add):
                     bottom += 2*pad
                 else:
                     upper -= 2*pad
-            piece = block(left+low,left+high,screen+.2,screen+.215,axis+bottom,axis+upper)
+            piece = block(left+low,left+high,screen,screen+.015,axis+bottom,axis+upper)
             add(f"C_reticle_{name}_{index}",piece,CUT,"label" if name=="Toyo" else "trim")
 
 
@@ -219,8 +224,8 @@ def enclosure(add):
                     block(-89.3,47,-7,11,106.65,111),
                     block(-89.3,-82.2,screen-16.3,-5,106.65,111),
                     block(41,47,-6,40.5,106.65,111),
-                    block(41,47,22.5,40.5,70,109),
-                    block(40.7,47.3,18,43,70,73.1),
+                    block(41,47,22.5,40.5,71,109),
+                    block(40.7,47.3,18,43,71,73.1),
                     block(-61,-59,-6,10,102.65,108))
     split = [(69,axis,"base"),(axis,102.9,"barrel"),(102.9,106.65,"race"),(106.65,111,"cover")]
     for low,high,label in split:
@@ -316,6 +321,7 @@ def generate(cameras=False):
     checks = {"minimum_slot_radial_clearance_mm":check_tracks()}
     tooling(folder)
     camera = build.scene(optics_head)
+    assert camera["C_focus_link"][0].distance(camera["A_pushrod"][0])<1e-6
     print("Solids",len(camera),flush=True)
     close = pose(camera,travel)
     for suffix,parts in (("",camera),("_near",close)):

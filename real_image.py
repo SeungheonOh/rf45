@@ -25,6 +25,9 @@ nominal = 1.68
 eye_front = 18.
 eye_rear = 22.
 eye_space = 12.
+plate_thickness = .4
+plate_index = 1.52
+plate_correction = plate_thickness*(1-1/plate_index)
 eye = eye_front*eye_rear/(eye_front+eye_rear-eye_space)
 eye_gap = eye*(1-eye_space/eye_rear)
 relief = eye*(1-eye_space/eye_front)+eye**2*.04
@@ -143,6 +146,7 @@ def trace():
     return {"stations":len(stations),"corner_rays":count,"nominal_reprojection_error_mm":error,
             "pupil_diameter_mm":radius*2,"relief_mm":relief,"required_radius_or_slope":peak,
             "reserve_radius_or_slope":margin,"conjugates_mm":[image_one,image_two],
+            "plate_to_eye_mm":eye_gap+plate_correction,
             "stroke":[{"extension_mm":ext,"angular_gain":zoom(ext).magnification*objective/(factor*eye),
                        "variator_Y":zoom(ext).front,"compensator_Y":zoom(ext).rear,
                        "mask_XZ":[shift(ext).real,shift(ext).imag]} for ext in (0,2,5,7,10,travel)]}
