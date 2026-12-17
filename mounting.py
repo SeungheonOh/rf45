@@ -273,6 +273,25 @@ def outer_access(parts,layout,translating):
             "reach_mm":reach,"pilot_floor_gap_mm":CFG.heatsets.M4.depth-reach}
 
 
+def check_inner_pattern(parts):
+    radius = pattern.bolt_PCD/2
+    assert sites==((radius,0),(0,radius),(-radius,0),(0,-radius))
+    axes = {"A_light_sleeve":(spec.sleeve_bore,sites),"C_saddle":(spec.sleeve_bore,sites),
+            "A_female_M65x1_envelope":(pattern.clearance_hole,sites),
+            "D_upper_arm":(pattern.clearance_hole,sites[:2]),"D_lower_arm":(pattern.clearance_hole,sites[2:])}
+    for name,(diameter,expected) in axes.items():
+        found = set()
+        for edge in parts[name][0].Edges():
+            if edge.geomType()!="CIRCLE" or abs(edge.radius()*2-diameter)>1e-5:
+                continue
+            center = edge.arcCenter()
+            if abs(math.hypot(center.x,center.z)-radius)<1e-5:
+                found.add((round(center.x,6),round(center.z,6)))
+        assert found==set(expected),(name,found,expected)
+    return {"inner_M3_xz_mm":sites,"matched_inner_bores":list(axes),
+            "grip_root_inner_ligament_mm":radius-layout.grip_inner-pattern.clearance_hole/2}
+
+
 def joint_checks(parts,boxname):
     guard = parts["A_light_sleeve"][0]
     box = parts[boxname][0]
@@ -287,11 +306,18 @@ def joint_checks(parts,boxname):
     assert guard.distance(cell)>1 and guard.distance(barrel)>pattern.collar.axial_allowance
     front = {key:shape for key,(shape,_,_) in parts.items() if key.startswith(
         ("A_female","A_light","A_M3","C_saddle","D_"))}
+    report = check_inner_pattern(parts)
     closures = []
     for index,(xpos,zpos) in enumerate(sites):
         screw = parts[f"A_M3_screw_{index}"][0]
         nut = parts[f"A_M3_nut_{index}"][0]
-        arm = parts["D_upper_arm" if zpos>0 else "D_lower_arm"][0]
+        arm = parts["D_upper_arm" if index<2 else "D_lower_arm"][0]
+        for piece in (screw,nut):
+            center = piece.BoundingBox().center
+            assert math.hypot(center.x-xpos,center.z-zpos)<1e-5
+        support = sleeve(layout.grip_rear,layout.grip_face,pattern.clearance_hole/2+1,
+                         pattern.clearance_hole/2).translate((xpos,0,zpos))
+        assert abs(support.cut(arm).Volume())<1e-5
         assert max(screw.distance(ring),arm.distance(fork),arm.distance(ring),nut.distance(guard))<1e-5
         assert screw.distance(barrel)>spec.inset-.001
         assert nut.BoundingBox().ymin-screw.BoundingBox().ymin>=.5-1e-5
@@ -307,7 +333,7 @@ def joint_checks(parts,boxname):
                 assert abs(gauge.intersect(solid).Volume())<1e-5,(index,name)
         sweep = axial(xpos,zpos,seat-spec.nut_height,seat,spec.nut_AF/math.sqrt(3))
         assert abs(sweep.intersect(box).Volume())<1e-5
-    report = {"socket_OD_before_box_mm":spec.socket_OD,"screw_projection_mm":round(seat-shoulder+spec.inset+spec.screw,4),
+    report |= {"socket_OD_before_box_mm":spec.socket_OD,"screw_projection_mm":round(seat-shoulder+spec.inset+spec.screw,4),
               "nut_height_mm":spec.nut_height,"head_recess_mm":spec.inset,
               "cell_radial_gap_mm":round(guard.distance(cell),4),
               "spigot_clearance_mm":round(guard.distance(barrel),4),

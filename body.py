@@ -119,7 +119,7 @@ def taper(start, end, first, last):
 def bolt_sites(pattern=CFG.flange):
     for index in range(4):
         angle = math.radians(pattern.clock_deg + 90*index)
-        yield pattern.bolt_PCD/2 * math.cos(angle), pattern.bolt_PCD/2 * math.sin(angle)
+        yield round(pattern.bolt_PCD/2*math.cos(angle),10),round(pattern.bolt_PCD/2*math.sin(angle),10)
 
 
 def bolts(shape, low, high, diameter,pattern=CFG.flange):
@@ -446,30 +446,45 @@ def quarter_twist(start,end):
     return cq.Solid.makeLoft(sections)
 
 
-def strap_root(outside,layout=layout):
-    inside = layout.grip_inner
+def strap_roots(outside,layout=layout,drill=True):
     rim = layout.pattern.flange_OD/2
     start = layout.twist_start
     upper = grip.root_height+grip.strap_width/2
     lower = grip.root_height-grip.strap_width/2
 
-    def join(radius,level,blend):
-        height = level+blend
-        reach = math.sqrt((radius+blend)**2-height**2)
+    def join(level,offset):
+        height = level+offset
+        radius = rim+abs(offset)
+        reach = math.sqrt(radius**2-height**2)
         assert reach < start
-        return (reach*radius/(radius+blend),height*radius/(radius+blend)),(reach,level)
+        return (reach*rim/radius,height*rim/radius),(reach,level)
 
-    top_arc,top_line = join(rim,upper,grip.upper_blend)
-    bottom_arc,bottom_line = join(inside,lower,grip.lower_blend)
-    inner = inside/math.sqrt(2)
-    outer = rim/math.sqrt(2)
+    top_arc,top_line = join(upper,grip.upper_blend)
+    bottom_arc,bottom_line = join(lower,-grip.lower_blend)
     contour = (cq.Workplane("XZ",origin=(0,outside,0))
-               .moveTo(-inner,inner).threePointArc((-outer,inner),(-outer,outer))
-               .threePointArc((0,rim),top_arc).tangentArcPoint(top_line,relative=False)
+               .moveTo(-rim,0).threePointArc((0,rim),top_arc).tangentArcPoint(top_line,relative=False)
                .lineTo(start,upper).lineTo(start,lower).lineTo(*bottom_line)
                .tangentArcPoint(bottom_arc,relative=False)
-               .threePointArc((0,inside),(-inner,inner)).close())
-    return contour.extrude(grip.arm_thickness).val()
+               .threePointArc((0,-rim),(-rim,0)).close())
+    low,high = outside-grip.arm_thickness-1,outside+1
+    stock = contour.extrude(grip.arm_thickness).val().cut(axial(0,0,low,high,layout.grip_inner))
+    if drill:
+        stock = bolts(stock,low,high,layout.pattern.clearance_hole,layout.pattern)
+    roots = {}
+    extent = math.hypot(start,rim)+1
+    for name,sign in (("upper",1),("lower",-1)):
+        edge = grip.seam_gap/2
+        angle = sign*grip.seam_deg
+        clip = block(-extent,extent,low,high,edge,extent).rotate((0,0,0),(0,1,0),angle)
+        root = stock.intersect(clip)
+        normal = cq.Vector(math.sin(math.radians(angle)),0,math.cos(math.radians(angle)))
+        ends = [item for item in root.Edges() if item.BoundingBox().ylen>1 and
+                abs(item.Center().dot(normal)-edge)<1e-5]
+        assert len(ends)==4
+        root = root.fillet(1.25,ends)
+        assert abs(root.BoundingBox().xmax-start)<1e-5
+        roots[name] = root if sign==1 else root.mirror("XY")
+    return roots
 
 
 def handgrip(add,layout=layout):
@@ -480,7 +495,7 @@ def handgrip(add,layout=layout):
     front,outside = layout.grip_rear,layout.grip_face
     plane = (0,(front+outside)/2,0)
     start,end = grip_path(layout)
-    support = strap_root(outside,layout)
+    roots = strap_roots(outside,layout)
     terminal = (cq.Workplane("XY",origin=(0,0,half))
                 .moveTo(end.x,end.y-width)
                 .bezier([(end.x+7,end.y-width),(center.real-7,center.imag-width),
@@ -489,10 +504,9 @@ def handgrip(add,layout=layout):
                 .bezier([(center.real-7,center.imag+width),(end.x+7,end.y+width),
                          (end.x,end.y+width)],includeCurrent=True)
                 .close().extrude(grip.arm_thickness).val())
-    arm = support.fuse(quarter_twist(start,end),terminal).clean()
+    arm = quarter_twist(start,end).fuse(terminal).clean()
     assert arm.BoundingBox().xmax>center.real+width-.01
 
-    arm = bolts(arm,front-1,outside+1,layout.pattern.clearance_hole,layout.pattern)
     surface = half+grip.arm_thickness
     arm = arm.cut(pin(center,half-1,surface+1,3.3))
     wood = rounded(pin(center,-half,half,radius),"not |Z",3.5)
@@ -506,6 +520,8 @@ def handgrip(add,layout=layout):
         for label,part,kind,color in [("arm",arm,METAL,"saddle"),("screw",bolt,BUY,"metal"),
                                       ("insert",insert,BUY,"metal")]:
             mounted = part if sign==1 else part.mirror("XY")
+            if label=="arm":
+                mounted = roots[name].fuse(mounted).clean()
             add("D_"+name+"_"+label,mounted.mirror("XZ",plane),kind,color)
         wood = wood.cut(pin(center,*sorted([sign*(half-15),sign*(half+1)]),4.5))
     add("D_cylindrical_grip",wood.mirror("XZ",plane),WOOD,"handle")

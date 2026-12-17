@@ -1,6 +1,6 @@
 """Front gap shields and ideal closed-volume checks at the rigid back seats."""
 
-from body import BUY, axial, block, heat, sleeve, strap_root
+from body import BUY, axial, block, heat, sleeve, strap_roots
 from graflok import exit_check
 from holder import slide_check
 from mechanism import back, lomo_seat, mount
@@ -9,8 +9,8 @@ from mounting import spigot_end
 
 def mount_seals(layout):
     band = sleeve(layout.grip_rear,layout.grip_face,layout.pattern.seal_outer_radius,33.25)
-    root = strap_root(layout.grip_face,layout)
-    sectors = band.cut(root,root.mirror("XY")).clean().Solids()
+    roots = strap_roots(layout.grip_face,layout,drill=False)
+    sectors = band.cut(*roots.values()).clean().Solids()
     assert len(sectors)==2 and all(piece.isValid() for piece in sectors)
     return {"D_gap_seal_"+side:(piece,BUY,"seal") for side,piece in
             zip(("left","right"),sorted(sectors,key=lambda item:item.Center().x))}
