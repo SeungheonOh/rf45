@@ -60,7 +60,7 @@ tool,1,RF retention compound,LOCTITE 641 candidate,Metal joints only; qualify cu
 Toyo,1,double dark slide holder,Toyo-View 4 x 5,Reference only; measure both loaded faces rib and tab
 Toyo,4,guide shoulder screw,AMPG STR601M3X14 OD3 x 14 shoulder M2 x 3.8 tip,Head OD5 x 2 hex 1.5; https://us.c.misumi-ec.com/book/1AM1_USA_02/pdf/0020.pdf
 Toyo,4,guide insert,M2 knurl OD3.2 x 3 heat-set,Pilot 2.9 x 4.65; seat flush
-Toyo,4,compression spring,Wire 0.50 mean diameter 4.40 OD4.90 ID3.90 free 12.50 active turns 7,Match four; 0.996 N per mm target; clear OD3 guides; solid length below 6.25; exact catalog match unconfirmed
+Toyo,4,compression spring,Lee LCM045B 05S candidate Ø4.60 OD Ø3.70 ID wire 0.45 free 12.50 solid 3.20,302 stainless only; compare force and guide fit to nominal CAD envelope in readiness.md before purchase; https://www.leespring.com/sites/default/files/2021-02/compression-springs-lee-spring-us.pdf
 Toyo,4,pressure pads,14 x 7 x 1 seated,Compliant non-marking; thickness includes adhesive
 Lomo,1,instant back,LomoGraflok Instax Wide landscape,Measure setback slots housing and ejection envelope
 Lomo,4,keeper screw,ISO 7380-1 M3 x 6 OD5.7 x 1.65 hex 2,Two per removable strip; no spacers

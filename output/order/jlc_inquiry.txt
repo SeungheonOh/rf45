@@ -1,0 +1,6 @@
+2026-12-16 · JLCCNC · CNC Inquiry · feasibility and pricing only
+Status at issue: contact form confirmed submission. No manufacturing acceptance or order.
+Individual uploads: C_profile_cam.zip (STEP, PDF, cam_profile.csv), C_rocker.zip (STEP, PDF).
+Subject: Thin camera cam and rocker — laser + precision finishing or CNC?
+
+Follow-up to CNC chat: please review the attached two individual camera rangefinder parts for feasibility and a price, 1 pc each, USD before shipping. No order, assembly or cosmetic finishes. Is it cheaper to laser-cut oversize blanks and precision-finish at JLC, or use machining from thicker stock or wire EDM, given the 3 mm flat minimum? Cam: 6061-T6, 2.15 mm, Ø4 and Ø2 H7, smooth working edge ±0.003 mm normal error relative to spindle after registration. Rocker: 7075-T651, 2.50 mm, Ø4/5/2 H7 plus radial M1.6 x 0.35 tap. Can you provide finished parts with inspected bores, centers and profile? No tapping or reaming at home. Please state what tolerances you can guarantee and any inspection cost; no substitutions without approval.

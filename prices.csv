@@ -1,0 +1,84 @@
+part,qty,line_usd,source,basis,check
+heatset_coupon,1,4.99,JLC3DP,Preview,Raw PA12 HP MJF natural gray
+B_dark_chamber,1,102.52,JLC3DP,Preview,302.16 cm³
+L_short_chamber,1,59.49,JLC3DP,Preview,175.33 cm³
+C_shell_upper,1,31.27,JLC3DP,Preview,92.16 cm³
+C_shell_lower,1,21.17,JLC3DP,Preview,62.38 cm³
+C_yaw_carrier,1,0.95,JLC3DP,Preview,2.36 cm³; nut and V fit test
+D_cylindrical_grip,1,21.26,JLC3DP,Preview,62.66 cm³; powder exits and tube fit
+D_release_cap,1,0.95,JLC3DP,Preview,1.74 cm³; match actual release
+D_release_saddle,1,1.70,JLC3DP,Preview,5.01 cm³; match actual release
+C_saddle,1,6.58,JLC sheet,Preview,304 formed STEP; verify bend and four countersinks
+A_pickup_plate,1,3.85,JLC sheet,Preview,304 formed STEP; check bend relief
+A_pushrod,1,2.97,JLC sheet,Preview,304 formed STEP; confirm short bend and working edge
+D_upper_arm,1,3.60,JLC sheet,Preview,Upper flat STEP; 304 laser only; confirm annealed
+D_lower_arm,1,3.63,JLC sheet,Preview,Lower flat STEP; 304 laser only; confirm annealed
+L_keeper_1,2,2.58,JLC sheet,Preview,304 flat STEP; two pieces in price
+A_light_sleeve,1,43.20,JLCCNC,Preview,6061 ISO medium; review flatness and spigot clearance
+B_pressure_frame,1,23.02,JLCCNC,Preview,6061 ISO medium; STEP includes bevel; check guide pattern
+B_pull_-1,2,20.80,JLCCNC,Preview,6061 ISO medium; two pieces in price
+C_bezel,1,16.54,JLCCNC,Preview,H59 ISO medium; check front countersinks and 1.50 stock
+C_eye_surround,1,16.28,JLCCNC,Preview,H59 ISO medium; confirm thin 1.20 sheet
+C_window_surround,1,15.00,JLCCNC,Preview,H59 ISO medium; confirm thin 1.20 sheet
+C_flush_service_cover,1,54.44,JLCCNC,Preview,6061 ±0.02 threads Yes + PDF; confirm two M2.5 taps and H7 seats
+C_bearing_bridge,1,45.41,JLCCNC,Preview,SUS304 ±0.05 threads Yes + PDF; confirm four M2 taps and 0.40 lip
+C_rocker,1,34.59,JLCCNC,Preview,7075 ±0.02 threads Yes + PDF; confirm radial M1.6 tap and H7 seats
+C_input_eccentric,1,30.46,JLCCNC,Preview,7075 ±0.02 + PDF; need H7 and ±0.005 offset; confirm small part
+C_profile_cam,1,25.22,JLCCNC,Preview,6061 ±0.02 + PDF; NOT an acceptance of ±0.003 or H7
+C_aux_shim_low,1,2.00,DIY,Allowance,Small black PET sheet
+C_main_gasket,1,3.00,DIY,Allowance,Soft foam sheet for glass
+D_gap_seal_left,1,3.00,DIY,Allowance,One small sheet covers both M65 gap shields
+D_gap_seal_right,1,0,DIY,Included,Same sheet as left gap shield
+inner flange screw,4,0.32,Bolt Depot 7215,Retail,Confirm DIN 7991 head not larger ISO
+inner nut,4,0.28,Bolt Depot 4773,Retail,Also buy two of the same for the trigger
+outer chamber screw,4,0.32,Bolt Depot 6620,Retail,Reused between backs
+flange insert,4,2.00,Insert stock,Allowance,Four per chamber; eight for both
+pickup screw,2,0.24,Bolt Depot 6365,Retail,Confirm fully threaded
+pickup nut,2,0.14,Bolt Depot 18057,Retail,Check flats
+pickup washer,2,0.50,Metric stock,Allowance,DIN 125 A M2
+pickup reach shim nominal,8,2.49,Yokomo,Retail,One pack of ten
+pickup trim shim selection,1,7.47,Yokomo,Allowance,Three packs budgeted like 0.50 pack
+grip through bolt,1,4.50,KL Jack,Allowance,150 under head; price proxy not confirmed by KL Jack
+grip locknut,1,0.11,Bolt Depot 4795,Retail,Check full nylon engagement
+grip top washer,1,0.14,Bolt Depot 23040,Retail,Confirm 1.60 gauge
+grip bottom washer,1,0.20,Metric stock,Allowance,DIN 125 A M6
+grip standoff,1,2.00,Vital Parts,Allowance,Stock and minimum pack unconfirmed
+grip collars,2,4.00,Vital Parts,Allowance,Stock and minimum pack unconfirmed
+grip tube,1,3.99,ServoCity,Retail,4100-0810-0100
+release clamp screw,2,0.60,Metric stock,Allowance,ISO 7380-1 M3 x 18
+release clamp nut,2,0.14,Bolt Depot 4773,Retail,Six total M3 nuts including four at flange
+cable release,1,5.99,B&H,Retail,TSR-40; the physical interfaces are estimates
+grip bonding supply,1,15.00,DIY,Allowance,PA12 to metal adhesive; qualify first
+front retainer screw,4,0.24,Bolt Depot 6809,Retail,Confirm head
+front brass insert,4,2.00,Insert stock,Allowance,Insert cost allowance includes coupon extras across sizes
+head clamp screw,6,3.00,SKDIN,Allowance,Confirm M2 x 25 length and head
+head clamp insert,6,2.00,Insert stock,Allowance,Same M2 insert lot as retainer
+service cover screw,8,0.48,Bolt Depot 6844,Retail,Confirm head
+service cover insert,8,2.00,Insert stock,Allowance,Same M2 insert lot as retainer
+support insert,2,1.50,Insert stock,Allowance,Two M2.5 only
+support screw left,2,0.14,Bolt Depot 6853,Retail,Four total
+support screw right,2,0.14,Bolt Depot 6853,Retail,Two right into taps
+mirror shaft,1,2.54,MISUMI,Prior,Previous retail capture eff39cf; recheck availability
+rocker pivot,1,2.54,MISUMI,Allowance,Price proxy from 4 x 15
+axis bearing,4,4.00,Avid,Retail,Screen loaded running error
+follower bearing,2,2.00,Avid,Retail,Screen loaded running error
+follower axle,2,5.08,MISUMI,Allowance,Price proxy from 4 x 15
+park stop,1,2.54,MISUMI,Allowance,Price proxy from 4 x 15
+bridge spacer,4,7.00,Spacer stock,Allowance,Select four out of one small lot; 0.02 spread not guaranteed
+bridge screw,4,0.28,Bolt Depot 6848,Retail,Confirm DIN head
+yaw lock,1,1.50,Bossard,Allowance,Two 1080741 in total
+mirror vertical screw,1,1.50,Bossard,Allowance,Same 1080741
+input eccentric lock,1,1.50,Bossard,Allowance,One 1080725
+adjuster thread drag,1,6.49,JD Industrial,Retail,VC-3 5 ml
+return spring,1,8.00,Lee / LILY,Allowance,One usable spring; price on inquiry and random eye clock
+extension anchors,2,5.08,MISUMI,Allowance,Four total 2 x 6 including follower pins
+carrier nuts,2,0.44,Fix Supply,Retail,Check nut slot and flats
+temporary spring lock,1,2.54,MISUMI,Allowance,Required setup pin removed after assembly
+RF retention compound,1,13.66,Silmid,Retail,641 10 ml; check regional pricing
+guide shoulder screw,4,32.00,AMPG,Allowance,STR601M3X14; exact unit price not confirmed
+guide insert,4,1.00,Insert stock,Allowance,Same M2 insert lot
+compression spring,4,8.00,Lee Spring,Allowance,LCM045B 05S candidate; verify forces and pack minimum; not a confirmed price
+pressure pads,4,2.00,DIY,Allowance,One adhesive strip
+keeper screw,4,0.24,Bolt Depot 7218,Retail,Two for each lock
+keeper insert,4,1.50,Insert stock,Allowance,M3
+assembly supplies,1,12.00,DIY,Allowance,Matte lining shim stock and adhesive for optics and pull bars
