@@ -23,35 +23,7 @@ def center(parts, name):
     return xy(parts[name].Center())
 
 
-def bush_axis(parts):
-    cap = parts["C_input_eccentric"]
-    rim = max((edge for edge in cap.Edges() if edge.geomType()=="CIRCLE"),key=lambda edge:edge.radius())
-    return xy(rim.arcCenter())
-
-
-def eccentric_access(parts):
-    from mechanism import motion, CFG
-    trim_settings = CFG.trim
-    axis = bush_axis(parts)
-    cap = parts["C_input_eccentric"].BoundingBox().zmax
-    tip = cq.Solid.makeBox(1.20,.32,.55,(-.60,1.49,cap-.45))
-    shank = cq.Solid.makeCylinder(.60,20,(0,1.65,cap+.10))
-    entry = tip.fuse(shank)
-    minimum = np.inf
-    for shift in np.linspace(-trim_settings.eccentric_limit_deg,trim_settings.eccentric_limit_deg,9):
-        angle = np.degrees(motion(0).phi)+shift
-        tool = entry.rotate((0,0,0),(0,0,1),angle).translate((axis.real,axis.imag,0))
-        for name in ("C_shell_lower","C_bearing_bridge","C_profile_cam","C_input_pin","C_input_eccentric"):
-            target = parts[name]
-            if name in ("C_input_eccentric","C_input_pin"):
-                target = target.rotate((axis.real,axis.imag,0),(axis.real,axis.imag,1),shift)
-            gap = tool.distance(target)
-            assert gap>.05,(shift,name,gap)
-            minimum = min(minimum,gap)
-    return {"shank_OD_mm":1.2,"offset_mm":1.65,"min_gap_mm":round(minimum,4),"settings":9}
-
-
-def cassette_access(parts,theta,setup_length=8):
+def cassette_access(parts,theta):
     shaft = center(parts,"C_spindle")
     direction = complex(-np.sin(theta),np.cos(theta))
     start = shaft+7.1*direction
@@ -80,29 +52,10 @@ def cassette_access(parts,theta,setup_length=8):
     tool = cq.Solid.makeCylinder(.50,34,start,direction)
     for key in stage+["C_shell_lower"]:
         assert abs(tool.intersect(parts[key]).Volume())<1e-6,("V",key)
-    if not theta:
-        lock_axis = center(parts,"C_input_H")-bush_axis(parts)
-        forward = lock_axis/abs(lock_axis)
-        direction = (forward.real,forward.imag,0)
-        start = parts["C_input_H"].Center()+cq.Vector(*direction)*1.75
-        tool = cq.Solid.makeCylinder(.50,34,start,direction)
-        for key in ("C_shell_lower","C_rocker","C_input_H","A_pushrod","C_flush_service_cover","C_saddle"):
-            assert abs(tool.intersect(parts[key]).Volume())<1e-6,("H",key)
-        axis = bush_axis(parts)
-        cap = parts["C_input_eccentric"].BoundingBox().zmax
-        slot = cq.Solid.makeCylinder(2.15,20,(axis.real,axis.imag,cap+.05))
-        assert abs(slot.intersect(parts["C_shell_lower"]).Volume())<1e-6
-        site = shaft+complex(*json.loads((ROOT/"design.json").read_text())["cassette"]["setup"])
-        temporary = cq.Solid.makeCylinder(1,setup_length,(site.real,site.imag,69))
-        for key in ("C_flush_service_cover","C_profile_cam","C_extension_return","C_rocker"):
-            assert abs(temporary.intersect(parts[key]).Volume())<1e-6,key
-    return {"front_hex_key_clear_diameter":1.0,"yaw_lift_checked_mm":9,"setup_pin_checked":not theta,
+    return {"front_hex_key_clear_diameter":1.0,"yaw_lift_checked_mm":9,
             "open_nut_insertion":"Bare PA12 carrier: lock from below, vertical trim from above",
-            "insertion_samples_each":13,
-            "preinstalled_yaw_screw_backoff_mm":.35,
-            "lid_off_V_driver_clear_diameter":1.0,"H_key_at_infinity":not theta,
-            "centered_probe_diameter_mm":4.30 if not theta else None,
-            "eccentric_tool":eccentric_access(parts) if not theta else None}
+            "insertion_samples_each":13,"preinstalled_yaw_screw_backoff_mm":.35,
+            "lid_off_V_driver_clear_diameter":1.0,"horizontal_zero":"Clock carrier on spindle"}
 
 
 def front_normal(parts):

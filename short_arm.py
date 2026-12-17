@@ -95,6 +95,10 @@ def contour_metrics(layout):
 
 def check_shape(turn):
     parts = audit.read_parts(directory/'curved_pin_trial.step')
+    return check_contour(parts,geometry,turn)
+
+
+def check_contour(parts,geometry,turn):
     blade = parts['C_mirror_arm']
     face = top_face(blade)
     assert len(face.innerWires())==2
@@ -134,7 +138,7 @@ def pickup_set(trial,parts):
             parts[name] = solid.translate((-head_shift.real,-head_shift.imag,0)),kind,color
         if name not in ('A_pickup_plate','A_pushrod'):
             assert all(abs(solid.intersect(part).Volume())<1e-6 for part in (board,rod)),name
-    assert abs(rod.distance(board)-mounting.strip.shim)<1e-6
+    assert abs(rod.distance(board)-mounting.strip.shim-mounting.strip.spacer)<1e-6
     tools = [axial(xpos,zpos,mounting.layout.fork_front-travel,150,3.8)
              for xpos,zpos in mounting.layout.receiver_sites()]
     tool_gap = min(solid.distance(tool) for solid,_,_ in front.values() for tool in tools)

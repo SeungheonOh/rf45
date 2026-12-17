@@ -29,7 +29,7 @@ joints = [
     Joint("C_fork_screw",4,"-z",4.7,0,6,1.5,heat.kit.M25.depth,"before chamber",.05),
     Joint("C_bezel_screw",4,"+y",3.8,0,4,1.5,heat.kit.M2.depth,"before chamber",.10),
     Joint("A_outer_screw",4,"+y",7.6,2.2,CFG.outer.button_length,mount.strap,heat.kit.M4.depth,"front"),
-    Joint("A_pickup_screw",2,"+y",3.8,2,CFG.pickup.screw,mount.plate+CFG.pickup.shim+mount.strap+CFG.pickup.washer,
+    Joint("A_pickup_screw",2,"+y",3.8,2,CFG.pickup.screw,mount.plate+CFG.pickup.spacer+CFG.pickup.shim+mount.strap+CFG.pickup.washer,
           CFG.pickup.nut_depth,"front"),
     Joint("D_grip_bolt",1,"+z",10,6,CFG.grip.bolt,handle.head-handle.nut_face,CFG.grip.locknut,"grip"),
     Joint("D_release_screw",2,"+y",5.7,1.65,18,handle.jaw_width,2.4,"release"),
@@ -100,7 +100,7 @@ def check(joint,name,parts,boxes):
     if joint.prefix=="A_pickup_screw":
         level = name.split("_")[-1]
         shims = sorted(key for key in parts if key.startswith(f"A_pickup_shim_{level}_"))
-        stack_names = [contact,*shims,"A_pushrod",f"A_pickup_washer_{level}",f"A_pickup_nut_{level}"]
+        stack_names = [contact,f"A_pickup_spacer_{level}",*shims,"A_pushrod",f"A_pickup_washer_{level}",f"A_pickup_nut_{level}"]
         for first,second in zip(stack_names,stack_names[1:]):
             assert parts[first].distance(parts[second])<1e-5,(first,second)
         assert abs(boxes[stack_names[-1]].ymin-bounds.ymin+spare)<1e-5

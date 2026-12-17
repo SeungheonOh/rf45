@@ -155,9 +155,11 @@ def cavity(body,pickup_slot=None):
     bay = [-20-13.6j,80-13.6j,85-10j,85+12j,72+18.8j,-20+18.8j]
     body = body.cut(planar(bay,72,79.15),opening() if pickup_slot is None else pickup_slot)
     for xmin,xmax in [(-51,-19),(-10,20),(23,48)]:
-        body = body.cut(rounded(block(xmin,xmax,11.8,rf.front-2,83.5,108),"|Z",2.8))
+        bottom = 84.50 if xmin==-10 else 83.5
+        body = body.cut(rounded(block(xmin,xmax,11.8,rf.front-2,bottom,108),"|Z",2.8))
     for xmin,xmax in [(-51,-41),(-23,20),(28,54)]:
-        body = body.cut(rounded(block(xmin,xmax,rf.rear+1.8,-9,83.5,108),"|Z",1.8))
+        bottom = 84.85 if xmin==28 else 83.5
+        body = body.cut(rounded(block(xmin,xmax,rf.rear+1.8,-9,bottom,108),"|Z",1.8))
     if pickup_slot is not None:
         return body.cut(block(-24,80,-13.6,18.75,72,79.66),cassette.pocket(),
                         pin(pivot,79,82.85,4),pin(mirror,79,82.65,4))

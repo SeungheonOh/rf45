@@ -129,7 +129,7 @@ def return_spring(angle):
 
 
 def pickup_slot():
-    return block(39.8,48.2,17,21,73.40,76.80)
+    return block(39.8,48.2,17,21,73.65,76.80)
 
 
 def stop_slot():
@@ -154,5 +154,6 @@ def components(add):
         ("pivot_lower",pivot,73.60,.20),("pivot_upper",pivot,76.40,3.00),
         ("mirror_lower",mirror,73.60,3.00),("mirror_trim",mirror,76.60,.40),
         ("mirror_upper",mirror,79.10,.20)]:
-        add(f"C_{label}_thrust",ring(site,start,start+thickness,3.50,2.05),BUY,"metal")
+        outer,inner = (3.,2.) if thickness==3. else (3.5,2.05)
+        add(f"C_{label}_thrust",ring(site,start,start+thickness,outer,inner),BUY,"metal")
     mirror_stage(add,0)

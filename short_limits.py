@@ -10,7 +10,6 @@ from pin_accuracy import blur, calibrated_layout, elastic_response, pin_center, 
 from pin_cam import end
 from plain_check import angular_error, input_drift, register_error
 from sheet_check import grid
-from short_arm import ShortTrial, directory, geometry
 
 placement = .10
 residual = .010
@@ -18,12 +17,16 @@ friction = .20
 
 
 def sweep(trial,layouts,bias,split):
+    geometry = trial.geometry
     peaks = {}
     stop_shift = 0.
+    smallest_trim,largest_trim = np.inf,-np.inf
     minimum_gap = np.inf
     slide = 1j*(geometry.pickup-pivot)*np.exp(1j*trial.rotation(end)[0])/geometry.reach
     for batch in np.array_split(layouts,int(np.ceil(len(layouts)/96))):
         axis,arm,tip,shift,zero,_ = calibrated_layout(geometry,placement,True,bias,offsets=batch)
+        smallest_trim = min(smallest_trim,-shift.max())
+        largest_trim = max(largest_trim,-shift.min())
 
         def normal(station):
             rise = geometry.pickup.imag+station+shift-axis.imag
@@ -49,7 +52,8 @@ def sweep(trial,layouts,bias,split):
                                             placement_mm=batch[row].tolist(),shim_shift_mm=shift[row,0],
                                             residual_mm=error,drift_sign=sign)
     assert stop_shift<.35*stop_range and minimum_gap>.10
-    return dict(peaks=peaks,stop_shift_mm=stop_shift,minimum_close_gap_mm=minimum_gap)
+    return dict(peaks=peaks,stop_shift_mm=stop_shift,minimum_close_gap_mm=minimum_gap,
+                shim_trim_mm=[smallest_trim,largest_trim])
 
 
 def placements():
@@ -63,10 +67,9 @@ def placements():
     return np.vstack(cases)
 
 
-def verify():
-    trial = ShortTrial()
+def qualify(trial,primary):
+    geometry = trial.geometry
     bias,split,_ = elastic_response(trial,friction)
-    primary = json.loads((directory/'checks.json').read_text())
     assert primary['close_calibration_weight']==geometry.close_weight
     assert primary['contour']['offset']['drop_mm']==0 and primary['max_contact_overlap_mm3']<1e-6
     force = primary['performance']['post_and_link_scatter'][str(friction)]
@@ -85,6 +88,12 @@ def verify():
                   register_mm=register_error,input_drift_mm=input_drift,angular_error_rad=angular_error,
                   mixed_layouts=len(cases),positions=len(grid),loaded=loaded,full_reversal=reversal,
                   target_um=limit,maximum_um=worst,margin_um=limit-worst)
+    return report
+
+
+def verify():
+    from short_arm import ShortTrial, directory
+    report = qualify(ShortTrial(),json.loads((directory/'checks.json').read_text()))
     (directory/'limits.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
 
 

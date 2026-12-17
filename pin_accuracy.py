@@ -26,7 +26,10 @@ def blur(turn,register=register_error):
 
 
 def recover(directory=folder,geometry=None):
-    parts = audit.read_parts(directory/'curved_pin_trial.step')
+    return recover_parts(audit.read_parts(directory/'curved_pin_trial.step'),geometry)
+
+
+def recover_parts(parts,geometry):
     axis,shaft,last = (audit.center(parts,key) for key in
                        ('C_rocker_shaft','C_mirror_shaft','C_contact_pin'))
     expected = pin_radius

@@ -69,9 +69,14 @@
     ]
   },
   "spring_install": {
-    "cam_drop_mm": 3,
-    "samples": 13,
-    "eyes": "Held coplanar and stretched at infinity before lowering cam"
+    "insertion_lift_mm": 7.0,
+    "samples_per_part": 15,
+    "eye_diametral_clearance_mm": 0.40000000000000036,
+    "screw_to_spacer_radial_mm": 0.04999999999999624,
+    "verified_capture_land_OD_mm": 4.88,
+    "settling_check": "Level coil at floor, cam 0.06 above center; excludes coil tilt, hook twist and shock.",
+    "fixed_end": "Closed eye around bridge spacer 0; captured by both plates",
+    "hook_depth_mm": 1.6000001000000026
   },
   "handle": {
     "clamp_path": [
@@ -99,44 +104,32 @@
   "infinity": {
     "front_hex_key_clear_diameter": 1.0,
     "yaw_lift_checked_mm": 9,
-    "setup_pin_checked": true,
     "open_nut_insertion": "Bare PA12 carrier: lock from below, vertical trim from above",
     "insertion_samples_each": 13,
     "preinstalled_yaw_screw_backoff_mm": 0.35,
     "lid_off_V_driver_clear_diameter": 1.0,
-    "H_key_at_infinity": true,
-    "centered_probe_diameter_mm": 4.3,
-    "eccentric_tool": {
-      "shank_OD_mm": 1.2,
-      "offset_mm": 1.65,
-      "min_gap_mm": 0.1,
-      "settings": 9
-    }
+    "horizontal_zero": "Clock carrier on spindle"
   },
   "close": {
     "front_hex_key_clear_diameter": 1.0,
     "yaw_lift_checked_mm": 9,
-    "setup_pin_checked": false,
     "open_nut_insertion": "Bare PA12 carrier: lock from below, vertical trim from above",
     "insertion_samples_each": 13,
     "preinstalled_yaw_screw_backoff_mm": 0.35,
     "lid_off_V_driver_clear_diameter": 1.0,
-    "H_key_at_infinity": false,
-    "centered_probe_diameter_mm": null,
-    "eccentric_tool": null
+    "horizontal_zero": "Clock carrier on spindle"
   },
   "pickup": {
     "service_extension": 14,
-    "board_swing_radius_mm": 85.76583070555611,
+    "board_swing_radius_mm": 98.80555911072118,
     "nut_tool_OD_mm": 7,
     "first_step": "Unscrew cable at shutter. Withdraw and park flexible loop outside lensboard swing.",
     "release_plug_withdrawal_mm": 20,
     "shutter_lever_envelope_radius_mm": 39.1,
-    "plate_to_lever_envelope_mm": 1.1531054702611272,
-    "pickup_release": "Remove M2 hardware and shims; clear roller, lower, shift right then forward.",
-    "release_forward_mm": 0.62,
-    "lower_mm": 2.6,
-    "right_mm": 21
+    "plate_to_lever_envelope_mm": 1.4038578409518738,
+    "pickup_release": "Remove M2 hardware, spacers and shims; pull through front window, shift right then forward.",
+    "release_forward_mm": 4.3,
+    "right_mm": 25
   },
   "Toyo": {
     "seated_adapter_rise": 5.0,
@@ -169,8 +162,8 @@
     "back_front_minus_finder_front": -4.4,
     "back_front": 4.82,
     "back_rear": -8.38,
-    "rod_face_infinity": -8.28,
-    "rod_face_near": 5.72
+    "rod_face_infinity": -8.03,
+    "rod_face_near": 5.97
   },
   "Lomo": {
     "seated_adapter_rise": 5.0,
@@ -203,8 +196,8 @@
     "back_front_minus_finder_front": 15.0,
     "back_front": 24.22,
     "back_rear": -25.78,
-    "rod_face_infinity": -8.28,
-    "rod_face_near": 5.72
+    "rod_face_infinity": -8.03,
+    "rod_face_near": 5.97
   },
   "head_approaches": [
     "C_bridge_screw_0",
@@ -237,8 +230,8 @@
     "A_outer_screw_1",
     "A_outer_screw_2",
     "A_outer_screw_3",
-    "A_pickup_screw_44",
-    "A_pickup_screw_52",
+    "A_pickup_screw_55",
+    "A_pickup_screw_65",
     "D_grip_bolt",
     "D_release_screw_-1",
     "D_release_screw_1",

@@ -9,6 +9,7 @@ from OCP.BRepAdaptor import BRepAdaptor_Surface
 
 import audit
 import build
+import direct
 import fastener_check
 import handle
 import insert_check
@@ -48,6 +49,22 @@ def cameras():
     return first,second,shared
 
 
+def settled_hook(parts):
+    spring = parts["C_extension_return"]
+    cover = parts["C_flush_service_cover"]
+    floor = 72.50
+    drop = spring.BoundingBox().zmin-floor
+    assert drop>0
+    seated = spring.translate((0,0,-drop))
+    assert seated.distance(cover)<1e-5 and abs(seated.intersect(cover).Volume())<1e-5
+    assert seated.translate((0,0,-.02)).intersect(cover).Volume()>.001
+    for name in ("C_rocker","C_output_pin","C_fulcrum","C_profile_cam","C_bridge_spacer_0"):
+        assert abs(seated.intersect(parts[name]).Volume())<1e-5,name
+    depth = seated.BoundingBox().zmax-parts["C_profile_cam"].BoundingBox().zmin-.06
+    assert depth>1.
+    return round(depth,5)
+
+
 def check_stations(extensions):
     first,second,shared = cameras()
     extra = {name:part for name,part in second.items() if name not in shared}
@@ -61,22 +78,25 @@ def check_stations(extensions):
         gaps = build.check_pin_lengths(solids(parts|extra))
         for key,value in gaps.items():
             margins[key] = min(value,margins.get(key,value))
-        assert gap("C_output_roller","C_profile_cam")<1e-5
+        assert gap("C_output_pin","C_profile_cam")<1e-5
         stop = gap("C_park_stop","C_rocker")
         if extension<=travel:
-            assert gap("C_input_roller","A_pushrod")<1e-5
+            assert gap("C_rocker","A_pushrod")<1e-5
             assert gap("C_saddle","A_pushrod")>.3 and stop>.15
             assert gap("D_release_loop","D_release_barrel")<1e-5
             assert gap("D_release_loop","A_shutter_release_plug")<1e-5
         else:
             assert stop<1e-5
-        data = {"extension_mm":extension,"stop_gap_mm":stop,"cap_gap_mm":gap("C_input_eccentric","C_profile_cam"),
+        data = {"extension_mm":extension,"stop_gap_mm":stop,"rocker_cam_gap_mm":gap("C_rocker","C_profile_cam"),
                 "rear_wall_mm":parts["C_profile_cam"].BoundingBox().ymin-head_shift.imag+13.6}
         data.update(fulcrum_blade_mm=gap("C_fulcrum","C_profile_cam"),
                     rocker_shell_mm=gap("C_rocker","C_shell_lower"),
                     blade_bridge_mm=gap("C_profile_cam","C_bearing_bridge"),
-                    blade_spring_bearing_mm=gap("C_profile_cam","C_mirror_upper_MR74"))
-        data.update(spring_to_cam_mm=gap("C_extension_return","C_profile_cam"),
+                    blade_bush_mm=gap("C_profile_cam","C_mirror_upper_bush"))
+        for contact in ("C_profile_cam","C_bridge_spacer_0"):
+            assert gap("C_extension_return",contact)<1e-5,(extension,contact)
+        data.update(level_hook_depth_at_floor_mm=settled_hook(parts),
+                    spring_to_bridge_mm=gap("C_extension_return","C_bearing_bridge"),
                     spring_to_cover_mm=gap("C_extension_return","C_flush_service_cover"),
                     spring_to_rocker_mm=gap("C_extension_return","C_rocker"))
         if extension<=travel:
@@ -84,11 +104,8 @@ def check_stations(extensions):
             radius = 1/max(spine.curvatureAt(station) for station in np.linspace(.001,.999,240))
             data.update(loop_min_radius_mm=round(radius,4),loop_grip_gap_mm=gap("D_release_loop","D_cylindrical_grip"))
             assert radius>25 and data["loop_grip_gap_mm"]>5
-        for anchor,stop_face in [("C_spring_base_pin","C_profile_cam"),("C_spring_cam_pin","C_flush_service_cover")]:
-            clearance = gap(anchor,stop_face)
-            assert .10<clearance<CFG.drive.spring.wire-.05,(anchor,clearance)
-            data[anchor+"_tip_gap_mm"] = clearance
         assert min(value for key,value in data.items() if key not in ("extension_mm","stop_gap_mm"))>.15,data
+        assert min(data["spring_to_rocker_mm"],data["spring_to_cover_mm"],data["blade_bush_mm"])>.15
         data["Toyo_pairs"] = build.overlap_check(solids(parts),extension)
         data["additional_Lomo_pairs"] = build.overlap_check(solids(instant),extension,True)
         print(data,flush=True)
@@ -110,23 +127,42 @@ def sweep():
 
 def spring_install(parts):
     spring = parts["C_extension_return"]
-    seat = parts["C_flush_service_cover"].BoundingBox().zmin
-    pin_tip = parts["C_spring_cam_pin"].BoundingBox().zmin
-    lift = 3
-    assert pin_tip+lift>CFG.drive.spring.height+CFG.drive.spring.wire/2+.3
-    moving = ["C_spindle","C_profile_cam","C_spring_cam_pin"]
-    fixed = ["C_spring_base_pin","C_extension_return","C_flush_service_cover",
-             "C_mirror_foot_MR74","C_rocker","C_input_eccentric","C_output_roller"]
-    for offset in np.linspace(lift,0,13):
-        for name in moving:
-            raised = parts[name].translate((0,0,offset))
-            for key in fixed:
-                if not raised.BoundingBox().wrapped.IsOut(parts[key].BoundingBox().wrapped):
-                    assert abs(raised.intersect(parts[key]).Volume())<1e-5,(name,key,offset)
-    assert abs(spring.distance(parts["C_spring_cam_pin"]))<1e-4
-    assert abs(spring.distance(parts["C_spring_base_pin"]))<1e-4
-    assert abs(seat-70.5)<1e-5
-    return {"cam_drop_mm":lift,"samples":13,"eyes":"Held coplanar and stretched at infinity before lowering cam"}
+    column = parts["C_bridge_spacer_0"]
+    plate = parts["C_bearing_bridge"]
+    blade = parts["C_profile_cam"]
+    cover = parts["C_flush_service_cover"]
+    assert abs(cover.BoundingBox().zmin-70.5)<1e-5
+    lift = 7.
+    assert spring.BoundingBox().zmin+lift>column.BoundingBox().zmax
+    for offset in np.linspace(lift,0,15):
+        for key,fixed in [("C_extension_return",[column,cover,parts["C_rocker"],parts["C_fulcrum"]]),
+                          ("C_profile_cam",[spring,column,parts["C_rocker"],parts["C_output_pin"]]),
+                          ("C_spindle",[parts["C_mirror_lower_bush"]])]:
+            lifted = parts[key].translate((0,0,offset))
+            for item in fixed:
+                if not lifted.BoundingBox().wrapped.IsOut(item.BoundingBox().wrapped):
+                    assert abs(lifted.intersect(item).Volume())<1e-5,(key,offset)
+    assert max(spring.distance(column),spring.distance(blade))<1e-5
+    assert max(column.distance(plate),column.distance(cover))<1e-5
+    eye_clear = direct.eye_id-column.BoundingBox().xlen
+    assert .30<eye_clear<.50
+    axis = audit.center(parts,"C_bridge_spacer_0")
+    assert abs(axis-head_shift-direct.base)<1e-5
+    screw = parts["C_bridge_screw_0"]
+    assert abs(audit.center(parts,"C_bridge_screw_0")-axis)<1e-5
+    assert abs(column.BoundingBox().zlen-CFG.cassette.spacer)<1e-5
+    clearance = screw.distance(column)
+    assert .04<clearance<.06
+    assert sum(name.startswith("C_bridge_screw_") for name in parts)==4
+    assert not any(name.startswith("C_spring_") for name in parts)
+    for surface,level in [(cover,72.45),(plate,79.55)]:
+        land = pin(axis,level-.02,level+.02,2.44).cut(pin(axis,level-.1,level+.1,1.2))
+        assert abs(land.cut(surface).Volume())<1e-5
+    return {"insertion_lift_mm":lift,"samples_per_part":15,"eye_diametral_clearance_mm":eye_clear,
+            "screw_to_spacer_radial_mm":clearance,"verified_capture_land_OD_mm":4.88,
+            "settling_check":"Level coil at floor, cam 0.06 above center; excludes coil tilt, hook twist and shock.",
+            "fixed_end":"Closed eye around bridge spacer 0; captured by both plates",
+            "hook_depth_mm":spring.BoundingBox().zmax-blade.BoundingBox().zmin}
 
 
 def access(parts,parked):
@@ -134,8 +170,9 @@ def access(parts,parked):
     board = parts["A_pickup_plate"].BoundingBox()
     approach = board.ymax+rod.ylen
     knee = rod.ymax-CFG.mount.bend_radius-CFG.mount.strap
-    release,lower,side = .62,2.60,21
-    assert linkage.park-travel<release<CFG.pickup.shim_min
+    release,side = 4.30,25
+    assert linkage.park-travel<release<CFG.pickup.spacer+CFG.pickup.shim_min
+    assert rod.ymin+release>head_shift.imag+rf.front+1
     def clear(path,targets):
         bounds = path.BoundingBox().wrapped
         for name,part in targets.items():
@@ -154,9 +191,8 @@ def access(parts,parked):
     obstacles = {name:parked.get(name,part) for name,part in fixed.items()}
     for start,bottom in ((rod.ymin,floor),(knee,rod.zmin)):
         clear(block(rod.xmin,rod.xmax,start,rod.ymax+release,bottom,top),fixed)
-        clear(block(rod.xmin,rod.xmax,start+release,rod.ymax+release,bottom-lower,top),obstacles)
-        clear(block(rod.xmin,rod.xmax+side,start+release,rod.ymax+release,bottom-lower,top-lower),obstacles)
-        clear(block(rod.xmin+side,rod.xmax+side,start+release,approach,bottom-lower,top-lower),obstacles)
+        clear(block(rod.xmin,rod.xmax+side,start+release,rod.ymax+release,bottom,top),obstacles)
+        clear(block(rod.xmin+side,rod.xmax+side,start+release,approach,bottom,top),obstacles)
     stock = CFG.mount
     radius = np.hypot(stock.return_end,stock.return_tangent+stock.bend_radius+stock.plate)+.01
     clock = axial(0,0,board.ymin,approach,radius)
@@ -174,8 +210,8 @@ def access(parts,parked):
             "first_step":"Unscrew cable at shutter. Withdraw and park flexible loop outside lensboard swing.",
             "release_plug_withdrawal_mm":20,
             "shutter_lever_envelope_radius_mm":lever_radius,"plate_to_lever_envelope_mm":lever_gap,
-            "pickup_release":"Remove M2 hardware and shims; clear roller, lower, shift right then forward.",
-            "release_forward_mm":release,"lower_mm":lower,"right_mm":side}
+            "pickup_release":"Remove M2 hardware, spacers and shims; pull through front window, shift right then forward.",
+            "release_forward_mm":release,"right_mm":side}
 
 
 def service(parts):
@@ -383,7 +419,7 @@ def review():
     first,second,shared = cameras()
     near = linkage.pose(first,travel)
     data = {"support":support_check(first|second),"spring_install":spring_install(first),"handle":grip_access(first|second),
-            "infinity":audit.cassette_access(first,0,10),
+            "infinity":audit.cassette_access(first,0),
             "close":audit.cassette_access(near,motion(travel).theta),
             "pickup":access(near,linkage.pose(first,linkage.park))}
     settings = json.loads((audit.ROOT/"design.json").read_text())

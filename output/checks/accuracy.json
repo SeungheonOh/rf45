@@ -1,187 +1,463 @@
 {
-  "positions": 1401,
-  "kinematics": {
-    "first_contact_error_arcsec": 0.004823942058710572,
-    "edge_error_mm": 5.161970541155673e-08,
-    "runout_stations": 3001,
-    "full_runout_gap_error_mm": 1.1419370116172445e-06,
-    "minimum_flank_radius_mm": 9.843335144464483,
-    "roller_bend": {
-      "width_mm": 4.75,
-      "arc_widths_mm": [],
-      "samples": 601,
-      "max_outer_offset_error_mm": 3.551488802613923e-05
-    },
-    "infinity_face_mm": 0.8821236307962677
-  },
-  "loads": {
-    "gravity_Nmm": {
-      "mirror": 1.24221523399424,
-      "rocker": 0.43168894821653214
-    },
-    "cam_length_mm": 11.856167396058924,
-    "arm_mm": [
-      46.87391186446043,
-      72.75834794967999
-    ],
-    "peak_normal_N": 0.31101716862764855,
-    "peak_rocker_angle_deg": 56.62034189971584,
-    "peak_mirror_angle_to_normal_deg": 53.87192781018645,
-    "peak_roller_pressure_deg": 56.62034189971584,
-    "peak_roller_side_N": 0.13306906286860767,
-    "peak_push_N": 0.27448674834035314,
-    "minimum_return_N": 0.027399128804636803,
-    "min_output_spin_rad_per_mm": 0.2242696615978735,
-    "extra_equal_bearing_drag_at_stall_Nmm": 0.07834540046929284,
-    "return_with_extra_0.05_Nmm_N": 0.009913016894738669,
-    "spring": {
-      "part": "LE 014A 03 M",
-      "through_park": true,
-      "length_mm": [
-        19.107540753829618,
-        20.22711452355431
-      ],
-      "force_N": [
-        1.3263443420239458,
-        1.6008414388850456
-      ],
-      "torque_Nmm": [
-        9.059535304289764,
-        12.336376116592186
-      ],
-      "arm_mm": [
-        6.83045497104115,
-        7.706182396917604
-      ],
-      "virtual_work_arm_error_mm": 1.4241447221507997e-07
-    }
-  },
-  "flex": {
-    "blade_mm": 0.010183424494329685,
-    "rocker_output_mm": 0.0005392264217708846,
-    "axle_mm": 1.0791114955190117e-05,
-    "combined_mm": 0.01073344203105576
-  },
-  "conditional_f4": {
-    "neutral_mm": 0.04374803310210552,
-    "residual_mm": 0.04686840731931479,
-    "cases": 2916,
-    "normal_allowance_mm": 0.02073344203105576,
-    "minimum_infinity_face_mm": 0.8090429864817064,
-    "min_park_gap_mm": 0.20478549974836335,
-    "min_rod_edge_mm": 1.3176165481119768,
-    "within_limit": true,
-    "adjusted_drive": {
-      "cases": 972,
-      "peak_normal_N": 0.31347993779411687,
-      "peak_roller_pressure_deg": 56.757545867704536,
-      "peak_push_N": 0.2764319786370633,
-      "return_95_percent_spring_with_extra_drag_N": 0.006987455380471207,
-      "push_105_percent_spring_N": 0.2874660527786451,
-      "minimum_return_N": 0.027232937374422797,
-      "return_with_extra_0.05_Nmm_N": 0.009726170963515562,
-      "minimum_infinity_face_mm": 0.8090429864817064
-    }
+  "step": {
+    "solids": 85,
+    "points": 1401,
+    "peak_arcsec": 0.004925859011068949,
+    "straight_pickup_length_mm": 49.58,
+    "pickup_width_mm": 6.200000000000003,
+    "peak_ideal_blur_um": 0.00034832154400592924,
+    "full_rotation_deg": 8.625222059172101
   },
   "fits": {
-    "tool_radial_gap_mm": 1.0749428606802913,
-    "output_overlap_mm": 2.0,
-    "minimum_full_diameter_mm": {
-      "C_output_pin / C_rocker": 1.8600000999999935,
-      "C_output_pin / C_output_roller": 1.8400000000000176,
-      "C_spindle / C_profile_cam": 2.150000199999994,
-      "C_spindle / C_mirror_upper_MR74": 2.0,
-      "C_fulcrum / C_pivot_upper_MR74": 1.4000000000000057
+    "axes": {
+      "pivot": {
+        "total_float_mm": 0.10000000000000853,
+        "thrust_gaps_mm": [
+          0.04999999999999716,
+          0.05000000000001137
+        ],
+        "full_diameter_min_engagement_mm": [
+          1.8499999999999943,
+          1.4500000000000028
+        ],
+        "installed_stack_mm": [
+          0.20000000000000284,
+          3.0
+        ]
+      },
+      "mirror": {
+        "total_float_mm": 0.09999980000000619,
+        "thrust_gaps_mm": [
+          0.04999999999999716,
+          0.04999999999999716
+        ],
+        "full_diameter_min_engagement_mm": [
+          2.8999999999999915,
+          3.0
+        ],
+        "installed_stack_mm": [
+          3.0,
+          0.4000000000000057,
+          0.20000000000000284
+        ]
+      }
     },
-    "bridge_thickness_mm": 2.5,
-    "bridge_spacer_mm": 7.0,
-    "raised_land_to_bridge_mm": 4.099999999999994
+    "carrier_gap_mm": 0.15000000000000568,
+    "minimum_follower_band_mm": 1.7900001000000145,
+    "housing_mm": [
+      7.0,
+      7.015
+    ],
+    "press_interference_mm": [
+      0.008,
+      0.038
+    ],
+    "fitted_ID_mm": [
+      4.0,
+      4.012
+    ],
+    "shaft_selection_mm": [
+      3.988,
+      3.99
+    ],
+    "catalog_diametral_gap_mm": [
+      0.01,
+      0.024
+    ],
+    "nominal_diametral_gap_mm": 0.017,
+    "installed_float_target_mm": [
+      0.08,
+      0.12
+    ]
+  },
+  "loads": {
+    "seating_model": "Planar journal seating in load direction, nominal gravity-neutral; not a bore tolerance",
+    "peak_journal_reaction_N": 2.646247312540545,
+    "projected_after_zero_um": {
+      "10": 4.314646664003964,
+      "12": 5.177575996804757,
+      "17": 7.334899328806738,
+      "24": 10.355151993609514
+    },
+    "spring_pitch_mm": [
+      26.374354664279288,
+      30.385705344949635
+    ],
+    "spring_force_N": [
+      1.8846807379650492,
+      2.8302211995450413
+    ],
+    "return_torque_Nmm": [
+      40.40709515931729,
+      88.00248118793509
+    ]
+  },
+  "close_calibration_weight": 1.2,
+  "contour": {
+    "offset": {
+      "width_mm": 4.9,
+      "arc_widths_mm": [],
+      "samples": 781,
+      "max_outer_offset_error_mm": 2.652016143412919e-06,
+      "profile_stations": 15601,
+      "drop_mm": 0.0,
+      "straight_run_mm": 43.073045119011
+    },
+    "layouts": 192,
+    "sampled_extremes": [
+      {
+        "angle_deg": -0.3277706491578772,
+        "case_mm": 0.6099999999999994,
+        "washer_mm": 0.3731978826614955
+      },
+      {
+        "angle_deg": 8.950028637101276,
+        "case_mm": 0.5648146420612399,
+        "washer_mm": 9.92394926889158
+      },
+      {
+        "angle_deg": 9.114565927482342,
+        "case_mm": 0.3355664446946509,
+        "washer_mm": 10.088625757208032
+      }
+    ]
   },
   "pickup": {
-    "connector_force_only_mm": {
-      "1 mm flat": 0.07680636648893835,
-      "1.5 mm flat": 0.022814374189749773,
-      "1.5 mm folded": 0.008891497898156759
+    "cases": 7392,
+    "bracket_pitch_limit_deg": 0.2864765102770745,
+    "pickup_pitch_limit_deg": 1,
+    "corridor_clearances_mm": {
+      "C_saddle": 3.4396,
+      "C_flush_service_cover": 1.3179,
+      "C_shell_lower": 0.1401
     },
-    "connector_min_sheet_mm": 1.45,
-    "connector_root_radius_mm": 20,
-    "strip_gravity_moment_Nmm": 2.4116074627569803,
-    "tab_width_proxy_mm": 14.081160402375733,
-    "board_bend_mm": 0.0056727225870373795,
-    "board_twist_at_tip_mm": 0.005902124256147995,
-    "rail_buckling_proxy_N": 125.059777395049,
-    "straight_compression_mm": 1.2478137902546128e-05,
-    "upright_bending_proxy_mm": 0.006842016546442473,
-    "sheet_mass_g": 8.602940097217612,
-    "adjustment": {
-      "cases": 7392,
-      "bracket_pitch_limit_deg": 0.2864765102770745,
-      "pickup_pitch_limit_deg": 1,
-      "corridor_clearances_mm": {
-        "C_saddle": 0.1848,
-        "C_flush_service_cover": 1.5,
-        "C_shell_lower": 0.2844,
-        "C_rocker": 0.2925
-      },
-      "corridor_half_width_allowance_mm": 0.5,
-      "bracket_position_bound_mm": 0.3,
-      "pickup_reach_bound_mm": 0.4,
-      "pickup_height_bound_mm": 0.3,
-      "gauge_bound_mm": 0.05,
-      "mid_travel_center_setting_mm": 0.08,
-      "slot_half_stroke_mm": 2.25,
-      "max_vertical_adjustment_mm": 2.0678782782183873,
-      "ideal_matched_shim_range_mm": [
-        1.237796599530545,
-        2.7497282669710916
-      ],
-      "coarse_residual_mm": 0.025,
-      "min_eccentric_authority_mm": 0.02650077361471635,
-      "tilt_travel_error_mm": 0.00017499671881848755,
-      "outer_race_height_margin_mm": 0.10968004047504548,
-      "pad_gap_bound_mm": 0.064436402721613,
-      "opening_roof_gap_bound_mm": 0.31443640272162726
-    },
-    "input_budget_left_for_elbow_and_other_drift_mm": 0.0029990671912983,
-    "rocker_input_beam_mm": 0.0033965945623528203,
-    "input_budget_left_at_105_percent_spring_mm": 0.0023276557988548404
+    "corridor_half_width_allowance_mm": 0.5,
+    "bracket_position_bound_mm": 0.3,
+    "pickup_reach_bound_mm": 0.4,
+    "pickup_height_bound_mm": 0.3,
+    "gauge_bound_mm": 0.05,
+    "mid_travel_center_setting_mm": 0.08,
+    "slot_half_stroke_mm": 2.25,
+    "max_vertical_adjustment_mm": 1.9924149422463415,
+    "ideal_matched_shim_range_mm": [
+      1.2209026320078062,
+      2.76533389320597
+    ],
+    "coarse_residual_mm": 0.005,
+    "tilt_travel_error_mm": 0.00017499671881848755,
+    "rocker_height_margin_mm": 0.35978003922506896,
+    "window_lower_gap_bound_mm": 0.17015065768971926,
+    "opening_roof_gap_bound_mm": 0.4201506576897335,
+    "compliance_mm_per_N": 0.018457128170919896,
+    "trim_envelope_mm": [
+      -0.5800000000000014,
+      0.6799999999999997
+    ],
+    "combined_required_mm": [
+      0.6409026320078048,
+      3.44533389320597
+    ],
+    "before_trim_for_full_reserve_mm": [
+      1.6800000000000015,
+      2.22
+    ],
+    "fit_condition": "Combined bend and trim must stay within physical shim range. Square and dry-fit first."
   },
-  "residual_at_1.5x_flex_mm": 0.049376876885192246,
-  "cam_tolerance_at_nominal_flex": [
-    {
-      "normal_error_mm": 0.003,
-      "peak_blur_mm": 0.04686840731931479,
-      "infinity_face_mm": 0.8090429864817064,
-      "blur_ok": true,
-      "reserve_ok": true
+  "performance": {
+    "cover": [
+      35.35,
+      -10.45
+    ],
+    "arm": [
+      9.5,
+      7.35
+    ],
+    "peak_return_angle_deg": 52.18045464603734,
+    "post_scatter": {
+      "0.1": {
+        "min_return_gf": 15.021861978791343,
+        "weakest_mm": 14.0,
+        "park_gf": 13.976160579140414,
+        "max_push_N": 2.1820917749764925,
+        "hardest_mm": 0.0,
+        "length_mm": [
+          25.799129359534533,
+          30.94217431547202
+        ],
+        "peak_spring_N": 3.1094594660383015
+      },
+      "0.2": {
+        "min_return_gf": 12.3418885644907,
+        "weakest_mm": 14.0,
+        "park_gf": 11.31162417786676,
+        "max_push_N": 2.674098702514306,
+        "hardest_mm": 0.0,
+        "length_mm": [
+          25.799129359534533,
+          30.94217431547202
+        ],
+        "peak_spring_N": 3.1094594660383015
+      },
+      "0.4": {
+        "min_return_gf": 7.255554371734357,
+        "weakest_mm": 14.0,
+        "park_gf": 6.256817828030133,
+        "max_push_N": 4.887758441460056,
+        "hardest_mm": 0.0,
+        "length_mm": [
+          25.799129359534533,
+          30.94217431547202
+        ],
+        "peak_spring_N": 3.1094594660383015
+      }
     },
-    {
-      "normal_error_mm": 0.005,
-      "peak_blur_mm": 0.04780335652954197,
-      "infinity_face_mm": 0.8056324708084167,
-      "blur_ok": true,
-      "reserve_ok": true
+    "post_and_link_scatter": {
+      "0.1": {
+        "min_return_gf": 14.090636152141627,
+        "weakest_mm": 14.0,
+        "park_gf": 13.08734058554915,
+        "max_push_N": 2.2216072591871834,
+        "hardest_mm": 0.0,
+        "length_mm": [
+          25.683335259425554,
+          31.121612337670143
+        ],
+        "peak_spring_N": 3.1538707429454487
+      },
+      "0.2": {
+        "min_return_gf": 11.46432724874309,
+        "weakest_mm": 14.0,
+        "park_gf": 10.47827832267339,
+        "max_push_N": 2.7323982680618943,
+        "hardest_mm": 0.0,
+        "length_mm": [
+          25.683335259425554,
+          31.121612337670143
+        ],
+        "peak_spring_N": 3.1538707429454487
+      },
+      "0.4": {
+        "min_return_gf": 6.494769761562177,
+        "weakest_mm": 14.0,
+        "park_gf": 5.5440913521280795,
+        "max_push_N": 5.080250481320697,
+        "hardest_mm": 0.0,
+        "length_mm": [
+          25.683335259425554,
+          31.121612337670143
+        ],
+        "peak_spring_N": 3.1538707429454487
+      }
     },
-    {
-      "normal_error_mm": 0.01,
-      "peak_blur_mm": 0.05014007831055421,
-      "infinity_face_mm": 0.7970980891183237,
-      "blur_ok": false,
-      "reserve_ok": true
+    "nominal_flex": {
+      "0.1": {
+        "peak_push_N": 1.923536681244709,
+        "connector_split_um": 11.449926611590666,
+        "blade_split_um": 9.822856551833652,
+        "split_blur_um": 6.28477455300892,
+        "loaded_midpoint_10um": [
+          {
+            "relative_coordinate_mm": 0.025,
+            "peak_blur_um": 44.16584144649256,
+            "shim_delta_mm": [
+              -0.06000000000000094,
+              0.22999999999999932
+            ]
+          },
+          {
+            "relative_coordinate_mm": 0.05,
+            "peak_blur_um": 44.82225101104942,
+            "shim_delta_mm": [
+              -0.21000000000000085,
+              0.37999999999999945
+            ]
+          },
+          {
+            "relative_coordinate_mm": 0.1,
+            "peak_blur_um": 48.62213191473274,
+            "shim_delta_mm": [
+              -0.4900000000000011,
+              0.6699999999999997
+            ]
+          }
+        ],
+        "full_reversal_blur_um_per_residual_um": {
+          "0": 43.963335181484695,
+          "5": 46.35801838287971,
+          "10": 48.75368415226313,
+          "15": 51.15033320239515,
+          "20": 53.54796624272376
+        }
+      },
+      "0.2": {
+        "peak_push_N": 2.3594272122678497,
+        "connector_split_um": 22.306934022379426,
+        "blade_split_um": 17.489086875328326,
+        "split_blur_um": 11.69105491650749,
+        "loaded_midpoint_10um": [
+          {
+            "relative_coordinate_mm": 0.025,
+            "peak_blur_um": 45.13242200818341,
+            "shim_delta_mm": [
+              -0.05000000000000071,
+              0.23999999999999932
+            ]
+          },
+          {
+            "relative_coordinate_mm": 0.05,
+            "peak_blur_um": 45.93468323874259,
+            "shim_delta_mm": [
+              -0.20000000000000107,
+              0.38999999999999946
+            ]
+          },
+          {
+            "relative_coordinate_mm": 0.1,
+            "peak_blur_um": 49.34470711473282,
+            "shim_delta_mm": [
+              -0.4800000000000013,
+              0.6799999999999997
+            ]
+          }
+        ],
+        "full_reversal_blur_um_per_residual_um": {
+          "0": 44.5812263230715,
+          "5": 46.97616064163025,
+          "10": 49.37207770729848,
+          "15": 51.76897823300386,
+          "20": 54.16686292835731
+        }
+      },
+      "0.4": {
+        "peak_push_N": 4.321744520660238,
+        "connector_split_um": 62.55012043775239,
+        "blade_split_um": 45.823193648809585,
+        "split_blur_um": 31.750149981337678,
+        "loaded_midpoint_10um": [
+          {
+            "relative_coordinate_mm": 0.025,
+            "peak_blur_um": 50.7323606894701,
+            "shim_delta_mm": [
+              -8.881784197001252e-16,
+              0.28999999999999937
+            ]
+          },
+          {
+            "relative_coordinate_mm": 0.05,
+            "peak_blur_um": 52.06051037504605,
+            "shim_delta_mm": [
+              -0.15000000000000124,
+              0.4399999999999995
+            ]
+          },
+          {
+            "relative_coordinate_mm": 0.1,
+            "peak_blur_um": 54.48156786024604,
+            "shim_delta_mm": [
+              -0.4400000000000013,
+              0.7399999999999998
+            ]
+          }
+        ],
+        "full_reversal_blur_um_per_residual_um": {
+          "0": 63.04073566011661,
+          "5": 64.74831946842424,
+          "10": 66.4550773799025,
+          "15": 68.1610114264982,
+          "20": 69.87294476239983
+        }
+      }
     },
-    {
-      "normal_error_mm": 0.02,
-      "peak_blur_mm": 0.05481073305860335,
-      "infinity_face_mm": 0.7799945744010355,
-      "blur_ok": false,
-      "reserve_ok": true
+    "force_stations": 1450
+  },
+  "max_contact_overlap_mm3": 0.0,
+  "spring": {
+    "spacer_index": 0,
+    "eye_ID_mm": 4.4,
+    "wire_mm": 0.4,
+    "coil_OD_mm": 3.5,
+    "turns": 36,
+    "leg_height_mm": 3.875,
+    "free_pitch_mm": 20.5,
+    "initial_N": 0.5,
+    "rate_N_per_mm": 0.23571623047974968
+  },
+  "limits": {
+    "placement_mm": 0.1,
+    "residual_mm": 0.01,
+    "friction": 0.2,
+    "register_mm": 0.06,
+    "input_drift_mm": 0.037000000000000005,
+    "angular_error_rad": 0.0004228267890248168,
+    "mixed_layouts": 4569,
+    "positions": 1401,
+    "loaded": {
+      "peaks": {
+        "push": {
+          "blur_um": 49.26328347040353,
+          "extension_mm": 14.0,
+          "placement_mm": [
+            0.09852651446614531,
+            -0.0992200566408517,
+            0.09864502089371625,
+            0.09942402765435575,
+            0.09718486188673163,
+            0.09897061320832379
+          ],
+          "shim_shift_mm": -0.46999999999999953,
+          "residual_mm": -0.01,
+          "drift_sign": 1
+        },
+        "return": {
+          "blur_um": 49.34470711473282,
+          "extension_mm": 5.83,
+          "placement_mm": [
+            0.1,
+            -0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1
+          ],
+          "shim_shift_mm": -0.46999999999999953,
+          "residual_mm": 0.01,
+          "drift_sign": -1
+        }
+      },
+      "stop_shift_mm": 0.35409636536897715,
+      "minimum_close_gap_mm": 0.21399810356137738,
+      "shim_trim_mm": [
+        -0.4800000000000013,
+        0.6799999999999997
+      ]
     },
-    {
-      "normal_error_mm": 0.1,
-      "peak_blur_mm": 0.09230027014168507,
-      "infinity_face_mm": 0.6414870515206723,
-      "blur_ok": false,
-      "reserve_ok": false
-    }
-  ]
+    "full_reversal": {
+      "peaks": {
+        "reversal": {
+          "blur_um": 49.375461150865924,
+          "extension_mm": 14.0,
+          "placement_mm": [
+            0.09721317786907492,
+            0.09727673165602181,
+            -0.09976662826767276,
+            0.09951861924644144,
+            -0.09955175580106981,
+            -0.09830621054631583
+          ],
+          "shim_shift_mm": 0.2600000000000011,
+          "residual_mm": -0.01,
+          "drift_sign": 1
+        }
+      },
+      "stop_shift_mm": 0.3158753226016533,
+      "minimum_close_gap_mm": 0.21411094579342782,
+      "shim_trim_mm": [
+        -0.5800000000000014,
+        0.5899999999999996
+      ]
+    },
+    "target_um": 50.0,
+    "maximum_um": 49.375461150865924,
+    "margin_um": 0.6245388491340762
+  }
 }
