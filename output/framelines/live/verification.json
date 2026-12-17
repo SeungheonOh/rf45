@@ -1,18 +1,33 @@
 {
-  "patch_rays": 48,
-  "screen_pixel_corner_rays": 43888,
-  "extra_patch_path_mm": 33.2,
-  "encoder_positions": 7169,
-  "display_patterns": 559,
-  "max_rounding_fraction": {
-    "Toyo": 0.004809070799223653,
-    "Lomo": 0.0074109166609835145
-  },
-  "Toyo": 575,
+  "min_pin_clearance_mm": 0.024350091203183655,
+  "selector_travel_mm": 2.95,
+  "C_frame_rail_gap_mm": 0.06999999999999318,
+  "C_shell_upper_gap_mm": 0.3499999999999943,
+  "C_shell_lower_gap_mm": 5.0,
+  "stations": 1401,
+  "patches": 14,
+  "minimum_lit_mm2": 0.022231391538679614,
+  "wrong_track_clearance_mm": 0.15246242389612957,
+  "centroid_error_mm": [
+    0.1120071223419235,
+    0.10354152330823325,
+    0.11921900545517213,
+    0.1278116274956482,
+    0.12932602897858242,
+    0.1527947235573512,
+    0.12909613608222234,
+    0.15279472355734963,
+    0.07433151060589842,
+    0.03134664247543067,
+    0.09665414947467225,
+    0.08865624392235459,
+    0.06883465497879263,
+    0.06571723442065704
+  ],
+  "straight_patch_rays": 96,
+  "mark_rays": 25536,
+  "Toyo": 608,
   "Lomo": 78,
-  "Toyo_near": 542,
-  "Lomo_near": 78,
-  "encoder_air_gap_mm": 0.7000000000000028,
-  "encoder_counts_per_mm": 512,
-  "display_pitch_mm": 0.09749999999999999
+  "Toyo_near": 564,
+  "Lomo_near": 78
 }
