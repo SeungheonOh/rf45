@@ -1,0 +1,191 @@
+"""Reconstruct the fixed-pin STEP, then apply independent geometry and load screens."""
+from itertools import product
+import json
+
+import numpy as np
+from scipy.interpolate import PchipInterpolator
+from scipy.optimize import brentq
+
+import audit
+from accuracy import segments, top_face
+from angle_parts import stop_range
+from angle_study import factors, spring_action
+from mechanism import CFG, lens, mirror, motion, pivot, travel
+from mounting import pickup
+from pin_cam import (Geometry, balance, end, extensions, folder, gravity, pin_radius,
+                     profile, selected)
+from pin_parts import Trial
+from plain_check import angular_error, input_drift, register_error
+from sheet_check import grid, image_extension
+from straight_loads import compliance, gravity as weight_moment
+
+
+def blur(turn,register=register_error):
+    actual = image_extension(turn)
+    return 1000*lens.pupil_f4_diameter*(abs(actual-grid)+register)/(lens.pupil_at_infinity+actual)
+
+
+def recover():
+    parts = audit.read_parts(folder/'curved_pin_trial.step')
+    axis,shaft,first,last = (audit.center(parts,key) for key in
+                            ('C_rocker_shaft','C_mirror_shaft','C_input_pin','C_contact_pin'))
+    arm = first-axis
+    nose = parts['A_pushrod'].BoundingBox().ymin
+    input_radius,output_radius = (parts[key].BoundingBox().xlen/2 for key in ('C_input_pin','C_contact_pin'))
+    np.testing.assert_allclose([axis,shaft,input_radius,output_radius,nose-first.imag],
+                               [pivot,mirror,pin_radius,pin_radius,pin_radius],atol=1e-6)
+    rocker_angle = np.arcsin((grid+nose-input_radius-axis.imag)/abs(arm))-np.angle(arm)
+    vectors = axis-shaft+(last-axis)*np.exp(1j*rocker_angle)
+    rim = segments(top_face(parts['C_mirror_arm']).outerWire(),shaft)
+    angles = np.array([audit.first_contact(vector,rim,output_radius) for vector in vectors])
+    delta = abs(angles-motion(grid).theta)
+    assert max(delta)<1e-6 and min(np.diff(angles))>0
+    return dict(solids=len(parts),points=len(grid),peak_arcsec=np.degrees(max(delta))*3600,
+                peak_ideal_blur_um=blur(angles,0).max(),full_rotation_deg=np.degrees(angles[-1]))
+
+
+def pitch_lookup(geometry,error):
+    data = geometry.path(np.linspace(profile[0],profile[-1],4097))
+    path = data.flank-1j*(pin_radius+error)*data.direction
+    assert np.max(np.diff(abs(path)))<0
+    angle = PchipInterpolator(abs(path)[::-1],np.unwrap(np.angle(path))[::-1],extrapolate=False)
+    def turn(follower):
+        offset = follower-mirror
+        return np.angle(offset*np.exp(-1j*angle(abs(offset))))
+    return turn
+
+
+def focus(geometry):
+    def worst(error_um):
+        curves = []
+        for edge in (-error_um,error_um):
+            solve = pitch_lookup(geometry,edge/1000)
+            for sign in (-1,1):
+                angles = solve(geometry.path(grid+sign*input_drift).follower)
+                assert np.isfinite(angles).all()
+                curves.append(blur(angles+sign*angular_error))
+        return np.max(curves,axis=0)
+    allowance = brentq(lambda value: max(worst(value))-1000*lens.blur_limit,0,100)
+    return dict(peak_blur_um_per_normal_um={str(value):max(worst(value)) for value in (0,5,10,15,20,50,100)},
+                normal_budget_um=allowance,limiting_extension_mm=grid[worst(allowance).argmax()])
+
+
+def calibration(trial,tolerance,spread,three_point=False):
+    geometry = trial.geometry
+    corners = np.array(list(product((-tolerance,tolerance),repeat=6)))
+    axis,arm,tip = (corners[:,site,None]+1j*corners[:,site+1,None] for site in (0,2,4))
+    axis += pivot
+    arm += geometry.pickup-pivot
+    tip += geometry.tip-pivot
+    solve = pitch_lookup(geometry,0)
+    def follower(extension):
+        angle = np.arcsin((geometry.pickup.imag+extension-axis.imag)/abs(arm))-np.angle(arm)
+        return axis+tip*np.exp(1j*angle)
+
+    def rotation(extension):
+        return solve(follower(extension))
+
+    baseline = motion(travel).theta
+    strip = CFG.pickup
+    step = .01 if three_point else strip.shim_step
+    changes = np.arange(strip.shim_min,strip.shim_max+.001,step)-strip.shim
+    delta = rotation(travel+changes)-rotation(changes)-baseline
+    residual = abs(delta)/motion(travel).slope
+    if three_point:
+        middle = motion(travel/2)
+        middle_error = rotation(travel/2+changes)-rotation(changes)-middle.theta
+        residual = np.maximum(residual,abs(middle_error)/middle.slope)
+    valid = np.isfinite(delta) & np.isfinite(rotation(end+changes))
+    score = np.where(valid,residual,np.inf)
+    shifts = changes[np.argmin(score,axis=1),None]
+    assert valid.any(axis=1).all()
+    zero = rotation(shifts)
+    result = rotation(grid+shifts)-zero
+    assert np.isfinite(result).all()
+    slide = 1j*(geometry.pickup-pivot)*np.exp(1j*trial.rotation(end)[0])/geometry.reach
+    def normal(extension):
+        return 1j*np.exp(1j*np.arcsin((geometry.pickup.imag+extension+shifts-axis.imag)/abs(arm)))
+    park = normal(end).conjugate()
+    offset = (2.90-((trial.limit-axis)*park).real)/(slide*park).real
+    gap = ((trial.limit+offset*slide-axis)*normal(travel).conjugate()).real-2.90
+    assert abs(offset).max()<.35*stop_range and gap.min()>.10
+    stress = {}
+    for error in (0,5,10,15,20,50):
+        peaks = {'same_direction':0.,'with_reversal':0.}
+        for edge,sign in product((-error,error),(-1,1)):
+            displaced = pitch_lookup(geometry,edge/1000)
+            angles = displaced(follower(grid+shifts+sign*input_drift))-zero+sign*angular_error
+            assert np.isfinite(angles).all()
+            for label,extra in [('same_direction',0.),('with_reversal',sign*spread)]:
+                peaks[label] = max(peaks[label],blur(angles+extra).max())
+        stress[str(error)] = peaks
+    return dict(cases=len(axis),relative_coordinate_offsets_mm=tolerance,shim_step_mm=step,
+                shim_delta_mm=[-shifts.max(),-shifts.min()],max_clocking_deg=np.degrees(abs(zero).max()),
+                max_park_stop_adjustment_mm=abs(offset).max(),minimum_adjusted_close_gap_mm=gap.min(),
+                worst_calibrated_link_alone_um=blur(result,0).max(),peak_blur_um_per_residual_um=stress)
+
+
+def blade_deflection(solid,point,normal,force):
+    lines = np.concatenate([segments(wire,mirror) for wire in top_face(solid).Wires()])
+    first,last = lines.T
+    thickness = solid.BoundingBox().zlen
+    bend = np.zeros_like(grid)
+    for station in np.arange(min(point.real)+.05,-2.,.1):
+        active = (first.real<station)!=(last.real<station)
+        start,delta = first[active],(last-first)[active]
+        limits = np.sort((start+delta*(station-start.real)/delta.real).imag)
+        low,high = limits[::2],limits[1::2]
+        width = sum(high-low)
+        assert width>0
+        center = sum(high**2-low**2)/(2*width)
+        inertia = thickness*sum((high-center)**3-(low-center)**3)/3
+        def moment(vector):
+            return (vector.conjugate()*(point-complex(station,center))).imag
+        response = moment(force)*moment(normal)/inertia+force.real*normal.real/(thickness*width)
+        bend += (point.real<station)*response*.1/69000
+    return bend
+
+
+def elastic(trial,friction):
+    geometry = trial.geometry
+    data = geometry.path(grid)
+    state = geometry.state(grid)
+    action = spring_action(state['turn'],trial.base,trial.hook)
+    stiffness = compliance(pickup()['A_pickup_plate'][0],trial.strip)
+    normal = data.normal*np.exp(-1j*data.target.theta)
+    blade = trial.long['C_mirror_arm'][0]
+    def direction(sign):
+        load,push = balance(action,factors(state,friction,sign),sign,weights=(0.,0.),scale=1)
+        assert min(push)>0
+        deflection = blade_deflection(blade,data.flank,normal,normal*(1-sign*1j*friction)*load)
+        return deflection,stiffness*push,push
+    pressed,forward,push = direction(-1)
+    released,back,returned = direction(1)
+    spread = abs(pressed-released)/state['lever']+abs(forward-back)*data.target.slope
+    return spread,dict(peak_push_N=push.max(),minimum_return_N=returned.min(),
+                peak_blade_deflection_um=1000*abs(pressed).max(),peak_connector_um=1000*forward.max(),
+                reversal_blade_um=1000*abs(pressed-released).max(),reversal_connector_um=1000*abs(forward-back).max(),
+                full_reversal_blur_equivalent_um=max(blur(data.target.theta+sign*spread,0).max() for sign in (-1,1)))
+
+
+def main():
+    trial = Trial()
+    geometry = trial.geometry
+    original = Geometry(motion(0).roller,motion(0).pickup)
+    weights = weight_moment(trial.long,mirror),weight_moment(trial.short,pivot)
+    assert np.all(np.array(weights)<gravity)
+    ideal = pitch_lookup(geometry,0)(geometry.path(extensions).follower)
+    np.testing.assert_allclose(ideal,motion(extensions).theta,atol=1e-9)
+    reversal,nominal = elastic(trial,.2)
+    scatter = (.025,.05,.10)
+    result = dict(step=recover(),gravity_Nmm=weights,
+                  normal_allowance_original=focus(original),normal_allowance_long=focus(geometry),
+                  input_drift_mm=input_drift,angular_error_rad=angular_error,register_error_mm=register_error,
+                  two_point=[calibration(trial,value,reversal) for value in scatter],
+                  three_point=[calibration(trial,value,reversal,True) for value in scatter],
+                  nominal_loads={'0.2':nominal,'0.4':elastic(trial,.4)[1]})
+    (folder/'accuracy.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
+
+
+if __name__=='__main__':
+    main()
