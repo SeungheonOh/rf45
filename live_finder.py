@@ -91,6 +91,23 @@ def transitions():
     return table,worst
 
 
+def export_positions(table):
+    with (folder/"positions.inc").open("w") as stream:
+        print(f"constexpr int counts_per_mm = {counts_per_mm};",file=stream)
+        print(f"constexpr int last_tick = {last_tick};",file=stream)
+        print("constexpr Pattern positions[] = {",file=stream)
+        for count,frames in table:
+            rectangles = []
+            for pattern in frames:
+                for col1,row1,col2,row2 in pattern:
+                    assert col1==col2 or row1==row2
+                    rectangles.append((min(col1,col2),min(row1,row2),abs(col2-col1)+1,abs(row2-row1)+1))
+            assert len(rectangles)==16
+            marks = ",".join("{%d,%d,%d,%d}" % rectangle for rectangle in rectangles)
+            print("    {%d,{%s}}," % (count,marks),file=stream)
+        print("};",file=stream)
+
+
 def trace(parts,table):
     probe = frame_check.locator([shape for name,shape in parts.items() if name.startswith("C_")
                                 and not name.startswith(("C_relay_","C_L11744","C_first_surface","C_cube"))])
@@ -159,6 +176,7 @@ def generate(cameras=False):
     report["encoder_counts_per_mm"] = counts_per_mm
     report["display_pitch_mm"] = pitch
     (folder/"verification.json").write_text(json.dumps(report,indent=2)+"\n")
+    export_positions(table)
     if cameras:
         installed_models(folder,camera,close)
 
