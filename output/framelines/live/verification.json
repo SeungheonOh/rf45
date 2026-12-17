@@ -1,0 +1,18 @@
+{
+  "patch_rays": 48,
+  "screen_pixel_corner_rays": 43888,
+  "extra_patch_path_mm": 33.2,
+  "encoder_positions": 7169,
+  "display_patterns": 559,
+  "max_rounding_fraction": {
+    "Toyo": 0.004809070799223653,
+    "Lomo": 0.0074109166609835145
+  },
+  "Toyo": 575,
+  "Lomo": 78,
+  "Toyo_near": 542,
+  "Lomo_near": 78,
+  "encoder_air_gap_mm": 0.7000000000000028,
+  "encoder_counts_per_mm": 512,
+  "display_pitch_mm": 0.09749999999999999
+}
