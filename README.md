@@ -105,11 +105,14 @@ The two M2 × 10 screws at X +57, Z +55/+65 clamp the strip directly against the
 - For 4,569 sampled layouts and 1,401 extensions the maximum predicted f/4 defocus blur is **0.04942 mm** against 0.050. This requires three-point calibration, ±0.10 relative coordinate placement and **0.010 combined** residual at contact, including journal play. It is not a laser cutting tolerance or an optical guarantee. See [assumptions and release checks](output/order/readiness.md#what-passed-in-cad).
 - Do not order from archived trials under `output/checks/`. Only [the current manufacturing manifest](output/order/manifest.csv) and [hardware list](output/order/hardware.csv) describe this build. Confirm the actual spring, contact finish, installed bushing fits, inserts, optics, flange dimensions and light seals before releasing parts.
 
+See the [mount photo audit, stop measurements and release limits](output/order/register_audit.md) and [register check results](output/checks/register.json). Both registers pass in CAD only.
+
 ## Rebuild
 
 Python 3.12 with the packages in [requirements.txt](requirements.txt); FFmpeg on PATH for the walkthrough. Run from the project folder with assertions enabled. Keep [prices.csv](prices.csv), [assembly.md](output/order/assembly.md), [hardware.csv](output/order/hardware.csv), [readiness.md](output/order/readiness.md) and the [inquiry record](output/order/jlc_inquiry.txt) in place: these are maintained production inputs.
 
     python build.py
+    python register_check.py
     python finder_check.py
     python accuracy.py
     python review.py
