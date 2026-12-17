@@ -1,0 +1,70 @@
+{
+  "placement_mm": 0.1,
+  "residual_mm": 0.01,
+  "friction": 0.2,
+  "register_mm": 0.06,
+  "input_drift_mm": 0.037000000000000005,
+  "angular_error_rad": 0.0004228267890248168,
+  "mixed_layouts": 4569,
+  "positions": 1401,
+  "loaded": {
+    "peaks": {
+      "push": {
+        "blur_um": 48.998603854695915,
+        "extension_mm": 14.0,
+        "placement_mm": [
+          0.1,
+          -0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        "shim_shift_mm": -0.47999999999999954,
+        "residual_mm": -0.01,
+        "drift_sign": 1
+      },
+      "return": {
+        "blur_um": 49.00155583599141,
+        "extension_mm": 5.91,
+        "placement_mm": [
+          0.09983399578841737,
+          -0.09724739544562203,
+          0.09869670059924991,
+          0.09211775369839172,
+          0.09689432986881485,
+          0.09715497794667671
+        ],
+        "shim_shift_mm": -0.46999999999999953,
+        "residual_mm": 0.01,
+        "drift_sign": -1
+      }
+    },
+    "stop_shift_mm": 0.3584711940617721,
+    "minimum_close_gap_mm": 0.21399810356137738
+  },
+  "full_reversal": {
+    "peaks": {
+      "reversal": {
+        "blur_um": 49.27220245743056,
+        "extension_mm": 14.0,
+        "placement_mm": [
+          0.09721317786907492,
+          0.09727673165602181,
+          -0.09976662826767276,
+          0.09951861924644144,
+          -0.09955175580106981,
+          -0.09830621054631583
+        ],
+        "shim_shift_mm": 0.2600000000000011,
+        "residual_mm": -0.01,
+        "drift_sign": 1
+      }
+    },
+    "stop_shift_mm": 0.3158753226016533,
+    "minimum_close_gap_mm": 0.21411094579342782
+  },
+  "target_um": 50.0,
+  "maximum_um": 49.27220245743056,
+  "margin_um": 0.7277975425694407
+}
