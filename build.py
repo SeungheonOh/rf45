@@ -171,9 +171,9 @@ def loading_check(first,opened):
 
 def optical_paths(parts):
     axis = rf.axis_z
-    obstructions = ["C_shell_lower","C_shell_upper","C_window_surround","C_eye_surround","C_bezel","C_main_gasket"]
+    obstructions = ["C_shell_lower","C_shell_upper","C_bezel","C_main_gasket"]
     envelope = finder_blank().translate((head_shift.real,head_shift.imag,0))
-    for key in ["C_window_surround","C_eye_surround","C_flush_service_cover"]:
+    for key in ["C_shell_lower","C_shell_upper","C_flush_service_cover"]:
         assert abs(parts[key][0].cut(envelope).Volume())<1e-6,key
     body = cq.Compound.makeCompound([parts[name][0] for name in obstructions])
     body = body.translate((-head_shift.real,-head_shift.imag,0))
@@ -200,7 +200,7 @@ def optical_paths(parts):
         assert shell.intersect(lens_blank.translate((0,distance,0))).Volume()<1e-6
     for pair in [("C_shell_lower","C_L6008_blank"),("C_L6008_blank","C_main_gasket"),("C_main_gasket","C_bezel")]:
         assert parts[pair[0]][0].distance(parts[pair[1]][0])<1e-6
-    return {"surrounds_and_cover_within_blank":True,"gasket_squeeze_percent":100*compression,
+    return {"integral_rims_and_cover_within_blank":True,"gasket_squeeze_percent":100*compression,
             "front_insertion_nominal_radial_gap_mm":rf.main_radial_clearance,
             "clear_shell_probe_diameter_mm":2*radius,"proxy_full_pupil_field_at_stops_deg":field}
 

@@ -74,7 +74,7 @@ B_Toyo_B_stud_bottom,Toyo,reference,3.8,0.85,3.8,0.00881,hardware
 B_Toyo_B_stud_top,Toyo,reference,3.8,0.85,3.8,0.00881,hardware
 B_Toyo_frame,Toyo,reference,170.5,16.8,121.0,102.47274,ebony
 B_Toyo_septum,Toyo,reference,128.0,0.6,101.0,7.7568,metal
-B_dark_chamber,Toyo,print,166.0,47.18,136.0,302.15551,ivory
+B_dark_chamber,Toyo,print,166.0,47.18,136.0,148.72067,ivory
 B_flange_insert_0,Toyo,reference,4.6,5.0,4.6,0.02026,brass
 B_flange_insert_1,Toyo,reference,4.6,5.0,4.6,0.02026,brass
 B_flange_insert_2,Toyo,reference,4.6,5.0,4.6,0.02026,brass
@@ -88,8 +88,8 @@ B_pad_-55_1,Toyo,reference,14.0,1.0,7.0,0.098,seal
 B_pad_55_-1,Toyo,reference,14.0,1.0,7.0,0.098,seal
 B_pad_55_1,Toyo,reference,14.0,1.0,7.0,0.098,seal
 B_pressure_frame,Toyo,metal,134.0,3.0,135.4,23.81109,rail
-B_pull_-1,Toyo,metal,6.4,6.5,60.0,2.38008,rail
-B_pull_1,Toyo,metal,6.4,6.5,60.0,2.38008,rail
+B_pull_-1,Toyo,print,6.4,6.5,60.0,2.38008,rail
+B_pull_1,Toyo,print,6.4,6.5,60.0,2.38008,rail
 B_rail_insert_-55_-1,Toyo,reference,2.9,3.0,2.9,0.01039,brass
 B_rail_insert_-55_1,Toyo,reference,2.9,3.0,2.9,0.01039,brass
 B_rail_insert_55_-1,Toyo,reference,2.9,3.0,2.9,0.01039,brass
@@ -150,7 +150,6 @@ C_cover_screw_6,common,reference,3.8,3.8,5.0,0.01855,hardware
 C_cover_screw_7,common,reference,3.8,3.8,5.0,0.01855,hardware
 C_cube,common,reference,15.5,16.0,15.0,3.72,glass
 C_extension_return,common,reference,20.712,6.0,3.175,0.11316,spring
-C_eye_surround,common,metal,24.6,1.2,24.6,0.27174,brass
 C_first_surface,common,reference,19.445,19.445,10.0,0.39,mirror
 C_flush_service_cover,common,metal,138.8,32.35,4.9,8.22895,body
 C_fork_insert_0,common,reference,3.6,3.6,4.0,0.02108,brass
@@ -175,12 +174,11 @@ C_pivot_upper_MR74,common,reference,7.0,7.0,2.0,0.05184,hardware
 C_profile_cam,common,metal,90.784,18.05,2.15,1.20974,cam
 C_rocker,common,metal,53.894,21.995,2.5,0.63071,arm
 C_saddle,common,metal,144.0,64.58,122.5,16.40367,saddle
-C_shell_lower,common,print,192.0,35.0,20.0,62.37783,body
-C_shell_upper,common,print,192.0,35.0,20.0,92.15872,body
+C_shell_lower,common,print,192.0,35.0,20.0,62.65121,body
+C_shell_upper,common,print,192.0,35.0,20.0,92.4321,body
 C_spindle,common,reference,3.994,3.994,15.0,0.18686,hardware
 C_spring_base_pin,common,reference,1.995,1.995,6.0,0.01825,hardware
 C_spring_cam_pin,common,reference,1.995,1.995,6.0,0.01825,hardware
-C_window_surround,common,metal,34.3,1.2,18.3,0.22133,brass
 C_yaw_V,common,reference,4.667,4.667,1.6,0.00942,brass
 C_yaw_V_nut,common,reference,3.182,3.182,3.695,0.00891,metal
 C_yaw_carrier,common,print,20.975,20.975,17.55,2.36102,sleeve
@@ -240,4 +238,4 @@ L_lip_screw_-1_-30,Lomo,reference,5.7,7.65,5.7,0.07835,metal
 L_lip_screw_-1_30,Lomo,reference,5.7,7.65,5.7,0.07835,metal
 L_lip_screw_1_-30,Lomo,reference,5.7,7.65,5.7,0.07835,metal
 L_lip_screw_1_30,Lomo,reference,5.7,7.65,5.7,0.07835,metal
-L_short_chamber,Lomo,print,179.5,23.08,136.0,175.32114,ivory
+L_short_chamber,Lomo,print,179.5,23.08,136.0,122.74444,ivory

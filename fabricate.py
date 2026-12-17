@@ -26,19 +26,18 @@ ORDER = OUT/"order"
 FLATS = ORDER/"cut_mm"
 STEP = ORDER/"step"
 NYLON = ORDER/"PA12"
+FDM = ORDER/"FDM"
+filament_parts = {"C_shell_lower","C_shell_upper","B_dark_chamber","L_short_chamber","D_cylindrical_grip"}
 ORIGIN = (0,0,0)
 
 routes = {
     "A_light_sleeve":("6061-T6","Turn dry baffle; 1.20 rim and four Ø3.4 through. Inspect flatness, bore and axial clearance."),
     "A_pickup_plate":("304 stainless",f"{mount.plate:.2f} sheet; lower edge forward 90° return R{mount.bend_radius:.2f} inside. Quote STEP + step/A_pickup_plate.pdf; DXF reference only. No threads or countersinks."),
     "A_pushrod":("304 stainless",f"{mount.strap:.2f} sheet; laser two slots, one shop bend 90° inside R{mount.bend_radius:.2f}. Quote formed STEP with step/A_pushrod.pdf, not CNC. Check bearing edge. DXF reference only."),
-    "B_pressure_frame":("6061-T6","3 sheet; ease edges and finish four guide bores together."),
-    "B_pull_-1":("6061-T6","Bond both pull bars to pressure frame after trial fit."),
+    "B_pressure_frame":("5052 aluminum","3 sheet; quote STEP including edge breaks; verify four Ø3.4 guides together and deburr."),
     "C_aux_shim_low":("black PET","0.50 sheet, inspect optical spacing."),
     "C_main_gasket":("soft opaque foam","2.00 free; verify compression against actual lens."),
-    "C_bezel":("brass","1.50 sheet; countersink four M2 seats on front per STEP."),
-    "C_eye_surround":("brass","1.20 sheet; deburr."),
-    "C_window_surround":("brass","1.20 sheet; deburr."),
+    "C_bezel":("5052 aluminum","1.50 sheet; four M2 front countersinks per STEP must be supplied finished. No taps."),
     "C_flush_service_cover":("6061-T6","2.00 floor plus integral bosses; tap both M2.5x0.45; MR74 seats and stop bore per fit card."),
     "C_bearing_bridge":("304 stainless","2.50 plate; underside seats at different depths. Tap four M2x0.4 through."),
     "C_profile_cam":("6061-T6","2.15 finished. Critical roller face per STEP; no laser finish. Check loaded contact."),
@@ -115,14 +114,19 @@ def printable(name,shape):
     bounds = shape.BoundingBox()
     center = bounds.center
     part = shape.translate((-center.x,-center.y,-bounds.zmin))
-    path = NYLON/(name+".stl")
+    fdm = name in filament_parts
+    path = (FDM if fdm else NYLON)/(name+".stl")
     assert part.exportStl(str(path),tolerance=.004 if name.endswith("_chamber") else .008,
                           angularTolerance=.07,relative=False)
     mesh = trimesh.load_mesh(path)
     assert mesh.is_volume and mesh.is_watertight and mesh.body_count==1
     assert abs(mesh.volume/solid_volume(shape)-1)<.005
-    report = assess(mesh)
+    report = assess(mesh,fdm=fdm)
     assert report["opposed_hits_under_1mm"]==0,(name,report)
+    if fdm:
+        assert all(span>=minimum for span,minimum in zip(sorted(mesh.extents),(10,30,30)))
+        if not name.startswith("C_shell"):
+            assert report["opposed_hits_in_screen"]==0,(name,report)
     return path,report|{"triangles":len(mesh.faces),"watertight":True}
 
 
@@ -160,7 +164,7 @@ def cam_check(path):
 
 def generate():
     assert __debug__
-    for directory in (STEP,NYLON,FLATS):
+    for directory in (STEP,NYLON,FDM,FLATS):
         directory.mkdir(exist_ok=True,parents=True)
     insert_check.coupon()
     parts = audit.read_parts("Toyo.step")|audit.read_parts("Lomo_chamber.step")
@@ -169,11 +173,10 @@ def generate():
     assert parts.keys()==roles.keys()
     names = {name for name,row in roles.items() if row["role"]!="reference"}
     printable_names = {name for name in names if roles[name]["role"]=="print"}
-    assert printable_names=={"C_shell_lower","C_shell_upper","B_dark_chamber","L_short_chamber","C_yaw_carrier",
-                             "D_cylindrical_grip","D_release_saddle","D_release_cap"}
+    assert printable_names==filament_parts|{"C_yaw_carrier","D_release_saddle","D_release_cap","B_pull_-1","B_pull_1"}
     assert names-printable_names-set(pairs.values())=={key for key in routes if "seal" not in key}
     shapes = {name:localize(name,parts[name]) for name in routes.keys()|names}
-    report = {"nylon":{}}
+    report = {"nylon":{},"fdm":{}}
     blanks = {}
     blanks["C_saddle"],allowance = support_blank()
     blanks["A_pushrod"],pickup_allowance = pickup_blank()
@@ -191,8 +194,7 @@ def generate():
                                   "reference_only_allowance_mm":math.pi/2*(mount.bend_radius+mount.bend_k*mount.plate)},
                          "grip":development}
     profiles = {"C_main_gasket":("Y",.5,rf.gasket_free),"C_aux_shim_low":("X",.25,rf.aux_gap),
-                "C_bezel":("Y",.2,rf.retainer_thickness),"C_window_surround":("Y",.6,1.2),
-                "C_eye_surround":("Y",.6,1.2),"B_pressure_frame":("Y",1.5,3),
+                "C_bezel":("Y",.2,rf.retainer_thickness),"B_pressure_frame":("Y",1.5,3),
                 "L_keeper_1":("Y",lomo.keeper_thickness/2,lomo.keeper_thickness)}
     for name,dims in profiles.items():
         blanks[name] = blank_section(shapes[name],*dims)
@@ -202,7 +204,7 @@ def generate():
     def add(system,name,quantity,stock,path,reference,notes):
         lines.append([system,name,quantity,stock,str(path.relative_to(ORDER)),reference,notes,
                       sha256(path.read_bytes()).hexdigest()])
-    add("test","heatset_coupon",1,"PA12",ORDER/"00_heatset_coupon.stl","","Print first; see coupon.csv.")
+    add("test","heatset_coupon",1,"PLA-P black FDM",ORDER/"00_heatset_coupon.stl","","Print first; match walls and infill; see coupon.csv.")
     for name in sorted(shapes):
         if name in pairs.values():
             continue
@@ -212,20 +214,26 @@ def generate():
             other = shapes[pairs[name]]
             assert abs(shape.Volume()-other.Volume())<1e-4
         if name in printable_names:
-            stock,notes = "PA12 MJF/SLS","Virgin pilots. Qualify inserts before printing housing."
+            fdm = name in filament_parts
+            stock = "PLA-P black FDM" if fdm else "PA12 HP MJF black"
+            notes = "Check seat flatness and opacity. Unfilled pilots; install owned inserts at home."
+            if name.startswith("C_shell"):
+                notes += " Thin walls below 1.6: confirm with supplier before release."
             if name=="C_yaw_carrier":
-                stock,notes = "PA12 HP MJF","Unloaded. Clear both open M1.6 nut slots and V seat of powder. No tapped holes. Dry-fit before bonding."
+                notes = "Unloaded. Clear both open M1.6 nut slots and V seat of powder. No tapped holes. Dry-fit before bonding."
+            if name=="B_pull_-1":
+                notes = "Two identical printed pulls. Verify PA12 bond to aluminum and load test before use."
             if name=="D_cylindrical_grip":
-                notes = "Clear all six channels and stepped core. Check against actual metal stack before bonding."
+                notes = "Clear six channels and stepped core. Check against actual metal stack before bonding."
             if name.startswith("D_release_"):
                 notes = "Split cable mount. Confirm actual barrel and shoulder before printing. No tapped holes."
-            path,report["nylon"][name] = printable(name,shape)
+            path,report["fdm" if fdm else "nylon"][name] = printable(name,shape)
             reference = str(single_step(name,shape,STEP).relative_to(ORDER))
         elif name in blanks:
             stock,notes = routes[name]
             flat = sheet(name,blanks[name])
             path = flat
-            if name in ("C_saddle","A_pushrod","A_pickup_plate"):
+            if name in ("C_saddle","A_pushrod","A_pickup_plate","C_bezel","B_pressure_frame"):
                 path = single_step(name,shape,STEP)
                 reference = str(flat.relative_to(ORDER))
             elif name in ("D_upper_arm","D_lower_arm"):

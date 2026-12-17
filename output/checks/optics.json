@@ -1,5 +1,5 @@
 {
-  "surrounds_and_cover_within_blank": true,
+  "integral_rims_and_cover_within_blank": true,
   "gasket_squeeze_percent": 17.50000000000007,
   "front_insertion_nominal_radial_gap_mm": 0.25,
   "clear_shell_probe_diameter_mm": 2.3626179761220376,

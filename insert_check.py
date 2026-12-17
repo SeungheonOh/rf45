@@ -1,4 +1,4 @@
-"""Heat-setting coupon and assembly-space inspection of virgin PA12 pilots."""
+"""Heat-setting coupon and assembly-space inspection of unfilled insert pilots."""
 import csv
 
 import cadquery as cq
@@ -26,15 +26,16 @@ patterns = [
 
 def coupon():
     choices = list(vars(heat.kit).items())
-    gauge = block(0,12*len(choices),0,36,0,9)
-    gauge = gauge.cut(cq.Solid.makeCylinder(3,11,(0,36,-1)))
+    height = 11
+    gauge = block(0,12*len(choices),0,36,0,height)
+    gauge = gauge.cut(cq.Solid.makeCylinder(3,height+2,(0,36,-1)))
     with (folder/"coupon.csv").open("w",newline="") as stream:
         writer = csv.writer(stream,lineterminator="\n")
         writer.writerow(["column_from_left","thread","length","knurl_OD","top","middle","bottom","depth"])
         for index,(key,spec) in enumerate(choices):
             diameters = []
             for level,delta in enumerate((-.10,0.,.10)):
-                site = (6+index*12,30-level*12,9.)
+                site = (6+index*12,30-level*12,height)
                 gauge = gauge.cut(heat.pilot(spec,site,(0,0,-1),delta=delta))
                 diameters.append(round(spec.pilot+delta,2))
             writer.writerow([index+1,key.replace("M25","M2.5"),spec.length,spec.od,*diameters,spec.depth])
@@ -42,7 +43,8 @@ def coupon():
     path = folder/"00_heatset_coupon.stl"
     gauge.exportStl(str(path),tolerance=.006,angularTolerance=.06,relative=False)
     mesh = trimesh.load_mesh(path)
-    assert mesh.is_volume and mesh.body_count==1 and assess(mesh)["opposed_hits_under_1mm"]==0
+    assert mesh.is_volume and mesh.body_count==1 and assess(mesh,fdm=True)["opposed_hits_in_screen"]==0
+    assert all(actual>=minimum for actual,minimum in zip(sorted(mesh.extents),(10,30,30)))
     print("Coupon, cm3:",round(mesh.volume/1000,3))
 
 

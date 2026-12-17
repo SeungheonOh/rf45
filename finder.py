@@ -133,15 +133,6 @@ def patch_window(low,high,offset=0):
                          axis-7-offset,axis+7+offset),"|Y",rf.window_radius+offset)
 
 
-def surrounds(add):
-    patch = patch_window(rf.front-1.5,rf.front-.3,2.15)
-    patch = patch.cut(patch_window(rf.front-2,rf.front+1,.15))
-    add("C_window_surround",patch,METAL,"brass")
-    ocular = axial(left,axis,rf.rear+.15,rf.rear+1.35,12.3)
-    ocular = ocular.cut(axial(left,axis,rf.rear-1,rf.rear+2,8.9))
-    add("C_eye_surround",ocular,METAL,"brass")
-
-
 def finder_blank():
     case = block(-96,96,rf.rear,rf.front,70.5,110.5)
     case = rounded(case,"|Y",rf.case_radius)
@@ -178,8 +169,10 @@ def housing():
     corner = max((edge for edge in mirror_space.Edges() if edge.BoundingBox().zlen>1),
                  key=lambda edge:edge.Center().x+edge.Center().y)
     body = body.cut(mirror_space.fillet(2.5,[corner]),
-                    patch_window(10,rf.front+1),patch_window(rf.front-1.55,rf.front+1,2.3),
-                    axial(left,axis,rf.rear-1,rf.rear+1.4,12.45))
+                    patch_window(10,rf.front+1),patch_window(rf.front-.3,rf.front+1,2.3),
+                    patch_window(rf.front-1.55,rf.front+1,.15),
+                    axial(left,axis,rf.rear-1,rf.rear+.15,12.45),
+                    axial(left,axis,rf.rear-1,rf.rear+1.4,8.9))
     return body.clean()
 
 
@@ -190,7 +183,6 @@ def optics(add):
     add("C_L11191_blank",pcx(),BUY,"glass")
     add("C_NMN_blank",cross(beam,axis,aux_start,aux_end,rf.aux_OD/2),BUY,"glass")
     faceplate(add)
-    surrounds(add)
     body = housing()
     for label,low,high in [("lower",65,axis),("upper",axis,112)]:
         half = body.intersect(block(left-26,right+26,-37,45,low,high))

@@ -56,7 +56,7 @@ def cassette_access(parts,theta,setup_length=8):
     direction = complex(-np.sin(theta),np.cos(theta))
     start = shaft+7.1*direction
     driver = cq.Solid.makeCylinder(.50,20,(start.real,start.imag,parts["C_yaw_lock"].Center().z),(direction.real,direction.imag,0))
-    for key in ("C_shell_lower","C_shell_upper","C_window_surround","C_yaw_carrier","C_first_surface"):
+    for key in ("C_shell_lower","C_shell_upper","C_yaw_carrier","C_first_surface"):
         assert abs(driver.intersect(parts[key]).Volume())<1e-6,key
     stage = [key for key in parts if key.startswith("C_yaw_") or key=="C_first_surface"]
     unlocked = parts["C_yaw_lock"].translate((.35*direction.real,.35*direction.imag,0))

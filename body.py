@@ -232,6 +232,27 @@ def raised_throat(body,aperture,layout):
     return body.cut(aperture,open_bore,recess).clean()
 
 
+def shell_relief(depth,receiver,layout,extension):
+    wall = back.shell_wall
+    half = back.gusset_width/2
+    rear = depth+wall
+    front = layout.insert_face-wall
+    assert 1.6<wall<back.corner_radius and front>rear+receiver.groove_depth
+    inside = bell(depth,wall,layout,extension).translate((0,-wall,0))
+    inside = inside.intersect(block(-110,110,rear,front,-75,75))
+    reserve = receiver.groove_width/2+wall
+    stops = [block(receiver.rib_x-reserve,receiver.rib_x+reserve,rear-1,
+                   rear+receiver.groove_depth,-75,75)]
+    radius = layout.retention.support_radius+.2
+    for xpos,zpos in layout.receiver_sites():
+        foot = layout.receiver_face-mount.boss_depth-1
+        boss = rounded(axial(xpos,zpos,foot,front+1,radius),"<Y",.85)
+        limits = sorted((math.copysign(75,zpos),zpos-math.copysign(radius,zpos)))
+        web = block(xpos-half,xpos+half,rear-1,front+1,*limits)
+        stops.append(boss.fuse(web))
+    return inside.cut(*stops).clean()
+
+
 def chamber(depth,receiver,layout=layout,extension=0):
     rail = receiver.rib_length/2+2 if receiver is lomo else back.rail_gap/2
     body = bell(depth,layout=layout,extension=extension)
@@ -245,9 +266,16 @@ def chamber(depth,receiver,layout=layout,extension=0):
     cone = cq.Solid.makeCone(entry_radius-slope,throat,neck_y-start,(0,start,0),(0,1,0))
     start_dims = (back.frame_width+4,back.frame_height+4)
     aperture = cone.intersect(taper(start,end,start_dims,(69,69)))
+    half_width,half_height = [(span+(69-span)/(end-start))/2 for span in start_dims]
+    land_end = depth+back.shell_wall+.1
+    seat_clear = axial(0,0,start,land_end,entry_radius)
+    seat_clear = seat_clear.intersect(block(-half_width,half_width,start,land_end,-half_height,half_height))
+    aperture = aperture.fuse(seat_clear).clean()
     rib = block(receiver.rib_x-receiver.groove_width/2,receiver.rib_x+receiver.groove_width/2,
                 depth-1,depth+receiver.groove_depth,-rail,rail)
     body = raised_throat(body,aperture,layout).cut(rib)
+    body = body.cut(shell_relief(depth,receiver,layout,extension)).clean()
+    assert body.isValid() and len(body.Solids())==1
     return body.cut(*[heat.pilot(heat.kit.M4,(xpos,layout.receiver_face,zpos),heat.front)
                       for xpos,zpos in layout.receiver_sites()])
 
@@ -296,7 +324,7 @@ def lightbox(add,layout=layout):
         pull = rounded(pull,"<Y",1.5)
         for station in [-3,0,3]:
             pull = pull.cut(cross(frame_rear-6.7,station,edge-4,edge+4,.62))
-        add(f"B_pull_{side}",pull,METAL,"rail")
+        add(f"B_pull_{side}",pull,PRINT,"rail")
     outer = (back.spring_mean+back.spring_wire)/2
     inner = outer-back.spring_wire
     for xpos in [-55,55]:
