@@ -7,7 +7,7 @@ import json
 import numpy as np
 
 from angle_study import contact_state, end, factors, frictions, post_offsets, spring_action, xy
-from mechanism import OUT, cam_hook, drive, foot_hook, mirror, motion, pivot, spring, travel
+from mechanism import CFG, OUT, cam_hook, drive, foot_hook, mirror, motion, pivot, spring, travel
 from sheet_check import phase
 
 folder = OUT/'checks'/'pin_cam'
@@ -16,7 +16,7 @@ extensions = np.linspace(0,end,1450)
 profile = np.linspace(-.90,14.70,313)
 face_width = 6.25
 nose_length = 1.20
-pad_x,pad_width = 44.45,7.80
+pad_x,pad_width = drive.tab_x,CFG.pickup.rail_width
 site = 42.75-.75j
 old_posts = mirror+foot_hook,mirror+cam_hook
 gravity = (2.25,.36)

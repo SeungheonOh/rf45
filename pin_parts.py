@@ -7,12 +7,13 @@ import numpy as np
 import angle_parts
 import cassette
 import finder
+import mounting
 from body import block, pin, ring
 from build import assembly
 from fabricate import single_step
 from linkage import tangent_link
-from mechanism import mirror, motion, pivot, setup_hole, travel
-from pin_cam import end, face_width, folder, nose_length, pad_width, pad_x, profile, selected
+from mechanism import head_shift, mirror, motion, pivot, setup_hole, travel
+from pin_cam import end, face_width, folder, nose_length, pad_width, pad_x, pin_radius, profile, selected
 from pins import pins
 from render import render
 from trim import mirror_stage
@@ -60,6 +61,14 @@ def blade(geometry,hook):
     return plate.cut(pin(mirror,76,80,2.075),pin(hook,76,80,1.075),pin(mirror+setup_hole,76,80,1.1))
 
 
+def straight_pickup(geometry):
+    strip = mounting.pickup()['A_pushrod'][0].translate((-head_shift.real,-head_shift.imag,0))
+    start = geometry.pickup.imag+pin_radius
+    extension = block(pad_x-pad_width/2,pad_x+pad_width/2,start,strip.BoundingBox().ymin+1,
+                      mounting.floor,mounting.top)
+    return strip.fuse(extension).clean()
+
+
 def opening():
     return block(39.8,49.05,-2.65,21,69,73.5)
 
@@ -82,7 +91,7 @@ class Trial(angle_parts.Trial):
         for index,(axis,below,above) in enumerate([(pivot,.45,3.85),(mirror,4.4,.4)]):
             self.static[f'C_lower_thrust_{index}'] = ring(axis,72.60,72.60+below,3,2.05),'metal'
             self.static[f'C_upper_thrust_{index}'] = ring(axis,79.50-above,79.50,3,2.05),'metal'
-        self.strip = angle_parts.pickup_strip(self.geometry.pickup,pad_x,pad_width)
+        self.strip = straight_pickup(self.geometry)
         self.short = dict(C_rocker=(rocker(self.geometry),'arm'),
                           C_rocker_shaft=(pin(pivot,70.95,80.95,2),'hardware'),
                           C_input_pin=(pin(self.geometry.pickup,70.70,76.70,1),'hardware'),
@@ -108,6 +117,7 @@ def preview(trial):
     bottom = {key:value for key,value in parts.items()
               if not key.startswith(('C_trial_cover','C_lower','C_shell_clamp','C_fork_screw'))}
     render(bottom,folder/'spring.png',(0,-.43,-1),(34,1,76),54,(2048,896))
+    render(bottom,folder/'pickup.png',(0,-.43,-1),(44,1,73),16,(1360,850))
 
 
 def export(trial,section):
