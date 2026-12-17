@@ -204,6 +204,9 @@ def optical_paths(parts):
         gauge = cq.Solid.makeCylinder(relay_radius,48,(mirror.real,mirror.imag,axis),(-math.sin(angle),math.cos(angle),0))
         window_gaps.append(body.distance(gauge))
     assert min(window_gaps)>.4
+    trigger_top = max(item[0].BoundingBox().zmax for key,item in parts.items() if key.startswith("D_release_"))
+    trigger_margin = axis-relay_radius-trigger_top
+    assert trigger_margin>0
     assert min(vertical_margin,min(margins))>0
     field = min(field_at(station,aperture) for station,aperture in
                 [(rf.rear,8.75),(eye_plane,7.25),(8,7.25),(rf.main_seat_land,7.6),
@@ -235,6 +238,7 @@ def optical_paths(parts):
             "mirror_center_above_axis_mm":face.Center().z-axis,
             "mirror_axial_probe_min_margin_mm":{"horizontal":min(margins),"vertical":vertical_margin},
             "window_shell_probe":{"diameter_mm":2*relay_radius,"stations":len(window_gaps),"min_gap_mm":min(window_gaps)},
+            "trigger_below_relay_probe_mm":trigger_margin,
             "front_insertion_nominal_radial_gap_mm":rf.main_radial_clearance,
             "main_taper":{"axial_per_radial":rf.main_cone_slope,"glass_join_radius_mm":main_join(rf.main_relief),
                           "seat_join_radius_mm":main_join(0),"glass_edge_thickness_mm":rf.main_front-main_taper(rim),
@@ -321,7 +325,8 @@ def generate():
             render({key:item for key,item in camera.items() if key.startswith("L_")},
                    "lomo_seated.png",(-.55,-1,.47),(4,4,0),207,(1520,1120))
         if label=="Toyo":
-            render(camera,"grip.png",(.92,.74,.65),(104,76,39),113,(1420,1090))
+            render(camera,"grip.png",(.4,1,.54),(90,79,35),128,(1420,1090))
+            render(camera,"grip_exit.png",(.03,1,.10),(72,79,6),186,(1060,1270))
             render(camera,"grip_side.png",(1,.22,.12),(106,74,0),180,(1060,1490))
             mount_view = {key:item for key,item in camera.items() if not key.startswith("B_")}
             render(mount_view,"mount_rear.png",(0,-1,0),(23,40,21),205,(1650,1350))

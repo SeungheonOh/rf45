@@ -142,6 +142,12 @@ def check_stations(extensions):
             spine = handle.route(extension)
             radius = 1/max(spine.curvatureAt(station) for station in np.linspace(.001,.999,240))
             data.update(loop_min_radius_mm=round(radius,4),loop_grip_gap_mm=gap("D_release_loop","D_cylindrical_grip"))
+            grasp = pin(handle.axis,-55,25,CFG.grip.diameter/2)
+            casing = parts["D_release_loop"]
+            data.update(cable_to_grasp_mm=round(casing.distance(grasp),4),
+                        cable_behind_lens_rim_mm=round(CFG.taking.register+CFG.taking.front_projection+
+                                                       extension-casing.BoundingBox().ymax,4))
+            assert data["cable_to_grasp_mm"]>18 and data["cable_behind_lens_rim_mm"]>0
             assert radius>25 and data["loop_grip_gap_mm"]>5
         assert min(value for key,value in data.items() if key not in ("extension_mm","stop_gap_mm"))>.15,data
         assert min(data["spring_to_rocker_mm"],data["spring_to_cover_mm"],data["blade_bush_mm"])>.15
@@ -473,19 +479,27 @@ def grip_access(parts):
     assert barrel.distance(grip)<1e-5
     def along(start,end,radius):
         return handle.on_release(pin(0,start,end,radius)).translate((center.real,center.imag,0))
-    cable = {"D_release_button","D_release_barrel","D_release_loop"}
+    cable = {"D_release_button","D_release_barrel","D_release_lock","D_release_loop"}
     corridor(along(-49,75,2.9),cable)
     corridor(along(-release.barrel_length,75,release.barrel/2+.2),cable)
     corridor(along(.001,75,release.shoulder/2+.2),cable)
-    corridor(along(4,7+release.stroke,6),{"D_release_button"})
-    corridor(along(3-release.stroke,4+release.stroke,1.65),{"D_release_button"})
+    stroke_top = handle.button_base+release.stroke
+    corridor(along(handle.button_base,stroke_top+handle.button_height,handle.button_radius),{"D_release_button"})
+    corridor(along(-1-release.stroke,stroke_top,handle.stem_radius),{"D_release_button"})
     pressed = button.translate(tuple(release.stroke*value for value in handle.outlet))
     assert pressed.distance(grip)>.9 and pressed.distance(barrel)>.2
+    assert pressed.distance(parts["D_release_lock"])>.4
+    start = handle.route(0).startPoint()
+    shift = center.real-start.x
+    assert shift>release.inset and abs(shift-release.inset-release.barrel_length*handle.normal[0])<1e-5
     projection = parts["D_locknut"].BoundingBox().zmin-bolt.zmin
     assert 2<projection<4 and projection+spec.locknut<24
     return {"clamp_path":chain,"projection_mm":round(projection,4),"bolt_insertion_diameter_mm":6.2,
             "bottom_socket_OD_mm":16,"strap_spacing_mm":spec.length,"crown_mm":spec.crown,
             "button_head_travel_mm":release.stroke,"forward_tilt_deg":release.tilt,
+            "inboard_cant_deg":release.cant,"seat_inboard_mm":release.inset,
+            "exit_inboard_mm":round(shift,4),"exit_forward_mm":round(start.y-center.imag,4),
+            "exit_height_mm":round(start.z,4),"grasp_zone_z_mm":[-55,25],
             "shoulder_radial_gap_mm":(release.socket-release.shoulder)/2,
             "barrel_radial_gap_mm":(release.bore-release.barrel)/2,
             "tip_insertion_OD_mm":5.8,"pressed_grip_gap_mm":round(pressed.distance(grip),4),

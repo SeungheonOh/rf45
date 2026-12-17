@@ -113,7 +113,7 @@ def shot(actors,display,index,phase,ext):
                     shift[2] = 50 if name=="D_grip_bolt" else 26
                 if name in ("D_lower_washer","D_standoff","D_locknut"):
                     shift[2] = {"D_lower_washer":-14,"D_standoff":-24,"D_locknut":-35}[name]
-                if name in ("D_release_barrel","D_release_button"):
+                if name in ("D_release_barrel","D_release_lock","D_release_button"):
                     shift -= np.array(outlet)*38
             elif not name.startswith(("C_saddle","C_fork_screw")):
                 shift[2] = 80
@@ -187,8 +187,8 @@ def shot(actors,display,index,phase,ext):
     if index==0:
         swing = .57+math.tau*(.25*phase+.75*ease(phase,0,1))
         detail = ease(phase,.5,.625)-ease(phase,.79,.96)
-        target = (36+73*detail,55+22*detail,20+37*detail)
-        aim(display,(math.sin(swing),math.cos(swing),.34+.12*math.sin(swing)),target,323-227*detail)
+        target = (36+58*detail,55+30*detail,20+25*detail)
+        aim(display,(math.sin(swing),math.cos(swing),.34+.12*math.sin(swing)),target,323-210*detail)
     elif index==1:
         aim(display,(1,.66-.34*phase,.52),(26,24,26+35*spread),262+181*spread)
     elif index==2:

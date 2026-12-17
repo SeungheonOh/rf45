@@ -1,4 +1,4 @@
-"""Fluted through-bolt grip with a drop-in mechanical cable release."""
+"""Smooth through-bolt grip with an inboard drop-in cable release."""
 import math
 
 import cadquery as cq
@@ -18,24 +18,31 @@ head = seat+grip.washer
 nut_face = -head-grip.standoff
 crown = half+grip.crown
 tilt = math.radians(release.tilt)
-normal = (0,math.sin(tilt),math.cos(tilt))
+cant = math.radians(release.cant)
+normal = (math.sin(cant),math.sin(tilt)*math.cos(cant),math.cos(tilt)*math.cos(cant))
 shoulder = crown-(release.offset-release.roll_start)*math.tan(tilt)-release.recess/normal[2]
 plug_radius = 56
 barrel_length = release.barrel_length
 cable_radius = 2
 outlet = tuple(-component for component in normal)
-flex_length = release.length-(barrel_length+7+release.stroke)-(plug_radius-34.35)
+lock_top = 8
+button_base = lock_top+1
+button_height = 3
+button_radius = 5
+stem_radius = 1.25
+flex_length = release.length-(barrel_length+button_base+button_height+release.stroke)-(plug_radius-34.35)
 
 
 def route(extension):
     angle = math.radians(release.plug_angle)
     radial = np.array([math.cos(angle),0,-math.sin(angle)])
     end = plug_radius*radial+[0,lens.register+release.plug_y+extension,0]
-    start = [axis.real,axis.imag+release.offset+barrel_length*outlet[1],shoulder+barrel_length*outlet[2]]
+    start = np.array([axis.real-release.inset,axis.imag+release.offset,shoulder])+barrel_length*np.array(outlet)
 
     def draft(offset):
-        guides = np.array([[102.,95,-5],[91,160,-29],[112,176,-48],[131,159,-74],[93,90,-73]])
-        guides[1:4,:2] += offset*np.array([[.42,.62],[.56,.78],[.40,.52]])
+        guides = np.array([[68.3,104.3,-5.3],[1.7,104.9,-66.1],[23.6,99.1,-108.2],
+                           [58.1,90.2,-107],[75.1,82,-70.7]])
+        guides[1:4,2] -= offset
         points = np.array([start,*guides,end])
         distances = np.r_[0,np.cumsum(np.linalg.norm(np.diff(points,axis=0),axis=1))]
         return CubicSpline(distances,points,bc_type=((1,outlet),(1,-radial)))
@@ -70,20 +77,30 @@ def nut(flats,height,bore):
 
 
 def on_release(shape):
-    return shape.rotate((0,0,0),(1,0,0),-release.tilt).translate((0,release.offset,shoulder))
+    return (shape.rotate((0,0,0),(0,1,0),release.cant)
+            .rotate((0,0,0),(1,0,0),-release.tilt).translate((-release.inset,release.offset,shoulder)))
 
 
 def shoulder_skin():
     radius = grip.diameter/2
     section = circle_poles(radius,32)
-    projection = release.offset+13-radius
-    nose = [point-1j*projection*max(0,-point.imag/radius)**1.12 for point in section]
+    end = complex(-release.inset,-release.offset)
+    nose = section.copy()
+    for index in range(-7,8):
+        angle = math.radians(22.5*index)
+        if -4<=index<=2:
+            nose[index] = end+radius*complex(math.sin(angle),-math.cos(angle))
+        elif index==-5:
+            nose[index] = end-radius+10j
+        elif index<0:
+            nose[index] = -radius+end*(.01 if index==-7 else .22)-5j
+        else:
+            nose[index] = radius+end*{3:1,4:.71,5:.39,6:.13,7:.01}[index]-5j
     rings = [(-half,section),(-12,section),(half-39,section),(half-27,section),
              (half-21,nose),(half-16,nose),(half-5,nose),(crown,nose)]
     stock = smooth_shell(rings,[0,.32,.54,.69,.88,1]).rotate((0,0,0),(1,0,0),90)
-    stock = stock.cut(on_release(block(-30,30,-50,70,release.recess,60)))
-    ridge = [edge for edge in stock.Edges() if abs(edge.Center().y-release.roll_start)<.01
-             and abs(edge.Center().z-crown)<.01]
+    stock = stock.cut(on_release(block(-60,60,-50,70,release.recess,60)))
+    ridge = [edge for edge in stock.Edges() if edge.geomType()=="LINE" and abs(edge.Center().z-crown)<.01]
     assert len(ridge)==1
     stock = stock.fillet(12,ridge)
     rim = [edge for edge in stock.Edges() if edge.BoundingBox().zmin>half-21
@@ -124,12 +141,7 @@ def skin():
            and abs(edge.Center().z-crown)<1e-5]
     assert len(lip)==1
     stock = stock.fillet(.8,lip)
-    center = grip.diameter/2+2.5
-    low,high = 10-half,half-50
-    flute = pin(center,low,high,3).fuse(cq.Solid.makeSphere(3,(center,0,high)),
-             cq.Solid.makeSphere(3,(center,0,low),angleDegrees1=-90,angleDegrees2=0)).clean()
-    cutters = [flute.rotate((0,0,0),(0,0,1),360*index/grip.flutes) for index in range(grip.flutes)]
-    return stock.cut(*cutters).cut(channels())
+    return stock.cut(channels())
 
 
 def handle(add):
@@ -144,11 +156,14 @@ def handle(add):
     place("locknut",nut(10,grip.locknut,3).translate((0,0,nut_face-grip.locknut)),"graphite")
     barrel = pin(0,-barrel_length,0,release.barrel/2)
     collar = rounded(pin(0,0,3,release.shoulder/2),"not |Z",.5)
-    guide = barrel.fuse(collar).cut(pin(0,1-release.stroke,4,1.9))
-    place("release_barrel",on_release(guide),"sleeve")
-    plunger = pin(0,3,4+release.stroke,1.65)
-    button = rounded(pin(0,4+release.stroke,7+release.stroke,6),"not |Z",.65)
-    place("release_button",on_release(plunger.fuse(button)),"trim")
+    guide = barrel.fuse(collar).cut(pin(0,-2-release.stroke,4,1.9))
+    place("release_barrel",on_release(guide),"switch")
+    lock = rounded(ring(0,3,lock_top,5.5,1.9),"not |Z",.35)
+    place("release_lock",on_release(lock))
+    top = button_base+release.stroke
+    plunger = pin(0,-1,top,stem_radius)
+    button = rounded(pin(0,top,top+button_height,button_radius),"not |Z",.65)
+    place("release_button",on_release(plunger.fuse(button)))
     add("D_release_loop",loop(0),BUY,"graphite")
     socket = ring(0,29.30,34.35,2.7,1.6).cut(block(-3,3,2.15,3,29,29.90))
     plug = pin(0,31.35,34.35,1.45).fuse(pin(0,34.35,plug_radius,2.8))
