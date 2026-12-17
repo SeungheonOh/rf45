@@ -94,7 +94,7 @@ def focus(geometry):
                 normal_budget_um=allowance,limiting_extension_mm=grid[worst(allowance).argmax()])
 
 
-def calibrated_layout(geometry,tolerance,three_point,bias=None,*,offsets=None):
+def calibrated_layout(geometry,tolerance,three_point,bias=None,*,offsets=None,shim_choices=None):
     corners = np.array(list(product((-tolerance,tolerance),repeat=6))) if offsets is None else offsets
     assert corners.shape[1]==6 and np.max(abs(corners))<=tolerance
     axis,arm,tip = (corners[:,site,None]+1j*corners[:,site+1,None] for site in (0,2,4))
@@ -107,7 +107,13 @@ def calibrated_layout(geometry,tolerance,three_point,bias=None,*,offsets=None):
 
     strip = CFG.pickup
     step = .01 if three_point else strip.shim_step
-    changes = np.arange(strip.shim_min,strip.shim_max+.001,step)-strip.shim
+    if shim_choices is None:
+        changes = np.arange(strip.shim_min,strip.shim_max+.001,step)-strip.shim
+    else:
+        shim_choices = np.asarray(shim_choices)
+        assert shim_choices.ndim==1 and np.all((strip.shim_min<=shim_choices)&(shim_choices<=strip.shim_max))
+        step = np.min(np.diff(shim_choices)) if len(shim_choices)>1 else 0.
+        changes = strip.shim-shim_choices[::-1]
     center = 0. if bias is None else bias[:,0].mean()
     zero = rotation(changes)+center
     residual = np.zeros_like(zero)

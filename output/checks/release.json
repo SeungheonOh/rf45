@@ -1,0 +1,137 @@
+{
+  "cameras": {
+    "Toyo": 187,
+    "Toyo_near": 187,
+    "Lomo": 172,
+    "Lomo_near": 172,
+    "unique_parts": 220,
+    "shared": 139,
+    "screw_and_bolt_sites": 42,
+    "inserts": {
+      "M2": 17,
+      "M2.5": 2,
+      "M3": 4,
+      "M4": 8
+    },
+    "reduced_supports": 12
+  },
+  "manufacturing": {
+    "order_rows": 26,
+    "pieces": 28,
+    "validated_files": {
+      ".stl": 10,
+      ".dxf": 16,
+      ".step": 21
+    },
+    "pieces_per_package_not_additive": {
+      "sheet": 13,
+      "prints": 11,
+      "B6_plates": 2
+    }
+  },
+  "focus": {
+    "stations": 1401,
+    "target_um": 50.0,
+    "results": {
+      "fixed_nominal": {
+        "layouts": 1,
+        "spring_scale": 1.0,
+        "loaded_peaks_um": {
+          "push": 72.49506711614836,
+          "return": 74.91253714192818
+        },
+        "within_target": false,
+        "selected_stack_range_mm": [
+          2,
+          2
+        ]
+      },
+      "fine_nominal": {
+        "layouts": 1,
+        "spring_scale": 1.0,
+        "loaded_peaks_um": {
+          "push": 41.03710735458461,
+          "return": 42.05997961196639
+        },
+        "within_target": true,
+        "selected_stack_range_mm": [
+          2.09,
+          2.09
+        ]
+      },
+      "step_0.05": {
+        "layouts": 4569,
+        "spring_scale": 1.0,
+        "loaded_peaks_um": {
+          "push": 51.99447128446853,
+          "return": 53.86548864001672
+        },
+        "within_target": false,
+        "selected_stack_range_mm": [
+          1.5,
+          2.65
+        ]
+      },
+      "step_0.02": {
+        "layouts": 4569,
+        "spring_scale": 1.0,
+        "loaded_peaks_um": {
+          "push": 50.25788376567315,
+          "return": 50.10407715449555
+        },
+        "within_target": false,
+        "selected_stack_range_mm": [
+          1.52,
+          2.68
+        ]
+      },
+      "fine_0.95": {
+        "layouts": 4569,
+        "spring_scale": 0.95,
+        "loaded_peaks_um": {
+          "push": 48.65370182277066,
+          "return": 49.136040033827605
+        },
+        "within_target": true,
+        "selected_stack_range_mm": [
+          1.51,
+          2.68
+        ]
+      },
+      "fine_1.0": {
+        "layouts": 4569,
+        "spring_scale": 1.0,
+        "loaded_peaks_um": {
+          "push": 49.2531672529972,
+          "return": 49.422991470938655
+        },
+        "within_target": true,
+        "selected_stack_range_mm": [
+          1.52,
+          2.68
+        ]
+      },
+      "fine_1.05": {
+        "layouts": 4569,
+        "spring_scale": 1.05,
+        "loaded_peaks_um": {
+          "push": 49.0702484492954,
+          "return": 49.68508427357243
+        },
+        "within_target": true,
+        "selected_stack_range_mm": [
+          1.52,
+          2.69
+        ]
+      }
+    },
+    "scope": "Loaded push/return with infinity zero. Each adjustable case re-optimizes at half and full stroke. Nominal folds, no stock tolerance guarantee."
+  },
+  "infinity_defocus_only_um": {
+    "0.06": 15.46583850931677,
+    "0.3": 77.32919254658384,
+    "0.4": 103.1055900621118,
+    "1.0": 257.76397515527947,
+    "2.0": 515.5279503105589
+  }
+}

@@ -16,7 +16,7 @@ residual = .010
 friction = .20
 
 
-def sweep(trial,layouts,bias,split):
+def sweep(trial,layouts,bias,split,*,shim_choices=None):
     geometry = trial.geometry
     peaks = {}
     stop_shift = 0.
@@ -24,7 +24,8 @@ def sweep(trial,layouts,bias,split):
     minimum_gap = np.inf
     slide = 1j*(geometry.pickup-pivot)*np.exp(1j*trial.rotation(end)[0])/geometry.reach
     for batch in np.array_split(layouts,int(np.ceil(len(layouts)/96))):
-        axis,arm,tip,shift,zero,_ = calibrated_layout(geometry,placement,True,bias,offsets=batch)
+        axis,arm,tip,shift,zero,_ = calibrated_layout(geometry,placement,True,bias,offsets=batch,
+                                                     shim_choices=shim_choices)
         smallest_trim = min(smallest_trim,-shift.max())
         largest_trim = max(largest_trim,-shift.min())
 
