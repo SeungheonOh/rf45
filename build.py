@@ -210,6 +210,17 @@ def pose(parts,extension):
     return {name:(solid,*parts[name][1:]) for name,solid in solids.items()}
 
 
+def chamber_sections(parts):
+    level = layout.receiver_sites()[0][1]
+    remove = block(-110,110,-20,50,level,80)
+    plane = block(-110,110,-20,50,level,level+.025)
+    for label,name in [("Toyo","B_dark_chamber"),("Lomo","L_short_chamber")]:
+        body = parts[name][0]
+        view = {"body":(body.cut(remove),"print","body"),"cut":(body.intersect(plane),"section","arm")}
+        center = (0,17,-17) if label=="Toyo" else (7,26,-13)
+        render(view,label+"_section.png",(.22,-.85,.89),center,150,(1540,1060))
+
+
 def generate():
     assert __debug__, "CAD checks require Python assertions"
     OUT.mkdir(exist_ok=True)
@@ -220,6 +231,7 @@ def generate():
         assert solid.isValid() and len(solid.Solids())==1,name
     print("Camera solids",len(parts),flush=True)
     close = pose(parts,travel)
+    chamber_sections(parts)
     with (OUT/"parts.csv").open("w",newline="") as stream:
         writer = csv.writer(stream,lineterminator="\n")
         writer.writerow(["name","system","role","width_mm","depth_mm","height_mm","solid_cm3","finish"])
