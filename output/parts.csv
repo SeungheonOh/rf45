@@ -21,8 +21,8 @@ A_outer_screw_3,common,reference,7.6,8.2,7.6,0.16162,trim
 A_pickup_nut_55,common,reference,4.619,1.6,4.0,0.01714,hardware
 A_pickup_nut_65,common,reference,4.619,1.6,4.0,0.01714,hardware
 A_pickup_plate,common,metal,114.626,10.5,108.125,9.00198,sleeve
-A_pickup_screw_55,common,reference,3.8,16.0,3.8,0.06472,metal
-A_pickup_screw_65,common,reference,3.8,16.0,3.8,0.06472,metal
+A_pickup_screw_55,common,reference,3.8,12.0,3.8,0.05215,metal
+A_pickup_screw_65,common,reference,3.8,12.0,3.8,0.05215,metal
 A_pickup_shim_55_0,common,reference,5.0,0.5,5.0,0.00604,hardware
 A_pickup_shim_55_1,common,reference,5.0,0.5,5.0,0.00604,hardware
 A_pickup_shim_55_2,common,reference,5.0,0.5,5.0,0.00604,hardware
@@ -31,11 +31,9 @@ A_pickup_shim_65_0,common,reference,5.0,0.5,5.0,0.00604,hardware
 A_pickup_shim_65_1,common,reference,5.0,0.5,5.0,0.00604,hardware
 A_pickup_shim_65_2,common,reference,5.0,0.5,5.0,0.00604,hardware
 A_pickup_shim_65_3,common,reference,5.0,0.5,5.0,0.00604,hardware
-A_pickup_spacer_55,common,reference,5.0,4.0,5.0,0.06333,metal
-A_pickup_spacer_65,common,reference,5.0,4.0,5.0,0.06333,metal
 A_pickup_washer_55,common,reference,5.0,0.3,5.0,0.00475,metal
 A_pickup_washer_65,common,reference,5.0,0.3,5.0,0.00475,metal
-A_pushrod,common,metal,8.0,71.33,26.35,0.95234,metal
+A_pushrod,common,metal,8.0,75.33,26.35,0.98954,metal
 A_rear_cell,common,reference,54.0,19.3,54.0,11.65654,lens
 A_rear_glass,common,reference,46.5,7.25,46.5,8.21309,coating
 A_shutter,common,reference,61.0,18.3,61.0,35.11073,sleeve
@@ -76,7 +74,7 @@ B_Toyo_B_stud_bottom,Toyo,reference,3.8,0.85,3.8,0.00881,hardware
 B_Toyo_B_stud_top,Toyo,reference,3.8,0.85,3.8,0.00881,hardware
 B_Toyo_frame,Toyo,reference,170.5,16.8,121.0,102.47274,ebony
 B_Toyo_septum,Toyo,reference,128.0,0.6,101.0,7.7568,metal
-B_dark_chamber,Toyo,print,166.0,47.205,136.0,148.72067,ivory
+B_dark_chamber,Toyo,print,169.633,51.399,140.089,244.57658,ivory
 B_flange_insert_0,Toyo,reference,4.6,5.0,4.6,0.02026,brass
 B_flange_insert_1,Toyo,reference,4.6,5.0,4.6,0.02026,brass
 B_flange_insert_2,Toyo,reference,4.6,5.0,4.6,0.02026,brass
@@ -238,4 +236,4 @@ L_lip_screw_-1_-30,Lomo,reference,5.7,7.65,5.7,0.07835,metal
 L_lip_screw_-1_30,Lomo,reference,5.7,7.65,5.7,0.07835,metal
 L_lip_screw_1_-30,Lomo,reference,5.7,7.65,5.7,0.07835,metal
 L_lip_screw_1_30,Lomo,reference,5.7,7.65,5.7,0.07835,metal
-L_short_chamber,Lomo,print,179.5,23.114,136.0,122.74444,ivory
+L_short_chamber,Lomo,print,183.195,26.775,139.931,163.09043,ivory

@@ -25,7 +25,7 @@ A detachable two-screw V-clamp carries a [mechanical cable release](https://www.
 
 [Section through Toyo](output/Toyo_section.png) · [Section through Lomo](output/Lomo_section.png) · [Infill comparison](output/order/infill.md)
 
-The relieved chambers have nominal 2.60 mm skins and four 2.80 mm ribs behind the M4 supports. Gold highlights the cut, not a separate part. The CAD palette separates components; all print previews use black material. The low-cost PLA-P configuration is for fit testing, not hot or load-bearing use. Confirm the [finder walls, back flatness and finished cam profile](output/order/readiness.md#fabrication-changes) before ordering.
+The [Toyo](output/B_dark_chamber_inside.png) and [Lomo](output/L_short_chamber_inside.png) chambers each have a **123 × 98 mm rectangular gate**. That leaves 1.5 mm per edge around the modeled 120 × 95 mm Toyo film opening. The inside tapers continuously to the throat with no cantilevered seat, return pockets or exposed support ribs. [Export checks](output/checks/fabrication.json) cover the full rectangular gate, the frame-to-mouth clearance and cross sections through the printed shoulders. Gold highlights the cut, not a separate part. The CAD palette separates components; all print previews use black material. The low-cost PLA-P configuration is for fit testing, not hot or load-bearing use. Confirm the [finder walls, back flatness and finished cam profile](output/order/readiness.md#fabrication-changes) before ordering.
 
 Both backs use full top and bottom rails, a right stop and an open blade side. The [Lomo chamber](output/lomo_lip.png) is 179.50 mm wide. It takes two identical [stainless strips](output/order/cut_mm/L_keeper_1.dxf) with two round holes each and four M3 × 6 screws. Carry the upper strip in the case slot during left entry, seat the rib, then fit the lower strip from below. See [loaded view](output/lomo_seated.png) and [instructions](output/order/assembly.md#lomograflok-loading).
 
@@ -74,7 +74,7 @@ Steel shafts turn in four stationary [4 × 7 × 3 oil-bronze bushes](https://old
 
 [Rod fitting](output/pickup_mount.png) · [Installed](output/pickup.png) · [Formed strip drawing](output/order/step/A_pushrod.pdf) · [Pickup procedure](output/order/assembly.md#bent-pickup)
 
-The two M2 × 14 screws at X +57, Z +55/+65 carry 4 mm removable spacers and matched shim packs. To release, unplug the cable at +14, remove both fastener stacks, withdraw 4.30 toward the lens, move 25 toward the grip, then forward. Never rotate the adapter with the strip engaged. Square the bracket and check assembled reach first: the same 1.10–2.90 shim range must cover both bend error and tracking trim.
+The two M2 × 10 screws at X +57, Z +55/+65 clamp the strip directly against the matched shim packs. At +14, unplug the cable, remove both fastener stacks and shims, ease the strip 0.64 toward the lens and swing the foot 21° toward the grip before withdrawing it forward. Never rotate the adapter with the strip engaged. Square the bracket and check assembled reach first: the same 1.10–2.90 shim range must cover both bend error and tracking trim.
 
 ## Verification and release conditions
 

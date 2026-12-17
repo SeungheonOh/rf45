@@ -54,14 +54,21 @@
       "shell_count": 1,
       "smallest_flag_xyz_mm": null,
       "smallest_flag_mm": null,
-      "triangles": 605904,
-      "watertight": true
+      "triangles": 735402,
+      "watertight": true,
+      "gate_mm": [
+        123.0,
+        98.0
+      ],
+      "edge_margin_vs_Toyo_mm": 1.5,
+      "frame_to_mouth_extra_clearance_mm": 0.35,
+      "unbroken_STL_wall_traces": 1224
     },
     "C_shell_lower": {
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 8889,
+      "opposed_hits_in_screen": 8911,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
         -7.46,
@@ -76,7 +83,7 @@
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 182,
+      "opposed_hits_in_screen": 185,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
         -75.0,
@@ -106,8 +113,15 @@
       "shell_count": 1,
       "smallest_flag_xyz_mm": null,
       "smallest_flag_mm": null,
-      "triangles": 602442,
-      "watertight": true
+      "triangles": 639366,
+      "watertight": true,
+      "gate_mm": [
+        123.0,
+        98.0
+      ],
+      "edge_margin_vs_Toyo_mm": 1.5,
+      "frame_to_mouth_extra_clearance_mm": 0.35,
+      "unbroken_STL_wall_traces": 1224
     }
   },
   "forming": {

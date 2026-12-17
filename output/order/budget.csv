@@ -1,7 +1,7 @@
 part,system,qty_per_scope,qty_both,spec,source,basis,Toyo_USD,Lomo_USD,Both_USD,quote_input,url,check
 heatset_coupon,test,1,1,PLA-P black FDM,JLC3DP,Preview,2.12,2.12,2.12,00_heatset_coupon.stl,https://jlc3dp.com/3d-printing-quote,Black PLA-P 48 × 36 × 11; use owned inserts
-B_dark_chamber,Toyo,1,1,PLA-P black FDM,JLC3DP,Preview,23.09,0.00,23.09,step/B_dark_chamber.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P relieved; check register and opacity
-L_short_chamber,Lomo,1,1,PLA-P black FDM,JLC3DP,Preview,0.00,17.38,17.38,step/L_short_chamber.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P relieved; check register and opacity
+B_dark_chamber,Toyo,1,1,PLA-P black FDM,JLC3DP,RFQ,RFQ,0.00,RFQ,step/B_dark_chamber.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P continuous rectangular taper; check infill register and opacity
+L_short_chamber,Lomo,1,1,PLA-P black FDM,JLC3DP,RFQ,0.00,RFQ,RFQ,step/L_short_chamber.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P continuous rectangular taper; check infill register and opacity
 C_shell_upper,common,1,1,PLA-P black FDM,JLC3DP,Preview,11.50,11.50,11.50,step/C_shell_upper.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P integrated trim; thin walls need approval
 C_shell_lower,common,1,1,PLA-P black FDM,JLC3DP,RFQ,RFQ,RFQ,RFQ,step/C_shell_lower.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P; new drive clearances and port; confirm printability
 C_yaw_carrier,common,1,1,PA12 HP MJF black,JLC3DP,RFQ,RFQ,RFQ,RFQ,step/C_yaw_carrier.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; confirm carrier clearance nut and V fit
@@ -30,8 +30,7 @@ inner flange screw,common,4,4,DIN 7991 M3 x 12 head OD6 height 1.7 hex 2,Bolt De
 inner nut,common,4,4,DIN 934 M3 full 5.5 AF x 2.4,Bolt Depot 4773,Retail,0.28,0.28,0.28,,https://boltdepot.com/Product-Details?product=4773,Also buy two of the same for the trigger
 outer chamber screw,common,4,4,ISO 7380-1 M4 x 6 head OD7.6 x 2.2,Bolt Depot 6620,Retail,0.32,0.32,0.32,,https://boltdepot.com/Product-Details?product=6620,Reused between backs
 flange insert,per chamber,4,8,M4 knurl OD5 x 5 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Four per chamber; eight for both
-pickup screw,common,2,2,ISO 4762 M2 x 14 thread 0.4 head OD3.8 x 2,Metric stock,RFQ,RFQ,RFQ,RFQ,,https://eshop.wuerth.com.mt/hexagon-socket-head-cap-screw-201,Full thread M2 x 14
-pickup spacer,common,2,2,Smooth rigid tube ID2.2 OD5 x 4,Spacer stock,RFQ,RFQ,RFQ,RFQ,,,Two matched ID2.2 OD5 x 4
+pickup screw,common,2,2,ISO 4762 M2 x 10 thread 0.4 head OD3.8 x 2,Bolt Depot 6365,Prior,0.24,0.24,0.24,,https://boltdepot.com/Product-Details?product=6365,M2 x 10; confirm fully threaded
 pickup nut,common,2,2,DIN 934 M2 x 0.4 4 AF x 1.60,Bolt Depot 18057,Retail,0.14,0.14,0.14,,https://boltdepot.com/Product-Details?product=18057,Check flats
 pickup washer,common,2,2,DIN 125 A M2 steel ID2.2 OD5 THK0.3,Metric stock,Allowance,0.50,0.50,0.50,,https://spaenaur.com/products/657-002,DIN 125 A M2
 pickup reach shim nominal,common,8,8,Yokomo ZC-S350A 3.1 x 5 x 0.50 stainless,Yokomo,Retail,2.49,2.49,2.49,,https://www.teamyokomo.com/en/collections/vintage-parts/products/zc-s350a,One pack of ten
