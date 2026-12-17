@@ -222,6 +222,22 @@ def chamber_sections(parts):
         render(view,label+"_section.png",(.22,-.85,.89),center,150,(1540,1060))
 
 
+def spring_section(parts):
+    center = head_shift+(direct.base+direct.cam_hole)/2
+    along = direct.base-direct.cam_hole
+    normal = -1j*along/abs(along)
+    section = block(-25,25,0,16,69,85).rotate((0,0,0),(0,0,1),np.angle(along,deg=True))
+    section = section.translate((center.real,center.imag,0))
+    visible = {"C_extension_return":parts["C_extension_return"]}
+    for name in ("C_flush_service_cover","C_bearing_bridge","C_bridge_spacer_0","C_bridge_screw_0","C_profile_cam","C_rocker"):
+        solid,role,color = parts[name]
+        cut = solid.intersect(section)
+        if cut.Solids():
+            visible[name] = cut,role,color
+    (OUT/"order").mkdir(exist_ok=True)
+    render(visible,"order/spring_section.png",(normal.real,normal.imag,.15),(center.real,center.imag,76.35),18,(1590,680))
+
+
 def generate():
     assert __debug__, "CAD checks require Python assertions"
     OUT.mkdir(exist_ok=True)
@@ -272,6 +288,7 @@ def generate():
         ("C_flush_service","C_rocker","C_input","C_output","C_park","C_profile","C_spindle","C_spring","C_extension",
          "C_bearing","C_pivot","C_mirror","C_fulcrum","C_bridge","C_yaw","C_first_surface"))}
     assembly(drive_parts,"cassette")
+    spring_section(drive_parts)
     carrier = {name:item for name,item in drive_parts.items() if name.startswith(("C_yaw","C_first_surface","C_spindle"))}
     render(carrier,"mirror_holder.png",(1,-.3,.7),(88,-12,90),35,(1240,970))
     underside = {name:item for name,item in drive_parts.items() if name.startswith(("C_bridge_spacer_0","C_bridge_screw_0","C_output_pin","C_fulcrum","C_extension","C_profile","C_spindle","C_rocker"))}
