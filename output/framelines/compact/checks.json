@@ -1,0 +1,109 @@
+{
+  "drive": {
+    "pin_stations": 1401,
+    "min_radial_mm": 0.004892865779580036,
+    "near_mirror_deg": 4.122607221592815
+  },
+  "size_mm": [
+    107.0,
+    35.0,
+    34.0
+  ],
+  "physical_base_mm": 70.0,
+  "effective_base_mm": 33.47826086956522,
+  "fixed_frame_errors": {
+    "1": {
+      "Toyo": {
+        "center_miss_film_XZ_mm": [
+          0.9384615384615386,
+          -1.3461538461538463
+        ],
+        "width_ratio": 1.0395191512634676
+      },
+      "Lomo": {
+        "center_miss_film_XZ_mm": [
+          0.8633751510609501,
+          -0.9568902062086904
+        ],
+        "width_ratio": 1.0395191512634676
+      }
+    },
+    "5": {
+      "Toyo": {
+        "center_miss_film_XZ_mm": [
+          4.692307692307693,
+          -6.730769230769232
+        ],
+        "width_ratio": 1.2023294841279888
+      },
+      "Lomo": {
+        "center_miss_film_XZ_mm": [
+          4.307881672464514,
+          -4.737823812108543
+        ],
+        "width_ratio": 1.2023294841279888
+      }
+    },
+    "14": {
+      "Toyo": {
+        "center_miss_film_XZ_mm": [
+          13.13846153846154,
+          -18.846153846153847
+        ],
+        "width_ratio": 1.596345040765469
+      },
+      "Lomo": {
+        "center_miss_film_XZ_mm": [
+          12.005405961007149,
+          -12.972155194613979
+        ],
+        "width_ratio": 1.596345040765469
+      }
+    }
+  },
+  "rays_per_frame_channel": 3456,
+  "pose_0": {
+    "intersections_checked": 38,
+    "patch_paths": 48
+  },
+  "pose_3.5": {
+    "intersections_checked": 38,
+    "patch_paths": 48
+  },
+  "pose_7": {
+    "intersections_checked": 38,
+    "patch_paths": 48
+  },
+  "pose_10.5": {
+    "intersections_checked": 38,
+    "patch_paths": 48
+  },
+  "pose_14": {
+    "intersections_checked": 38,
+    "patch_paths": 48
+  },
+  "scene_blocked_per_201": {
+    "Toyo_left": 0,
+    "Toyo_right": 73,
+    "Toyo_bottom": 77,
+    "Toyo_top": 0,
+    "Lomo_left": 0,
+    "Lomo_right": 58,
+    "Lomo_bottom": 74,
+    "Lomo_top": 0
+  },
+  "Toyo": 346,
+  "Lomo": 79,
+  "scene_blocked_per_201_near": {
+    "Toyo_left": 0,
+    "Toyo_right": 58,
+    "Toyo_bottom": 78,
+    "Toyo_top": 0,
+    "Lomo_left": 0,
+    "Lomo_right": 97,
+    "Lomo_bottom": 79,
+    "Lomo_top": 0
+  },
+  "Toyo_near": 313,
+  "Lomo_near": 79
+}
