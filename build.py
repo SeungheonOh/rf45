@@ -15,7 +15,7 @@ from handle import handle
 from holder import toyo_holder
 from graflok import graflok
 from body import COLORS, lightbox, bracket, handgrip, instant_back, block, axial, pin, turn_back, layout
-from finder import optics, platforms, finder_blank, plate_y, main_front, main_radius
+from finder import optics, platforms, finder_blank, plate_y, main_front, main_radius, relay_radius
 from mechanism import OUT, travel, back, motion, mirror, rf, head_shift, field_at, direct_path, folded_path, eye_plane
 from direct import inventory as pins
 from dry_seals import mount_seals
@@ -192,14 +192,17 @@ def optical_paths(parts):
     normal = complex(face.normalAt().x,face.normalAt().y)
     vertical_margin = rf.mirror_height/2-abs(axis-face.Center().z)-radius
     margins = []
+    window_gaps = []
+    assert relay_radius>=radius
     for ext in np.linspace(0,travel,15):
         angle = 2*motion(ext).theta
         direction = normal*np.exp(.5j*angle)
         reflected = 1-2*direction.real*direction
         assert abs(reflected-1j*np.exp(1j*angle))<1e-6
         margins.append(rf.mirror_width/2-radius/abs(direction.real))
-        patch = cq.Solid.makeCylinder(radius,48,(mirror.real,mirror.imag,axis),(-math.sin(angle),math.cos(angle),0))
-        assert body.intersect(patch).Volume()<1e-6
+        gauge = cq.Solid.makeCylinder(relay_radius,48,(mirror.real,mirror.imag,axis),(-math.sin(angle),math.cos(angle),0))
+        window_gaps.append(body.distance(gauge))
+    assert min(window_gaps)>.4
     assert min(vertical_margin,min(margins))>0
     field = min(field_at(station,aperture) for station,aperture in
                 [(rf.rear,8.75),(eye_plane,7.25),(8,7.25),(rf.main_seat_land,7.6),
@@ -218,6 +221,7 @@ def optical_paths(parts):
     return {"integral_rims_and_cover_within_blank":True,"gasket_squeeze_percent":100*compression,
             "mirror_center_above_axis_mm":face.Center().z-axis,
             "mirror_axial_probe_min_margin_mm":{"horizontal":min(margins),"vertical":vertical_margin},
+            "window_shell_probe":{"diameter_mm":2*relay_radius,"stations":len(window_gaps),"min_gap_mm":min(window_gaps)},
             "front_insertion_nominal_radial_gap_mm":rf.main_radial_clearance,
             "clear_shell_probe_diameter_mm":2*radius,"proxy_full_pupil_field_at_stops_deg":field}
 
@@ -313,6 +317,7 @@ def generate():
     render(underside,"finder_underside.png",(0,-.08,-1),(13,-8.28,72),55,(1690,455))
     carrier = {name:item for name,item in drive_parts.items() if name.startswith(("C_yaw","C_first_surface","C_spindle"))}
     hub = mirror+head_shift
+    render(head,"mirror_window.png",(-.24,1,.15),(hub.real-3,hub.imag+rf.front-3,rf.axis_z),35,(1360,780))
     render(carrier,"mirror_holder.png",(1,-.3,.7),(hub.real,hub.imag-2,91),39,(1240,970))
     render(carrier,"mirror.png",(.16,1,.34),(hub.real,hub.imag,93),31,(1060,980))
     render(carrier,"mirror_lock.png",(.14,1,.34),(hub.real,hub.imag+3,85.8),14,(1360,700))

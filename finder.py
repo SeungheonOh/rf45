@@ -11,6 +11,10 @@ axis = rf.axis_z
 left = -mirror.real
 right = mirror.real
 beam = mirror.imag
+mirror_bay_half_width = 13.5
+mirror_bay_front = beam+13
+relay_radius = 6.5
+window_reach = relay_radius+.5
 main_front = beam+rf.main_front
 main_radius = rf.main_OD/2+rf.main_radial_clearance
 eye_rim = eye_plane-rf.eye_thickness+rf.eye_sag
@@ -133,9 +137,10 @@ def pcx():
             .lineTo(radius,0).lineTo(0,0).close().revolve(360,(0,0),(0,1)).val())
 
 
-def patch_window(low,high,offset=0):
-    return rounded(block(right-19-offset,right+11+offset,low,high,
-                         axis-7-offset,axis+7+offset),"|Y",rf.window_radius+offset)
+def patch_window():
+    opening = block(right-mirror_bay_half_width,right+window_reach,mirror_bay_front-.5,rf.front+1,
+                    axis-window_reach,axis+window_reach)
+    return rounded(opening,"|Y",rf.window_radius)
 
 
 def finder_blank():
@@ -169,13 +174,12 @@ def housing(pickup_slot=None):
     for xpos,zpos in retainer_sites:
         body = body.cut(heat.pilot(heat.kit.M2,(xpos,plate_y,zpos),heat.front))
     body = body.cut(cross(beam,axis,left+7,aux_end,rf.aux_OD/2+.2),
-                    cross(beam,axis,aux_end-.1,left+29,6),cross(beam,axis,left+29,right-10,6.5))
-    mirror_space = block(right-13.5,right+13.5,beam-13.25,beam+13,81.3,mirror_top+1)
+                    cross(beam,axis,aux_end-.1,left+29,6),cross(beam,axis,left+29,right-10,relay_radius))
+    mirror_space = block(right-mirror_bay_half_width,right+mirror_bay_half_width,
+                         beam-13.25,mirror_bay_front,81.3,mirror_top+1)
     corner = max((edge for edge in mirror_space.Edges() if edge.BoundingBox().zlen>1),
                  key=lambda edge:edge.Center().x+edge.Center().y)
-    body = body.cut(mirror_space.fillet(2.5,[corner]),
-                    patch_window(12.5,rf.front+1),patch_window(rf.front-.3,rf.front+1,2.3),
-                    patch_window(rf.front-1.55,rf.front+1,.15),
+    body = body.cut(mirror_space.fillet(2.5,[corner]),patch_window(),
                     axial(left,axis,rf.rear-1,rf.rear+.15,12.45),
                     axial(left,axis,rf.rear-1,rf.rear+1.4,8.9))
     return body.clean()

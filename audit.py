@@ -28,6 +28,8 @@ def cassette_access(parts,theta):
     direction = complex(-np.sin(theta),np.cos(theta))
     start = shaft+7.1*direction
     driver = cq.Solid.makeCylinder(.50,20,(start.real,start.imag,parts["C_yaw_lock"].Center().z),(direction.real,direction.imag,0))
+    window_gap = min(driver.distance(parts[name]) for name in ("C_shell_lower","C_shell_upper"))
+    assert window_gap>.5
     for key in ("C_shell_lower","C_shell_upper","C_yaw_carrier","C_first_surface"):
         assert abs(driver.intersect(parts[key]).Volume())<1e-6,key
     stage = [key for key in parts if key.startswith("C_yaw_") or key=="C_first_surface"]
@@ -52,7 +54,7 @@ def cassette_access(parts,theta):
     tool = cq.Solid.makeCylinder(.50,34,start,direction)
     for key in stage+["C_shell_lower"]:
         assert abs(tool.intersect(parts[key]).Volume())<1e-6,("V",key)
-    return {"front_hex_key_clear_diameter":1.0,"yaw_lift_checked_mm":9,
+    return {"front_hex_key_clear_diameter":1.0,"driver_window_gap_mm":window_gap,"yaw_lift_checked_mm":9,
             "open_nut_insertion":"Bare PA12 carrier: lock from below, vertical trim from above",
             "insertion_samples_each":13,"preinstalled_yaw_screw_backoff_mm":.35,
             "lid_off_V_driver_clear_diameter":1.0,"horizontal_zero":"Clock carrier on spindle"}
