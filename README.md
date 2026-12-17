@@ -41,6 +41,8 @@ This moves the nut shadows away from the Toyo diagonals. It does not eliminate c
 
 ## Finder support
 
+[Rangefinder shopping list](output/order/rf_sourcing.md) · exact sizes, retail links, installed fit checks and alternatives that need a redesign. Check bushing availability and spring attachments before ordering the plates.
+
 [Installed close-up](output/support.png) · [Bracket alone](output/bracket.png) · [Formed STEP](output/order/step/C_saddle.step) · [Shop drawing](output/order/step/C_saddle.pdf)
 
 Both backs use one centered 50 mm neck and a 144 mm wide pad hidden under the finder. The pad retains the four original screws. Quote one rearward 90° bend in bare 1.50 mm 304 stainless using [JLC's standard outer radius](https://jlccnc.com/help/article/sheet-metal-fabrication-guidelines) of 2.75 mm (1.25 mm inside). Send the STEP and matching PDF, not the estimated flat DXF.
