@@ -10,6 +10,7 @@ from OCP.GProp import GProp_GProps
 
 import linkage
 import mounting
+from handle import handle
 from holder import toyo_holder
 from graflok import graflok
 from body import COLORS, lightbox, bracket, handgrip, instant_back, block, axial, pin, turn_back, layout
@@ -35,6 +36,7 @@ def scene():
     graflok(add)
     bracket(add)
     handgrip(add)
+    handle(add)
     platforms(add)
     optics(add)
     mounting.front(add)
@@ -231,13 +233,14 @@ def generate():
         assembly(camera,label)
         assembly(close,label+"_near",include)
         print(label,len(camera),flush=True)
-        render(camera,label+".png",(-.65,1,.33),(13,30,23),240,(1750,1350))
+        render(camera,label+".png",(-.65,1,.33),(37,49,16),303,(1750,1350))
         if label=="Lomo":
             receiver = {key:item for key,item in camera.items() if key.startswith("L_") and not key.startswith("L_Graflok_")}
             render(receiver,"lomo_lip.png",(-.48,-1,.35),(6,22,2),188,(1520,1120))
             render({key:item for key,item in camera.items() if key.startswith("L_")},
                    "lomo_seated.png",(-.55,-1,.47),(4,4,0),207,(1520,1120))
         if label=="Toyo":
+            render(camera,"grip.png",(.72,1,.64),(105,70,50),98,(1420,1090))
             mount_view = {key:item for key,item in camera.items() if not key.startswith("B_")}
             render(mount_view,"mount_rear.png",(0,-1,0),(23,40,21),205,(1650,1350))
             render(camera,"chamber_access.png",(0,1,0),(9,45,8),128,(1570,1250))

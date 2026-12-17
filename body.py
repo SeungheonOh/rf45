@@ -64,7 +64,6 @@ layout = MountLayout(CFG.flange,grip_rear-mount.strap,grip_rear,CFG.flange.grip_
 PRINT = "print"
 CUT = "cut"
 METAL = "metal"
-WOOD = "wood"
 BUY = "reference"
 COLORS = {"body":"#486683", "ivory":"#F1E3C7", "rail":"#68808C", "metal":"#ABB9C4",
           "ebony":"#272F37","slide":"#3A4651","label":"#ECE9DA","emulsion":"#728D8D",
@@ -490,7 +489,6 @@ def strap_roots(outside,layout=layout,drill=True):
 def handgrip(add,layout=layout):
     center = complex(grip.center_x,layout.forming_axis)
     half = grip.length/2
-    radius = grip.diameter/2
     width = grip.strap_width/2
     front,outside = layout.grip_rear,layout.grip_face
     plane = (0,(front+outside)/2,0)
@@ -509,19 +507,6 @@ def handgrip(add,layout=layout):
 
     surface = half+grip.arm_thickness
     arm = arm.cut(pin(center,half-1,surface+1,3.3))
-    wood = rounded(pin(center,-half,half,radius),"not |Z",3.5)
-    bolt = fasteners.button(6,12).mirror("XY").translate((center.real,center.imag,surface))
-    insert = ring(center,half-13,half,4.5,3)
-    for name,sign in [("upper",1),("lower",-1)]:
-        for inset in [6,8.2]:
-            station = sign*(half-inset)
-            groove = cq.Solid.makeTorus(radius+.12,.55,(center.real,center.imag,station))
-            wood = wood.cut(groove)
-        for label,part,kind,color in [("arm",arm,METAL,"saddle"),("screw",bolt,BUY,"metal"),
-                                      ("insert",insert,BUY,"metal")]:
-            mounted = part if sign==1 else part.mirror("XY")
-            if label=="arm":
-                mounted = roots[name].fuse(mounted).clean()
-            add("D_"+name+"_"+label,mounted.mirror("XZ",plane),kind,color)
-        wood = wood.cut(pin(center,*sorted([sign*(half-15),sign*(half+1)]),4.5))
-    add("D_cylindrical_grip",wood.mirror("XZ",plane),WOOD,"handle")
+    for name,terminal_arm in [("upper",arm),("lower",arm.mirror("XY"))]:
+        mounted = roots[name].fuse(terminal_arm).clean()
+        add("D_"+name+"_arm",mounted.mirror("XZ",plane),METAL,"saddle")

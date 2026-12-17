@@ -11,14 +11,14 @@ from vtk.util.numpy_support import vtk_to_numpy
 
 from audit import read_parts
 from linkage import group
-from mechanism import OUT, back, head_shift, lomo, mirror, motion, pivot, travel
+from mechanism import CFG, OUT, back, head_shift, lomo, mirror, motion, pivot, travel
 from cassette import spring_eyes
 from render import aim, capture_frame, stage
 
 FPS = 24
 VIEW = (1216,900)
 CHAPTERS = [
-    (7,"Field camera","4 × 5    /    65 mm f4","150 mm optical base","14 mm focus travel"),
+    (7,"Field camera","4 × 5    /    65 mm f4","Grip cable release","M6 through-bolt"),
     (6,"Split mount","Exploded assembly","4 × M3   /   lens flange","4 × M4   /   chamber"),
     (6,"Front cell","Ø37 negative","Compliant gasket","Four M2 screws"),
     (4,"Coupling","Push-only pickup","Infinity pushes in","Spring follows out"),
@@ -87,7 +87,11 @@ def shot(actors,display,index,phase,ext):
         origin = np.zeros(3)
         angle = 0
         scale = 1
-        if index==1:
+        if index==0 and name=="D_release_button":
+            shift[2] = -CFG.grip.release.stroke*(ease(phase,.65,.7)-ease(phase,.74,.79))
+        elif index==1:
+            if name in ("D_release_loop","A_shutter_release_plug"):
+                visible = spread<.001
             if name.startswith("A_outer_screw"):
                 shift[1] = 150
             elif name.startswith("A_M3_screw"):
@@ -104,6 +108,10 @@ def shot(actors,display,index,phase,ext):
                 shift[1] = -71 if name.startswith(("B_dark","B_rail","B_flange")) else -125
             elif name.startswith("D_"):
                 shift[1] = 25
+                if name in ("D_upper_washer","D_grip_bolt","D_standoff"):
+                    shift[2] = 50 if name=="D_grip_bolt" else 26
+                if name in ("D_lower_washer","D_locknut"):
+                    shift[2] = -35 if name=="D_locknut" else -17
             elif not name.startswith(("C_saddle","C_fork_screw")):
                 shift[2] = 80
             shift *= spread
@@ -121,6 +129,8 @@ def shot(actors,display,index,phase,ext):
                       "C_pivot","C_mirror","C_spring","C_extension","A_pushrod"))
             if index==3:
                 visible |= moving=="linear" or name.startswith(("A_female","A_male","C_cube","C_NMN","C_L11191","C_L6008"))
+                if name=="A_shutter_release_plug":
+                    visible = False
             if moving=="linear":
                 shift[1] = ext
             if moving in ("rocker","mirror"):
@@ -140,6 +150,8 @@ def shot(actors,display,index,phase,ext):
                 origin = (0,back.film_depth-back.holder_thickness-4-back.spring_length,0)
                 scale = 1-lift/back.spring_length
         elif index==6:
+            if name in ("A_shutter_release_plug","D_release_loop"):
+                visible = False
             if name.startswith("B_"):
                 visible = phase<.49
                 shift[1] = -133*ease(phase,.12,.42)
@@ -171,7 +183,9 @@ def shot(actors,display,index,phase,ext):
             actor.SetPosition(*shift)
     if index==0:
         swing = .57+math.tau*(.25*phase+.75*ease(phase,0,1))
-        aim(display,(math.sin(swing),math.cos(swing),.34+.12*math.sin(swing)),(22,33,21),282)
+        detail = ease(phase,.5,.625)-ease(phase,.79,.96)
+        target = (36+73*detail,55+22*detail,20+37*detail)
+        aim(display,(math.sin(swing),math.cos(swing),.34+.12*math.sin(swing)),target,323-227*detail)
     elif index==1:
         aim(display,(1,.66-.34*phase,.52),(26,24,26+35*spread),262+181*spread)
     elif index==2:
@@ -190,7 +204,7 @@ def shot(actors,display,index,phase,ext):
         aim(display,(-.25,-1,.24-.66*detail),(4-90*entry,14,9-37*detail),250+95*entry-32*detail)
     else:
         swing = -1.85+2.38*ease(phase,-.09,1.09)
-        aim(display,(math.sin(swing),math.cos(swing),.35),(20,32,22),270)
+        aim(display,(math.sin(swing),math.cos(swing),.35),(36,55,20),323)
 
 
 def main():

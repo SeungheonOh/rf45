@@ -6,6 +6,7 @@ import cadquery as cq
 import numpy as np
 
 import cassette
+import handle
 from body import BUY, METAL, axial, block, pin, ring, rounded
 from finder import dowel, planar, swivel
 from mechanism import (cam_hook, cam_stations, drive, fits, fixed_bore, head_shift,
@@ -164,6 +165,8 @@ def cavity(body):
 
 
 def group(name):
+    if name=="D_release_loop":
+        return "cable"
     if name=="C_extension_return":
         return "spring"
     if name=="C_spring_cam_pin":
@@ -192,5 +195,9 @@ def pose(parts,extension):
             part = part.translate((0,extension,0))
         elif kind=="spring":
             part = cassette.return_spring(state.theta).translate((head_shift.real,head_shift.imag,0))
+        elif kind=="cable":
+            if extension>travel:
+                continue
+            part = handle.loop(extension)
         result[name] = part
     return result

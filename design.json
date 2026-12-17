@@ -152,7 +152,24 @@
     "seam_deg": 13.5,
     "seam_gap": 5,
     "upper_blend": 32,
-    "lower_blend": 5
+    "lower_blend": 5,
+    "bolt": 150,
+    "tube": 100,
+    "collar": 15,
+    "standoff": 5,
+    "washer": 1.6,
+    "locknut": 6,
+    "end_relief": 0.50,
+    "release": {
+      "offset": 29,
+      "barrel": 8,
+      "shoulder": 16,
+      "stroke": 6,
+      "split": 1.20,
+      "plug_angle": 31,
+      "plug_y": 3.5,
+      "length": 400
+    }
   },
   "finder": {
     "base": 150,

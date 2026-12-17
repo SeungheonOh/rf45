@@ -45,7 +45,6 @@ routes = {
     "C_rocker":("7075-T651","2.50 finished; 4, 5, 2 H7; radial M1.6x0.35 at 51 degrees."),
     "C_input_eccentric":("7075-T651","Finish eccentric pin seat and screwdriver slot; no retaining compound on shank."),
     "C_saddle":("304 stainless",f"{mount.strap:.2f} sheet. Quote formed STEP with step/C_saddle.pdf. One shop bend 90° rearward R{mount.bend_radius:.2f} inside; four underside countersinks. DXF reference only."),
-    "D_cylindrical_grip":("wood","Turn grip; check end insert pilots."),
     "D_upper_arm":("304 stainless","1.50 annealed sheet. Laser only. Upper: 12 and 3 o'clock from rear. Hand twist."),
     "D_lower_arm":("304 stainless","1.50 annealed sheet. Laser only. Lower: 6 and 9 o'clock from rear. Hand twist opposite."),
     "L_keeper_1":("304 stainless",f"Two identical flat locks, {lomo.keeper_thickness:.2f} sheet. Two round Ø3.4 holes each. Deburr both sides."),
@@ -170,7 +169,8 @@ def generate():
     assert parts.keys()==roles.keys()
     names = {name for name,row in roles.items() if row["role"]!="reference"}
     printable_names = {name for name in names if roles[name]["role"]=="print"}
-    assert printable_names=={"C_shell_lower","C_shell_upper","B_dark_chamber","L_short_chamber","C_yaw_carrier"}
+    assert printable_names=={"C_shell_lower","C_shell_upper","B_dark_chamber","L_short_chamber","C_yaw_carrier",
+                             "D_cylindrical_grip","D_release_saddle","D_release_cap"}
     assert names-printable_names-set(pairs.values())=={key for key in routes if "seal" not in key}
     shapes = {name:localize(name,parts[name]) for name in routes.keys()|names}
     report = {"nylon":{}}
@@ -215,6 +215,10 @@ def generate():
             stock,notes = "PA12 MJF/SLS","Virgin pilots. Qualify inserts before printing housing."
             if name=="C_yaw_carrier":
                 stock,notes = "PA12 HP MJF","Unloaded. Clear both open M1.6 nut slots and V seat of powder. No tapped holes. Dry-fit before bonding."
+            if name=="D_cylindrical_grip":
+                notes = "Clear all six channels and stepped core. Check against actual metal stack before bonding."
+            if name.startswith("D_release_"):
+                notes = "Split cable mount. Confirm actual barrel and shoulder before printing. No tapped holes."
             path,report["nylon"][name] = printable(name,shape)
             reference = str(single_step(name,shape,STEP).relative_to(ORDER))
         elif name in blanks:
@@ -224,6 +228,9 @@ def generate():
             if name in ("C_saddle","A_pushrod","A_pickup_plate"):
                 path = single_step(name,shape,STEP)
                 reference = str(flat.relative_to(ORDER))
+            elif name in ("D_upper_arm","D_lower_arm"):
+                assert abs(blanks[name].BoundingBox().zlen-1.5)<1e-5
+                reference = str(single_step(name,blanks[name],STEP).relative_to(ORDER))
             elif roles[name]["role"]=="metal":
                 reference = str(single_step(name,shape,STEP).relative_to(ORDER))
         else:

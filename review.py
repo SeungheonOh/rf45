@@ -10,6 +10,7 @@ from OCP.BRepAdaptor import BRepAdaptor_Surface
 import audit
 import build
 import fastener_check
+import handle
 import insert_check
 import linkage
 import mounting
@@ -65,6 +66,8 @@ def check_stations(extensions):
         if extension<=travel:
             assert gap("C_input_roller","A_pushrod")<1e-5
             assert gap("C_saddle","A_pushrod")>.3 and stop>.15
+            assert gap("D_release_loop","D_release_barrel")<1e-5
+            assert gap("D_release_loop","A_shutter_release_plug")<1e-5
         else:
             assert stop<1e-5
         data = {"extension_mm":extension,"stop_gap_mm":stop,"cap_gap_mm":gap("C_input_eccentric","C_profile_cam"),
@@ -76,6 +79,11 @@ def check_stations(extensions):
         data.update(spring_to_cam_mm=gap("C_extension_return","C_profile_cam"),
                     spring_to_cover_mm=gap("C_extension_return","C_flush_service_cover"),
                     spring_to_rocker_mm=gap("C_extension_return","C_rocker"))
+        if extension<=travel:
+            spine = handle.route(extension)
+            radius = 1/max(spine.curvatureAt(station) for station in np.linspace(.001,.999,240))
+            data.update(loop_min_radius_mm=round(radius,4),loop_grip_gap_mm=gap("D_release_loop","D_cylindrical_grip"))
+            assert radius>25 and data["loop_grip_gap_mm"]>5
         for anchor,stop_face in [("C_spring_base_pin","C_profile_cam"),("C_spring_cam_pin","C_flush_service_cover")]:
             clearance = gap(anchor,stop_face)
             assert .10<clearance<CFG.drive.spring.wire-.05,(anchor,clearance)
@@ -133,7 +141,12 @@ def access(parts,parked):
         for name,part in targets.items():
             if not bounds.IsOut(part.BoundingBox().wrapped):
                 assert abs(path.intersect(part).Volume())<1e-5,("pickup access",name)
-    fixed = {name:part for name,part in parts.items()
+    angle = np.deg2rad(CFG.grip.release.plug_angle)
+    origin = parts["A_shutter"].BoundingBox().ymin+CFG.grip.release.plug_y
+    withdrawal = pin(0,34.36,handle.plug_radius+20,2.9).rotate((0,0,0),(0,1,0),90+np.rad2deg(angle))
+    unplugged = {name:part for name,part in parts.items() if name not in ("D_release_loop","A_shutter_release_plug")}
+    clear(withdrawal.translate((0,origin,0)),unplugged)
+    fixed = {name:part for name,part in unplugged.items()
              if name!="A_pushrod" and (not name.startswith("A_pickup_") or name=="A_pickup_plate")}
     for level in CFG.pickup.levels:
         nut = parts[f"A_pickup_nut_{level}"].BoundingBox()
@@ -158,6 +171,8 @@ def access(parts,parked):
     lever_gap = envelope.distance(plate)
     assert lever_gap>1
     return {"service_extension":travel,"board_swing_radius_mm":radius,"nut_tool_OD_mm":7,
+            "first_step":"Unscrew cable at shutter. Withdraw and park flexible loop outside lensboard swing.",
+            "release_plug_withdrawal_mm":20,
             "shutter_lever_envelope_radius_mm":lever_radius,"plate_to_lever_envelope_mm":lever_gap,
             "pickup_release":"Remove M2 hardware and shims; clear roller, lower, shift right then forward.",
             "release_forward_mm":release,"lower_mm":lower,"right_mm":side}
@@ -321,11 +336,53 @@ def interfaces():
         save(label+".json",report)
 
 
+def grip_access(parts):
+    center = handle.axis
+    spec = CFG.grip
+    bolt = parts["D_grip_bolt"].BoundingBox()
+    chain = ["grip_bolt","upper_washer","standoff","upper_arm","upper_collar","core_tube",
+             "lower_collar","lower_arm","lower_washer","locknut"]
+    for upper,lower in zip(chain,chain[1:]):
+        assert parts["D_"+upper].distance(parts["D_"+lower])<1e-5,(upper,lower)
+    gap = min(parts["D_cylindrical_grip"].distance(parts["D_"+arm+"_arm"]) for arm in ("upper","lower"))
+    assert gap>=spec.end_relief-1e-5
+    assert parts["D_release_saddle"].distance(parts["D_upper_washer"])>.4
+    assert parts["D_release_saddle"].distance(parts["D_upper_arm"])<1e-5
+    assert parts["D_release_barrel"].distance(parts["D_release_cap"])<1e-5
+    assert parts["D_release_barrel"].distance(parts["D_release_saddle"])<1e-5
+    def corridor(tool,omit):
+        bounds = tool.BoundingBox().wrapped
+        for name,solid in parts.items():
+            if name not in omit and not bounds.IsOut(solid.BoundingBox().wrapped):
+                assert abs(tool.intersect(solid).Volume())<1e-5,("grip access",name)
+    corridor(pin(center,bolt.zmin,bolt.zmax+spec.bolt,3.10),{"D_grip_bolt","D_locknut"})
+    corridor(pin(center,handle.head+.001,bolt.zmax+spec.bolt,5.1),{"D_grip_bolt"})
+    corridor(pin(center,bolt.zmin-50,handle.nut_face-.001,8),{"D_grip_bolt","D_locknut"})
+    trigger = center+spec.release.offset*1j
+    corridor(pin(trigger,handle.shoulder+4,handle.shoulder+spec.release.stroke+18,7),{"D_release_button"})
+    for side in (-1,1):
+        screw = parts[f"D_release_screw_{side}"]
+        lock = parts[f"D_release_nut_{side}"]
+        assert lock.distance(parts["D_release_saddle"])<1e-5
+        assert screw.distance(parts["D_release_cap"])<1e-5
+        tool = axial(trigger.real+side*handle.boss_spacing,handle.jaw_level,
+                     trigger.imag-32,lock.BoundingBox().ymin+2,3.75)
+        for label in ("saddle","barrel","cap"):
+            assert tool.distance(parts["D_release_"+label])>.05
+    projection = parts["D_locknut"].BoundingBox().zmin-bolt.zmin
+    assert 2<projection<4 and projection+spec.locknut<24
+    return {"clamp_path":chain,"projection_mm":round(projection,4),"bolt_insertion_diameter_mm":6.2,
+            "bottom_socket_OD_mm":16,"grip_relief_each_end_mm":round(gap,4),"trigger_nut_socket_off_camera_mm":7.5,
+            "trigger_socket_engagement_mm":2,
+            "button_head_travel_mm":spec.release.stroke,"free_casing_mm":handle.flex_length,
+            "limits":"Nominal dimensions only. Button, socket, travel, cable curvature and return need physical checks. No proof load implied."}
+
+
 def review():
     (OUT/"order").mkdir(exist_ok=True)
     first,second,shared = cameras()
     near = linkage.pose(first,travel)
-    data = {"support":support_check(first|second),"spring_install":spring_install(first),
+    data = {"support":support_check(first|second),"spring_install":spring_install(first),"handle":grip_access(first|second),
             "infinity":audit.cassette_access(first,0,10),
             "close":audit.cassette_access(near,motion(travel).theta),
             "pickup":access(near,linkage.pose(first,linkage.park))}
