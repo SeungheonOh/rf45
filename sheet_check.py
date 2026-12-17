@@ -89,25 +89,30 @@ def image_extension(turns):
     return lens.f**2*focus/(lens.f**2+focus*(focus-grid))
 
 
+def blur_envelope(params,input_error,normal):
+    anchor,roller,slope,reach,level = params
+    angular = (fits.mirror_arcmin+fits.observer_arcmin/(2*mag))*arcmin
+    drift = input_error+fits.axis_excursion
+    worst = np.zeros_like(grid)
+    for sign in (-1,1):
+        theta = position(anchor,roller,slope,reach,level+sign*normal,grid+sign*drift)
+        image = image_extension(theta+sign*angular)
+        error = abs(image-grid)+fits.loaded_register_error+fits.lens_fit_error
+        blur = lens.pupil_f4_diameter*error/(lens.pupil_at_infinity+image)
+        worst = np.maximum(worst,blur.max(axis=0))
+    return worst
+
+
 def sweep(count,reading_error,input_error):
     params,limits = calibrate(count,reading_error)
-    anchor,roller,slope,reach,level = params
     ideal = position(*params,grid)
     assert np.all(np.diff(ideal)>0)
     miss = abs(image_extension(ideal)-grid)
     limits.update(cases=len(ideal),nominal_mm=max(miss[-1]),lens_error_mm=miss.max())
-    angular = (fits.mirror_arcmin+fits.observer_arcmin/(2*mag))*arcmin
-    drift = input_error+fits.axis_excursion
-    blur = {}
-    for normal in (0,.010,.015,.02073344,.025,.10):
-        worst = 0
-        for sign in (-1,1):
-            theta = position(anchor,roller,slope,reach,level+sign*normal,grid+sign*drift)
-            image = image_extension(theta+sign*angular)
-            error = abs(image-grid)+fits.loaded_register_error+fits.lens_fit_error
-            worst = max(worst,np.max(lens.pupil_f4_diameter*error/(lens.pupil_at_infinity+image)))
-        blur[str(normal)] = worst
-    limits["blur_mm_by_normal_error_mm"] = blur
+    limits["blur_mm_by_normal_error_mm"] = {
+        str(normal): blur_envelope(params,input_error,normal).max()
+        for normal in (0,.010,.015,.02073344,.025,.10)
+    }
     return limits
 
 
