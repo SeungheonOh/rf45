@@ -15,11 +15,11 @@ One camera front, one 192 × 35 × 40 mm finder, two interchangeable light boxes
 
 ## Grip and shutter
 
-[Trigger detail](output/grip.png) · [Grip STEP](output/grip.step) · [Hardware and installation](output/order/assembly.md#grip-and-cable-release)
+[Trigger detail](output/grip.png) · [Cable exit](output/grip_exit.png) · [Side view](output/grip_side.png) · [Grip STEP](output/grip.step) · [Print STL](output/order/FDM/D_cylindrical_grip.stl) · [Installation](output/order/assembly.md#grip-and-cable-release)
 
-One **M6 × 150** bolt clamps the two steel straps against a 130 mm metal stack (15 + 100 + 15). The Ø36 black PLA-P prototype grip shell is 129 mm tall to leave 0.50 mm relief at each end. The old grip inserts are gone. Form one of each **flat** blank by hand. The two individual arm STEPs are flat for JLC sheet quoting; see the assembly for the twists.
+The smooth Ø36 grip stands vertically between the straps. One **M6 × 150** bolt clamps the 130 mm reinforced printed core, with an 8 mm crown around the head. No grip inserts, tube or separate clamp. Form the two different flat straps by hand. Support the camera from below: test for movement and creep before relying on the grip.
 
-A detachable two-screw V-clamp carries a [mechanical cable release](https://www.bhphotovideo.com/c/product/1425606-REG/vello_tsr_40_threaded_shutter_release_cable.html). The stationary collar sits on the saddle, not on the moving plunger. The modeled route retains the same free cable length over the full stroke. Socket angle, collar dimensions, casing length and button travel are adjustable estimates, not measured Copal or Vello geometry. Disconnect and move the cable aside **before** turning the lensboard.
+The owned 40 cm [eTone release](https://www.ebay.com/itm/187153365165) drops into the integral shoulder. The socket pitches 20° forward and cants 17° to bring the **cable exit 12.77 mm toward the lens axis** from the bolt. The stationary flange rests in the recess without positive retention. Check the barrel, flange, plug, stroke, cable length and hand clearance against the actual release. The [motion check](output/checks/motion.json) models a possible route, not the stiffness of the cable. Disconnect and move it aside before swinging the pickup or turning the lensboard.
 
 ## Back interfaces
 

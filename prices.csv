@@ -5,9 +5,7 @@ L_short_chamber,1,22.15,JLC3DP,Preview,Dec 17; Black PLA-P continuous rectangula
 C_shell_upper,1,11.98,JLC3DP,Preview,Dec 17; Black PLA-P; mirror pocket and split; confirm thin walls
 C_shell_lower,1,8.30,JLC3DP,Preview,Dec 17; Black PLA-P; drive relief and rod port; confirm thin walls
 C_yaw_carrier,1,1.05,JLC3DP,Preview,Dec 17; Black PA12-HP; confirm captive nut and V fit
-D_cylindrical_grip,1,7.33,JLC3DP,Preview,Black PLA-P; clear channels; tube fit and load test
-D_release_cap,1,1.05,JLC3DP,Preview,PA12 HP black; match actual release
-D_release_saddle,1,1.89,JLC3DP,Preview,PA12 HP black; match actual release
+D_cylindrical_grip,1,,JLC3DP,RFQ,Requote smooth black PLA-P prototype with integrated inboard release and reinforced core
 B_pull_-1,2,2.10,JLC3DP,Preview,PA12 HP black; two pieces in price; verify bond
 C_saddle,1,6.58,JLC sheet,Preview,Dec 17; 304 formed STEP with rocker relief; confirm bend and underside countersinks
 A_pickup_plate,1,4.14,JLC sheet,Preview,Dec 17; 304 formed STEP; check fold and holes
@@ -27,7 +25,7 @@ C_main_gasket,1,,DIY,RFQ,Soft foam sheet for glass
 D_gap_seal_left,1,,DIY,RFQ,One small sheet covers both M65 gap shields
 D_gap_seal_right,1,0,DIY,Included,Same sheet as left gap shield
 inner flange screw,4,0.32,Bolt Depot 7215,Retail,Confirm DIN 7991 head not larger ISO
-inner nut,4,0.28,Bolt Depot 4773,Retail,Also buy two of the same for the trigger
+inner nut,4,0.28,Bolt Depot 4773,Retail,Four at flange
 outer chamber screw,4,0.32,Bolt Depot 6620,Retail,Reused between backs
 flange insert,4,0,Owned,Included,Four per chamber; eight for both
 pickup screw,2,0.24,Bolt Depot 6365,Retail,M2 x 10; confirm fully threaded
@@ -37,15 +35,10 @@ pickup reach shim nominal,8,2.49,Super-G,Retail,One pack of ten Yokomo ZC-S350A;
 pickup trim shim selection,1,,Shim stock,RFQ,Include 0.010 increments for matched stacks
 grip through bolt,1,1.96,Bolt Depot 15449,Retail,150 under head; check at least 24 threaded length and head OD up to 10.22
 grip locknut,1,0.11,Bolt Depot 4795,Retail,Check full nylon engagement
-grip top washer,1,0.14,Bolt Depot 23040,Retail,Confirm 1.60 gauge
-grip bottom washer,1,0.05,Bolt Depot 4527,Retail,DIN 125 M6; check actual gauge 1.4–1.8
+grip top washer,1,0.05,Bolt Depot 4527,Retail,DIN 125 M6; check actual gauge 1.4–1.8
+grip bottom washer,1,0.14,Bolt Depot 23040,Retail,Confirm 1.60 gauge
 grip standoff,1,,Vital Parts,RFQ,Stock and minimum pack unconfirmed
-grip collars,2,,Vital Parts,RFQ,Stock and minimum pack unconfirmed
-grip tube,1,3.99,ServoCity,Retail,4100-0810-0100
-release clamp screw,2,,Metric stock,RFQ,ISO 7380-1 M3 x 18
-release clamp nut,2,0.14,Bolt Depot 4773,Retail,Six total M3 nuts including four at flange
-cable release,1,5.99,B&H,Retail,TSR-40; the physical interfaces are estimates
-grip bonding supply,1,,DIY,RFQ,Qualify PLA and PA12 bonds to aluminum first
+cable release,1,0,Owned,Included,40 cm eTone; verify plug barrel shoulder and free length before printing
 front retainer screw,4,0.24,Bolt Depot 6809,Retail,Confirm head
 front brass insert,4,0,Owned,Included,Use actual kit on coupon first
 head clamp screw,5,,SKDIN,RFQ,Confirm M2 x 25 length and head
@@ -77,4 +70,4 @@ compression spring,4,,Lee Spring,RFQ,LCM045B 05S candidate; verify forces and pa
 pressure pads,4,,DIY,RFQ,One adhesive strip
 keeper screw,4,0.24,Bolt Depot 7218,Retail,Two for each lock
 keeper insert,4,0,Owned,Included,M3
-assembly supplies,1,,DIY,RFQ,Matte lining shim stock and optical adhesive; do not repurchase common supplies
+assembly supplies,1,,DIY,RFQ,Matte lining shim stock and adhesives including Toyo pull bond if applicable; do not repurchase common supplies

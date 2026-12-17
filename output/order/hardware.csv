@@ -15,15 +15,10 @@ common,1,pickup trim shim selection,ID2.2 to 3.1 OD5 matched stock shims incl 0.
 tool,1,pickup setting tools,Feeler blades plus micrometer and thin 4 AF wrench or driver OD <=7,Measure stacks flat; do not rely on nominal shim thickness
 common,1,grip through bolt,DIN 912 M6 x 1 x 150 head OD10 x 6 hex 5,From top; require >=24 threaded length; https://www.kljack.com/products/-6c150kcs-12/
 common,1,grip locknut,DIN 985 M6 x 1 AF10 height 6,Fresh nylon ring; 10 AF socket OD <=16 below; 2.8 nominal protrusion
-common,1,grip top washer,DIN 9021 M6 ID6.4 OD18 x 1.6,Large washer captures the removable saddle over the standoff
-common,1,grip bottom washer,DIN 125 A M6 ID6.4 OD12 x 1.6,Under lower strap
-common,1,grip standoff,RS-64-100-50-ALU ID6.4 OD10 x 5,Under large washer; metal to metal; https://www.vital-parts.co.uk/round-metal-spacers/52820-rs-64-100-50-alu
-common,2,grip collars,RS-64-120-150-ALU ID6.4 OD12 x 15,One at each end; verify stock and lengths; https://www.vital-parts.co.uk/round-metal-spacers/52822-rs-64-120-150-alu
-common,1,grip tube,ServoCity 4100-0810-0100 aluminum ID8 OD10 x 100,Do not substitute 6 ID; verify straightness and square ends; https://www.servocity.com/metric-aluminum-tubing/
-common,2,release clamp screw,ISO 7380-1 M3 x 18 OD5.7 x 1.65 hex 2,Front to rear through split V; confirm clearance and thread length
-common,2,release clamp nut,DIN 934 M3 full 5.5 AF x 2.4,Hold before putting saddle on grip; same stock as inner nuts
-common,1,cable release,Vello TSR-40 mechanical cable 400 nominal,Check mating socket and button on actual shutter; barrel and route estimated; https://www.bhphotovideo.com/c/product/1425606-REG/vello_tsr_40_threaded_shutter_release_cable.html
-common,1,grip bonding supply,Gap filling adhesive compatible with PLA and PA12 to aluminum,Test grip to tube and collars and Toyo pulls to frame; keep off bolt and metal bearing faces
+common,1,grip top washer,DIN 125 A M6 ID6.4 OD12 x 1.6,Between cap head and upper strap
+common,1,grip bottom washer,DIN 9021 M6 ID6.4 OD18 x 1.6,Between lower strap and standoff
+common,1,grip standoff,RS-64-100-50-ALU ID6.4 OD10 x 5,Between lower washer and locknut; https://www.vital-parts.co.uk/round-metal-spacers/52820-rs-64-100-50-alu
+common,1,cable release,Owned eTone mechanical release 400 nominal,Check physical 40 cm version; assume fixed Ø8 barrel and Ø24 shoulder; https://www.ebay.com/itm/187153365165
 common,1,main glass,L6008 negative meniscus OD37 f=-28,Measure rim bearings and sag before final bore and gasket cut
 common,1,eyepiece,L11191 PCX OD19 f=59,Verify orientation
 common,1,RF negative,negative meniscus OD13 f=-28,Check clear aperture at spacer
@@ -63,4 +58,4 @@ Toyo,4,pressure pads,14 x 7 x 1 seated,Compliant non-marking; thickness includes
 Lomo,1,instant back,LomoGraflok Instax Wide landscape,Measure setback slots housing and ejection envelope
 Lomo,4,keeper screw,ISO 7380-1 M3 x 6 OD5.7 x 1.65 hex 2,Two per removable strip; no spacers
 Lomo,4,keeper insert,M3 knurl OD4.2 x 4 heat-set,Pilot 4 x 5.30; seat flush on printed rails
-common,1,assembly supplies,shim film matte black flock and suitable adhesives,Test adhesion thickness opacity outgassing and edge compatibility on scrap
+common,1,assembly supplies,shim film matte black flock and suitable adhesives,Check adhesion thickness opacity and outgassing; test PA12 to aluminum for Toyo pulls

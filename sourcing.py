@@ -55,8 +55,9 @@ def validate(hardware):
                          ("return spring","C_extension_return"),("follower axle","C_output_pin"),("guide shoulder screw","B_guide_"),
                          ("compression spring","B_spring_"),("pressure pads","B_pad_"),
                          ("keeper screw","L_lip_screw_"),("pickup reach shim nominal","A_pickup_shim_"),
-                         ("grip through bolt","D_grip_bolt"),("grip collars","_collar"),("grip tube","D_core_tube"),
-                         ("release clamp screw","D_release_screw"),("release clamp nut","D_release_nut")]:
+                         ("grip through bolt","D_grip_bolt"),("grip standoff","D_standoff"),
+                         ("grip top washer","D_upper_washer"),("grip bottom washer","D_lower_washer"),
+                         ("cable release","D_release_barrel")]:
         matches = [name for name in parts if prefix in name]
         assert len(matches)==requirements[label],(label,matches)
     thrust = [name for name in parts if name.endswith("_thrust")]
@@ -112,7 +113,8 @@ def budget():
             source = price["source"]
             basis = price["basis"]
             assert basis in ("Preview","Retail","Prior","RFQ","Included")
-            assert (basis=="Preview")==source.startswith("JLC")
+            if basis!="RFQ":
+                assert (basis=="Preview")==source.startswith("JLC")
             assert bool(price["line_usd"])==(basis!="RFQ"),name
             amount = Decimal(price["line_usd"] or 0)
             assert amount>0 or basis in ("Included","RFQ")
@@ -184,7 +186,7 @@ def budget():
               "The PA12 spacer tree is one quote; do not add a second charge for individual posts or collars.","",
               "Preview = JLC estimator, not purchase approval. Dec 17 indicates a refreshed line; other previews carried over. Retail = catalog; "
               "Prior = earlier listing, not reverified. No freight, tax, tools, labor, "
-              "owned inserts, lens, RF optics, helicoid, adapter, flange or backs. Check minimums and pack sizes.","",
+              "owned release cable, inserts, lens, RF optics, helicoid, adapter, flange or backs. Check minimums and pack sizes.","",
               stock_springs()]
     (ORDER/"budget.md").write_text("\n".join(lines)+"\n")
     print("\n".join(lines[7:10]))

@@ -279,7 +279,7 @@ def generate():
     assert parts.keys()==roles.keys()
     names = {name for name,row in roles.items() if row["role"]!="reference"}
     printable_names = {name for name in names if roles[name]["role"]=="print"}
-    assert printable_names==filament_parts|{"A_light_sleeve","C_yaw_carrier","D_release_saddle","D_release_cap","B_pull_-1","B_pull_1"}
+    assert printable_names==filament_parts|{"A_light_sleeve","C_yaw_carrier","B_pull_-1","B_pull_1"}
     assert names-printable_names-set(pairs.values())=={key for key in routes if "seal" not in key}
     shapes = {name:localize(name,parts[name]) for name in routes.keys()|names}
     report = {"nylon":{},"fdm":{},"sla":{},"tapped_plates":{}}
@@ -338,9 +338,7 @@ def generate():
             if name=="B_pull_-1":
                 notes = "Two identical printed pulls. Verify PA12 bond to aluminum and load test before use."
             if name=="D_cylindrical_grip":
-                notes = "Clear six channels and stepped core. Check against actual metal stack before bonding."
-            if name.startswith("D_release_"):
-                notes = "Split cable mount. Confirm actual barrel and shoulder before printing. No tapped holes."
+                notes = "Reinforce the annular core, webs and strap lands. Clear all six underside channels, Ø6.9 bolt passage and tilted socket. Check actual release before printing. Load and creep test."
             process = "fdm" if fdm else "nylon"
             if name=="A_light_sleeve":
                 process,stock = "sla","JLC Black Resin SLA"
@@ -387,6 +385,9 @@ def generate():
             writer.writerow([name,pin.sku,round(point.real,5),round(point.imag,5),*pin.ends(),"top" if pin.from_top else "bottom"])
     for obsolete in [STEP/"C_input_eccentric.step",STEP/"C_input_eccentric.pdf",OUT/"C_input_eccentric.zip"]:
         obsolete.unlink(missing_ok=True)
+    for jaw in ("D_release_cap","D_release_saddle"):
+        (STEP/(jaw+".step")).unlink(missing_ok=True)
+        (NYLON/(jaw+".stl")).unlink(missing_ok=True)
     (OUT/"checks"/"fabrication.json").write_text(json.dumps(report,indent=2,default=float,allow_nan=False)+"\n")
 
 
