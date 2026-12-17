@@ -211,18 +211,25 @@ def optical_paths(parts):
     assert 0<compression<.25 and rf.gasket_ID>32.8 and rf.gasket_OD<rf.main_OD
     lens_blank = parts["C_L6008_blank"][0]
     shell = cq.Compound.makeCompound([parts[name][0] for name in parts if name.startswith(("C_shell","C_bezel_insert"))])
-    bore = axial(head_shift.real-mirror.real,axis,lens_blank.BoundingBox().ymax-2,
+    main_axis = head_shift.real-mirror.real
+    bore = axial(main_axis,axis,lens_blank.BoundingBox().ymax-2,
                  head_shift.imag+rf.front+10,main_radius-.001)
     assert shell.intersect(bore).Volume()<1e-6
     for distance in [.05,.5,1,2,4,6,9,12]:
         assert shell.intersect(lens_blank.translate((0,distance,0))).Volume()<1e-6
     for pair in [("C_shell_lower","C_L6008_blank"),("C_L6008_blank","C_main_gasket"),("C_main_gasket","C_bezel")]:
         assert parts[pair[0]][0].distance(parts[pair[1]][0])<1e-6
+    seat = head_shift.imag+rf.mirror_y+rf.main_cone_y+rf.main_relief
+    support = axial(main_axis,axis,seat-.10,seat,rf.main_OD/2).cut(
+        axial(main_axis,axis,seat-1,seat+1,rf.main_cone_end))
+    assert abs(support.cut(shell).Volume())<1e-6
+    assert abs(support.translate((0,.10,0)).cut(lens_blank).Volume())<1e-6
     return {"integral_rims_and_cover_within_blank":True,"gasket_squeeze_percent":100*compression,
             "mirror_center_above_axis_mm":face.Center().z-axis,
             "mirror_axial_probe_min_margin_mm":{"horizontal":min(margins),"vertical":vertical_margin},
             "window_shell_probe":{"diameter_mm":2*relay_radius,"stations":len(window_gaps),"min_gap_mm":min(window_gaps)},
             "front_insertion_nominal_radial_gap_mm":rf.main_radial_clearance,
+            "main_lens_rim_contact_width_mm":rf.main_OD/2-rf.main_cone_end,
             "clear_shell_probe_diameter_mm":2*radius,"proxy_full_pupil_field_at_stops_deg":field}
 
 
@@ -257,6 +264,21 @@ def spring_section(parts):
             visible[name] = cut,role,color
     (OUT/"order").mkdir(exist_ok=True)
     render(visible,"order/spring_section.png",(normal.real,normal.imag,.15),(center.real,center.imag,76.35),18,(1590,680))
+
+
+def finder_views(head):
+    shells = {name:head[name] for name in ("C_shell_lower","C_shell_upper")}
+    raised = shells["C_shell_upper"]
+    shells["C_shell_upper"] = (raised[0].translate((0,0,13)),*raised[1:])
+    render(shells,"finder_lap.png",(-.25,1,.58),(head_shift.real,head_shift.imag,97),100,(1780,815))
+    center = head_shift-mirror.real
+    axis = rf.axis_z
+    section = block(center.real,center.real+.2,head_shift.imag+5,head_shift.imag+22,axis-2,112)
+    seat = {}
+    for name in ("C_shell_upper","C_bezel","C_main_gasket","C_L6008_blank"):
+        shape,kind,tint = head[name]
+        seat[name] = (shape.intersect(section),kind,"mirror" if name=="C_L6008_blank" else tint)
+    render(seat,"negative_seat.png",(-1,0,0),(center.real,head_shift.imag+13,axis+15),12,(1460,765))
 
 
 def generate():
@@ -305,6 +327,7 @@ def generate():
     head = {name:item for name,item in parts.items() if name.startswith("C_") and
             not name.startswith(("C_saddle","C_fork_screw"))}
     assembly(head,"finder")
+    finder_views(head)
     drive_parts = {name:item for name,item in head.items() if name in pins or name.startswith(
         ("C_flush_service","C_rocker","C_input","C_output","C_park","C_profile","C_spindle","C_spring","C_extension",
          "C_bearing","C_pivot","C_mirror","C_fulcrum","C_bridge","C_yaw","C_first_surface"))}

@@ -72,6 +72,10 @@ Use the full [20 × 20 × 2 mm first-surface mirror](output/mirror.png). The ref
 
 The [mirror window](output/mirror_window.png) is a straight 20.5 × 14 mm opening with R1.75 corners. Its inner edge meets the mirror cavity wall. The opening extends farther toward the splitter because the beam moves 6.21 mm that way at the front face at close focus. The lower edge clears the lock key. No window trim or separate cover glass is required.
 
+The [printed lap joint](output/finder_lap.png) wraps around the window and eyepiece. A fixed fin beside the open pickup screens the mirror bay without touching the rod. The [large negative seat](output/negative_seat.png) slopes straight to a 0.40 mm glass contact ring, with no axial step at the rim. The 0.25 mm **radial** clearance is intentional. Use both revised shells and the 11 mm rear adjustment post together.
+
+The [stray-light screen](output/checks/finder_light.json) tests sampled direct lines through unintended openings with a 0.10 mm lid lift. It does not predict flare, reflections or light transmission through printed walls. Follow the [physical check](output/order/assembly.md#optics-and-trim) before use.
+
 The 3 mm [bridge](output/order/step/C_bearing_bridge.pdf) has a flared opening over the spring hook. Four M2 × 12 screws go into it from below. Four short M2 × 5 screws retain the [cover](output/order/step/C_flush_service_cover.pdf); five long M2 × 25 screws clamp the shell. The two individual machining STEP files show tap drills, not finished threads. Send the corresponding PDFs.
 
 One existing M2 × 12 bridge screw doubles as the spring anchor. The closed eye goes around the **smooth Ø4 × 7 spacer**, not the thread. The bridge traps it against the service cover. The upward leg enters the Ø2 cam hole 1.60 mm. The level-coil check retained 1.015 mm engagement at the floor with 0.06 cam lift; check for twist, wear and unhooking under shock. The spring is a fit and force specification, **not a verified stock SKU**.
@@ -96,6 +100,7 @@ The two M2 × 10 screws at X +57, Z +55/+65 clamp the strip directly against the
 Python 3.12 with the packages in [requirements.txt](requirements.txt); FFmpeg on PATH for the walkthrough. Run from the project folder with assertions enabled. Keep [prices.csv](prices.csv), [assembly.md](output/order/assembly.md), [hardware.csv](output/order/hardware.csv), [readiness.md](output/order/readiness.md) and the [inquiry record](output/order/jlc_inquiry.txt) in place: these are maintained production inputs.
 
     python build.py
+    python finder_check.py
     python accuracy.py
     python review.py
     python fabricate.py
