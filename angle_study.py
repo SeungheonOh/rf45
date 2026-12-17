@@ -3,7 +3,7 @@ from itertools import product
 import json
 
 import numpy as np
-from scipy.optimize import least_squares, minimize
+from scipy.optimize import brentq, least_squares, minimize
 
 from mechanism import OUT, drive, lens, mirror, motion, spring, travel
 from plain_check import focus_limits, longer, radius, register_error, setup
@@ -229,6 +229,16 @@ def select_spring(params):
     return base,moving,len(choices)
 
 
+def return_limit(params,base,moving,extension):
+    state = sweep(params,np.array([extension]))
+    actions = [spring_action(state['turn'],base+fixed,moving+mobile) for fixed,mobile in post_offsets()]
+    def margin(coefficient):
+        resistance = factors(state,coefficient,1)
+        return min(forces(action,resistance,1)[1].min() for action in actions)
+    return dict(extension_mm=extension,minimum_N={str(mu):margin(mu) for mu in (*frictions,.50)},
+                zero_return_mu=brentq(margin,.40,.65))
+
+
 def qualify(params, base, moving, tests, step, scatter=False):
     result = {str(mu):dict(return_N=np.inf,push_N=0.,pin_N=0.) for mu in tests}
     limits = dict(forward=0.,reverse=0.,pin_center=0.,input_angle=0.,low=np.inf,high=0.,
@@ -278,6 +288,9 @@ def study():
     assert limits['spring_min']>spring.free and limits['spring_max']<spring.max_length
     assert limits['spring_peak_N']<spring.max_load
     assert min(row['return_N'] for row in data['friction'].values())>=.010
+    at_close = return_limit(params,base,moving,travel)
+    at_park = return_limit(params,base,moving,end)
+    np.testing.assert_allclose(at_park['minimum_N']['0.4'],data['friction']['0.4']['return_N'])
     previous,_ = setup(longer(62),True)
     previous = tuple(array[-1:] for array in previous)
     old_posts = mirror+fixed_eye,mirror+cam_hook
@@ -287,6 +300,7 @@ def study():
                 slope_rad=slope,edge_normal_offset_mm=level+radius,edge_stations_mm=face_stations,
                 pad_center_x=pad_x,pad_width=pad_width,span_mm=abs(tip-mirror),optical=fit,
                 spring_tested=192,spring_accepted=count,fixed_post=xy(base),moving_post=xy(moving),
+                close_return=at_close,park_return=at_park,
                 peak_nominal_blur_um=max(blur),old_62=qualify(previous,*old_posts,frictions,1450),
                 old_62_reverse_in_focus_deg=sweep(previous,grid)['reverse'].max(),
                 previous_posts=qualify(nominal,*old_posts,frictions,1450),
