@@ -1,2 +1,5 @@
 output/order/**/*.pdf binary
 output/order/*.pdf binary
+output/pdf/*.pdf binary
+output/framelines/*.step binary
+output/framelines/cut_mm/*.dxf binary
