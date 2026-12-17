@@ -129,15 +129,15 @@ def cards():
     plate_view("C_bearing_bridge",.75,35,293,470,140,"#CAD4DA")
     label(31,262,"SERVICE COVER    /    section 1.60 above underside",10,blue,True)
     label(31,454,"BEARING BRIDGE    /    section 0.75 above underside",10,blue,True)
-    notes(524,117,"C_flush_service_cover   /   6061-T6",[
-        f"2.00 floor. Two bosses, {CFG.cassette.cover_boss_height:.2f} overall.",
+    notes(524,117,"C_flush_service_cover   /   304 stainless",[
+        f"{CFG.cassette.cover_thickness:.2f} flat laser sheet. No bosses.",
         "2 x Ø2.05 pilots: tap M2.5 x 0.45 THRU.",
-        "Boss XY: (39, -6) and (53, -8). Only these tap.",
+        "Tap XY: (39, -6) and (53, -8). Only these tap.",
         "Two Ø7 H7 through. Stop slot 2.10 wide.",
         "Four bridge clearances Ø2.24: NO threads.",
-        "Countersinks from below per STEP."])
+        "11 sinks from below, 90° Ø4.20 per STEP."])
     notes(524,269,"C_bearing_bridge   /   304 stainless",[
-        f"{CFG.cassette.bridge:.2f} thick. 4 x Ø1.60 tap pilots.",
+        f"{CFG.cassette.bridge:.2f} laser sheet. 4 x Ø1.60 tap pilots.",
         "Tap all four M2 x 0.40 THRU.",
         f"XY: {post_xy[0]}, {post_xy[1]},",
         f"{post_xy[2]}, {post_xy[3]} in STEP axes.",
@@ -206,10 +206,10 @@ def cards():
             label(32,449,"No coating. Validate after deburring and assembly.",12,blue,True)
             label(32,474,"Combined normal residual after calibration: 0.010 mm maximum, including journal seating.",11)
         else:
-            notes(493,302,"Quote finished to drawing",[
-                "Orange rings mark tap sites; STEP shows pilots.",
-                "Finish all taps. Do not tap pivot bores.",
-                "Confirm flatness and matched hole spacing."])
+            notes(493,302,"Laser DXF + shop finish to STEP",[
+                "No tap holes in DXF. Drill orange sites per STEP.",
+                "Tap through. Finish Ø6.50 blanks to Ø7 H7.",
+                "Check flatness and matched centers as a pair."])
             label(32,449,"Finished press bores for AM 04 07 03 bronze bushes",12,blue,True)
             label(32,474,"Ø7 H7: 7.000-7.015 THRU. Bore centers in STEP XY: (14.75, 13.75) and (75, 0). Inspect before shipping.",11)
         label(32,538,"Confirm ability to meet critical geometry before manufacture. No assembly or cosmetic processing.",11,orange,True)
@@ -407,8 +407,9 @@ def package():
             for suffix in ("step","pdf"):
                 part = folder/"step"/f"{name}.{suffix}"
                 bundle.write(part,part.name)
-            if name in ("C_rocker","C_profile_cam"):
-                bundle.write(folder/formed["reference_not_second_order"],name+".dxf")
+            if name in individual:
+                suffix = "_laser_blank" if name in ("C_bearing_bridge","C_flush_service_cover") else ""
+                bundle.write(folder/formed["reference_not_second_order"],name+suffix+".dxf")
             if name=="C_profile_cam":
                 bundle.write(folder/"cam_profile.csv","cam_profile.csv")
     archive = OUT/"production.zip"

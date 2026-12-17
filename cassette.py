@@ -55,8 +55,10 @@ def seats(cover,axes=axes,posts=posts):
     return cover.cut(pin(mirror+foot_hook,70,73,fits.pin_seat/2),pin(mirror+setup_hole,70,73,1.10))
 
 
-def bearing_plate(*,pilots=False):
-    plate = vertical_holes(bridge(deck,roof),axes,deck-1,roof+1,3.5)
+def bearing_plate(*,pilots=False,laser=False):
+    plate = vertical_holes(bridge(deck,roof),axes,deck-1,roof+1,3.25 if laser else 3.5)
+    if laser:
+        return plate
     return vertical_holes(plate,posts,deck-1,roof+1,.8 if pilots else 1.)
 
 

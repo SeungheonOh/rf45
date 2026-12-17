@@ -491,7 +491,7 @@ def grip_access(parts):
 def bridge_fit(parts):
     plate,cover,shell = (parts[name] for name in ("C_bearing_bridge","C_flush_service_cover","C_shell_lower"))
     assert abs(plate.BoundingBox().zlen-CFG.cassette.bridge)<1e-5
-    assert abs(cover.BoundingBox().zlen-CFG.cassette.cover_boss_height)<1e-5
+    assert abs(cover.BoundingBox().zlen-CFG.cassette.cover_thickness)<1e-5
     clearance = plate.distance(shell)
     assert clearance>.40
     post_gaps = []

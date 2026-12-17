@@ -96,7 +96,8 @@ def check(joint,name,parts,boxes):
     assert parts[name].distance(parts[contact])<1e-5,(name,contact)
     stack = joint.stack+extra
     reach = length+joint.inset-stack
-    depth = cassette.cover_boss_height if name.startswith("C_fork_screw") and name.replace("screw","insert") not in parts else joint.depth
+    through_cover = joint.prefix=="C_fork_screw" and name.replace("screw","insert") not in parts
+    depth = cassette.cover_thickness if through_cover else joint.depth
     spare = depth-reach
     if joint.prefix=="A_pickup_screw":
         level = name.split("_")[-1]
@@ -106,6 +107,17 @@ def check(joint,name,parts,boxes):
             assert parts[first].distance(parts[second])<1e-5,(first,second)
         assert abs(boxes[stack_names[-1]].ymin-bounds.ymin+spare)<1e-5
         assert -spare-(CFG.pickup.shim_max-CFG.pickup.shim)>=.4-1e-6
+    elif through_cover:
+        plate = boxes["C_flush_service_cover"]
+        assert abs(plate.zlen-depth)<1e-5 and depth/.45>=4
+        assert abs(bounds.zmax-plate.zmax+spare)<1e-5 and 0<-spare<=2.55+1e-5
+        tip = cq.Solid.makeCylinder(1.25,-spare+.20,(bounds.center.x,bounds.center.y,plate.zmax))
+        near = tip.BoundingBox().wrapped
+        near.Enlarge(.21)
+        for key,item in parts.items():
+            if key.startswith("C_") and key not in (name,"C_flush_service_cover"):
+                if not boxes[key].wrapped.IsOut(near):
+                    assert tip.distance(item)>.2,(name,key)
     elif joint.prefix=="C_bridge_screw":
         plate = boxes["C_bearing_bridge"]
         spacer = boxes[name.replace("screw","spacer")]

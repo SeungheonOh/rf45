@@ -254,7 +254,7 @@
     "rocker_pocket_top": 84.0,
     "hub_pocket_top": 83.9,
     "bridge": 3,
-    "cover_boss_height": 5,
+    "cover_thickness": 2,
     "bolt": 12,
     "shoulder_id": 6.2,
     "lower_lip": 0.3,

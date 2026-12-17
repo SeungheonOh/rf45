@@ -53,20 +53,20 @@ def dowel(add, name, center,stock=pins):
     add(name,bevel(shape,"%Circle",.30),BUY,"hardware")
 
 
-def service_cover(*,pilots=False):
+def service_cover(*,pilots=False,laser=False):
     from cassette import axes, posts
     from direct import stop_slot
     sites,studs = fasteners,clamps
-    access = skin(70.5,72.5).cut(stop_slot())
-    access = vertical_holes(access,axes,70,73,3.5)
+    access = skin(70.5,70.5+cassette.cover_thickness).cut(stop_slot())
+    access = vertical_holes(access,axes,70,73,3.25 if laser else 3.5)
     access = vertical_holes(access,posts,70,73,1.12)
     access = vertical_holes(access,sites,69,74,1.12)
     tapped = wall_sites()[2:]
     access = vertical_holes(access,[site for site in wall_sites() if site not in tapped],69,74,1.35)
-    for site in tapped:
-        boss = pin(site,72.4,70.5+cassette.cover_boss_height,2.6)
-        access = access.fuse(boss).clean().cut(pin(site,70,76,1.025 if pilots else 1.25))
     access = vertical_holes(access,studs,69,74,1.15)
+    if laser:
+        return access
+    access = vertical_holes(access,tapped,70,73,1.025 if pilots else 1.25)
     for center in sites+studs[2:]+posts:
         access = access.cut(cq.Solid.makeCone(2.1,1.1,1,(center.real,center.imag,70.5)))
     return access

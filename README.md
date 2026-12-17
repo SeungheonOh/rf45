@@ -80,7 +80,7 @@ The [large negative section](output/negative_seat.png) uses the original socket 
 
 The [stray-light screen](output/checks/finder_light.json) found no direct paths through unintended openings when seated. A 0.10 mm lid lift admitted light at both window edges. Check the fit after tightening. The model does not predict flare, reflections or light transmission through printed walls. Follow the [physical check](output/order/assembly.md#optics-and-trim) before use.
 
-The 3 mm [bridge](output/order/step/C_bearing_bridge.pdf) has a flared opening over the spring hook. Four M2 × 12 screws go into it from below. Four short M2 × 5 screws retain the [cover](output/order/step/C_flush_service_cover.pdf); five long M2 × 25 screws clamp the shell. The two individual machining STEP files show tap drills, not finished threads. Send the corresponding PDFs.
+The 3 mm [bridge](output/order/step/C_bearing_bridge.pdf) has a flared opening over the spring hook. Four M2 × 12 screws go into it from below. Four short M2 × 5 screws retain the [cover](output/order/step/C_flush_service_cover.pdf); five long M2 × 25 screws clamp the shell. Both plates are flat laser-cut 304 stainless. The cover is 2 mm thick throughout. Send each blank DXF, finished STEP and PDF as one job; the shop must finish the bores, threads and cover countersinks.
 
 One existing M2 × 12 bridge screw doubles as the spring anchor. The closed eye goes around the **smooth Ø4.10 × 7 spacer**, not the thread. The bridge traps it against the service cover. The upward leg enters the Ø2 cam hole 1.60 mm. The level-coil check retained 1.015 mm engagement at the floor with 0.06 cam lift; check for twist, wear and unhooking under shock. The spring is a fit and force specification, **not a verified stock SKU**.
 

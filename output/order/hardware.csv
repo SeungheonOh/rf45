@@ -37,7 +37,7 @@ common,4,service cover screw,DIN 965 M2 x 5 head OD3.8,Fit flush under support; 
 common,4,service cover insert,M2 knurl OD3.2 x 3 heat-set,Pilot 2.9 x 4; press from rebate
 common,2,support insert,M2.5 knurl OD4 x 4 heat-set,Left end of pad only; pilot 3.6 x 5.20; press from below
 common,2,support screw left,DIN 965 M2.5 x 6 countersunk 90 degrees,Use under large lens; verify head OD4.7 and seating depth
-common,2,support screw right,DIN 965 M2.5 x 6 countersunk 90 degrees,Metal taps in two cover bosses; not inserts; 0.45 tip recess
+common,2,support screw right,DIN 965 M2.5 x 6 countersunk 90 degrees,Two through taps in 2 mm flat 304 cover; 2.55 nominal projection; check free sweep
 common,1,mirror shaft,Amazon B08MT3QPMB/4x16 measured only,One mixed pack covers all four pins in three sizes if qualified; top 85.25; 3.988–3.990 OD; MSHHM4-15 alternative; https://www.amazon.com/dp/B08MT3QPMB
 common,1,rocker pivot,Amazon B08MT3QPMB/4x10 measured only,Same pack; 3.988–3.990 OD; hardened MSHHM4-10 fallback; https://www.amazon.com/dp/B08MT3QPMB
 common,4,axis bushing,Bowman AM 04 07 03 oil bronze ID4 OD7 x 3,Press OD in shop Ø7 H7 seats; match fitted ID to shaft after pressing; https://old.bowman.co.uk/bearing-selector?code=BI/4/7X3 ; alternative only after rf_sourcing.md press tests: AAM0407-04 4x7x4 https://www.amazon.com/dp/B006AWJREC

@@ -40,8 +40,8 @@ routes = {
     "C_aux_shim_low":("black PET","0.50 sheet, inspect optical spacing."),
     "C_main_gasket":("soft opaque foam","2.00 free; verify compression against actual lens."),
     "C_bezel":("5052 aluminum","1.50 sheet; four M2 front countersinks per STEP must be supplied finished. No taps."),
-    "C_flush_service_cover":("6061-T6","2.00 floor; 5.00 overall. Tap both Ø2.05 pilots M2.5x0.45 through. Two Ø7 H7 press seats. Bridge screw holes remain clear. See PDF."),
-    "C_bearing_bridge":("304 stainless","3.00 plate; two Ø7 H7 bush seats through. Tap four Ø1.60 pilots M2x0.4 through. See PDF."),
+    "C_flush_service_cover":("304 stainless","2.00 laser sheet. DXF blank only: finish two Ø6.5 to Ø7 H7; drill two Ø2.05 and tap M2.5x0.45 through. Eleven underside countersinks per STEP + PDF. Bridge screw holes clear."),
+    "C_bearing_bridge":("304 stainless","3.00 laser sheet. DXF blank only: finish two Ø6.5 to Ø7 H7; drill four Ø1.60 and tap M2x0.4 through. Match to cover per STEP + PDF."),
     "C_profile_cam":("5052 aluminum","Flat 2.00; Ø4.15 bond, Ø2.00 hook. STEP controls edge. Inspect combined residual after calibration; no piercing on track."),
     "C_rocker":("5052 aluminum","Flat 2.50; Ø4.15 and 2.15 fixture bond bores. No threads. Check R3.50 contact and smooth edge."),
     "C_saddle":("304 stainless",f"{mount.strap:.2f} sheet. Quote formed STEP with step/C_saddle.pdf. Preserve rocker cutout R{cassette.bush_relief_radius:.2f}. One shop bend 90° rearward R{mount.bend_radius:.2f} inside; four underside countersinks. DXF reference only."),
@@ -179,13 +179,23 @@ def localize(name,shape):
 
 def tapped_step(name,assembled):
     if name=="C_bearing_bridge":
-        blank,sites = bearing_plate(pilots=True),posts
+        make_plate,sites = bearing_plate,posts
         drill,major,depth,seat_depth = 1.6,2.,cassette.bridge,cassette.bridge
         assert depth>=3 and len(sites)==4
     else:
-        blank,sites = service_cover(pilots=True),wall_sites()[2:]
-        drill,major,depth,seat_depth = 2.05,2.5,cassette.cover_boss_height,2.
-        assert depth>=5 and len(sites)==2
+        make_plate,sites = service_cover,wall_sites()[2:]
+        drill,major,depth,seat_depth = 2.05,2.5,cassette.cover_thickness,cassette.cover_thickness
+        assert depth==2 and len(sites)==2
+    blank = make_plate(pilots=True)
+    rough = make_plate(laser=True)
+    assert abs(blank.cut(rough).Volume())<1e-5
+    assert abs(rough.BoundingBox().zlen-depth)<1e-5
+    flat = sheet(name,rough)
+    holes = ezdxf.readfile(flat).modelspace().query("CIRCLE")
+    pilot_sites = {complex(hole.dxf.center.x,hole.dxf.center.y) for hole in holes
+                   if abs(hole.dxf.radius-3.25)<1e-5}
+    assert len(pilot_sites)==2 and all(min(abs(site-point) for point in pilot_sites)<1e-5 for site in axes)
+    assert all(min(abs(site-complex(hole.dxf.center.x,hole.dxf.center.y)) for site in sites)>1 for hole in holes)
     path = single_step(name,blank.translate((0,0,-blank.BoundingBox().zmin)),STEP)
     part = cq.importers.importStep(str(path)).val()
     assert abs(part.BoundingBox().zlen-depth)<1e-5
@@ -200,7 +210,10 @@ def tapped_step(name,assembled):
     finished = vertical_holes(part,sites,-1,depth+1,major/2)
     assert abs(finished.Volume()-assembled.Volume())<1e-4
     assert abs(finished.cut(assembled).Volume())<1e-5
-    return path,{"height_mm":depth,"tap_pilots":len(sites),"drill_mm":drill,
+    sinks = sum(face.geomType()=="CONE" for face in part.Faces())
+    assert sinks==(11 if name=="C_flush_service_cover" else 0)
+    return path,str(flat.relative_to(ORDER)),{"height_mm":depth,"tap_pilots":len(sites),"drill_mm":drill,
+                 "laser_seat_pilot_mm":6.5,"countersinks":sinks,"stock":"304 stainless sheet",
                  "thread_major_mm":major,"bore_depth_mm":seat_depth,"bearing_bores":len(axes)}
 
 
@@ -334,7 +347,7 @@ def generate():
                 reference = str(single_step(name,shape,STEP).relative_to(ORDER))
         elif name in ("C_bearing_bridge","C_flush_service_cover"):
             stock,notes = routes[name]
-            path,report["tapped_plates"][name] = tapped_step(name,shape)
+            path,reference,report["tapped_plates"][name] = tapped_step(name,shape)
         else:
             stock,notes = routes[name]
             path = single_step(name,shape,STEP)
