@@ -334,7 +334,7 @@ def generate():
             if name.startswith("C_shell"):
                 notes += " Thin walls below 1.6: confirm with supplier before release."
             if name=="C_yaw_carrier":
-                notes = "Unloaded. Keep Ø8.40 underside relief. Clear both open M1.6 nut slots and V seat of powder. No tapped holes. Dry-fit before bonding."
+                notes = "Unloaded. Keep Ø8.40 underside relief. Clear 4.35 x 2.10 M2 nut slots, Ø2.50 bores, Ø4.60 lock head relief and V seat of powder. No taps. Dry-fit before bonding."
             if name=="B_pull_-1":
                 notes = "Two identical printed pulls. Verify PA12 bond to aluminum and load test before use."
             if name=="D_cylindrical_grip":

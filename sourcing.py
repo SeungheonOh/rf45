@@ -16,7 +16,6 @@ URLS = {
     "JLC sheet":"https://jlccnc.com/sheet-metal-quote",
     "Owned":"https://www.amazon.com/dp/B0D2KB8743",
     "Metric stock":"https://jlcmc.com/product/E02/screws-%26-bolts/",
-    "Fix Supply":"https://www.fixsupply.com/bulk-nut-1641-hex-nut-18-8-stainless-steel-m1-6-x-0-35-mm-thread-x-3-2-mm-width",
     "JD Industrial":"https://www.jdindustrialsupply.com/collections/vibra-tite-vc-series-threadlockers",
     "Silmid":"https://www.silmid.com/us/adhesives/Retaining-Compounds/loctite-641-10ml-bottle/",
     "MISUMI":"https://us.misumi-ec.com/pdf/fa/2019/2019_US_2452.pdf",
@@ -35,7 +34,7 @@ def source_link(source,row):
     if source.startswith("Bolt Depot "):
         return "https://boltdepot.com/Product-Details?product="+source.split()[-1]
     found = re.search(r"https://[^ ]+",row.get("procurement_and_check",""))
-    if source in ("Fix Supply","JD Industrial","Silmid","Super-G") or not found:
+    if source in ("JD Industrial","Silmid","Super-G") or not found:
         return URLS.get(source,"")
     return found.group()
 
@@ -181,12 +180,14 @@ def budget():
               "Shared parts are counted once. Do not add the Toyo and Lomo columns. Buy each blank once, "
               "not both STEP and DXF. If a supplier quotes finished arms, do not add separate blanks. "
               "Include inspection or finishing and any extra lots needed to match the journals.","",
-              "The $17.99 mixed pin kit is counted once. The [alternative bronze sleeves](rf_sourcing.md#amazon-bronze-fit) "
-              "are not included: if approved, add $8.72 for four plus $4.36 for two test pieces instead of Bowman. "
+              "The mixed pin kit and the [380-piece M3 kit](https://www.amazon.com/dp/B0CCPH974T) are each counted once. "
+              "Use four 12 mm screws and four nuts from that kit after checking the flange seats. "
+              "Four [Oilite sleeves](rf_sourcing.md#amazon-bronze-fit) are included instead of Bowman, pending press tests. "
+              "Two sacrificial samples would add $4.36 and are not included. "
               "The PA12 spacer tree is one quote; do not add a second charge for individual posts or collars.","",
               "Preview = JLC estimator, not purchase approval. Dec 17 indicates a refreshed line; other previews carried over. Retail = catalog; "
               "Prior = earlier listing, not reverified. No freight, tax, tools, labor, "
-              "owned release cable, inserts, lens, RF optics, helicoid, adapter, flange or backs. Check minimums and pack sizes.","",
+              "owned release cable, inserts, M2 mirror screws and nuts, lens, RF optics, helicoid, adapter, flange or backs. Check minimums and pack sizes.","",
               stock_springs()]
     (ORDER/"budget.md").write_text("\n".join(lines)+"\n")
     print("\n".join(lines[7:10]))

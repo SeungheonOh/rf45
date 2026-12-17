@@ -4,7 +4,7 @@ B_dark_chamber,Toyo,1,1,PLA-P black FDM,JLC3DP,Preview,34.45,0.00,34.45,step/B_d
 L_short_chamber,Lomo,1,1,PLA-P black FDM,JLC3DP,Preview,0.00,22.15,22.15,step/L_short_chamber.step,https://jlc3dp.com/3d-printing-quote,Dec 17; Black PLA-P continuous rectangular taper; confirm infill register and opacity
 C_shell_upper,common,1,1,PLA-P black FDM,JLC3DP,Preview,11.98,11.98,11.98,step/C_shell_upper.step,https://jlc3dp.com/3d-printing-quote,Dec 17; Black PLA-P; mirror pocket and split; confirm thin walls
 C_shell_lower,common,1,1,PLA-P black FDM,JLC3DP,Preview,8.30,8.30,8.30,step/C_shell_lower.step,https://jlc3dp.com/3d-printing-quote,Dec 17; Black PLA-P; drive relief and rod port; confirm thin walls
-C_yaw_carrier,common,1,1,PA12 HP MJF black,JLC3DP,Preview,1.05,1.05,1.05,step/C_yaw_carrier.step,https://jlc3dp.com/3d-printing-quote,Dec 17; Black PA12-HP; confirm captive nut and V fit
+C_yaw_carrier,common,1,1,PA12 HP MJF black,JLC3DP,Preview,1.05,1.05,1.05,step/C_yaw_carrier.step,https://jlc3dp.com/3d-printing-quote,Earlier PA12-HP preview before M2 revision; requote and confirm nut capture and head clearance
 D_cylindrical_grip,common,1,1,PLA-P black FDM,JLC3DP,RFQ,RFQ,RFQ,RFQ,step/D_cylindrical_grip.step,https://jlc3dp.com/3d-printing-quote,Requote smooth black PLA-P prototype with integrated inboard release and reinforced core
 B_pull_-1,Toyo,2,2,PA12 HP MJF black,JLC3DP,Preview,2.10,0.00,2.10,step/B_pull_-1.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; two pieces in price; verify bond
 C_saddle,common,1,1,304 stainless,JLC sheet,Preview,6.58,6.58,6.58,step/C_saddle.step,https://jlccnc.com/sheet-metal-quote,Dec 17; 304 formed STEP with rocker relief; confirm bend and underside countersinks
@@ -24,8 +24,8 @@ C_aux_shim_low,common,1,1,black PET,DIY,RFQ,RFQ,RFQ,RFQ,cut_mm/C_aux_shim_low.dx
 C_main_gasket,common,1,1,soft opaque foam,DIY,RFQ,RFQ,RFQ,RFQ,cut_mm/C_main_gasket.dxf,,Soft foam sheet for glass
 D_gap_seal_left,common,1,1,opaque foam,DIY,RFQ,RFQ,RFQ,RFQ,cut_mm/D_gap_seal_left.dxf,,One small sheet covers both M65 gap shields
 D_gap_seal_right,common,1,1,opaque foam,DIY,Included,0.00,0.00,0.00,cut_mm/D_gap_seal_right.dxf,,Same sheet as left gap shield
-inner flange screw,common,4,4,DIN 7991 M3 x 12 head OD6 height 1.7 hex 2,Bolt Depot 7215,Retail,0.32,0.32,0.32,,https://boltdepot.com/Product-Details?product=7215,Confirm DIN 7991 head not larger ISO
-inner nut,common,4,4,DIN 934 M3 full 5.5 AF x 2.4,Bolt Depot 4773,Retail,0.28,0.28,0.28,,https://boltdepot.com/Product-Details?product=4773,Four at flange
+inner flange screw,common,4,4,M3 x 12 flat head 90 degrees,Amazon,Retail,6.88,6.88,6.88,,https://www.amazon.com/dp/B0CCPH974T,One 380-piece kit B0CCPH974T includes 30 M3 x 12 and 150 nuts; check actual head seat before use
+inner nut,common,4,4,M3 full 5.5 AF x 2.4,Amazon,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0CCPH974T,From same B0CCPH974T kit; verify full nut flats and height
 outer chamber screw,common,4,4,ISO 7380-1 M4 x 6 head OD7.6 x 2.2,Bolt Depot 6620,Retail,0.32,0.32,0.32,,https://boltdepot.com/Product-Details?product=6620,Reused between backs
 flange insert,per chamber,4,8,M4 knurl OD5 x 5 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Four per chamber; eight for both
 pickup screw,common,2,2,ISO 4762 M2 x 10 thread 0.4 head OD3.8 x 2,Bolt Depot 6365,Retail,0.24,0.24,0.24,,https://boltdepot.com/Product-Details?product=6365,M2 x 10; confirm fully threaded
@@ -50,7 +50,7 @@ support screw left,common,2,2,DIN 965 M2.5 x 6 countersunk 90 degrees,Bolt Depot
 support screw right,common,2,2,DIN 965 M2.5 x 6 countersunk 90 degrees,Bolt Depot 6853,Retail,0.14,0.14,0.14,,https://boltdepot.com/Product-Details?product=6853,Two right into taps
 mirror shaft,common,1,1,Amazon B08MT3QPMB/4x16 measured only,Amazon,Prior,17.99,17.99,17.99,,https://www.amazon.com/dp/B08MT3QPMB,One 225-piece assortment for all four pins; recheck listing and diameter finish and wear; excludes hardened fallback
 rocker pivot,common,1,1,Amazon B08MT3QPMB/4x10 measured only,Amazon,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B08MT3QPMB,From same pin pack
-axis bushing,common,4,4,Bowman AM 04 07 03 oil bronze ID4 OD7 x 3,Bowman,RFQ,RFQ,RFQ,RFQ,,https://old.bowman.co.uk/bearing-selector?code=BI/4/7X3,AM 04 07 03; select installed ID; see rf_sourcing.md for conditional Amazon set at $8.72 plus $4.36 test stock
+axis bushing,common,4,4,Oilite AAM0407-04 oil bronze ID4 OD7 x 4 conditional,Amazon,Retail,8.72,8.72,8.72,,https://www.amazon.com/dp/B006AWJREC,Four AAM0407-04 sleeves at $2.18 each conditional on press tests; do not add Bowman or count twice
 C_spacer_tree,common,1,1,PA12 HP MJF black,JLC3DP,Preview,1.05,1.05,1.05,step/C_spacer_tree.step,https://jlc3dp.com/3d-printing-quote,Dec 17; PA12-HP black; before review of gates and connected-part charges
 thrust spacer,common,2,2,PA12 ID4.04 OD6.06 x 3,Spacer tree,Included,0.00,0.00,0.00,,,Measure and sort; metal backup not included
 thrust shim,common,3,3,Flat ID4.1 OD7 two x 0.20 and one x 0.40,Shim stock,RFQ,RFQ,RFQ,RFQ,,,Select to measured end float
@@ -58,11 +58,11 @@ follower axle,common,1,1,Amazon B08MT3QPMB/2x6 measured only,Amazon,Included,0.0
 park stop,common,1,1,Amazon B08MT3QPMB/2x6 measured only,Amazon,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B08MT3QPMB,Second 2 x 6 from same pack
 bridge spacer,common,4,4,PA12 ID2.09 OD4.10 x 7,Spacer tree,Included,0.00,0.00,0.00,,,Select four under clamp and recheck creep; metal backup not included
 bridge screw,common,4,4,M2 x 0.4 x 12 DIN 965 Phillips 90 deg,Bolt Depot 6848,Retail,0.28,0.28,0.28,,https://boltdepot.com/Product-Details?product=6848,Confirm DIN head
-yaw lock,common,1,1,Bossard BN 617 1080741 DIN 913 M1.6 x 0.35 x 5,Bossard,RFQ,RFQ,RFQ,RFQ,,https://www.tme.eu/Document/3fdc67b896f26b2370c41fed36ef1927/1081438.pdf,Two 1080741 in total
-mirror vertical screw,common,1,1,Bossard BN 617 1080741 M1.6 x 0.35 x 5 DIN 913,Bossard,RFQ,RFQ,RFQ,RFQ,,https://www.tme.eu/Document/3fdc67b896f26b2370c41fed36ef1927/1081438.pdf,Same 1080741
+yaw lock,common,1,1,M2 x 0.4 x 6 hex socket button head,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0DRCG3418,Kadrick M2 x 6 button; inspect actual tip and head
+mirror vertical screw,common,1,1,M2 x 0.4 x 6 hex socket button head,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0DRCG3418,Second M2 x 6 button from the same kit; inspect tip and head
 adjuster thread drag,common,1,1,Vibra-Tite VC-3 candidate,JD Industrial,Retail,6.49,6.49,6.49,,https://www.jdindustrialsupply.com/collections/vibra-tite-vc-series-threadlockers,VC-3 5 ml
 return spring,common,1,1,Extension wire 0.40 OD3.50 36 active turns free pitch 20.50 closed eye ID4.4 + upward leg 3.875,Spring supplier,RFQ,RFQ,RFQ,RFQ,,,Closed eye and upturned leg; no verified matching SKU
-carrier nuts,common,2,2,DIN 934 M1.6 x 0.35 steel 3.20 AF x 1.30,Fix Supply,Retail,0.44,0.44,0.44,,https://www.fixsupply.com/bulk-nut-1641-hex-nut-18-8-stainless-steel-m1-6-x-0-35-mm-thread-x-3-2-mm-width,Check nut slot and flats
+carrier nuts,common,2,2,M2 x 0.4 steel 4 AF x 1.60,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0DRCG3418,Kadrick M2 full nuts; verify 4 AF x 1.60
 RF retention compound,common,1,1,Gap-filling structural metal bond qualified for measured joints including stop slot,Adhesive supplier,RFQ,RFQ,RFQ,RFQ,,,Select for measured gaps and full stop slot
 guide shoulder screw,Toyo,4,4,AMPG STR601M3X14 OD3 x 14 shoulder M2 x 3.8 tip,AMPG,RFQ,RFQ,0.00,RFQ,,https://us.c.misumi-ec.com/book/1AM1_USA_02/pdf/0020.pdf,STR601M3X14; exact unit price not confirmed
 guide insert,Toyo,4,4,M2 knurl OD3.2 x 3 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Same M2 insert lot

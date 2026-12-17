@@ -72,7 +72,7 @@ The rectangular pickup pushes the gold rocker directly. Its single Ø2 × 6 foll
 
 [Bridge and spring access](output/bridge.png) · [Hook detail](output/hook_clearance.png) · [Mirror lock and driver access](output/mirror_lock.png) · [Finder underside](output/finder_underside.png)
 
-Use the full [20 × 20 × 2 mm first-surface mirror](output/mirror.png). The reflective plane passes through the spindle axis. The beam strikes 5 mm above the lower edge, so the extra glass extends into the upper shell, not into the drive. Use the revised upper shell and [two-land carrier](output/mirror_holder.png) together. The [beam check](output/checks/optics.json) covers the on-axis probe, not off-axis image quality.
+Use the [20 × 20 × 2 mm mirror](output/mirror.png) on the [M2 carrier](output/mirror_holder.png). The reflective plane still passes through the spindle axis; the beam now strikes 4.50 mm above the lower edge. Reuse **two M2 × 6 button heads and two M2 nuts** from the Kadrick kit. Fit the [unloaded PA12 print](output/order/PA12/C_yaw_carrier.stl) and verify [tip contact, nut capture and key access](output/order/assembly.md#optics-and-trim) before bonding. The [beam check](output/checks/optics.json) covers the on-axis probe, not off-axis image quality.
 
 The [mirror window](output/mirror_window.png) is a straight 20.5 × 14 mm opening with R1.75 corners. Its inner edge meets the mirror cavity wall. The opening extends farther toward the splitter because the beam moves 6.21 mm that way at the front face at close focus. The lower edge clears the lock key. No window trim or separate cover glass is required.
 
@@ -86,7 +86,7 @@ The 3 mm [bridge](output/order/step/C_bearing_bridge.pdf) has a flared opening o
 
 One existing M2 × 12 bridge screw doubles as the spring anchor. The closed eye goes around the **smooth Ø4.10 × 7 spacer**, not the thread. The bridge traps it against the service cover. The upward leg enters the Ø2 cam hole 1.60 mm. The level-coil check retained 1.015 mm engagement at the floor with 0.06 cam lift; check for twist, wear and unhooking under shock. The spring is a fit and force specification, **not a verified stock SKU**.
 
-One [PA12 spacer tree](output/order/PA12/C_spacer_tree.stl) supplies the posts and thrust collars, including two spares of each. [Measure under clamp](output/order/assembly.md#printed-spacers) before using them. The mixed-length pin set uses a 16 mm mirror spindle at the same top datum as the 15 mm alternative.
+One [PA12 spacer tree](output/order/PA12/C_spacer_tree.stl) supplies the posts and thrust collars, including two spares of each. [Measure under clamp](output/order/assembly.md#printed-spacers) before using them. Use **only the 4 × 16 mm mirror spindle**. Set the upper end to Z85.75, the carrier underside to Z83.30 and the glass bottom to Z86.00. The shorter spindle no longer meets minimum bearing engagement.
 
 The [Amazon bronze fit STEP](output/finder_amazon_fit.step) shows the 4 mm sleeves and relieved saddle. Both backs now have the same clearance features. **Fit check only:** the manufacturer's press and shaft recommendations differ. Check the [two scrap-seat tests](output/order/rf_sourcing.md#amazon-bronze-fit) before committing to these parts.
 

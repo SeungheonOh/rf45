@@ -3,8 +3,8 @@ common,1,taking lens and shutter,Nikkor-SW 65 f/4 on Copal 0,"Ø70 front; Ø54 r
 common,1,focusing unit,M65 x 1 translating 17 to 31,Only non-rotating pickup compatible; check thread hand clocking and stops
 common,1,shutter adapter,Cnscope 34.6mm-M65x1 male - owned,Measure seated rise and web separately; estimated 5 and 1.5; https://www.ebay.com/itm/145732415424
 common,1,flange,M65x1 female OD82 x 5 - owned,Verify PCD72.5 and four Ø4.5 bores with front flush seats on actual part
-common,4,inner flange screw,DIN 7991 M3 x 12 head OD6 height 1.7 hex 2,Check 90 degree seat and 0.10 recess before fitting helicoid
-common,4,inner nut,DIN 934 M3 full 5.5 AF x 2.4,Seat directly on SLA rim; reject crushing and loss of preload; socket OD9 max; clock flat inward
+common,4,inner flange screw,M3 x 12 flat head 90 degrees,https://www.amazon.com/dp/B0CCPH974T Phillips kit; confirm 0.10 minimum recess on actual flange; CAD reference DIN 7991 OD6 x 1.7
+common,4,inner nut,M3 full 5.5 AF x 2.4,https://www.amazon.com/dp/B0CCPH974T same kit; check dimensions; seat directly on SLA rim; reject crushing and loss of preload; socket OD9 max; clock flat inward
 common,4,outer chamber screw,ISO 7380-1 M4 x 6 head OD7.6 x 2.2,Hex 2.5; through support; 4.50 reach into inserts
 per chamber,4,flange insert,M4 knurl OD5 x 5 heat-set,Pilot 4.6 x 6.50; proof test grip with dummy load
 common,2,pickup screw,ISO 4762 M2 x 10 thread 0.4 head OD3.8 x 2,Full thread; 1.5 mm hex from front; https://eshop.wuerth.com.mt/hexagon-socket-head-cap-screw-201
@@ -23,7 +23,7 @@ common,1,main glass,L6008 negative meniscus OD37 f=-28,Measure rim bearings and 
 common,1,eyepiece,L11191 PCX OD19 f=59,Verify orientation
 common,1,RF negative,negative meniscus OD13 f=-28,Check clear aperture at spacer
 common,1,beam splitter,15.5 x 16 x 15,Verify coating plane and actual block size
-common,1,first surface mirror,20 x 20 x 2,Full square; verify thickness and flatness; coated face outward; center 5 above beam
+common,1,first surface mirror,20 x 20 x 2,Full square; verify thickness and flatness; coated face outward; center 5.50 above beam
 common,4,front retainer screw,DIN 965 M2 x 4 head OD3.8,Lightly seat against housing lands; verify noncontact with glass
 common,4,front brass insert,M2 knurl OD3.2 x 3 heat-set,Pilot 2.9 x 4; seat flush before glass
 common,5,head clamp screw,DIN 965 M2 x 25 head OD3.8,Insert in upper half only; check full entry and pullout; https://www.skdin.com/products/productid-0321FA00075
@@ -33,22 +33,22 @@ common,4,service cover insert,M2 knurl OD3.2 x 3 heat-set,Pilot 2.9 x 4; press f
 common,2,support insert,M2.5 knurl OD4 x 4 heat-set,Left end of pad only; pilot 3.6 x 5.20; press from below
 common,2,support screw left,DIN 965 M2.5 x 6 countersunk 90 degrees,Use under large lens; verify head OD4.7 and seating depth
 common,2,support screw right,DIN 965 M2.5 x 6 countersunk 90 degrees,Two through taps in 2 mm flat 304 cover; 2.55 nominal projection; check free sweep
-common,1,mirror shaft,Amazon B08MT3QPMB/4x16 measured only,One mixed pack covers all four pins in three sizes if qualified; top 85.25; 3.988–3.990 OD; MSHHM4-15 alternative; https://www.amazon.com/dp/B08MT3QPMB
+common,1,mirror shaft,Amazon B08MT3QPMB/4x16 measured only,One mixed pack covers all four pins in three sizes if qualified; length 16 required; top 85.75; 3.988–3.990 OD; https://www.amazon.com/dp/B08MT3QPMB
 common,1,rocker pivot,Amazon B08MT3QPMB/4x10 measured only,Same pack; 3.988–3.990 OD; hardened MSHHM4-10 fallback; https://www.amazon.com/dp/B08MT3QPMB
-common,4,axis bushing,Bowman AM 04 07 03 oil bronze ID4 OD7 x 3,Press OD in shop Ø7 H7 seats; match fitted ID to shaft after pressing; https://old.bowman.co.uk/bearing-selector?code=BI/4/7X3 ; alternative only after rf_sourcing.md press tests: AAM0407-04 4x7x4 https://www.amazon.com/dp/B006AWJREC
+common,4,axis bushing,Oilite AAM0407-04 oil bronze ID4 OD7 x 4 conditional,https://www.amazon.com/dp/B006AWJREC see finder_amazon_fit.step; verify press fit in shop Ø7 H7 seats and installed clearance per rf_sourcing.md; CAD reference Bowman AM 04 07 03 ID4 OD7 x 3 is a different set
 common,2,thrust spacer,PA12 ID4.04 OD6.06 x 3,Included on C_spacer_tree; select to measured end float; one above rocker and one below cam
 common,3,thrust shim,Flat ID4.1 OD7 two x 0.20 and one x 0.40,Select to actual stack for 0.08–0.12 total float each shaft; see assembly.md
 common,1,follower axle,Amazon B08MT3QPMB/2x6 measured only,Same pack; direct cam contact needs wear and finish check; hardened MSHHM2-6 fallback; https://www.amazon.com/dp/B08MT3QPMB
 common,1,park stop,Amazon B08MT3QPMB/2x6 measured only,Same pack; set after calibration in cover slot; MSHHM2-6 fallback; https://www.amazon.com/dp/B08MT3QPMB
 common,4,bridge spacer,PA12 ID2.09 OD4.10 x 7,Included on C_spacer_tree; match within 0.02 under clamp and recheck after settling; capture closed eye around spacer 0
 common,4,bridge screw,M2 x 0.4 x 12 DIN 965 Phillips 90 deg,Insert from underside of cover; tap only bridge; https://www.mfsupply.com/M2_0_4X12_DIN965_PHIL_FLAT_MS_STAINLESS_p/mpfm2x12ssd965.htm
-common,1,yaw lock,Bossard BN 617 1080741 DIN 913 M1.6 x 0.35 x 5,Flat point 0.7 hex from front RF window; https://www.tme.eu/Document/3fdc67b896f26b2370c41fed36ef1927/1081438.pdf
-common,1,mirror vertical screw,Bossard BN 617 1080741 M1.6 x 0.35 x 5 DIN 913,0.7 hex; flat point on one-piece carrier; https://www.tme.eu/Document/3fdc67b896f26b2370c41fed36ef1927/1081438.pdf
+common,1,yaw lock,M2 x 0.4 x 6 hex socket button head,Owned Kadrick; head envelope Ø4 x 1.30; verify flat bearing tip and front key access; https://www.amazon.com/dp/B0DRCG3418
+common,1,mirror vertical screw,M2 x 0.4 x 6 hex socket button head,Owned Kadrick; head envelope Ø4 x 1.30; verify smooth flat end against PA12 and usable trim; https://www.amazon.com/dp/B0DRCG3418
 common,1,adjuster thread drag,Vibra-Tite VC-3 candidate,Pre-dry off camera and test spare tapped coupon; not bearing compound; https://www.vibra-tite.com/products/threadlockers/vibra-tite-vc-3-threadmate/
 common,1,return spring,Extension wire 0.40 OD3.50 36 active turns free pitch 20.50 closed eye ID4.4 + upward leg 3.875,RFQ only; 0.236 N/mm and 0.50 N preload; check ends travel and loads per assembly.md
-common,2,carrier nuts,DIN 934 M1.6 x 0.35 steel 3.20 AF x 1.30,One for yaw and one for vertical in printed slots; https://www.aanddfasteners.co.uk/uploads/media/CVwuYn-media-DIN934Fullnutspecification.pdf
+common,2,carrier nuts,M2 x 0.4 steel 4 AF x 1.60,Owned Kadrick; verify actual flats and anti-rotation in 4.35 x 2.10 open slots; https://www.amazon.com/dp/B0DRCG3418
 tool,1,bushing fitting tools,Supported vise + Bowman fitting pin Ø4.004–4.009 or approved Oilite tooling and bore gauges,Match bushes and shafts under clamp; ask shop for installed ID verification if needed
-tool,1,V and lock driver,0.7 hex straight end,Needs bare reach through front aperture; no ball tip
+tool,1,V and lock driver,Straight hex matching actual M2 socket,Ø1.80 clear tool envelope; verify actual key across corners and bare reach; no ball tip
 common,1,RF retention compound,Gap-filling structural metal bond qualified for measured joints including stop slot,Test fixed joints only on scrap; no adhesive in oil bronze or sliding contacts
 Toyo,1,double dark slide holder,Toyo-View 4 x 5,Reference only; measure both loaded faces rib and tab
 Toyo,4,guide shoulder screw,AMPG STR601M3X14 OD3 x 14 shoulder M2 x 3.8 tip,Head OD5 x 2 hex 1.5; https://us.c.misumi-ec.com/book/1AM1_USA_02/pdf/0020.pdf

@@ -2,4 +2,4 @@ name,stock,finder_X,finder_Y,Z_low,Z_high,set_from
 C_output_pin,B08MT3QPMB/2x6,-3.29133,0.12,73.29,79.29,top
 C_park_stop,B08MT3QPMB/2x6,28.75092,16.64556,70.8,76.8,bottom
 C_fulcrum,B08MT3QPMB/4x10,14.75,13.75,71.4,81.4,bottom
-C_spindle,B08MT3QPMB/4x16,75.0,0.0,69.25,85.25,top
+C_spindle,B08MT3QPMB/4x16,75.0,0.0,69.75,85.75,top

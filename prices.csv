@@ -4,7 +4,7 @@ B_dark_chamber,1,34.45,JLC3DP,Preview,Dec 17; Black PLA-P continuous rectangular
 L_short_chamber,1,22.15,JLC3DP,Preview,Dec 17; Black PLA-P continuous rectangular taper; confirm infill register and opacity
 C_shell_upper,1,11.98,JLC3DP,Preview,Dec 17; Black PLA-P; mirror pocket and split; confirm thin walls
 C_shell_lower,1,8.30,JLC3DP,Preview,Dec 17; Black PLA-P; drive relief and rod port; confirm thin walls
-C_yaw_carrier,1,1.05,JLC3DP,Preview,Dec 17; Black PA12-HP; confirm captive nut and V fit
+C_yaw_carrier,1,1.05,JLC3DP,Preview,Earlier PA12-HP preview before M2 revision; requote and confirm nut capture and head clearance
 D_cylindrical_grip,1,,JLC3DP,RFQ,Requote smooth black PLA-P prototype with integrated inboard release and reinforced core
 B_pull_-1,2,2.10,JLC3DP,Preview,PA12 HP black; two pieces in price; verify bond
 C_saddle,1,6.58,JLC sheet,Preview,Dec 17; 304 formed STEP with rocker relief; confirm bend and underside countersinks
@@ -24,8 +24,8 @@ C_aux_shim_low,1,,DIY,RFQ,Small black PET sheet
 C_main_gasket,1,,DIY,RFQ,Soft foam sheet for glass
 D_gap_seal_left,1,,DIY,RFQ,One small sheet covers both M65 gap shields
 D_gap_seal_right,1,0,DIY,Included,Same sheet as left gap shield
-inner flange screw,4,0.32,Bolt Depot 7215,Retail,Confirm DIN 7991 head not larger ISO
-inner nut,4,0.28,Bolt Depot 4773,Retail,Four at flange
+inner flange screw,4,6.88,Amazon,Retail,One 380-piece kit B0CCPH974T includes 30 M3 x 12 and 150 nuts; check actual head seat before use
+inner nut,4,0,Amazon,Included,From same B0CCPH974T kit; verify full nut flats and height
 outer chamber screw,4,0.32,Bolt Depot 6620,Retail,Reused between backs
 flange insert,4,0,Owned,Included,Four per chamber; eight for both
 pickup screw,2,0.24,Bolt Depot 6365,Retail,M2 x 10; confirm fully threaded
@@ -50,7 +50,7 @@ support screw left,2,0.14,Bolt Depot 6853,Retail,Four total
 support screw right,2,0.14,Bolt Depot 6853,Retail,Two right into taps
 mirror shaft,1,17.99,Amazon,Prior,One 225-piece assortment for all four pins; recheck listing and diameter finish and wear; excludes hardened fallback
 rocker pivot,1,0,Amazon,Included,From same pin pack
-axis bushing,4,,Bowman,RFQ,AM 04 07 03; select installed ID; see rf_sourcing.md for conditional Amazon set at $8.72 plus $4.36 test stock
+axis bushing,4,8.72,Amazon,Retail,Four AAM0407-04 sleeves at $2.18 each conditional on press tests; do not add Bowman or count twice
 C_spacer_tree,1,1.05,JLC3DP,Preview,Dec 17; PA12-HP black; before review of gates and connected-part charges
 thrust spacer,2,0,Spacer tree,Included,Measure and sort; metal backup not included
 thrust shim,3,,Shim stock,RFQ,Select to measured end float
@@ -58,11 +58,11 @@ follower axle,1,0,Amazon,Included,From same pin pack; do not assume hardened
 park stop,1,0,Amazon,Included,Second 2 x 6 from same pack
 bridge spacer,4,0,Spacer tree,Included,Select four under clamp and recheck creep; metal backup not included
 bridge screw,4,0.28,Bolt Depot 6848,Retail,Confirm DIN head
-yaw lock,1,,Bossard,RFQ,Two 1080741 in total
-mirror vertical screw,1,,Bossard,RFQ,Same 1080741
+yaw lock,1,0,Owned,Included,Kadrick M2 x 6 button; inspect actual tip and head
+mirror vertical screw,1,0,Owned,Included,Second M2 x 6 button from the same kit; inspect tip and head
 adjuster thread drag,1,6.49,JD Industrial,Retail,VC-3 5 ml
 return spring,1,,Spring supplier,RFQ,Closed eye and upturned leg; no verified matching SKU
-carrier nuts,2,0.44,Fix Supply,Retail,Check nut slot and flats
+carrier nuts,2,0,Owned,Included,Kadrick M2 full nuts; verify 4 AF x 1.60
 RF retention compound,1,,Adhesive supplier,RFQ,Select for measured gaps and full stop slot
 guide shoulder screw,4,,AMPG,RFQ,STR601M3X14; exact unit price not confirmed
 guide insert,4,0,Owned,Included,Same M2 insert lot

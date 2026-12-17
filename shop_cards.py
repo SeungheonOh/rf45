@@ -144,10 +144,10 @@ def cards():
         "Both Ø7 H7 through; finish to 7.000-7.015.",
         "Keep spring notch open. Match cover bore pitch."])
     notes(524,426,"C_yaw_carrier   /   HP PA12 MJF",[
-        "Print unloaded. No taps. Open nut slots 3.55 x 1.80.",
-        "Clear the V seat and both nut paths of powder.",
-        "Use two DIN 934 M1.6 nuts, 3.20 AF x 1.30.",
-        "Gauge before bonding; do not force nuts or shaft."])
+        "Print unloaded. No taps. Open slots 4.35 x 2.10.",
+        "Clear V seat, 2.50 bores and 4.60 lock recess.",
+        "Two M2 x 6 buttons and nuts 4.00 AF x 1.60.",
+        "Gauge before bonding. Spindle 4 x 16 only."])
     label(31,502,f"Finder XY: rocker ({pivot.real:g}, {pivot.imag:g})  /  mirror (75, 0).",11,ink,True)
     label(31,525,"Check both shafts for free movement with bridge tightened. Target 0.10 total axial float per shaft.",10,muted)
     page.showPage()
