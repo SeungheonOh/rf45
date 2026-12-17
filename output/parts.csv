@@ -99,7 +99,7 @@ B_spring_-55_1,Toyo,reference,4.9,9.5,4.9,0.06566,spring
 B_spring_55_-1,Toyo,reference,4.9,9.5,4.9,0.06566,spring
 B_spring_55_1,Toyo,reference,4.9,9.5,4.9,0.06566,spring
 C_L11191_blank,common,reference,19.0,4.0,19.0,0.9649,glass
-C_L6008_blank,common,reference,37.0,8.468,37.0,7.0904,glass
+C_L6008_blank,common,reference,37.0,8.604,37.0,7.21918,glass
 C_NMN_blank,common,reference,3.2,13.0,13.0,0.42474,glass
 C_aux_shim_low,common,cut,0.5,13.0,13.0,0.01533,seal
 C_bearing_bridge,common,metal,89.0,31.25,3.0,4.99805,metal
@@ -164,8 +164,8 @@ C_pivot_upper_thrust,common,reference,6.0,6.0,3.0,0.04712,metal
 C_profile_cam,common,metal,88.54,14.632,2.0,0.94239,cam
 C_rocker,common,metal,52.191,22.15,2.5,0.63006,arm
 C_saddle,common,metal,144.0,64.58,122.5,16.40367,saddle
-C_shell_lower,common,print,192.0,35.0,20.0,64.41067,body
-C_shell_upper,common,print,192.0,35.0,32.45,96.19221,body
+C_shell_lower,common,print,192.0,35.0,20.0,64.95306,body
+C_shell_upper,common,print,192.0,35.0,21.8,95.87818,body
 C_spindle,common,reference,3.989,3.989,15.0,0.18746,hardware
 C_yaw_V,common,reference,4.667,4.667,1.6,0.00942,brass
 C_yaw_V_nut,common,reference,3.182,3.182,3.695,0.00891,metal
