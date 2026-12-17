@@ -74,7 +74,7 @@ B_Toyo_B_stud_bottom,Toyo,reference,3.8,0.85,3.8,0.00881,hardware
 B_Toyo_B_stud_top,Toyo,reference,3.8,0.85,3.8,0.00881,hardware
 B_Toyo_frame,Toyo,reference,170.5,16.8,121.0,102.47274,ebony
 B_Toyo_septum,Toyo,reference,128.0,0.6,101.0,7.7568,metal
-B_dark_chamber,Toyo,print,169.633,51.399,140.089,244.57658,ivory
+B_dark_chamber,Toyo,print,166.0,47.18,136.0,244.57658,ivory
 B_flange_insert_0,Toyo,reference,4.6,5.0,4.6,0.02026,brass
 B_flange_insert_1,Toyo,reference,4.6,5.0,4.6,0.02026,brass
 B_flange_insert_2,Toyo,reference,4.6,5.0,4.6,0.02026,brass
@@ -218,4 +218,4 @@ L_lip_screw_-1_-30,Lomo,reference,5.7,7.65,5.7,0.07835,metal
 L_lip_screw_-1_30,Lomo,reference,5.7,7.65,5.7,0.07835,metal
 L_lip_screw_1_-30,Lomo,reference,5.7,7.65,5.7,0.07835,metal
 L_lip_screw_1_30,Lomo,reference,5.7,7.65,5.7,0.07835,metal
-L_short_chamber,Lomo,print,183.195,26.775,139.931,163.09043,ivory
+L_short_chamber,Lomo,print,179.5,23.08,136.0,163.09043,ivory

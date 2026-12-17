@@ -5,6 +5,8 @@ import math
 
 import cadquery as cq
 import numpy as np
+from OCP.Bnd import Bnd_Box
+from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepGProp import BRepGProp
 from OCP.GProp import GProp_GProps
 
@@ -294,6 +296,23 @@ def finder_views(head):
     render(seat,"negative_seat.png",(-1,0,0),(center.real,head_shift.imag+13,axis+15),12,(1460,765))
 
 
+def solid_size(solid):
+    bounds = Bnd_Box()
+    BRepBndLib.AddOptimal_s(solid.wrapped,bounds,False,False)
+    limits = bounds.Get()
+    return tuple(limits[index+3]-limits[index] for index in range(3))
+
+
+def parts_table(parts):
+    with (OUT/"parts.csv").open("w",newline="") as stream:
+        writer = csv.writer(stream,lineterminator="\n")
+        writer.writerow(["name","system","role","width_mm","depth_mm","height_mm","solid_cm3","finish"])
+        for name,(solid,kind,color) in sorted(parts.items()):
+            system = {"B":"Toyo","L":"Lomo"}.get(name[0],"common")
+            writer.writerow([name,system,kind,*[round(value,3) for value in solid_size(solid)],
+                             round(solid_volume(solid)/1000,5),color])
+
+
 def generate():
     assert __debug__, "CAD checks require Python assertions"
     OUT.mkdir(exist_ok=True)
@@ -303,16 +322,9 @@ def generate():
     for name,(solid,_,_) in parts.items():
         assert solid.isValid() and len(solid.Solids())==1,name
     print("Camera solids",len(parts),flush=True)
+    parts_table(parts)
     close = pose(parts,travel)
     chamber_sections(parts)
-    with (OUT/"parts.csv").open("w",newline="") as stream:
-        writer = csv.writer(stream,lineterminator="\n")
-        writer.writerow(["name","system","role","width_mm","depth_mm","height_mm","solid_cm3","finish"])
-        for name,(solid,kind,color) in sorted(parts.items()):
-            system = {"B":"Toyo","L":"Lomo"}.get(name[0],"common")
-            bounds = solid.BoundingBox()
-            writer.writerow([name,system,kind,*[round(value,3) for value in (bounds.xlen,bounds.ylen,bounds.zlen)],
-                             round(solid_volume(solid)/1000,5),color])
     for label,include in [("Toyo","ABCD"),("Lomo","ACDL")]:
         camera = {name:item for name,item in parts.items() if name[0] in include}
         assembly(camera,label)
