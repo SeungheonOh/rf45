@@ -80,8 +80,10 @@ def shell():
 class Trial(angle_parts.Trial):
     pivot = pivot
 
-    def __init__(self):
+    def __init__(self,posts=None):
         self.geometry,self.base,self.hook = selected()
+        if posts is not None:
+            self.base,self.hook = posts
         unit = (self.geometry.pickup-pivot)*np.exp(1j*self.rotation(end)[0])/self.geometry.reach
         self.limit = pivot+unit*(14+2.90j)
         self.static = angle_parts.supports(self.base,pivot,cassette.outline,opening,self.limit,.35j*unit)

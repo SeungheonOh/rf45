@@ -25,8 +25,8 @@ def blur(turn,register=register_error):
     return 1000*lens.pupil_f4_diameter*(abs(actual-grid)+register)/(lens.pupil_at_infinity+actual)
 
 
-def recover():
-    parts = audit.read_parts(folder/'curved_pin_trial.step')
+def recover(directory=folder):
+    parts = audit.read_parts(directory/'curved_pin_trial.step')
     axis,shaft,first,last = (audit.center(parts,key) for key in
                             ('C_rocker_shaft','C_mirror_shaft','C_input_pin','C_contact_pin'))
     arm = first-axis
@@ -77,20 +77,15 @@ def focus(geometry):
                 normal_budget_um=allowance,limiting_extension_mm=grid[worst(allowance).argmax()])
 
 
-def calibration(trial,tolerance,spread,three_point=False):
-    geometry = trial.geometry
+def calibrated_layout(geometry,tolerance,three_point):
     corners = np.array(list(product((-tolerance,tolerance),repeat=6)))
     axis,arm,tip = (corners[:,site,None]+1j*corners[:,site+1,None] for site in (0,2,4))
     axis += pivot
     arm += geometry.pickup-pivot
     tip += geometry.tip-pivot
     solve = pitch_lookup(geometry,0)
-    def follower(extension):
-        angle = np.arcsin((geometry.pickup.imag+extension-axis.imag)/abs(arm))-np.angle(arm)
-        return axis+tip*np.exp(1j*angle)
-
     def rotation(extension):
-        return solve(follower(extension))
+        return solve(pin_center(geometry,axis,arm,tip,extension))
 
     baseline = motion(travel).theta
     strip = CFG.pickup
@@ -106,8 +101,20 @@ def calibration(trial,tolerance,spread,three_point=False):
     score = np.where(valid,residual,np.inf)
     shifts = changes[np.argmin(score,axis=1),None]
     assert valid.any(axis=1).all()
-    zero = rotation(shifts)
-    result = rotation(grid+shifts)-zero
+    return axis,arm,tip,shifts,rotation(shifts),step
+
+
+def pin_center(geometry,axis,arm,tip,extension):
+    angle = np.arcsin((geometry.pickup.imag+extension-axis.imag)/abs(arm))-np.angle(arm)
+    return axis+tip*np.exp(1j*angle)
+
+
+def calibration(trial,tolerance,spread,three_point=False):
+    geometry = trial.geometry
+    axis,arm,tip,shifts,zero,step = calibrated_layout(geometry,tolerance,three_point)
+    def follower(extension):
+        return pin_center(geometry,axis,arm,tip,extension)
+    result = pitch_lookup(geometry,0)(follower(grid+shifts))-zero
     assert np.isfinite(result).all()
     slide = 1j*(geometry.pickup-pivot)*np.exp(1j*trial.rotation(end)[0])/geometry.reach
     def normal(extension):
