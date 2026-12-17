@@ -14,9 +14,12 @@ from reportlab.pdfgen.canvas import Canvas
 from body import layout, support_sections, wall_sites
 from mechanism import CFG, OUT, drive, head_shift, mount, output, pivot
 from mounting import return_point, sites, strip, strip_sections, top
+from sourcing import budget
 
 
 folder = OUT/"order"
+individual = {"C_profile_cam":1,"C_rocker":.32,"C_input_eccentric":2.99,
+              "C_flush_service_cover":1.6,"C_bearing_bridge":.75}
 ink,blue,orange,muted = "#182F40","#376382","#AA551F","#4B6778"
 
 
@@ -42,6 +45,7 @@ def flat(name):
 
 
 def cards():
+    specifications = {}
     page = Canvas(str(folder/"shop_cards.pdf"),pagesize=(840,595),invariant=True)
     page.setTitle("TOYO / 65    |    Matched parts")
     def label(left,top,text,size=11,color=ink,bold=False):
@@ -59,6 +63,9 @@ def cards():
         page.line(30,44,810,44)
         label(30,573,"QUOTE ONLY     /     Check mating samples before manufacture.   Follow the manifest; these views are not to scale.",10,muted)
     def notes(left,top,title,lines):
+        name = title.split()[0]
+        if name in individual:
+            specifications[name] = (title,lines)
         label(left,top,title,13,blue,True)
         for index,line in enumerate(lines):
             label(left,top+22+16*index,line,10.5)
@@ -165,6 +172,30 @@ def cards():
         f"Grip axis X 111, Y {layout.grip_axis:.2f}. Ends Z ±{CFG.grip.length/2:g}. Keep both roots flat.",
         "Neutral development is approximate. Qualify on scrap first."])
     page.save()
+
+    for name,depth in individual.items():
+        title,lines = specifications[name]
+        page = Canvas(str(folder/"step"/(name+".pdf")),pagesize=(840,595),invariant=True)
+        page.setTitle(title)
+        label(30,36,"TOYO   /   65       +       RANGEFINDER",10,blue,True)
+        label(612,36,"RFQ    /    ONE PIECE    /    MM",10,orange,True)
+        label(30,75,title,22,ink,True)
+        page.setStrokeColor(HexColor("#B7CFDA"))
+        page.line(30,506,810,506)
+        page.line(30,80,810,80)
+        plot(section(name,depth),35,120,433,245,"#C4DBE9")
+        label(36,393,f"XY SECTION   /   Z +{depth:g} from bottom of STEP   /   not to scale",10,blue,True)
+        notes(493,130,"Functional requirements",lines)
+        notes(493,302,"Quote finished to drawing",[
+            "Use STEP axes. Thread envelopes are major diameters;",
+            "make specified internal threads, not clearance holes.",
+            "No coating. Remove burrs without rounding datums.",
+            "Report actual bore sizes and feature positions."])
+        label(32,449,"Finished H7 bore limits where specified",12,blue,True)
+        label(32,474,"Ø2: 2.000-2.010      /      Ø4: 4.000-4.012      /      Ø5: 5.000-5.012      /      Ø7: 7.000-7.015",11)
+        label(32,538,"Confirm ability to meet critical geometry before manufacture. No assembly or cosmetic processing.",11,orange,True)
+        label(32,565,f"Use with {name}.step"+(" and cam_profile.csv." if name=="C_profile_cam" else "."),10,muted)
+        page.save()
 
     page = Canvas(str(folder/"step"/"C_saddle.pdf"),pagesize=(840,595),invariant=True)
     page.setTitle("C_saddle   /   304 stainless   /   formed bracket")
@@ -314,6 +345,9 @@ def rows(name):
 
 
 def package():
+    budget()
+    for guide in ("budget.csv","budget.md","assembly.md","readiness.md","jlc_inquiry.txt"):
+        assert (folder/guide).stat().st_size>0,guide
     manifest = rows("manifest.csv")
     parts = rows("hardware.csv")
     checks = OUT/"checks"
@@ -343,13 +377,15 @@ def package():
                 str(path.relative_to(folder)) not in confirmed]
     focus = json.loads((checks/"accuracy.json").read_text())
     assert focus["conditional_f4"]["within_limit"] and focus["residual_at_1.5x_flex_mm"]<.050
-    for name in ("C_saddle","A_pushrod","A_pickup_plate"):
+    for name in ("C_saddle","A_pushrod","A_pickup_plate",*individual):
         formed, = [row for row in manifest if row["part"]==name]
         assert formed["quote_file"]==f"step/{name}.step" and formed["qty"]=="1"
         with ZipFile(OUT/(name+".zip"),"w",ZIP_DEFLATED) as bundle:
             for suffix in ("step","pdf"):
                 part = folder/"step"/f"{name}.{suffix}"
                 bundle.write(part,part.name)
+            if name=="C_profile_cam":
+                bundle.write(folder/"cam_profile.csv","cam_profile.csv")
     archive = OUT/"production.zip"
     with ZipFile(archive,"w",ZIP_DEFLATED) as bundle:
         for path in sorted(folder.rglob("*")):
