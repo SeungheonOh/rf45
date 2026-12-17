@@ -38,8 +38,8 @@ def extrude(contour,low,high):
     edges = []
     for kind,points in contour:
         if kind=="profile":
-            vertices = list(map(vector,motion(profile_grid).contact))
-            edge = cq.Edge.makeSpline(vertices,parameters=profile_grid.tolist())
+            stations,contact = points or (profile_grid,motion(profile_grid).contact)
+            edge = cq.Edge.makeSpline(list(map(vector,contact)),parameters=stations.tolist())
         elif kind=="offset":
             path,entry,exit_axis = points
             tangents = [cq.Vector(axis.real,axis.imag,0) for axis in (entry,exit_axis)]
@@ -151,9 +151,9 @@ def opening():
     return block(drive.tab_x-span,drive.tab_x+span,drive.input_y-3.05,rf.front+1,69,73.45)
 
 
-def cavity(body):
+def cavity(body,pickup_slot=None):
     bay = [-20-13.6j,80-13.6j,85-10j,85+12j,72+18.8j,-20+18.8j]
-    body = body.cut(planar(bay,72,79.15),opening())
+    body = body.cut(planar(bay,72,79.15),opening() if pickup_slot is None else pickup_slot)
     for xmin,xmax in [(-51,-19),(-10,20),(23,48)]:
         body = body.cut(rounded(block(xmin,xmax,11.8,rf.front-2,83.5,108),"|Z",2.8))
     for xmin,xmax in [(-51,-41),(-23,20),(28,54)]:

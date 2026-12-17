@@ -13,7 +13,7 @@ from straight_track import folder, pad_width, pad_x, setup
 
 def compliance(board,rod):
     thickness = mount.strap-.05
-    leg = CFG.pickup.center_z-max(CFG.pickup.levels)+2
+    leg = rod.BoundingBox().zmax-mount.strap/2-max(CFG.pickup.levels)+2
     inertia = (drive.tab_width-CFG.pickup.slot_width-.3)*thickness**3/12
     section = (CFG.pickup.rail_width-.2)*thickness
     _,bending,twist = tab_flex(board,1.,mount.plate-.05,0.)

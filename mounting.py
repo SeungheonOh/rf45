@@ -104,11 +104,11 @@ def buttons():
             for index,(xpos,zpos) in enumerate(layout.receiver_sites())}
 
 
-def strip_sections():
+def strip_sections(rail_floor=floor,tip=drive.input_y+drive.roller):
     front = lens.register-mount.plate-strip.shim
     bend_y = front-mount.strap-mount.bend_radius
-    bend_z = floor-mount.bend_radius
-    nose = drive.input_y+drive.roller+head_shift.imag
+    bend_z = rail_floor-mount.bend_radius
+    nose = tip+head_shift.imag
     assert strip.slot_width<strip.slot_length<=strip.levels[1]-strip.levels[0]-1
     root = (cq.Workplane("XZ",origin=(rod_x,front,0)).moveTo(0,(bend_z+strip.bottom)/2)
             .rect(width,bend_z-strip.bottom).extrude(mount.strap).edges("|Y and <Z").fillet(1))
@@ -119,7 +119,7 @@ def strip_sections():
     half = strip.rail_width/2
     wide = width/2
     middle = bend_y-14
-    rail = (cq.Workplane("XY",origin=(rod_x,0,floor)).moveTo(wide,bend_y).lineTo(wide,middle+5)
+    rail = (cq.Workplane("XY",origin=(rod_x,0,rail_floor)).moveTo(wide,bend_y).lineTo(wide,middle+5)
             .bezier([(wide,middle),(half,middle),(half,middle-5)],includeCurrent=True)
             .lineTo(half,nose).lineTo(-half,nose).lineTo(-half,middle-5)
             .bezier([(-half,middle),(-wide,middle),(-wide,middle+5)],includeCurrent=True)
@@ -182,11 +182,11 @@ def connector(flat=False):
     return plate.rotate((0,0,0),(1,0,0),90).translate((0,0,-back)) if flat else plate
 
 
-def pickup():
+def pickup(rail_floor=floor,tip=drive.input_y+drive.roller):
     face = lens.register
     plate = face-mount.plate
     right = rod_x+width/2
-    foot,rail,bend_y,bend_z = strip_sections()
+    foot,rail,bend_y,bend_z = strip_sections(rail_floor,tip)
     corner = sheet_bend(bend_y,bend_z,mount.bend_radius,mount.strap,rod_x-width/2,right)
     rod = foot.fuse(corner,rail).clean()
     back = plate-strip.shim-mount.strap

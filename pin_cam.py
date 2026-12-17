@@ -26,6 +26,11 @@ gravity = (2.25,.36)
 class Geometry:
     tip: complex
     pickup: complex = site
+    input_radius: float = pin_radius
+
+    @property
+    def direct_input(self):
+        return self.input_radius!=pin_radius
 
     @property
     def reach(self):
@@ -51,6 +56,7 @@ class Geometry:
         data = self.path(extension)
         result = contact_state(pivot,data.target.theta,data.normal,data.follower,data.point,
                                self.reach,data.lateral,data.rise)
+        result['side'] = data.rise+self.input_radius
         np.testing.assert_allclose(result['velocity'],data.target.slope,atol=1e-11)
         assert result['slip'].min()>0
         return result

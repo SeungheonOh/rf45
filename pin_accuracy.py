@@ -25,10 +25,24 @@ def blur(turn,register=register_error):
     return 1000*lens.pupil_f4_diameter*(abs(actual-grid)+register)/(lens.pupil_at_infinity+actual)
 
 
-def recover(directory=folder):
+def recover(directory=folder,geometry=None):
     parts = audit.read_parts(directory/'curved_pin_trial.step')
-    axis,shaft,first,last = (audit.center(parts,key) for key in
-                            ('C_rocker_shaft','C_mirror_shaft','C_input_pin','C_contact_pin'))
+    axis,shaft,last = (audit.center(parts,key) for key in
+                       ('C_rocker_shaft','C_mirror_shaft','C_contact_pin'))
+    expected = pin_radius
+    if geometry is not None and geometry.direct_input:
+        assert 'C_input_pin' not in parts
+        expected = geometry.input_radius
+        face = top_face(parts['C_rocker'])
+        arcs = [edge for edge in face.outerWire().Edges() if edge.geomType()=='CIRCLE'
+                and abs(edge.radius()-expected)<1e-6]
+        assert arcs and len(face.innerWires())==2
+        first = audit.xy(arcs[0].arcCenter())
+        input_radius = arcs[0].radius()
+        np.testing.assert_allclose([first,last],[geometry.pickup,geometry.tip],atol=1e-6,rtol=0)
+    else:
+        first = audit.center(parts,'C_input_pin')
+        input_radius = parts['C_input_pin'].BoundingBox().xlen/2
     arm = first-axis
     rod = parts['A_pushrod']
     nose = rod.BoundingBox().ymin
@@ -37,9 +51,9 @@ def recover(directory=folder):
     sides = [edge.BoundingBox() for edge in rod.Edges() if edge.geomType()=='LINE'
              and abs(edge.BoundingBox().ymin-nose)<1e-6 and edge.BoundingBox().ylen>travel]
     assert len(sides)==4 and all(edge.xlen<1e-6 for edge in sides)
-    input_radius,output_radius = (parts[key].BoundingBox().xlen/2 for key in ('C_input_pin','C_contact_pin'))
+    output_radius = parts['C_contact_pin'].BoundingBox().xlen/2
     np.testing.assert_allclose([axis,shaft,input_radius,output_radius,nose-first.imag],
-                               [pivot,mirror,pin_radius,pin_radius,pin_radius],atol=1e-6)
+                               [pivot,mirror,expected,pin_radius,expected],atol=1e-6)
     rocker_angle = np.arcsin((grid+nose-input_radius-axis.imag)/abs(arm))-np.angle(arm)
     vectors = axis-shaft+(last-axis)*np.exp(1j*rocker_angle)
     rim = segments(top_face(parts['C_mirror_arm']).outerWire(),shaft)

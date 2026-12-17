@@ -12,8 +12,8 @@ from body import block, pin, ring
 from build import assembly
 from fabricate import single_step
 from linkage import tangent_link
-from mechanism import head_shift, mirror, motion, pivot, setup_hole, travel
-from pin_cam import end, face_width, folder, nose_length, pad_width, pad_x, pin_radius, profile, selected, spring_action
+from mechanism import head_shift, mirror, motion, mount, pivot, setup_hole, travel
+from pin_cam import end, face_width, folder, nose_length, pin_radius, profile, selected, spring_action
 from pins import pins
 from render import render
 from trim import mirror_stage
@@ -21,12 +21,15 @@ from trim import mirror_stage
 
 def rocker(geometry):
     blank = pin(pivot,73.10,75.60,4.15)
-    for center in (geometry.tip,geometry.pickup):
+    input_end = geometry.input_radius if geometry.direct_input else 2.65
+    for center,radius in [(geometry.tip,2.65),(geometry.pickup,input_end)]:
         bar = tangent_link(pivot,1.90,center,1.90,73.10,75.60)
-        blank = blank.fuse(bar,pin(center,73.10,75.60,2.65))
+        blank = blank.fuse(bar,pin(center,73.10,75.60,radius))
     rounded = cq.Workplane(obj=blank.clean()).edges('|Z').fillet(2).val()
-    return rounded.cut(pin(pivot,72,77,2.075),pin(geometry.tip,72,77,1.075),
-                       pin(geometry.pickup,72,77,1.075))
+    holes = [pin(pivot,72,77,2.075),pin(geometry.tip,72,77,1.075)]
+    if not geometry.direct_input:
+        holes.append(pin(geometry.pickup,72,77,1.075))
+    return rounded.cut(*holes)
 
 
 def blade(geometry,hook):
@@ -62,11 +65,9 @@ def blade(geometry,hook):
 
 
 def straight_pickup(geometry):
-    strip = mounting.pickup()['A_pushrod'][0].translate((-head_shift.real,-head_shift.imag,0))
-    start = geometry.pickup.imag+pin_radius
-    extension = block(pad_x-pad_width/2,pad_x+pad_width/2,start,strip.BoundingBox().ymin+1,
-                      mounting.floor,mounting.top)
-    return strip.fuse(extension).clean()
+    height = (73.10+75.60-mount.strap)/2 if geometry.direct_input else mounting.floor
+    strip = mounting.pickup(height,geometry.pickup.imag+geometry.input_radius)['A_pushrod'][0]
+    return strip.translate((-head_shift.real,-head_shift.imag,0))
 
 
 def opening():
@@ -79,17 +80,22 @@ def shell():
 
 class Trial(angle_parts.Trial):
     pivot = pivot
+    pickup_slot = staticmethod(opening)
     arm_shape = staticmethod(blade)
     spring_action = staticmethod(spring_action)
     direct_hooks = False
 
-    def __init__(self,posts=None):
-        self.geometry,self.base,self.hook = selected()
+    def __init__(self,posts=None,geometry=None):
+        if geometry is None:
+            self.geometry,self.base,self.hook = selected()
+        else:
+            self.geometry = geometry
+            assert posts is not None
         if posts is not None:
             self.base,self.hook = posts
         unit = (self.geometry.pickup-pivot)*np.exp(1j*self.rotation(end)[0])/self.geometry.reach
         self.limit = pivot+unit*(14+2.90j)
-        self.static = angle_parts.supports(self.base,pivot,cassette.outline,opening,self.limit,.35j*unit)
+        self.static = angle_parts.supports(self.base,pivot,cassette.outline,self.pickup_slot,self.limit,.35j*unit)
         self.static['C_park_stop'] = pin(self.limit,*pins['C_park_stop'].ends(),1),'hardware'
         if self.direct_hooks:
             del self.static['C_fixed_post']
@@ -102,8 +108,9 @@ class Trial(angle_parts.Trial):
         self.strip = straight_pickup(self.geometry)
         self.short = dict(C_rocker=(rocker(self.geometry),'arm'),
                           C_rocker_shaft=(pin(pivot,70.95,80.95,2),'hardware'),
-                          C_input_pin=(pin(self.geometry.pickup,70.70,76.70,1),'hardware'),
                           C_contact_pin=(pin(self.geometry.tip,73.29,79.29,1),'hardware'))
+        if not self.geometry.direct_input:
+            self.short['C_input_pin'] = pin(self.geometry.pickup,70.70,76.70,pin_radius),'hardware'
         shaft = pins['C_spindle']
         self.long = dict(C_mirror_arm=(self.arm_shape(self.geometry,self.hook),'cam'),
                          C_mirror_shaft=(pin(mirror,*shaft.ends(),shaft.reference_od/2),'hardware'))
@@ -165,6 +172,14 @@ def clearances(trial,section):
         pairs['C_trial_spring'].extend(['C_park_stop','C_lower_thrust_0','C_upper_thrust_0',
                                         'C_rocker_shaft','C_contact_pin','C_fork_screw_0'])
         contacts.extend([('C_trial_spring','C_mirror_arm'),('C_trial_spring','C_trial_cover')])
+    if trial.geometry.direct_input:
+        del pairs['C_input_pin']
+        pairs['C_mirror_arm'].remove('C_input_pin')
+        pairs['C_rocker'].remove('A_pushrod')
+        pairs['C_rocker'].extend(['C_fork_screw_0','C_trial_bridge'])
+        pairs['A_pushrod'].extend(['C_mirror_arm','C_shell_clamp','C_trial_bridge',*anchors])
+        contacts.remove(('A_pushrod','C_input_pin'))
+        contacts.append(('A_pushrod','C_rocker'))
     gaps = {}
     error = volume = 0.
     free = []

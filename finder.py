@@ -139,10 +139,10 @@ def finder_blank():
     return rounded(case,">Y or <Y",rf.edge_radius)
 
 
-def housing():
+def housing(pickup_slot=None):
     from linkage import cavity
     body = finder_blank().cut(skin(69,72.5,.12),pin(mirror,77,83,3.5+fits.pocket_relief))
-    body = cavity(body)
+    body = cavity(body,pickup_slot)
     sites,studs = fasteners,clamps
     for site in wall_sites():
         if site in wall_sites()[2:]:

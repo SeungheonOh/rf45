@@ -41,6 +41,7 @@ def calibrated_states(geometry):
     rise = geometry.pickup.imag+position-axis.imag
     lateral = np.sqrt(abs(arm)**2-rise**2)
     state = contact_state(axis,rotation,normal,center,point,abs(arm),lateral,rise)
+    state['side'] = rise+geometry.input_radius
     assert state['slip'].min()>0
     return state
 
