@@ -16,7 +16,7 @@ import frame_check
 import reticle
 from body import CUT, METAL, PRINT, block, cross
 from build_framelines import installed_models
-from framelines import gain, mask, spec, verify
+from framelines import bundle, gain, mask, power, spec, verify
 from mechanism import OUT, drive, reduction, rf, travel
 from mounting import top
 
@@ -142,9 +142,17 @@ def optical_check(camera,close):
     exempt = ("C_tracks","C_selector","C_diffuser","C_cube","C_L3857_gauge")
     overlay = frame_check.locator([item[0] for name,item in camera.items()
                                   if name.startswith("C_") and name not in exempt])
+    fixed,moving = reticle.plates()
+    transmission = 0
     rays = 0
     for ext in reticle.steps:
-        for opening in reticle.visible(ext):
+        for index,opening in enumerate(reticle.visible(ext)):
+            center = complex(*opening.centroid.coords[0])
+            assert geom.contains_xy(fixed[index],center.real,center.imag)
+            for pupil in np.exp(2j*math.pi*np.arange(16)/16)*spec.full_field_pupil/2:
+                projected = center+reticle.gap*(center-bundle(center,0,pupil))/power
+                assert geom.contains_xy(moving[index],projected.real,projected.imag+reticle.drop(ext))
+                transmission += 1
             for ypos,zpos in geom.get_coordinates(opening.minimum_rotated_rectangle)[:4]:
                 mark = complex(ypos,zpos)
                 for pupil in np.exp(2j*math.pi*np.arange(8)/8)*spec.full_field_pupil/2:
@@ -153,6 +161,7 @@ def optical_check(camera,close):
                         assert not overlay(first,last),(ext,mark,pupil,first,last)
                     rays += 1
     report["mark_rays"] = rays
+    report["through_both_patterns"] = transmission
     return report
 
 
