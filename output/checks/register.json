@@ -1,0 +1,115 @@
+{
+  "basis": "STEP geometry only. Lomo uses the modeled case recess, not a measured pack.",
+  "Toyo": {
+    "infinity": {
+      "stack_mm": {
+        "back_offset": 4.82,
+        "chamber": 34.48,
+        "support": 1.5,
+        "strap": 1.5,
+        "flange": 5.0,
+        "helicoid": 17.0,
+        "adapter_rise": 5.0,
+        "pickup": 1.5
+      },
+      "register_mm": 70.8,
+      "rear_flange_to_shutter_mm": 28.5,
+      "adapter_web_mm": 1.5,
+      "ring_mm": 2.2,
+      "clearances_mm": {
+        "retainer_cell": 0.5,
+        "cell_dry_sleeve": 1.5,
+        "lip_spigot": 0.4,
+        "sleeve_male": 0.2,
+        "cell_board": 2.7,
+        "cell_moving": 5.0,
+        "pickup_boss": 0.1
+      },
+      "fixed_male_projection_mm": 4.0,
+      "minimum_flange_minus_projection_mm": 0.6
+    },
+    "close": {
+      "stack_mm": {
+        "back_offset": 4.82,
+        "chamber": 34.48,
+        "support": 1.5,
+        "strap": 1.5,
+        "flange": 5.0,
+        "helicoid": 31.0,
+        "adapter_rise": 5.0,
+        "pickup": 1.5
+      },
+      "register_mm": 84.8,
+      "rear_flange_to_shutter_mm": 42.5,
+      "adapter_web_mm": 1.5,
+      "ring_mm": 2.2,
+      "clearances_mm": {
+        "retainer_cell": 0.5,
+        "cell_dry_sleeve": 12.628935,
+        "lip_spigot": 0.4,
+        "sleeve_male": 0.2,
+        "cell_board": 2.7,
+        "cell_moving": 5.0,
+        "pickup_boss": 0.1
+      },
+      "fixed_male_projection_mm": 4.0,
+      "minimum_flange_minus_projection_mm": 0.6
+    }
+  },
+  "Lomo": {
+    "infinity": {
+      "stack_mm": {
+        "back_offset": 24.22,
+        "chamber": 15.08,
+        "support": 1.5,
+        "strap": 1.5,
+        "flange": 5.0,
+        "helicoid": 17.0,
+        "adapter_rise": 5.0,
+        "pickup": 1.5
+      },
+      "register_mm": 70.8,
+      "rear_flange_to_shutter_mm": 28.5,
+      "adapter_web_mm": 1.5,
+      "ring_mm": 2.2,
+      "clearances_mm": {
+        "retainer_cell": 0.5,
+        "cell_dry_sleeve": 1.5,
+        "lip_spigot": 0.4,
+        "sleeve_male": 0.2,
+        "cell_board": 2.7,
+        "cell_moving": 5.0,
+        "pickup_boss": 0.1
+      },
+      "fixed_male_projection_mm": 4.0,
+      "minimum_flange_minus_projection_mm": 0.6
+    },
+    "close": {
+      "stack_mm": {
+        "back_offset": 24.22,
+        "chamber": 15.08,
+        "support": 1.5,
+        "strap": 1.5,
+        "flange": 5.0,
+        "helicoid": 31.0,
+        "adapter_rise": 5.0,
+        "pickup": 1.5
+      },
+      "register_mm": 84.8,
+      "rear_flange_to_shutter_mm": 42.5,
+      "adapter_web_mm": 1.5,
+      "ring_mm": 2.2,
+      "clearances_mm": {
+        "retainer_cell": 0.5,
+        "cell_dry_sleeve": 12.628935,
+        "lip_spigot": 0.4,
+        "sleeve_male": 0.2,
+        "cell_board": 2.7,
+        "cell_moving": 5.0,
+        "pickup_boss": 0.1
+      },
+      "fixed_male_projection_mm": 4.0,
+      "minimum_flange_minus_projection_mm": 0.6
+    }
+  }
+}
