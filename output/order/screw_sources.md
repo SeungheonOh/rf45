@@ -45,4 +45,4 @@ Order pieces, not bags. Verify the under-head or inclusive length convention: fl
 
 ## Already on hand
 
-Reuse two [Kadrick M2 × 6 buttons](https://www.amazon.com/dp/B0DRCG3418) and two M2 nuts for the mirror. Check any spares before ordering the pickup hardware; a button is not a socket cap. With the four guides, these two mirror fasteners, the four hidden flange screws and 32 other positions there are **42 screws/bolts installed across both configurations**. No M1.6 purchase. The other non-screw purchases are in [budget.md](budget.md); the [bearing comparison](rf_sourcing.md#faster-sleeve-options) is separate.
+Reuse two [Kadrick M2 × 6 buttons](https://www.amazon.com/dp/B0DRCG3418) and two M2 nuts for the mirror. Check any spares before ordering the pickup hardware; a button is not a socket cap. With the four guides, these two mirror fasteners, the four hidden flange screws and 32 other positions there are **42 screws/bolts installed across both configurations**. No M1.6 purchase. The other non-screw purchases are in [budget.md](budget.md); the [B6 bearing fit](rf_sourcing.md#amazon-bronze-fit) is separate.

@@ -51,6 +51,8 @@ def validate(hardware):
         if row["part"] in ("mirror shaft","rocker pivot","park stop","follower axle"):
             purchases[row["nominal_spec_mm"].split()[1]] += int(row["qty"])
     assert purchases==stock,(purchases,stock)
+    sleeve, = [row for row in hardware if row["part"]=="axis bushing"]
+    assert int(sleeve["qty"])==4 and "B0FH24YQXG" in sleeve["nominal_spec_mm"]
     parts = [row["name"] for row in records(OUT/"parts.csv")]
     for label,prefix in [("axis bushing","_bush"),("bridge spacer","C_bridge_spacer"),
                          ("return spring","C_extension_return"),("follower axle","C_output_pin"),("guide shoulder screw","B_guide_"),
@@ -155,7 +157,7 @@ def budget():
              "**Partial costs only.** RFQ means unpriced, not free. No parts are routed to billet CNC. The laser-cut plates require shop hole finishing.",
              "See [line items](budget.csv), [release checks](readiness.md) and [hardware](hardware.csv).",
              "Compare [JLC material options and submitted requests](quote_review.md), [single screws](screw_sources.md) "
-             "and [sleeve alternatives](rf_sourcing.md#faster-sleeve-options). The PLA-P grip is a fit prototype only.","",
+             "and [B6 sleeve checks](rf_sourcing.md#amazon-bronze-fit). The PLA-P grip is a fit prototype only.","",
              "| Scope | JLC prints | JLC sheet | Catalog | Earlier listings | Partial subtotal | Unpriced lines |",
              "|---|---:|---:|---:|---:|---:|---:|"]
     for build,subtotal in totals.items():
@@ -176,8 +178,9 @@ def budget():
               "Two mirror adjustments share a screw type. The two gap shields share one sheet.","",
               "| Scope | Qty | Item | Check |","|---|---:|---|---|",*unpriced,"",
               "## Supplier checks","",
-              "December 17: individual [JLC sheet](https://jlccnc.com/sheet-metal-quote) STEP previews for one bare "
-              "304 cover and bridge, and [JLC3DP](https://jlc3dp.com/3d-printing-quote) black SLA sleeve STL. "
+              "December 17: [JLC sheet](https://jlccnc.com/sheet-metal-quote) plate prices are earlier previews, "
+              "not finished B6 quotes. Use the current Ø6 H7 matched pair, not the previous inquiry. "
+              "The [JLC3DP](https://jlc3dp.com/3d-printing-quote) black SLA sleeve is the M65 light trap. "
               "No order submitted. The plate previews do not confirm the technical drawings: get a finished price "
               "for all six taps, eleven countersinks and four matched H7 bores. Check for any extra cam finishing, "
               "connected-print fees, sleeve wall approval and pack minimums. These extras are not priced.","",
@@ -186,8 +189,8 @@ def budget():
               "Include inspection or finishing and any extra lots needed to match the journals.","",
               "The mixed pin kit and the [380-piece M3 kit](https://www.amazon.com/dp/B0CCPH974T) are each counted once. "
               "Use four 12 mm screws and four nuts from that kit after checking the flange seats. "
-              "Four [Oilite sleeves](rf_sourcing.md#amazon-bronze-fit) are included instead of Bowman, pending press tests. "
-              "Two sacrificial samples would add $4.36 and are not included. "
+              "One 50-pack of [uxcell 4 × 6 × 4 sleeves](rf_sourcing.md#amazon-bronze-fit) covers both axes, "
+              "press-test samples and spares. Verify this lot in both plate thicknesses before release. "
               "The PA12 spacer tree is one quote; do not add a second charge for individual posts or collars.","",
               "Preview = JLC estimator, not purchase approval. Dec 17 indicates a refreshed line; other previews carried over. Retail = catalog; "
               "Prior = earlier listing, not reverified. No freight, tax, tools, labor, "

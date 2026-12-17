@@ -2,17 +2,17 @@
 
 **Partial costs only.** RFQ means unpriced, not free. No parts are routed to billet CNC. The laser-cut plates require shop hole finishing.
 See [line items](budget.csv), [release checks](readiness.md) and [hardware](hardware.csv).
-Compare [JLC material options and submitted requests](quote_review.md), [single screws](screw_sources.md) and [sleeve alternatives](rf_sourcing.md#faster-sleeve-options). The PLA-P grip is a fit prototype only.
+Compare [JLC material options and submitted requests](quote_review.md), [single screws](screw_sources.md) and [B6 sleeve checks](rf_sourcing.md#amazon-bronze-fit). The PLA-P grip is a fit prototype only.
 
 | Scope | JLC prints | JLC sheet | Catalog | Earlier listings | Partial subtotal | Unpriced lines |
 |---|---:|---:|---:|---:|---:|---:|
-| Toyo | $77.32 | $41.08 | $51.72 | $17.99 | $188.11 | 11 |
-| Lomo | $62.92 | $38.81 | $36.36 | $17.99 | $156.08 | 9 |
-| Both | $99.47 | $43.66 | $51.96 | $17.99 | $213.08 | 11 |
+| Toyo | $77.32 | $41.08 | $52.19 | $17.99 | $188.58 | 11 |
+| Lomo | $62.92 | $38.81 | $36.83 | $17.99 | $156.55 | 9 |
+| Both | $99.47 | $43.66 | $52.43 | $17.99 | $213.55 | 11 |
 
 ## Purchases outside JLC · both backs
 
-**$69.95 listed** including the earlier pin assortment price. These rows are already in the subtotal. Quantity is the number needed; line price includes the whole pack where noted in [budget.csv](budget.csv). Check availability, pack minimums and fit.
+**$70.42 listed** including the earlier pin assortment price. These rows are already in the subtotal. Quantity is the number needed; line price includes the whole pack where noted in [budget.csv](budget.csv). Check availability, pack minimums and fit.
 
 | Scope | Qty | Part | Listing | Basis | Line USD |
 |---|---:|---|---|---|---:|
@@ -32,7 +32,7 @@ Compare [JLC material options and submitted requests](quote_review.md), [single 
 | common | 2 | support screw left | [Bolt Depot 6853](https://boltdepot.com/Product-Details?product=6853) | Retail | $0.14 |
 | common | 2 | support screw right | [Bolt Depot 6853](https://boltdepot.com/Product-Details?product=6853) | Retail | $0.14 |
 | common | 1 | mirror shaft | [Amazon](https://www.amazon.com/dp/B08MT3QPMB) | Prior | $17.99 |
-| common | 4 | axis bushing | [Amazon](https://www.amazon.com/dp/B006AWJREC) | Retail | $8.72 |
+| common | 4 | axis bushing | [Amazon](https://www.amazon.com/dp/B0FH24YQXG) | Retail | $9.19 |
 | common | 4 | bridge screw | [Bolt Depot 6848](https://boltdepot.com/Product-Details?product=6848) | Retail | $0.28 |
 | common | 1 | adjuster thread drag | [JD Industrial](https://www.jdindustrialsupply.com/collections/vibra-tite-vc-series-threadlockers) | Retail | $6.49 |
 | Toyo | 4 | guide shoulder screw | [Accu SSH-M2-3-14-A2](https://accu-components.com/us/metric-socket-shoulder-screws/436236-SSH-M2-3-14-A2) | Retail | $15.60 |
@@ -58,11 +58,11 @@ These are missing prices, not savings. Confirm the supplier and fit before order
 
 ## Supplier checks
 
-December 17: individual [JLC sheet](https://jlccnc.com/sheet-metal-quote) STEP previews for one bare 304 cover and bridge, and [JLC3DP](https://jlc3dp.com/3d-printing-quote) black SLA sleeve STL. No order submitted. The plate previews do not confirm the technical drawings: get a finished price for all six taps, eleven countersinks and four matched H7 bores. Check for any extra cam finishing, connected-print fees, sleeve wall approval and pack minimums. These extras are not priced.
+December 17: [JLC sheet](https://jlccnc.com/sheet-metal-quote) plate prices are earlier previews, not finished B6 quotes. Use the current Ø6 H7 matched pair, not the previous inquiry. The [JLC3DP](https://jlc3dp.com/3d-printing-quote) black SLA sleeve is the M65 light trap. No order submitted. The plate previews do not confirm the technical drawings: get a finished price for all six taps, eleven countersinks and four matched H7 bores. Check for any extra cam finishing, connected-print fees, sleeve wall approval and pack minimums. These extras are not priced.
 
 Shared parts are counted once. Do not add the Toyo and Lomo columns. Buy each blank once, not both STEP and DXF. If a supplier quotes finished arms, do not add separate blanks. Include inspection or finishing and any extra lots needed to match the journals.
 
-The mixed pin kit and the [380-piece M3 kit](https://www.amazon.com/dp/B0CCPH974T) are each counted once. Use four 12 mm screws and four nuts from that kit after checking the flange seats. Four [Oilite sleeves](rf_sourcing.md#amazon-bronze-fit) are included instead of Bowman, pending press tests. Two sacrificial samples would add $4.36 and are not included. The PA12 spacer tree is one quote; do not add a second charge for individual posts or collars.
+The mixed pin kit and the [380-piece M3 kit](https://www.amazon.com/dp/B0CCPH974T) are each counted once. Use four 12 mm screws and four nuts from that kit after checking the flange seats. One 50-pack of [uxcell 4 × 6 × 4 sleeves](rf_sourcing.md#amazon-bronze-fit) covers both axes, press-test samples and spares. Verify this lot in both plate thicknesses before release. The PA12 spacer tree is one quote; do not add a second charge for individual posts or collars.
 
 Preview = JLC estimator, not purchase approval. Dec 17 indicates a refreshed line; other previews carried over. Retail = catalog; Prior = earlier listing, not reverified. No freight, tax, tools, labor, owned release cable, inserts, M2 mirror screws and nuts, lens, RF optics, helicoid, adapter, flange or backs. Check minimums and pack sizes.
 

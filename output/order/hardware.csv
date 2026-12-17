@@ -35,7 +35,7 @@ common,2,support screw left,DIN 965 M2.5 x 6 countersunk 90 degrees,Use under la
 common,2,support screw right,DIN 965 M2.5 x 6 countersunk 90 degrees,Two through taps in 2 mm flat 304 cover; 2.55 nominal projection; check free sweep
 common,1,mirror shaft,Amazon B08MT3QPMB/4x16 measured only,One mixed pack covers all four pins in three sizes if qualified; length 16 required; top 85.75; 3.988–3.990 OD; https://www.amazon.com/dp/B08MT3QPMB
 common,1,rocker pivot,Amazon B08MT3QPMB/4x10 measured only,Same pack; 3.988–3.990 OD; hardened MSHHM4-10 fallback; https://www.amazon.com/dp/B08MT3QPMB
-common,4,axis bushing,Oilite AAM0407-04 oil bronze ID4 OD7 x 4 conditional,https://www.amazon.com/dp/B006AWJREC see finder_amazon_fit.step; verify press fit in shop Ø7 H7 seats and installed clearance per rf_sourcing.md; CAD reference Bowman AM 04 07 03 ID4 OD7 x 3 is a different set
+common,4,axis bushing,uxcell B0FH24YQXG sintered bronze ID4 OD6 x 4,https://www.amazon.com/dp/B0FH24YQXG one pack of 50; test fitted bore and retention in Ø6 H7 per rf_sourcing.md before release
 common,2,thrust spacer,PA12 ID4.04 OD6.06 x 3,Included on C_spacer_tree; select to measured end float; one above rocker and one below cam
 common,3,thrust shim,Flat ID4.1 OD7 two x 0.20 and one x 0.40,Select to actual stack for 0.08–0.12 total float each shaft; see assembly.md
 common,1,follower axle,Amazon B08MT3QPMB/2x6 measured only,Same pack; direct cam contact needs wear and finish check; hardened MSHHM2-6 fallback; https://www.amazon.com/dp/B08MT3QPMB
@@ -47,7 +47,7 @@ common,1,mirror vertical screw,M2 x 0.4 x 6 hex socket button head,Owned Kadrick
 common,1,adjuster thread drag,Vibra-Tite VC-3 candidate,Pre-dry off camera and test spare tapped coupon; not bearing compound; https://www.vibra-tite.com/products/threadlockers/vibra-tite-vc-3-threadmate/
 common,1,return spring,Extension wire 0.40 OD3.50 36 active turns free pitch 20.50 closed eye ID4.4 + upward leg 3.875,RFQ only; 0.236 N/mm and 0.50 N preload; check ends travel and loads per assembly.md
 common,2,carrier nuts,M2 x 0.4 steel 4 AF x 1.60,Owned Kadrick; verify actual flats and anti-rotation in 4.35 x 2.10 open slots; https://www.amazon.com/dp/B0DRCG3418
-tool,1,bushing fitting tools,Supported vise + Bowman fitting pin Ø4.004–4.009 or approved Oilite tooling and bore gauges,Match bushes and shafts under clamp; ask shop for installed ID verification if needed
+tool,1,bushing fitting tools,Supported vise + depth stops + approved sleeve tool + bore gauges,Measure OD before and ID after pressing; verify clamped clearance on both shafts; no assumed fitting pin size
 tool,1,V and lock driver,Straight hex matching actual M2 socket,Ø1.80 clear tool envelope; verify actual key across corners and bare reach; no ball tip
 common,1,RF retention compound,Gap-filling structural metal bond qualified for measured joints including stop slot,Test fixed joints only on scrap; no adhesive in oil bronze or sliding contacts
 Toyo,1,double dark slide holder,Toyo-View 4 x 5,Reference only; measure both loaded faces rib and tab
