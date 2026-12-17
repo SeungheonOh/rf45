@@ -33,7 +33,6 @@ joints = [
     Joint("A_pickup_screw",2,"+y",3.8,2,CFG.pickup.screw,mount.plate+CFG.pickup.shim+mount.strap+CFG.pickup.washer,
           CFG.pickup.nut_depth,"front"),
     Joint("D_grip_bolt",1,"+z",10,6,CFG.grip.bolt,handle.head-handle.nut_face,CFG.grip.locknut,"grip"),
-    Joint("D_release_screw",2,"+y",5.7,1.65,18,handle.jaw_width,2.4,"release"),
     Joint("B_guide",4,"-y",5,2,17.8,14,heat.guide_depth,"Toyo"),
     Joint("L_lip_screw",4,"-y",5.7,1.65,CFG.lomo.keeper_screw,CFG.lomo.keeper_thickness,heat.kit.M3.depth,"Instax"),
 ]
@@ -68,8 +67,6 @@ def seat(name):
         return "C_saddle"
     if name=="D_grip_bolt":
         return "D_upper_washer"
-    if name.startswith("D_release_screw"):
-        return "D_release_cap"
     if name.startswith("B_"):
         return name.replace("guide","spring")
     return "L_keeper_"+name.split("_")[3]
@@ -124,10 +121,9 @@ def check(joint,name,parts,boxes):
         assert abs(plate.zlen-depth)<1e-5 and abs(plate.zmin-spacer.zmax)<1e-5
         assert abs(bounds.zmax-plate.zmax+spare)<1e-5
         assert min(reach,depth)>=3 and 0<=-spare<=.1
-    elif name.startswith("D_"):
-        lock = "D_locknut" if name=="D_grip_bolt" else name.replace("screw","nut")
-        assert abs(getattr(boxes[lock],axis+"min")-getattr(bounds,axis+"min")+spare)<1e-5
-        assert -spare>=(2 if name=="D_grip_bolt" else .5),name
+    elif name=="D_grip_bolt":
+        assert abs(boxes["D_locknut"].zmin-bounds.zmin+spare)<1e-5
+        assert -spare>=2,name
     else:
         assert spare>=.20-1e-6,(name,spare)
     return [name,joint.stage,joint.axis,*[round(value,3) for value in

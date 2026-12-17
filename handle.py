@@ -1,4 +1,4 @@
-"""Grip, all-metal clamp stack and detachable mechanical release saddle."""
+"""Fluted through-bolt grip with a drop-in mechanical cable release."""
 import math
 
 import cadquery as cq
@@ -7,22 +7,23 @@ from scipy.interpolate import CubicSpline
 from scipy.optimize import brentq
 
 import fasteners
-from body import BUY, PRINT, axial, block, grip, layout, pin, ring, rounded
+from body import BUY, PRINT, block, circle_poles, grip, layout, pin, ring, rounded, smooth_shell
 from mechanism import lens
 
 release = grip.release
 axis = complex(grip.center_x,layout.grip_axis)
 half = grip.length/2
 seat = half+grip.arm_thickness
-head = seat+grip.standoff+grip.washer
-nut_face = -seat-grip.washer
-jaw_width = 15
-jaw_level = seat-4
-shoulder = seat+grip.standoff-.45
-boss_spacing = 8.5
+head = seat+grip.washer
+nut_face = -head-grip.standoff
+crown = half+grip.crown
+tilt = math.radians(release.tilt)
+normal = (0,math.sin(tilt),math.cos(tilt))
+shoulder = crown-(release.offset-release.roll_start)*math.tan(tilt)-release.recess/normal[2]
 plug_radius = 56
-barrel_length = 30
+barrel_length = release.barrel_length
 cable_radius = 2
+outlet = tuple(-component for component in normal)
 flex_length = release.length-(barrel_length+7+release.stroke)-(plug_radius-34.35)
 
 
@@ -30,14 +31,14 @@ def route(extension):
     angle = math.radians(release.plug_angle)
     radial = np.array([math.cos(angle),0,-math.sin(angle)])
     end = plug_radius*radial+[0,lens.register+release.plug_y+extension,0]
-    start = [axis.real,axis.imag+release.offset,shoulder-barrel_length]
+    start = [axis.real,axis.imag+release.offset+barrel_length*outlet[1],shoulder+barrel_length*outlet[2]]
 
     def draft(offset):
-        guides = np.array([[112.,107,9],[139,167,-9],[164,173,-35],[169,150,-60],[102,88,-56]])
+        guides = np.array([[102.,95,-5],[91,160,-29],[112,176,-48],[131,159,-74],[93,90,-73]])
         guides[1:4,:2] += offset*np.array([[.42,.62],[.56,.78],[.40,.52]])
         points = np.array([start,*guides,end])
         distances = np.r_[0,np.cumsum(np.linalg.norm(np.diff(points,axis=0),axis=1))]
-        return CubicSpline(distances,points,bc_type=((1,[0,0,-1]),(1,-radial)))
+        return CubicSpline(distances,points,bc_type=((1,outlet),(1,-radial)))
 
     def error(offset):
         spline = draft(offset)
@@ -47,14 +48,14 @@ def route(extension):
     spline = draft(brentq(error,-40,40))
     vectors = [cq.Vector(*point) for point in spline(spline.x)]
     spine = cq.Edge.makeSpline(vectors,parameters=spline.x.tolist(),
-                               tangents=(cq.Vector(0,0,-1),cq.Vector(*-radial)),scale=False)
+                               tangents=(cq.Vector(*outlet),cq.Vector(*-radial)),scale=False)
     assert abs(spine.Length()-flex_length)<.01
     return spine
 
 
 def loop(extension):
     spine = route(extension)
-    plane = cq.Plane(origin=spine.startPoint(),normal=(0,0,-1))
+    plane = cq.Plane(origin=spine.startPoint(),normal=outlet)
     return cq.Workplane(plane).circle(cable_radius).sweep(spine).val()
 
 
@@ -68,68 +69,86 @@ def nut(flats,height,bore):
     return blank.cut(pin(0,-1,height+1,bore))
 
 
-def skin():
+def on_release(shape):
+    return shape.rotate((0,0,0),(1,0,0),-release.tilt).translate((0,release.offset,shoulder))
+
+
+def shoulder_skin():
     radius = grip.diameter/2
-    end = half-grip.end_relief
-    shell = rounded(pin(0,-end,end,radius),"not |Z",1.4).cut(pin(0,-half,half,radius-2.6))
-    for sign in (-1,1):
-        for offset in (6,8.2):
-            shell = shell.cut(cq.Solid.makeTorus(radius+.12,.55,(0,0,sign*(half-offset))))
-    hub = pin(0,-end,end,8.6)
-    web = block(8,16,-1,1,-end,end)
+    section = circle_poles(radius,32)
+    projection = release.offset+13-radius
+    nose = [point-1j*projection*max(0,-point.imag/radius)**1.12 for point in section]
+    rings = [(-half,section),(-12,section),(half-39,section),(half-27,section),
+             (half-21,nose),(half-16,nose),(half-5,nose),(crown,nose)]
+    stock = smooth_shell(rings,[0,.32,.54,.69,.88,1]).rotate((0,0,0),(1,0,0),90)
+    stock = stock.cut(on_release(block(-30,30,-50,70,release.recess,60)))
+    ridge = [edge for edge in stock.Edges() if abs(edge.Center().y-release.roll_start)<.01
+             and abs(edge.Center().z-crown)<.01]
+    assert len(ridge)==1
+    stock = stock.fillet(12,ridge)
+    rim = [edge for edge in stock.Edges() if edge.BoundingBox().zmin>half-21
+           and edge.BoundingBox().xlen>12 and edge.geomType()!="LINE"]
+    stock = stock.fillet(2.25,rim[:1])
+    return rounded(stock,"<Z",2.25)
+
+
+def strap_seat():
+    width = grip.strap_width/2+.8
+    entrance = grip.diameter/2+1
+    return (cq.Workplane("XY",origin=(0,0,half))
+            .moveTo(-entrance-2,-width-4.2).lineTo(-entrance,-width-4.2)
+            .bezier([(7-entrance,-width-4.2),(-7,-width),(0,-width)],includeCurrent=True)
+            .threePointArc((width,0),(0,width))
+            .bezier([(-7,width),(7-entrance,width-3.8),(-entrance,width-3.8)],includeCurrent=True)
+            .lineTo(-entrance-2,width-3.8).close().extrude(grip.crown+1).val())
+
+
+def channels():
+    inside = grip.core_diameter/2
+    outside = grip.diameter/2-2.8
+    web = block(inside-1,outside+1,-1.15,1.15,-half-2,half)
     ribs = [web.rotate((0,0,0),(0,0,1),angle) for angle in range(0,360,60)]
-    shell = shell.fuse(hub,*ribs).clean().cut(pin(0,-half,half,5.35))
-    for sign in (-1,1):
-        limit = grip.tube/2-.8
-        shell = shell.cut(pin(0,*sorted((sign*limit,sign*half)),6.4))
-    return shell
+    roof = half-9
+    channel = ring(0,-half-1,roof,outside,inside).cut(*ribs)
+    slots = rounded(channel,"|Z",1.2)
+    lead = pin(0,-half-2,roof-2,outside+1).fuse(cq.Solid.makeCone(outside,outside-2,2,(0,0,roof-2)))
+    return slots.intersect(lead).cut(cq.Solid.makeCone(inside,inside+2,2,(0,0,roof-2)))
 
 
-def saddle():
-    split = release.split/2
-    center = release.offset
-    rear,front = center-jaw_width/2,center+jaw_width/2
-    deck = rounded(block(-12,12,-12,center-split,seat,shoulder),"|Z",3)
-    feet = [block(-3,2,low,high,seat-1.3,seat) for low,high in [(-10.5,-7.95),(7.55,10.5)]]
-    back = rounded(block(-12,12,rear,center-split,seat-9,shoulder),"|Z",1.3)
-    body = deck.fuse(*feet,back).clean().cut(pin(0,seat-1,shoulder+1,5.4))
-    cap = rounded(block(-12,12,center+split,front,seat-9,shoulder),"|Z",1.3)
-    cutter = (cq.Workplane("XY",origin=(0,center,seat-10)).rect(release.barrel,release.barrel)
-              .extrude(20).val().rotate((0,center,0),(0,center,1),45))
-    bores = [axial(side*boss_spacing,jaw_level,rear-1,front+1,1.75) for side in (-1,1)]
-    return body.cut(cutter,*bores),cap.cut(cutter,*bores)
+def skin():
+    assert release.bore>max(5.6,release.barrel) and release.socket>release.shoulder>release.bore
+    stock = shoulder_skin().cut(on_release(pin(0,-barrel_length,10,release.bore/2)),
+                                on_release(pin(0,0,10,release.socket/2)),
+                                pin(0,-half-1,crown+1,grip.bolt_clearance/2),strap_seat())
+    lip = [edge for edge in stock.Edges() if edge.geomType()=="CIRCLE"
+           and abs(edge.Center().z-crown)<1e-5]
+    assert len(lip)==1
+    stock = stock.fillet(.8,lip)
+    center = grip.diameter/2+2.5
+    low,high = 10-half,half-50
+    flute = pin(center,low,high,3).fuse(cq.Solid.makeSphere(3,(center,0,high)),
+             cq.Solid.makeSphere(3,(center,0,low),angleDegrees1=-90,angleDegrees2=0)).clean()
+    cutters = [flute.rotate((0,0,0),(0,0,1),360*index/grip.flutes) for index in range(grip.flutes)]
+    return stock.cut(*cutters).cut(channels())
 
 
 def handle(add):
-    assert grip.length==grip.tube+2*grip.collar
     def place(name,shape,color="metal",kind=BUY):
         add("D_"+name,shape.translate((axis.real,axis.imag,0)),kind,color)
 
     place("cylindrical_grip",skin(),"handle",PRINT)
-    place("core_tube",ring(0,-grip.tube/2,grip.tube/2,5,4))
-    for name,sign in (("upper",1),("lower",-1)):
-        place(name+"_collar",ring(0,*sorted((sign*grip.tube/2,sign*half)),6,3.2))
-    place("standoff",ring(0,seat,head-grip.washer,5,3.2))
-    place("upper_washer",ring(0,head-grip.washer,head,9,3.2))
-    place("lower_washer",ring(0,nut_face,-seat,6,3.2))
+    place("upper_washer",ring(0,seat,head,6,3.2))
+    place("lower_washer",ring(0,-head,-seat,9,3.2))
+    place("standoff",ring(0,nut_face,-head,5,3.2))
     place("grip_bolt",cap_screw(grip.bolt).mirror("XY").translate((0,0,head)),"graphite")
     place("locknut",nut(10,grip.locknut,3).translate((0,0,nut_face-grip.locknut)),"graphite")
-    body,cap = saddle()
-    place("release_saddle",body,"body",PRINT)
-    place("release_cap",cap,"body",PRINT)
-    center = release.offset
-    for side in (-1,1):
-        xpos = side*boss_spacing
-        screw = fasteners.along_y(fasteners.button(3,18),xpos,center+jaw_width/2,jaw_level,-1)
-        lock = fasteners.along_y(nut(5.5,2.4,1.5),xpos,center-jaw_width/2,jaw_level,-1)
-        place(f"release_screw_{side}",screw,"graphite")
-        place(f"release_nut_{side}",lock)
-    barrel = pin(center*1j,shoulder-barrel_length,shoulder,release.barrel/2)
-    collar = rounded(pin(center*1j,shoulder,shoulder+3,release.shoulder/2),"not |Z",.5)
-    place("release_barrel",barrel.fuse(collar),"sleeve")
-    plunger = pin(center*1j,shoulder+3,shoulder+4+release.stroke,1.65)
-    button = rounded(pin(center*1j,shoulder+4+release.stroke,shoulder+7+release.stroke,6),"not |Z",.65)
-    place("release_button",plunger.fuse(button),"trim")
+    barrel = pin(0,-barrel_length,0,release.barrel/2)
+    collar = rounded(pin(0,0,3,release.shoulder/2),"not |Z",.5)
+    guide = barrel.fuse(collar).cut(pin(0,1-release.stroke,4,1.9))
+    place("release_barrel",on_release(guide),"sleeve")
+    plunger = pin(0,3,4+release.stroke,1.65)
+    button = rounded(pin(0,4+release.stroke,7+release.stroke,6),"not |Z",.65)
+    place("release_button",on_release(plunger.fuse(button)),"trim")
     add("D_release_loop",loop(0),BUY,"graphite")
     socket = ring(0,29.30,34.35,2.7,1.6).cut(block(-3,3,2.15,3,29,29.90))
     plug = pin(0,31.35,34.35,1.45).fuse(pin(0,34.35,plug_radius,2.8))

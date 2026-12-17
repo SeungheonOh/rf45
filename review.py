@@ -450,42 +450,47 @@ def grip_access(parts):
     center = handle.axis
     spec = CFG.grip
     bolt = parts["D_grip_bolt"].BoundingBox()
-    chain = ["grip_bolt","upper_washer","standoff","upper_arm","upper_collar","core_tube",
-             "lower_collar","lower_arm","lower_washer","locknut"]
+    chain = ["grip_bolt","upper_washer","upper_arm","cylindrical_grip","lower_arm",
+             "lower_washer","standoff","locknut"]
     for upper,lower in zip(chain,chain[1:]):
         assert parts["D_"+upper].distance(parts["D_"+lower])<1e-5,(upper,lower)
-    gap = min(parts["D_cylindrical_grip"].distance(parts["D_"+arm+"_arm"]) for arm in ("upper","lower"))
-    assert gap>=spec.end_relief-1e-5
-    assert parts["D_release_saddle"].distance(parts["D_upper_washer"])>.4
-    assert parts["D_release_saddle"].distance(parts["D_upper_arm"])<1e-5
-    assert parts["D_release_barrel"].distance(parts["D_release_cap"])<1e-5
-    assert parts["D_release_barrel"].distance(parts["D_release_saddle"])<1e-5
+    grip = parts["D_cylindrical_grip"]
+    assert abs(grip.BoundingBox().zlen-spec.length-spec.crown)<1e-4
+    for lift in np.linspace(.1,spec.crown+1,10):
+        assert parts["D_upper_arm"].translate((0,0,lift)).distance(grip)>.05
     def corridor(tool,omit):
         bounds = tool.BoundingBox().wrapped
         for name,solid in parts.items():
             if name not in omit and not bounds.IsOut(solid.BoundingBox().wrapped):
                 assert abs(tool.intersect(solid).Volume())<1e-5,("grip access",name)
     corridor(pin(center,bolt.zmin,bolt.zmax+spec.bolt,3.10),{"D_grip_bolt","D_locknut"})
-    corridor(pin(center,handle.head+.001,bolt.zmax+spec.bolt,5.1),{"D_grip_bolt"})
+    corridor(pin(center,handle.head+.001,bolt.zmax+spec.bolt,5.15),{"D_grip_bolt"})
+    corridor(pin(center,handle.seat+.001,handle.crown+30,6.2),{"D_grip_bolt","D_upper_washer"})
     corridor(pin(center,bolt.zmin-50,handle.nut_face-.001,8),{"D_grip_bolt","D_locknut"})
-    trigger = center+spec.release.offset*1j
-    corridor(pin(trigger,handle.shoulder+4,handle.shoulder+spec.release.stroke+18,7),{"D_release_button"})
-    for side in (-1,1):
-        screw = parts[f"D_release_screw_{side}"]
-        lock = parts[f"D_release_nut_{side}"]
-        assert lock.distance(parts["D_release_saddle"])<1e-5
-        assert screw.distance(parts["D_release_cap"])<1e-5
-        tool = axial(trigger.real+side*handle.boss_spacing,handle.jaw_level,
-                     trigger.imag-32,lock.BoundingBox().ymin+2,3.75)
-        for label in ("saddle","barrel","cap"):
-            assert tool.distance(parts["D_release_"+label])>.05
+    release = spec.release
+    button = parts["D_release_button"]
+    barrel = parts["D_release_barrel"]
+    assert barrel.distance(grip)<1e-5
+    def along(start,end,radius):
+        return handle.on_release(pin(0,start,end,radius)).translate((center.real,center.imag,0))
+    cable = {"D_release_button","D_release_barrel","D_release_loop"}
+    corridor(along(-49,75,2.9),cable)
+    corridor(along(-release.barrel_length,75,release.barrel/2+.2),cable)
+    corridor(along(.001,75,release.shoulder/2+.2),cable)
+    corridor(along(4,7+release.stroke,6),{"D_release_button"})
+    corridor(along(3-release.stroke,4+release.stroke,1.65),{"D_release_button"})
+    pressed = button.translate(tuple(release.stroke*value for value in handle.outlet))
+    assert pressed.distance(grip)>.9 and pressed.distance(barrel)>.2
     projection = parts["D_locknut"].BoundingBox().zmin-bolt.zmin
     assert 2<projection<4 and projection+spec.locknut<24
     return {"clamp_path":chain,"projection_mm":round(projection,4),"bolt_insertion_diameter_mm":6.2,
-            "bottom_socket_OD_mm":16,"grip_relief_each_end_mm":round(gap,4),"trigger_nut_socket_off_camera_mm":7.5,
-            "trigger_socket_engagement_mm":2,
-            "button_head_travel_mm":spec.release.stroke,"free_casing_mm":handle.flex_length,
-            "limits":"Nominal dimensions only. Button, socket, travel, cable curvature and return need physical checks. No proof load implied."}
+            "bottom_socket_OD_mm":16,"strap_spacing_mm":spec.length,"crown_mm":spec.crown,
+            "button_head_travel_mm":release.stroke,"forward_tilt_deg":release.tilt,
+            "shoulder_radial_gap_mm":(release.socket-release.shoulder)/2,
+            "barrel_radial_gap_mm":(release.bore-release.barrel)/2,
+            "tip_insertion_OD_mm":5.8,"pressed_grip_gap_mm":round(pressed.distance(grip),4),
+            "free_casing_mm":handle.flex_length,"positive_retention":False,
+            "limits":"Nominal only. Verify actual plug passage, fixed shoulder, lock access, return, hand clearance and resistance to lift. Test printed core load and creep."}
 
 
 def bridge_fit(parts):

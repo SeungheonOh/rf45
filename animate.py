@@ -11,6 +11,7 @@ from vtk.util.numpy_support import vtk_to_numpy
 
 from audit import read_parts
 from linkage import group
+from handle import outlet
 from mechanism import CFG, OUT, back, head_shift, lomo, mirror, motion, pivot, travel
 from direct import eye_tail, geometry, spring_eyes, tail
 from render import aim, capture_frame, stage
@@ -18,7 +19,7 @@ from render import aim, capture_frame, stage
 FPS = 24
 VIEW = (1216,900)
 CHAPTERS = [
-    (7,"Field camera","4 × 5    /    65 mm f4","Grip cable release","M6 through-bolt"),
+    (7,"Field camera","4 × 5    /    65 mm f4","20° drop-in release","M6 through-bolt"),
     (6,"Split mount","Exploded assembly","4 × M3   /   lens flange","4 × M4   /   chamber"),
     (6,"Front cell","Ø37 negative","Compliant gasket","Four M2 screws"),
     (4,"Coupling","Push-only pickup","Infinity pushes in","Spring follows out"),
@@ -88,7 +89,7 @@ def shot(actors,display,index,phase,ext):
         angle = 0
         scale = 1
         if index==0 and name=="D_release_button":
-            shift[2] = -CFG.grip.release.stroke*(ease(phase,.65,.7)-ease(phase,.74,.79))
+            shift[:] = np.array(outlet)*CFG.grip.release.stroke*(ease(phase,.65,.7)-ease(phase,.74,.79))
         elif index==1:
             if name in ("D_release_loop","A_shutter_release_plug"):
                 visible = spread<.001
@@ -108,10 +109,12 @@ def shot(actors,display,index,phase,ext):
                 shift[1] = -71 if name.startswith(("B_dark","B_rail","B_flange")) else -125
             elif name.startswith("D_"):
                 shift[1] = 25
-                if name in ("D_upper_washer","D_grip_bolt","D_standoff"):
+                if name in ("D_upper_washer","D_grip_bolt"):
                     shift[2] = 50 if name=="D_grip_bolt" else 26
-                if name in ("D_lower_washer","D_locknut"):
-                    shift[2] = -35 if name=="D_locknut" else -17
+                if name in ("D_lower_washer","D_standoff","D_locknut"):
+                    shift[2] = {"D_lower_washer":-14,"D_standoff":-24,"D_locknut":-35}[name]
+                if name in ("D_release_barrel","D_release_button"):
+                    shift -= np.array(outlet)*38
             elif not name.startswith(("C_saddle","C_fork_screw")):
                 shift[2] = 80
             shift *= spread

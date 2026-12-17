@@ -321,7 +321,8 @@ def generate():
             render({key:item for key,item in camera.items() if key.startswith("L_")},
                    "lomo_seated.png",(-.55,-1,.47),(4,4,0),207,(1520,1120))
         if label=="Toyo":
-            render(camera,"grip.png",(.72,1,.64),(105,70,50),98,(1420,1090))
+            render(camera,"grip.png",(.92,.74,.65),(104,76,39),113,(1420,1090))
+            render(camera,"grip_side.png",(1,.22,.12),(106,74,0),180,(1060,1490))
             mount_view = {key:item for key,item in camera.items() if not key.startswith("B_")}
             render(mount_view,"mount_rear.png",(0,-1,0),(23,40,21),205,(1650,1350))
             render(camera,"chamber_access.png",(0,1,0),(9,45,8),128,(1570,1250))
