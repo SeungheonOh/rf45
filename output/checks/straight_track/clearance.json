@@ -1,0 +1,225 @@
+{
+  "stations": 58,
+  "max_contact_gap_mm": 4.162137128766112e-14,
+  "stop": {
+    "adjustment_mm": [
+      -0.7442000119357038,
+      0.7613095694481105
+    ],
+    "adjusted_full_focus_gap_mm": 0.3674174524004439
+  },
+  "nominal_minima": {
+    "C_rocker / C_trial_cover": {
+      "clearance_mm": 0.6,
+      "extension_mm": 14.49
+    },
+    "C_rocker / C_trial_bridge": {
+      "clearance_mm": 3.9,
+      "extension_mm": 14.49
+    },
+    "C_rocker / C_mirror_arm": {
+      "clearance_mm": 1.6,
+      "extension_mm": 14.49
+    },
+    "C_rocker / C_trial_spring": {
+      "clearance_mm": 10.193081,
+      "extension_mm": 0.0
+    },
+    "C_rocker / C_clamp_0": {
+      "clearance_mm": 0.3,
+      "extension_mm": 14.49
+    },
+    "C_rocker / C_clamp_1": {
+      "clearance_mm": 0.3,
+      "extension_mm": 13.25
+    },
+    "C_rocker / C_shell_clamp": {
+      "clearance_mm": 5.859678,
+      "extension_mm": 9.75
+    },
+    "C_rocker / C_section": {
+      "clearance_mm": 1.395317,
+      "extension_mm": 0.0
+    },
+    "C_rocker / A_pushrod": {
+      "clearance_mm": 0.5,
+      "extension_mm": 14.0
+    },
+    "C_rocker_shaft / C_mirror_arm": {
+      "clearance_mm": 4.924981,
+      "extension_mm": 14.49
+    },
+    "C_rocker_shaft / C_contact_pin": {
+      "clearance_mm": 7.207598,
+      "extension_mm": 14.49
+    },
+    "C_rocker_shaft / C_pin_slide": {
+      "clearance_mm": 5.324981,
+      "extension_mm": 14.49
+    },
+    "C_input_pin / C_trial_cover": {
+      "clearance_mm": 0.85,
+      "extension_mm": 0.0
+    },
+    "C_input_pin / C_mirror_arm": {
+      "clearance_mm": 0.35,
+      "extension_mm": 7.75
+    },
+    "C_input_pin / C_trial_spring": {
+      "clearance_mm": 11.893081,
+      "extension_mm": 0.0
+    },
+    "C_park_stop / C_mirror_arm": {
+      "clearance_mm": 2.35,
+      "extension_mm": 10.25
+    },
+    "C_park_stop / C_clamp_1": {
+      "clearance_mm": 2.67098,
+      "extension_mm": 4.0
+    },
+    "C_park_stop / A_pushrod": {
+      "clearance_mm": 7.479993,
+      "extension_mm": 8.5
+    },
+    "C_park_stop / C_contact_pin": {
+      "clearance_mm": 6.794166,
+      "extension_mm": 4.0
+    },
+    "C_mirror_arm / C_trial_bridge": {
+      "clearance_mm": 0.3,
+      "extension_mm": 14.49
+    },
+    "C_mirror_arm / C_section": {
+      "clearance_mm": 0.46,
+      "extension_mm": 14.49
+    },
+    "C_mirror_arm / C_trial_spring": {
+      "clearance_mm": 0.8375,
+      "extension_mm": 14.49
+    },
+    "C_mirror_arm / C_shell_clamp": {
+      "clearance_mm": 3.800237,
+      "extension_mm": 0.0
+    },
+    "C_pin_slide / C_trial_bridge": {
+      "clearance_mm": 0.349286,
+      "extension_mm": 14.49
+    },
+    "C_pin_slide / C_section": {
+      "clearance_mm": 1.05,
+      "extension_mm": 0.0
+    },
+    "C_pin_slide / C_shell_clamp": {
+      "clearance_mm": 13.203929,
+      "extension_mm": 0.0
+    },
+    "C_contact_pin / C_trial_bridge": {
+      "clearance_mm": 3.719767,
+      "extension_mm": 14.49
+    },
+    "C_contact_pin / C_section": {
+      "clearance_mm": 2.6,
+      "extension_mm": 14.49
+    },
+    "C_contact_pin / C_trial_cover": {
+      "clearance_mm": 1.7,
+      "extension_mm": 0.0
+    },
+    "C_trial_spring / C_trial_cover": {
+      "clearance_mm": 0.6875,
+      "extension_mm": 0.0
+    },
+    "C_trial_spring / C_trial_bridge": {
+      "clearance_mm": 3.1375,
+      "extension_mm": 14.49
+    },
+    "C_trial_spring / C_bridge_post_2": {
+      "clearance_mm": 6.500095,
+      "extension_mm": 0.0
+    },
+    "C_trial_spring / C_bridge_post_3": {
+      "clearance_mm": 9.023786,
+      "extension_mm": 0.0
+    },
+    "C_trial_spring / C_section": {
+      "clearance_mm": 1.963248,
+      "extension_mm": 0.0
+    },
+    "C_trial_spring / C_mirror_shaft": {
+      "clearance_mm": 6.000384,
+      "extension_mm": 0.0
+    },
+    "C_trial_spring / C_shell_clamp": {
+      "clearance_mm": 14.295759,
+      "extension_mm": 14.49
+    },
+    "C_moving_post / C_trial_cover": {
+      "clearance_mm": 0.3,
+      "extension_mm": 14.49
+    },
+    "C_moving_post / C_trial_bridge": {
+      "clearance_mm": 0.7,
+      "extension_mm": 14.49
+    },
+    "C_moving_post / C_section": {
+      "clearance_mm": 0.86,
+      "extension_mm": 6.5
+    },
+    "A_pushrod / C_trial_cover": {
+      "clearance_mm": 0.6,
+      "extension_mm": 14.49
+    },
+    "A_pushrod / C_section": {
+      "clearance_mm": 0.9,
+      "extension_mm": 0.0
+    },
+    "A_pushrod / C_fixed_post": {
+      "clearance_mm": 13.756863,
+      "extension_mm": 0.0
+    },
+    "C_yaw_carrier / C_trial_bridge": {
+      "clearance_mm": 0.45,
+      "extension_mm": 0.0
+    },
+    "C_yaw_carrier / C_section": {
+      "clearance_mm": 0.274591,
+      "extension_mm": 0.0
+    },
+    "C_first_surface / C_section": {
+      "clearance_mm": 1.874481,
+      "extension_mm": 14.49
+    },
+    "C_clamp_0 / C_trial_bridge": {
+      "clearance_mm": 2.909526,
+      "extension_mm": 14.49
+    },
+    "C_clamp_0 / C_section": {
+      "clearance_mm": 0.6,
+      "extension_mm": 14.49
+    },
+    "C_nut_0 / C_trial_bridge": {
+      "clearance_mm": 1.756529,
+      "extension_mm": 14.49
+    },
+    "C_nut_0 / C_section": {
+      "clearance_mm": 1.0,
+      "extension_mm": 0.0
+    },
+    "C_clamp_1 / C_trial_bridge": {
+      "clearance_mm": 2.099286,
+      "extension_mm": 14.49
+    },
+    "C_clamp_1 / C_section": {
+      "clearance_mm": 0.6,
+      "extension_mm": 14.49
+    },
+    "C_nut_1 / C_trial_bridge": {
+      "clearance_mm": 0.946289,
+      "extension_mm": 14.49
+    },
+    "C_nut_1 / C_section": {
+      "clearance_mm": 1.0,
+      "extension_mm": 0.0
+    }
+  }
+}

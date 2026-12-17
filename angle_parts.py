@@ -21,7 +21,6 @@ from trim import mirror_stage
 
 axis,tip,slope,reach,level = mirror_pin()
 normal = np.exp(1j*slope)
-radial = (mirror-tip)/abs(mirror-tip)
 elbow = 44.6-1.7j
 pad_radius = 2.35
 low,high = 73.10,75.60
@@ -78,7 +77,8 @@ def rocker_arm():
     return plate.cut(pin(axis,72,77,2),pin(pickup,72,77,1))
 
 
-def blade_parts(hook):
+def blade_parts(hook,tip=tip):
+    radial = (mirror-tip)/abs(mirror-tip)
     def opening(site):
         return tangent_link(site-slot*radial,1.10,site+slot*radial,1.10,76,81)
 
@@ -105,7 +105,7 @@ def blade_parts(hook):
     return parts
 
 
-def pickup_strip():
+def pickup_strip(pickup=pickup,pad_x=pad_x,pad_width=pad_width):
     local = mounting.pickup()['A_pushrod'][0].translate((-head_shift.real,-head_shift.imag,0))
     strip = local.cut(block(30,60,-15,12,69,74))
     nose = pickup.imag+radius
@@ -121,10 +121,10 @@ def clearance_slot():
     return planar([41.68-11.4j,49.65-11.4j,49.65+21j,40.20+21j,40.20+5j,41.68-2j],69,73.5)
 
 
-def supports(base):
+def supports(base,axis=axis,outline=outline,opening=clearance_slot,limit=stop_site(),slide=1j):
     axes = [axis,mirror]
-    stop = tangent_link(stop_site()-1j*stop_range,1.05,stop_site()+1j*stop_range,1.05,70,73)
-    plate = skin(70.5,72.5).cut(clearance_slot(),stop,pin(base,70,73,1))
+    stop = tangent_link(limit-slide*stop_range,1.05,limit+slide*stop_range,1.05,70,73)
+    plate = skin(70.5,72.5).cut(opening(),stop,pin(base,70,73,1))
     plate = vertical_holes(plate,axes,70,73,3.5)
     plate = vertical_holes(plate,finder.fasteners+finder.clamps+cassette.posts,70,73,1.15)
     for site in wall_sites()[2:]:
@@ -134,7 +134,7 @@ def supports(base):
     bridge = vertical_holes(bridge,cassette.posts,79,83,1)
     parts = dict(C_trial_cover=(plate,'body'),C_trial_bridge=(bridge,'metal'),
                  C_fixed_post=(pin(base,70.85,76.85,1),'hardware'),
-                 C_park_stop=(pin(stop_site(),70.85,74.85,1),'hardware'))
+                 C_park_stop=(pin(limit,70.85,74.85,1),'hardware'))
     for index,site in enumerate(axes):
         parts[f'C_lower_sleeve_{index}'] = ring(site,70.6,72.6,3.5,2.01),'brass'
         parts[f'C_upper_sleeve_{index}'] = ring(site,79.5,81.5,3.5,2.01),'brass'
@@ -146,10 +146,10 @@ def supports(base):
     return parts
 
 
-def shell_section():
-    cavity = block(16,42,1,18.1,78.8,82.8)
+def shell_section(outline=outline,opening=clearance_slot,cavity_end=18.1):
+    cavity = block(16,42,1,cavity_end,78.8,82.8)
     section = finder.housing().intersect(block(7,93,-16,21,70,90.5))
-    return section.cut(cassette.pocket(outline),clearance_slot(),cavity).clean()
+    return section.cut(cassette.pocket(outline),opening(),cavity).clean()
 
 
 def extension_spring(base,hook,illustration=False):
@@ -172,6 +172,10 @@ def extension_spring(base,hook,illustration=False):
 
 
 class Trial:
+    pivot = axis
+    rotation = staticmethod(angles)
+    check_stop = staticmethod(stop_check)
+
     def __init__(self):
         data = json.loads((directory/'motion.json').read_text())
         np.testing.assert_allclose([complex(*data['pivot']),complex(*data['pin'])],[axis,tip])
@@ -184,9 +188,9 @@ class Trial:
         self.strip = pickup_strip()
 
     def pose(self,extension):
-        rocker,blade = angles(extension)
+        rocker,blade = self.rotation(extension)
         parts = self.static.copy()
-        for group,center,angle in [(self.short,axis,rocker),(self.long,mirror,blade)]:
+        for group,center,angle in [(self.short,self.pivot,rocker),(self.long,mirror,blade)]:
             for name,(solid,color) in group.items():
                 parts[name] = rotate(solid,center,angle),color
         parts['A_pushrod'] = self.strip.translate((0,extension,0)),'metal'
@@ -239,10 +243,10 @@ def clearance(trial,shell):
                     gaps[key] = dict(clearance_mm=round(gap,6),extension_mm=extension)
     assert max(contact_errors)<1e-6
     return dict(stations=len(extensions),max_contact_gap_mm=max(contact_errors),
-                stop=stop_check(),nominal_minima=gaps)
+                stop=trial.check_stop(),nominal_minima=gaps)
 
 
-def preview(trial):
+def preview(trial,directory=directory):
     parts = trial.pose(0)
     parts['C_trial_spring'] = extension_spring(trial.base,trial.hook,True),'study','spring'
     exposed = {name:entry for name,entry in parts.items()
