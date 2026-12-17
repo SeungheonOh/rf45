@@ -1,0 +1,120 @@
+{
+  "optics": {
+    "angular_gain": 0.4782608695652174,
+    "reduced_spacing_mm": 12,
+    "entrance_film_y_mm": -9.468414088150436,
+    "field_deg": {
+      "Toyo": [
+        85.41877991472295,
+        72.31637087961664
+      ],
+      "Lomo": [
+        74.58133383993214,
+        50.99510298667557
+      ]
+    },
+    "H_local_Y_mm": 9.223684210526315,
+    "RF_H_local_X_mm": -65.86184210526316,
+    "foil_local_X_mm": -54.861842105263165,
+    "full_field_pupil_diameter_mm": 2,
+    "clearance_mm": {
+      "direct_cube_horizontal": 0.18054281338251865,
+      "direct_cube_vertical": 1.3860404485202382,
+      "ocular": 2.1198701943345837,
+      "bezel": 0.2769540855267678,
+      "folded_cube_horizontal": 0.46632576504060097,
+      "folded_cube_vertical": 1.4129444042115988,
+      "RF_glass": 0.5434782608695652,
+      "RF_port": 0.6434782608695653,
+      "RF_port_to_line": 1.9390313253187537,
+      "spider_ring": 0.08702318629244576,
+      "spider_web": 0.7329101292482448
+    },
+    "continuous_stations": 1401,
+    "ideal_projection_residual_mm": 3.552713678800501e-14,
+    "nearest_card_worst_edge_error_percent_of_axis": {
+      "Toyo": 1.7178137239722329,
+      "Lomo": 2.1078489858241376
+    }
+  },
+  "installation": {
+    "insert_gauges": 36,
+    "screw_access": 43,
+    "vertical_exchange": true,
+    "reverse_card_blocked": true,
+    "objective_loads_from_front": true,
+    "external_blocked_per_201_edge_rays": {
+      "Toyo_0mm": {
+        "top": 0,
+        "bottom": 76,
+        "left": 0,
+        "right": 44
+      },
+      "Toyo_14mm": {
+        "top": 0,
+        "bottom": 88,
+        "left": 0,
+        "right": 23
+      },
+      "Lomo_0mm": {
+        "top": 0,
+        "bottom": 33,
+        "left": 0,
+        "right": 13
+      },
+      "Lomo_14mm": {
+        "top": 0,
+        "bottom": 71,
+        "left": 0,
+        "right": 11
+      }
+    }
+  },
+  "foil_rays": 14400,
+  "overlap_pairs_checked": {
+    "Toyo": 568,
+    "Lomo": 78,
+    "Toyo_near": 535,
+    "Lomo_near": 78
+  },
+  "rays": {
+    "direct": 15600,
+    "folded": 15600
+  },
+  "shells": {
+    "C_shell_upper": {
+      "rays": 60000,
+      "opposed_hits_under_1mm": 0,
+      "screen_depth_mm": 1.6,
+      "opposed_hits_in_screen": 127,
+      "shell_count": 1,
+      "smallest_flag_xyz_mm": [
+        -54.84,
+        10.6,
+        3.95
+      ],
+      "smallest_flag_mm": 1.28
+    },
+    "C_shell_lower": {
+      "rays": 60000,
+      "opposed_hits_under_1mm": 0,
+      "screen_depth_mm": 1.6,
+      "opposed_hits_in_screen": 9424,
+      "shell_count": 1,
+      "smallest_flag_xyz_mm": [
+        78.77,
+        16.37,
+        0.28
+      ],
+      "smallest_flag_mm": 1.0148
+    }
+  },
+  "drive": {
+    "gain": 0.4782608695652174,
+    "blur_limit_mm": 0.05,
+    "cases": 2916,
+    "residual_mm": 0.0467896891152593,
+    "at_1.5x_flex_mm": 0.04929819222475341,
+    "return_margin_N": 0.006987455380471207
+  }
+}
