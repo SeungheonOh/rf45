@@ -11,9 +11,11 @@ import trimesh
 
 import audit
 import insert_check
-from body import block, layout, support_blank, taper
+from body import block, layout, support_blank, taper, vertical_holes, wall_sites
+from cassette import axes, bearing_plate, posts
+from finder import service_cover
 from build import solid_volume
-from mechanism import OUT, back, drive, head_shift, lomo, lomo_seat, mirror, mount, pivot, rf
+from mechanism import OUT, back, cassette, drive, head_shift, lomo, lomo_seat, mirror, mount, pivot, rf
 from mounting import connector, pickup_blank, strip
 from direct import geometry, inventory as pins
 from pin_cam import profile
@@ -38,8 +40,8 @@ routes = {
     "C_aux_shim_low":("black PET","0.50 sheet, inspect optical spacing."),
     "C_main_gasket":("soft opaque foam","2.00 free; verify compression against actual lens."),
     "C_bezel":("5052 aluminum","1.50 sheet; four M2 front countersinks per STEP must be supplied finished. No taps."),
-    "C_flush_service_cover":("6061-T6","2.00 floor plus integral bosses; tap both M2.5x0.45; Two through Ø7 H7 press seats; stop slot per fit card."),
-    "C_bearing_bridge":("304 stainless","2.50 plate; two Ø7 H7 bush seats through. Tap four M2x0.4 through."),
+    "C_flush_service_cover":("6061-T6","2.00 floor; 5.00 overall. Tap both Ø2.05 pilots M2.5x0.45 through. Two Ø7 H7 press seats. Bridge screw holes remain clear. See PDF."),
+    "C_bearing_bridge":("304 stainless","3.00 plate; two Ø7 H7 bush seats through. Tap four Ø1.60 pilots M2x0.4 through. See PDF."),
     "C_profile_cam":("5052 aluminum","Flat 2.00; Ø4.15 bond, Ø2.00 hook. STEP controls edge. Inspect combined residual after calibration; no piercing on track."),
     "C_rocker":("5052 aluminum","Flat 2.50; Ø4.15 and 2.15 fixture bond bores. No threads. Check R3.50 contact and smooth edge."),
     "C_saddle":("304 stainless",f"{mount.strap:.2f} sheet. Quote formed STEP with step/C_saddle.pdf. One shop bend 90° rearward R{mount.bend_radius:.2f} inside; four underside countersinks. DXF reference only."),
@@ -175,6 +177,33 @@ def localize(name,shape):
     return shape.translate((0,0,-shape.BoundingBox().zmin))
 
 
+def tapped_step(name,assembled):
+    if name=="C_bearing_bridge":
+        blank,sites = bearing_plate(pilots=True),posts
+        drill,major,depth,seat_depth = 1.6,2.,cassette.bridge,cassette.bridge
+        assert depth>=3 and len(sites)==4
+    else:
+        blank,sites = service_cover(pilots=True),wall_sites()[2:]
+        drill,major,depth,seat_depth = 2.05,2.5,cassette.cover_boss_height,2.
+        assert depth>=5 and len(sites)==2
+    path = single_step(name,blank.translate((0,0,-blank.BoundingBox().zmin)),STEP)
+    part = cq.importers.importStep(str(path)).val()
+    assert abs(part.BoundingBox().zlen-depth)<1e-5
+    cylinders = [face for face in part.Faces() if face.geomType()=="CYLINDER"]
+    def inspect(centers,diameter,length):
+        for site in centers:
+            bore, = [face for face in cylinders if abs(complex(face.Center().x,face.Center().y)-site)<1e-5
+                     and abs(2*face._geomAdaptor().Cylinder().Radius()-diameter)<1e-5]
+            assert abs(bore.BoundingBox().zlen-length)<1e-5
+    inspect(sites,drill,depth)
+    inspect(axes,7.,seat_depth)
+    finished = vertical_holes(part,sites,-1,depth+1,major/2)
+    assert abs(finished.Volume()-assembled.Volume())<1e-4
+    assert abs(finished.cut(assembled).Volume())<1e-5
+    return path,{"height_mm":depth,"tap_pilots":len(sites),"drill_mm":drill,
+                 "thread_major_mm":major,"bore_depth_mm":seat_depth,"bearing_bores":len(axes)}
+
+
 def cam_check(path):
     part = cq.importers.importStep(str(path)).val()
     face = max(part.Faces(),key=lambda item:item.Center().z)
@@ -205,7 +234,7 @@ def generate():
     assert printable_names==filament_parts|{"C_yaw_carrier","D_release_saddle","D_release_cap","B_pull_-1","B_pull_1"}
     assert names-printable_names-set(pairs.values())=={key for key in routes if "seal" not in key}
     shapes = {name:localize(name,parts[name]) for name in routes.keys()|names}
-    report = {"nylon":{},"fdm":{}}
+    report = {"nylon":{},"fdm":{},"tapped_plates":{}}
     blanks = {}
     blanks["C_saddle"],allowance = support_blank()
     blanks["A_pushrod"],pickup_allowance = pickup_blank()
@@ -274,6 +303,9 @@ def generate():
                 reference = str(single_step(name,blanks[name],STEP).relative_to(ORDER))
             elif roles[name]["role"]=="metal":
                 reference = str(single_step(name,shape,STEP).relative_to(ORDER))
+        elif name in ("C_bearing_bridge","C_flush_service_cover"):
+            stock,notes = routes[name]
+            path,report["tapped_plates"][name] = tapped_step(name,shape)
         else:
             stock,notes = routes[name]
             path = single_step(name,shape,STEP)

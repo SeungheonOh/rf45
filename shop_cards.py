@@ -87,6 +87,18 @@ def cards():
         page.drawPath(path,stroke=1,fill=1,fillMode=0)
         return origin,datum,scale
 
+    def plate_view(name,depth,left,top,width,height,fill):
+        origin,datum,scale = plot(section(name,depth),left,top,width,height,fill)
+        if name not in ("C_bearing_bridge","C_flush_service_cover"):
+            return
+        sites = [complex(*site) for site in CFG.cassette.posts] if name=="C_bearing_bridge" else wall_sites()[2:]
+        page.saveState()
+        page.setStrokeColor(HexColor(orange))
+        page.setLineWidth(1.45)
+        for site in sites:
+            page.circle(origin+scale*site.real,datum+scale*site.imag,scale*1.55)
+        page.restoreState()
+
     heading(1,"Sliding contact   /   two flat blanks")
     plot(section("C_profile_cam",1),35,115,475,104,"#EFB280")
     plot(section("C_rocker",.32),35,276,455,179,"#F1D18E")
@@ -112,24 +124,24 @@ def cards():
     page.showPage()
 
     heading(2,"Oil-bronze supports   /   matched through bores")
-    plot(section("C_flush_service_cover",1.6),30,120,475,122,"#C4DBE9")
-    plot(section("C_bearing_bridge",.75),35,293,470,140,"#CAD4DA")
+    plate_view("C_flush_service_cover",1.6,30,120,475,122,"#C4DBE9")
+    plate_view("C_bearing_bridge",.75,35,293,470,140,"#CAD4DA")
     label(31,262,"SERVICE COVER    /    section 1.60 above underside",10,blue,True)
     label(31,454,"BEARING BRIDGE    /    section 0.75 above underside",10,blue,True)
     notes(524,117,"C_flush_service_cover   /   6061-T6",[
-        "2.00 floor. Keep two bosses up to 4.90 overall.",
-        "Tap bosses M2.5 x 0.45 through. Check end relief.",
-        "Two Ø7 H7 through. No bearing lips or steps.",
-        "Stop slot 2.10 wide. No separate spring post.",
-        "Bridge screw 0 at (35.35, -10.45) carries spring.",
-        "Countersinks from below per finished STEP."])
+        f"2.00 floor. Two bosses, {CFG.cassette.cover_boss_height:.2f} overall.",
+        "2 x Ø2.05 pilots: tap M2.5 x 0.45 THRU.",
+        "Boss XY: (39, -6) and (53, -8). Only these tap.",
+        "Two Ø7 H7 through. Stop slot 2.10 wide.",
+        "Four bridge clearances Ø2.24: NO threads.",
+        "Countersinks from below per STEP."])
     notes(524,269,"C_bearing_bridge   /   304 stainless",[
-        "2.50 thick. Four M2 x 0.40 through taps.",
+        f"{CFG.cassette.bridge:.2f} thick. 4 x Ø1.60 tap pilots.",
+        "Tap all four M2 x 0.40 THRU.",
+        "XY: (35.35, -10.45), (-14, 15.8),",
+        "(70, -9.65), (82, 6.8) in STEP axes.",
         "Both Ø7 H7 through; finish to 7.000-7.015.",
-        "Match center distances to the service cover.",
-        "No edge burr or warp at the press bores.",
-        "Use four 7.00 spacers on assembly; spring eye",
-        "goes around spacer 0 before fitting bridge."])
+        "Match center distances to the service cover."])
     notes(524,426,"C_yaw_carrier   /   HP PA12 MJF",[
         "Print unloaded. No taps. Open nut slots 3.55 x 1.80.",
         "Clear the V seat and both nut paths of powder.",
@@ -181,7 +193,7 @@ def cards():
         page.setStrokeColor(HexColor("#B7CFDA"))
         page.line(30,506,810,506)
         page.line(30,80,810,80)
-        plot(section(name,depth),35,120,433,245,"#C4DBE9")
+        plate_view(name,depth,35,120,433,245,"#C4DBE9")
         label(36,393,f"XY SECTION   /   Z +{depth:g} from bottom of STEP   /   not to scale",10,blue,True)
         notes(493,130,"Functional requirements",lines)
         if name in ("C_profile_cam","C_rocker"):
@@ -193,11 +205,11 @@ def cards():
             label(32,474,"Combined normal residual after calibration: 0.010 mm maximum, including journal seating.",11)
         else:
             notes(493,302,"Quote finished to drawing",[
-                "Thread envelopes are major diameters.",
+                "Orange rings mark tap sites; STEP shows pilots.",
                 "Finish all taps. Do not tap pivot bores.",
                 "Confirm flatness and matched hole spacing."])
             label(32,449,"Finished press bores for AM 04 07 03 bronze bushes",12,blue,True)
-            label(32,474,"Ø7 H7: 7.000-7.015. Check actual housing, OD and ID after pressing. Never fix the shaft to the bush.",11)
+            label(32,474,"Ø7 H7: 7.000-7.015 THRU. Bore centers in STEP XY: (14.75, 13.75) and (75, 0). Inspect before shipping.",11)
         label(32,538,"Confirm ability to meet critical geometry before manufacture. No assembly or cosmetic processing.",11,orange,True)
         label(32,565,f"Use with {name}.step"+(" and cam_profile.csv." if name=="C_profile_cam" else "."),10,muted)
         page.save()
