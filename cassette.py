@@ -16,14 +16,29 @@ deck = 72.5+cassette.spacer
 roof = deck+cassette.bridge
 foot_z = 70.5+cassette.lower_lip
 upper_z = roof-cassette.upper_lip-cassette.upper_reserve-2
-outline = [(-18,.5),(17.5,.5),(32,-13.05),(39,-13.05),(47,4),(54,4),(66,-13),(79,-13),(85,-3),
-           (85,10.5),(29,10.5),(17,18.25),(-18,18.25)]
+corner_radius = 2.7
 
+
+def bridge_outline():
+    hook = complex(*CFG.direct.hook)
+    toward = posts[CFG.direct.post_index]-hook
+    slope = toward.imag/toward.real
+    crest = hook.imag+corner_radius*math.hypot(1,slope)
+    flare = .55
+    mouth = hook.real-flare*(hook.imag-.5)-corner_radius*math.hypot(1,flare)
+    peak = (mouth+flare*(crest-.5-slope*hook.real))/(1-flare*slope)
+    def tangent(xpos):
+        return (xpos,crest+slope*(xpos-hook.real))
+    return [(-4,.5),(mouth,.5),tangent(peak),tangent(20),(32,-13),(85,-13),
+            (85,10.5),(53,10.5),(18,18.25),(-4,18.25)]
+
+
+outline = bridge_outline()
 
 
 def bridge(bottom,top,outline=outline):
     plate = cq.Workplane("XY",origin=(0,0,bottom)).polyline(outline).close().extrude(top-bottom).val()
-    return rounded(plate,"|Z",2.7)
+    return rounded(plate,"|Z",corner_radius)
 
 
 def pocket(outline=outline,posts=posts):

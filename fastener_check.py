@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import cadquery as cq
 
 import heatsets as heat
+from finder import clamps, fasteners
 import handle
 from mechanism import CFG, cassette, mount
 
@@ -24,8 +25,8 @@ class Joint:
 
 joints = [
     Joint("C_bridge_screw",4,"-z",3.8,0,cassette.bolt,2+cassette.spacer,cassette.bridge,"bare cassette",.05),
-    Joint("C_cover_screw",8,"-z",3.8,0,5,2,heat.kit.M2.depth,"before support",.05),
-    Joint("C_clamp_screw",6,"-z",3.8,0,25,20,heat.clamp_depth,"before support",.05),
+    Joint("C_cover_screw",len(fasteners),"-z",3.8,0,5,2,heat.kit.M2.depth,"before support",.05),
+    Joint("C_clamp_screw",len(clamps),"-z",3.8,0,25,20,heat.clamp_depth,"before support",.05),
     Joint("C_fork_screw",4,"-z",4.7,0,6,1.5,heat.kit.M25.depth,"before chamber",.05),
     Joint("C_bezel_screw",4,"+y",3.8,0,4,1.5,heat.kit.M2.depth,"before chamber",.10),
     Joint("A_outer_screw",4,"+y",7.6,2.2,CFG.outer.button_length,mount.strap,heat.kit.M4.depth,"front"),

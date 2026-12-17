@@ -20,8 +20,8 @@ retainer_sites = [(left+side*rf.retainer_pitch/2,axis+level*rf.retainer_pitch/2)
                   for side in [-1,1] for level in [-1,1]]
 bay = [-27.5-8j,3-8j,32-1j,53-1j,61-10j,85-10j,85+12j,70+18.4j,-27.5+18.4j]
 cover_right = 91.80
-fasteners = [-43+6j,-32-3j,-32+16j,-27-5j,-27+15j,83.5+16.2j,89+9j,89-10j]
-clamps = [left-13-10.2j,left+13-10.2j,-37-10.5j,-27-10.5j,52+14.6j,89.30+15.25j]
+fasteners = [complex(xpos,ypos) for xpos in (-42,89) for ypos in (-6.5,6.5)]
+clamps = [left-13-10.2j,left+13-10.2j,-32-10.5j,52+14.6j,89.30+15.25j]
 
 
 def swivel(shape, center, radians):
@@ -34,7 +34,7 @@ def planar(points, low, high):
 
 
 def skin(bottom,top,extra=0):
-    return rounded(block(-47-extra,cover_right+extra,rf.rear+1.4-extra,rf.front-1.25+extra,bottom,top),"|Z",3+extra)
+    return rounded(block(-47-extra,cover_right+extra,rf.rear+1.4-extra,rf.front-1.5+extra,bottom,top),"|Z",3+extra)
 
 
 def dowel(add, name, center,stock=pins):

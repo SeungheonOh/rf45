@@ -8,13 +8,14 @@ import heatsets as heat
 from audit import OUT
 from body import block
 from fastener_check import joints
+from finder import clamps, fasteners
 from printcheck import assess
 
 
 folder = OUT/"order"
 patterns = [
-    ("C_cover_insert","C_cover_screw","C_shell_lower","M2",heat.below,heat.kit.M2.depth,8),
-    ("C_clamp_insert","C_clamp_screw","C_shell_upper","M2",heat.below,heat.clamp_depth,6),
+    ("C_cover_insert","C_cover_screw","C_shell_lower","M2",heat.below,heat.kit.M2.depth,len(fasteners)),
+    ("C_clamp_insert","C_clamp_screw","C_shell_upper","M2",heat.below,heat.clamp_depth,len(clamps)),
     ("C_bezel_insert","C_bezel_screw",None,"M2",heat.front,heat.kit.M2.depth,4),
     ("C_fork_insert","C_fork_screw","C_shell_lower","M25",heat.below,heat.kit.M25.depth,4),
     ("B_rail_insert","B_guide","B_dark_chamber","M2",heat.rear,heat.guide_depth,4),

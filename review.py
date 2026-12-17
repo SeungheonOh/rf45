@@ -164,7 +164,20 @@ def spring_install(parts):
     for surface,level in [(cover,72.45),(plate,79.55)]:
         land = pin(axis,level-.02,level+.02,2.44).cut(pin(axis,level-.1,level+.1,1.2))
         assert abs(land.cut(surface).Volume())<1e-5
-    return {"insertion_lift_mm":lift,"samples_per_part":15,"eye_diametral_clearance_mm":eye_clear,
+    hook = direct.cam_hole+head_shift
+    unit = (axis-hook)/abs(axis-hook)
+    slot = linkage.tangent_link(hook,2.5,hook+10*unit,2.5,79.4,83)
+    assert slot.distance(plate)>.19
+    guide = pin(hook-.30*unit,76.75,87,.375)
+    probe_gap = min(guide.distance(target) for target in (blade,plate,spring,parts["C_rocker"]))
+    assert probe_gap>.30
+    center = audit.center(parts,"C_pivot_upper_bush")
+    rim = pin(center,79.51,82.49,5.50).cut(pin(center,79,83,3.501))
+    lower = block(center.real-6,center.real+6,center.imag-6,center.imag,79,83)
+    assert abs(rim.intersect(lower).cut(plate).Volume())<1e-5
+    return {"hook_lane_diameter_mm":5,"hook_lane_length_mm":10,"guide_probe_OD_mm":.75,
+            "guide_clearance_mm":probe_gap,"relief_side_bore_wall_min_mm":2.,
+            "insertion_lift_mm":lift,"samples_per_part":15,"eye_diametral_clearance_mm":eye_clear,
             "screw_to_spacer_radial_mm":clearance,"verified_capture_land_OD_mm":4.88,
             "settling_check":"Level coil at floor, cam 0.06 above center; excludes coil tilt, hook twist and shock.",
             "fixed_end":"Closed eye around bridge spacer 0; captured by both plates",
@@ -358,8 +371,10 @@ def support_check(parts):
     for site in wall_sites():
         assert min(abs(center-site-head_shift) for center in seats)<1e-5
     clearance = []
-    for index in range(6):
-        center = parts[f"C_clamp_screw_{index}"].BoundingBox().center
+    for name,part in parts.items():
+        if not name.startswith("C_clamp_screw_"):
+            continue
+        center = part.BoundingBox().center
         gauge = pin(complex(center.x,center.y),67,71,2.3)
         clearance.append(round(arm.distance(gauge),4))
     assert min(clearance)>.75
@@ -462,7 +477,12 @@ def bridge_fit(parts):
     cap = pin(audit.center(parts,"C_spindle"),tip-.1,tip,1.)
     carrier = parts["C_yaw_carrier"]
     assert cap.distance(carrier)>.30
-    return {"bridge_shell_clearance_mm":clearance,"screw_shell_gaps_mm":post_gaps,
+    heads = [name for name in parts if name.startswith(("C_cover_screw_","C_bridge_screw_","C_clamp_screw_"))]
+    centers = [audit.center(parts,name) for name in heads]
+    pitch = min(abs(site-other) for index,site in enumerate(centers) for other in centers[:index])
+    assert len(heads)==13 and pitch>7
+    return {"underside_M2_count":len(heads),"minimum_M2_spacing_mm":pitch,
+            "bridge_shell_clearance_mm":clearance,"screw_shell_gaps_mm":post_gaps,
             "lock_below_full_land_end_mm":lock_margin,"shaft_tip_center_clearance_mm":cap.distance(carrier)}
 
 
