@@ -6,13 +6,16 @@ from dataclasses import dataclass
 import numpy as np
 
 from framelines import Frame, backs, gate_centers, origin
-from mechanism import OUT, cube_y, lens, rf, subject, travel
+from mechanism import OUT, cube_y, head_shift, lens, rf, subject, travel
 
 
 folder = OUT/"framelines"/"inline"
 objective = 2.8
 f_number = 2.8
-entrance = 10.
+entrance = 17.5
+back_focus = 2.6
+barrel_length = 15.6
+front_radius = 5.3
 field = 10.
 field_gap = 2.2
 first = 12.
@@ -32,6 +35,7 @@ equivalent = field_gap/factor
 index = rf.splitter_index
 cube_gap = 2.15
 image_one = cube_y/2+cube_gap+field_gap
+front_face = image_one+back_focus+barrel_length
 image_two = image_one-field_gap+equivalent-length-cube_y*(1-1/index)
 scale = objective*nominal/factor
 stations = np.linspace(0,travel,1401)
@@ -109,7 +113,7 @@ def reverse(state,point,pupil):
 def trace():
     limits = {"eye_field":12.5,"eye_lens":11.4,"compensator":7.75,"variator":8.,
               "cube_back":7.5,"cube_front":7.5,"condenser":4.8,"first_image":3.4,
-              "cone_slope":.5/f_number}
+              "cone_slope":.5/f_number,"objective_face":front_radius}
     peak = dict.fromkeys(limits,0.)
     error = 0.
     count = 0
@@ -119,6 +123,8 @@ def trace():
         for name,gate in backs.items():
             for point in target(name,ext).corners():
                 angle = point*factor/(state.magnification*objective)
+                beam = abs(angle)*(front_face+head_shift.imag-entrance)+objective/(2*f_number)
+                peak["objective_face"] = max(peak["objective_face"],beam)
                 if ext:
                     distance = subject(ext)
                     location = origin+angle*(distance-entrance)
