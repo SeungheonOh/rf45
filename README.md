@@ -72,7 +72,9 @@ Use the full [20 × 20 × 2 mm first-surface mirror](output/mirror.png). The ref
 
 The [mirror window](output/mirror_window.png) is a straight 20.5 × 14 mm opening with R1.75 corners. Its inner edge meets the mirror cavity wall. The opening extends farther toward the splitter because the beam moves 6.21 mm that way at the front face at close focus. The lower edge clears the lock key. No window trim or separate cover glass is required.
 
-The [printed shell halves](output/finder_lap.png) meet on one flush straight seam across the window and eyepiece. The 1.80 mm lap has lateral clearance, not a vertical gap. A fixed fin beside the open pickup screens the mirror bay without touching the rod. The [large negative seat](output/negative_seat.png) slopes straight to a 0.40 mm glass contact ring, with no axial step at the rim. The 0.25 mm **radial** clearance is intentional. Use both revised shells and the 11 mm rear adjustment post together.
+The [printed shell halves](output/finder_lap.png) meet on one flush straight seam across the window and eyepiece. The 1.80 mm lap has lateral clearance, not a vertical gap. A fixed fin beside the open pickup screens the mirror bay without touching the rod. Use both revised shells and the 11 mm rear adjustment post together.
+
+The [large negative section](output/negative_seat.png) uses the original socket taper: 0.58 mm axial per mm radial, to the Ø37 glass edge and the Ø37.50 bore without a flat ledge on either. The original `rf.step` defines that seat to Ø36.20, not a separate large glass solid. The glass profile is inferred. Check its taper and edge thickness before ordering. The 0.25 mm radial loading clearance is intentional.
 
 The [stray-light screen](output/checks/finder_light.json) found no direct paths through unintended openings when seated. A 0.10 mm lid lift admitted light at both window edges. Check the fit after tightening. The model does not predict flare, reflections or light transmission through printed walls. Follow the [physical check](output/order/assembly.md#optics-and-trim) before use.
 
