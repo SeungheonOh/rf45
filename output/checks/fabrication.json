@@ -1,5 +1,16 @@
 {
   "nylon": {
+    "C_spacer_tree": {
+      "rays": 60000,
+      "opposed_hits_under_1mm": 0,
+      "screen_depth_mm": 1.0,
+      "opposed_hits_in_screen": 0,
+      "shell_count": 1,
+      "smallest_flag_xyz_mm": null,
+      "smallest_flag_mm": null,
+      "triangles": 15380,
+      "watertight": true
+    },
     "B_pull_-1": {
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
@@ -19,7 +30,7 @@
       "shell_count": 1,
       "smallest_flag_xyz_mm": null,
       "smallest_flag_mm": null,
-      "triangles": 5886,
+      "triangles": 6510,
       "watertight": true
     },
     "D_release_cap": {
@@ -68,27 +79,27 @@
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 10074,
+      "opposed_hits_in_screen": 10092,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
-        -93.75,
-        9.69,
-        19.99
+        -94.78,
+        9.78,
+        19.98
       ],
       "smallest_flag_mm": 1.0253,
-      "triangles": 43182,
+      "triangles": 43902,
       "watertight": true
     },
     "C_shell_upper": {
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 510,
+      "opposed_hits_in_screen": 576,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
         -94.97,
-        12.95,
-        1.6
+        12.23,
+        1.53
       ],
       "smallest_flag_mm": 1.025,
       "triangles": 32144,
@@ -187,6 +198,6 @@
     "points": 3121,
     "max_error_mm": 1.579694002187529e-10
   },
-  "order_lines_including_coupon": 27,
-  "units_including_coupon": 29
+  "order_lines_including_coupon": 28,
+  "units_including_coupon": 30
 }

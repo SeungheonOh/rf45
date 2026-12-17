@@ -4,6 +4,7 @@
     "upper_shell_lift_mm": 0.0,
     "rays_by_origin": {
       "open_pickup": 12915,
+      "journal_ends": 68880,
       "front": 43911,
       "window_edges": 23534,
       "eyepiece_edges": 44772,
@@ -20,6 +21,7 @@
     "upper_shell_lift_mm": 0.1,
     "rays_by_origin": {
       "open_pickup": 12915,
+      "journal_ends": 68880,
       "front": 131733,
       "window_edges": 70602,
       "eyepiece_edges": 134316,

@@ -10,7 +10,7 @@
       2.5
     ],
     "lock_below_full_land_end_mm": 0.2499999999999858,
-    "shaft_tip_center_clearance_mm": 0.994499999996351
+    "shaft_tip_center_clearance_mm": 0.9944999999963497
   },
   "support": {
     "bend_radii_mm": [
@@ -88,8 +88,8 @@
     "relief_side_bore_wall_min_mm": 2.0,
     "insertion_lift_mm": 7.0,
     "samples_per_part": 15,
-    "eye_diametral_clearance_mm": 0.40000000000000036,
-    "screw_to_spacer_radial_mm": 0.04999999999999624,
+    "eye_diametral_clearance_mm": 0.30000000000000604,
+    "screw_to_spacer_radial_mm": 0.0449999999999945,
     "verified_capture_land_OD_mm": 4.88,
     "settling_check": "Level coil at floor, cam 0.06 above center; excludes coil tilt, hook twist and shock.",
     "fixed_end": "Closed eye around bridge spacer 0; captured by both plates",
@@ -230,6 +230,58 @@
     "back_rear": -25.78,
     "rod_face_infinity": -8.03,
     "rod_face_near": 5.97
+  },
+  "amazon_sleeve": {
+    "geometry_only": true,
+    "press_and_shaft_fit_verified": false,
+    "seat_depth_error_mm": 0.02,
+    "outside_envelope_diameter_mm": 7.04,
+    "max_length_mm": 4.127,
+    "carrier_drop_mm": 0.06,
+    "measured_from_step": {
+      "C_pivot_lower_bush": {
+        "thrust_face_mm": 73.6,
+        "extended_envelope_mm": [
+          69.453,
+          70.6
+        ],
+        "gaps_mm": {
+          "C_saddle": 1.08,
+          "C_shell_lower": 1.35,
+          "B_dark_chamber": 1.453
+        }
+      },
+      "C_pivot_upper_bush": {
+        "thrust_face_mm": 79.4,
+        "extended_envelope_mm": [
+          82.4,
+          83.547
+        ],
+        "gaps_mm": {
+          "C_shell_lower": 0.453
+        }
+      },
+      "C_mirror_lower_bush": {
+        "thrust_face_mm": 73.6,
+        "extended_envelope_mm": [
+          69.453,
+          70.6
+        ],
+        "gaps_mm": {}
+      },
+      "C_mirror_upper_bush": {
+        "thrust_face_mm": 79.3,
+        "extended_envelope_mm": [
+          82.3,
+          83.447
+        ],
+        "gaps_mm": {
+          "C_yaw_carrier": 0.393,
+          "C_yaw_lock": 0.343,
+          "C_yaw_lock_nut": 0.63
+        }
+      }
+    }
   },
   "head_approaches": [
     "C_bridge_screw_0",

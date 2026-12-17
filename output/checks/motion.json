@@ -357,7 +357,7 @@
       "spring_to_rocker_mm": 0.93057,
       "loop_min_radius_mm": 30.4712,
       "loop_grip_gap_mm": 7.341535,
-      "Toyo_pairs": 62,
+      "Toyo_pairs": 63,
       "additional_Lomo_pairs": 2
     },
     {
@@ -388,7 +388,6 @@
     "C_output_pin / C_shell_lower": 0.32,
     "C_park_stop / C_shell_lower": 0.97444,
     "C_park_stop / C_saddle": 0.25,
-    "C_fulcrum / C_saddle": 0.85,
     "C_spindle / C_first_surface": 0.2
   }
 }
