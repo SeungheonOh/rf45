@@ -58,7 +58,7 @@ def graflok(add):
     shoulder = lomo_seat-lomo.slot_setback
     for side,level in [(-1,low),(1,high)]:
         edges = sorted([level-side*lomo.slot_depth,level+side])
-        case = case.cut(block(-52,52,shoulder-lomo.slot_width,shoulder,*edges))
+        case = case.cut(block(-lomo.slot_span/2,lomo.slot_span/2,shoulder-lomo.slot_width,shoulder,*edges))
     opening = taper(0,lomo_seat+1,(lomo.frame_width,lomo.frame_height),(120,94))
     slot = cq.Workplane("XY",origin=(-14,base+15,high-5)).slot2D(112,4.2).extrude(6).val()
     case = case.cut(opening,slot)

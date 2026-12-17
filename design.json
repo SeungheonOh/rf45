@@ -61,6 +61,15 @@
     "frame_height": 62,
     "outer_center_x": 0,
     "outer_center_z": 0,
+    "case_clearance": 0.6,
+    "stop_wall": 2.9,
+    "slot_span": 104,
+    "tongue_span": 94,
+    "keeper_thickness": 1.5,
+    "keeper_screw": 6,
+    "keeper_half_pitch": 30,
+    "slot_floor_gap": 0.7,
+    "loading_lift": 2.5,
     "slot_depth": 3.5,
     "slot_width": 2.8,
     "slot_setback": 8,
@@ -320,15 +329,6 @@
       "tip_radius": 31.55,
       "axial_allowance": 0.15
     },
-    "rear_frame": {
-      "free": 1.4,
-      "depth": 1.1,
-      "width": 1.5,
-      "tab_interference": 0.2,
-      "groove_width": 2.5,
-      "center_x": 64.25,
-      "center_z": 51.75
-    },
     "sector_free": 1.8
   },
   "outer": {
@@ -340,13 +340,6 @@
     "button_length": 6
   },
   "sleeve": {
-    "lower_lock": {
-      "spacer_OD": 6,
-      "spacer_ID": 3.2,
-      "length": 8,
-      "screw": 14,
-      "drop": 3.5
-    },
     "rim_thickness": 1.2,
     "pocket_clearance": 0.25,
     "tube_OD": 58,

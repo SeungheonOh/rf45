@@ -14,8 +14,7 @@ import insert_check
 import linkage
 from body import layout, support_blank
 from build import solid_volume
-from dry_seals import rear_seal
-from mechanism import OUT, back, cam_stations, drive, head_shift, mirror, motion, mount, pivot, rf
+from mechanism import OUT, cam_stations, drive, head_shift, lomo, mirror, motion, mount, pivot, rf
 from mounting import connector, pickup_blank, strip
 from pins import pins
 from printcheck import assess
@@ -48,13 +47,11 @@ routes = {
     "C_saddle":("304 stainless",f"{mount.strap:.2f} sheet. Quote formed STEP with step/C_saddle.pdf. One shop bend 90° rearward R{mount.bend_radius:.2f} inside; four underside countersinks. DXF reference only."),
     "D_cylindrical_grip":("wood","Turn grip; check end insert pilots."),
     "D_upper_arm":("304 stainless","1.50 annealed sheet, two laser blanks only. Hand form opposite twists."),
-    "L_keeper_1":("304 stainless","Lower strip only. 1.50 sheet; deburr film side, check slots."),
-    "B_gate_seal":("opaque foam","1.40 free, one unbroken rear seal per back."),
+    "L_keeper_1":("304 stainless",f"Two identical flat locks, {lomo.keeper_thickness:.2f} sheet. Two round Ø3.4 holes each. Deburr both sides."),
     "D_gap_seal_left":("opaque foam","1.80 free; install in gap only. Not a flange shim."),
 }
-pairs = {"D_upper_arm":"D_lower_arm","B_pull_-1":"B_pull_1"}
+pairs = {"D_upper_arm":"D_lower_arm","B_pull_-1":"B_pull_1","L_keeper_1":"L_keeper_-1"}
 routes["D_gap_seal_right"] = routes["D_gap_seal_left"]
-routes["L_gate_seal"] = routes["B_gate_seal"]
 
 
 def single_step(name,shape,folder):
@@ -119,7 +116,7 @@ def printable(name,shape):
     center = bounds.center
     part = shape.translate((-center.x,-center.y,-bounds.zmin))
     path = NYLON/(name+".stl")
-    assert part.exportStl(str(path),tolerance=.004 if name=="B_dark_chamber" else .008,
+    assert part.exportStl(str(path),tolerance=.004 if name.endswith("_chamber") else .008,
                           angularTolerance=.07,relative=False)
     mesh = trimesh.load_mesh(path)
     assert mesh.is_volume and mesh.is_watertight and mesh.body_count==1
@@ -194,11 +191,9 @@ def generate():
     profiles = {"C_main_gasket":("Y",.5,rf.gasket_free),"C_aux_shim_low":("X",.25,rf.aux_gap),
                 "C_bezel":("Y",.2,rf.retainer_thickness),"C_window_surround":("Y",.6,1.2),
                 "C_eye_surround":("Y",.6,1.2),"B_pressure_frame":("Y",1.5,3),
-                "L_keeper_1":("Y",.75,1.5)}
+                "L_keeper_1":("Y",lomo.keeper_thickness/2,lomo.keeper_thickness)}
     for name,dims in profiles.items():
         blanks[name] = blank_section(shapes[name],*dims)
-    for name in ("B_gate_seal","L_gate_seal"):
-        blanks[name] = as_flat(rear_seal(layout.pattern.rear_frame,back.film_depth,True),"Y")
     for name in ("D_gap_seal_left","D_gap_seal_right"):
         blanks[name] = blank_section(shapes[name],"Y",.5,layout.pattern.sector_free)
     lines = []

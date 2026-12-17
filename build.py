@@ -16,7 +16,7 @@ from body import COLORS, lightbox, bracket, handgrip, instant_back, block, axial
 from finder import optics, platforms, finder_blank, plate_y, main_front, main_radius
 from mechanism import OUT, travel, back, motion, mirror, rf, head_shift, field_at, direct_path, folded_path, eye_plane
 from pins import pins
-from dry_seals import mount_seals, back_seal
+from dry_seals import mount_seals
 from render import render
 
 
@@ -39,7 +39,7 @@ def scene():
     optics(add)
     mounting.front(add)
     linkage.linkage(add)
-    return parts|mount_seals(layout)|back_seal(layout,False)|back_seal(layout,True)
+    return parts|mount_seals(layout)
 
 
 def overlap_check(parts, ext, extra_only=False, grouping=linkage.group, profile="C_profile_cam"):
@@ -234,7 +234,9 @@ def generate():
         render(camera,label+".png",(-.65,1,.33),(13,30,23),240,(1750,1350))
         if label=="Lomo":
             receiver = {key:item for key,item in camera.items() if key.startswith("L_") and not key.startswith("L_Graflok_")}
-            render(receiver,"lomo_lip.png",(.66,-1,.58),(0,22,7),196,(1360,1090))
+            render(receiver,"lomo_lip.png",(-.48,-1,.35),(6,22,2),188,(1520,1120))
+            render({key:item for key,item in camera.items() if key.startswith("L_")},
+                   "lomo_seated.png",(-.55,-1,.47),(4,4,0),207,(1520,1120))
         if label=="Toyo":
             render(camera,"chamber_access.png",(0,1,0),(9,45,8),128,(1570,1250))
             render(camera,"support.png",(.25,1,.29),(5,26,60),93,(1520,900))

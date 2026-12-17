@@ -175,53 +175,63 @@ def service(parts):
             continue
         if not swept.BoundingBox().wrapped.IsOut(part.BoundingBox().wrapped):
             assert abs(swept.intersect(part).Volume())<1e-5,name
-    lower = parts["L_keeper_1"].BoundingBox()
-    case = parts["L_Graflok_case"].BoundingBox()
-    rib = parts["L_Graflok_rib"].BoundingBox()
-    seat = case.ymax
+    return {"bare_helicoid_axial_envelope_clear_without_heads":True}|lomo_loading(parts)
+
+
+def lomo_loading(parts):
     chamber = parts["L_short_chamber"]
-    upper = chamber.intersect(block(-55,55,seat-12,seat-.01,55,70)).BoundingBox()
-    assert abs(upper.zmax-chamber.BoundingBox().zmax)<.001
-    assert abs(case.zmax-upper.zmin-(lomo.slot_depth-.7))<.001
-    lock = CFG.sleeve.lower_lock
-    drop = lock.drop
-    opening = upper.zmin-(case.zmax-drop)
-    assert opening>.35
-    def check_corridor(path,with_back):
-        for name,part in parts.items():
-            if name.startswith(("L_lip_screw_1_","L_lower_spacer_","L_keeper_1")):
-                continue
-            if not with_back and name.startswith("L_Graflok_"):
-                continue
-            if not path.BoundingBox().wrapped.IsOut(part.BoundingBox().wrapped):
-                assert abs(path.intersect(part).Volume())<1e-5,name
-    check_corridor(block(lower.xmin,lower.xmax,lower.ymin,lower.ymax,lower.zmin-drop,lower.zmax),True)
-    check_corridor(block(lower.xmin,lower.xmax,-100,lower.ymax,lower.zmin-drop,lower.zmax-drop),True)
-    for xpos in (-30,30):
-        spacer = parts[f"L_lower_spacer_{xpos}"].BoundingBox()
-        assert spacer.zmax<case.zmin-1 and abs(spacer.ylen-lock.length)<1e-5
-        check_corridor(block(spacer.xmin,spacer.xmax,-100,spacer.ymax,spacer.zmin-drop,spacer.zmax),True)
-    rear = min(part.BoundingBox().ymin for name,part in parts.items() if name.startswith("L_Graflok_"))
-    back = block(-lomo.width/2,lomo.width/2,rear,seat,case.zmin-drop,case.zmax)
-    slot = block(-52,52,seat-lomo.slot_setback-lomo.slot_width,seat-lomo.slot_setback,
-                 case.zmax-lomo.slot_depth,case.zmax+1)
-    sweep = back.cut(slot)
-    for name,part in parts.items():
-        if name.startswith("L_Graflok_") and name!="L_Graflok_rib":
-            assert abs(part.cut(sweep).Volume())<1e-5,name
-    check_corridor(sweep,False)
-    check_corridor(block(rib.xmin,rib.xmax,seat,rib.ymax,rib.zmin-drop,rib.zmax),False)
-    check_corridor(block(-lomo.width/2,lomo.width/2,-100,seat,case.zmin-drop,case.zmax-drop),False)
-    seal = parts["L_gate_seal"]
-    for offset in np.linspace(0,drop,8):
-        skin = seal.translate((0,-.05,offset)).intersect(block(-75,75,seat-.05,seat,-65,65))
-        assert skin.Volume()>1 and abs(skin.cut(parts["L_Graflok_case"]).Volume())<1e-5
-    return {"bare_helicoid_axial_envelope_clear_without_heads":True,
-            "printed_lip_engagement_mm":round(case.zmax-upper.zmin,4),
-            "printed_lip_roof_z_mm":round(upper.zmax,4),
-            "keeper_route":"Integral top lip. Remove both bottom screws, lower strip and loose spacers. Slide the supported back down against its seat, then pull rearward.",
-            "case_drop_mm":drop,"upper_keeper_clearance_after_drop_mm":round(opening,4),
-            "sweeps_clear_with_compressed_seal":True,"seal_support_samples":8}
+    case = parts["L_Graflok_case"]
+    seat = case.BoundingBox().ymax
+    lift = lomo.loading_lift
+    rib = parts["L_Graflok_rib"].BoundingBox()
+    margin = seat+lift-rib.ymax
+    assert margin>.35 and lift<lomo.slot_setback
+    upper,lower = parts["L_keeper_-1"],parts["L_keeper_1"]
+    assert abs(upper.mirror("XY").cut(lower).Volume())<1e-5
+    assert abs(lower.mirror("XY").cut(upper).Volume())<1e-5
+    engagement = {}
+    for label,keeper,sign in [("upper",upper,1),("lower",lower,-1)]:
+        bounds = keeper.BoundingBox()
+        reach = (case.BoundingBox().zmax-bounds.zmin if sign>0 else bounds.zmax-case.BoundingBox().zmin)
+        assert abs(reach-(lomo.slot_depth-lomo.slot_floor_gap))<1e-5
+        assert abs(bounds.xlen-lomo.tongue_span)<1e-5 and bounds.xlen<lomo.slot_span
+        assert abs(bounds.ymax-(seat-lomo.slot_setback))<1e-5
+        assert abs(bounds.ylen-lomo.keeper_thickness)<1e-5
+        assert keeper.distance(chamber)<1e-5 and keeper.distance(case)<1e-5
+        assert keeper.intersect(case.translate((0,-.05,0))).Volume()>1
+        engagement[label] = round(reach,4)
+    fixed = {name:part for name,part in parts.items()
+             if not name.startswith(("L_Graflok_","L_keeper_","L_lip_screw_"))}
+    def clear(path,obstacles):
+        envelope = path.BoundingBox().wrapped
+        for name,solid in obstacles.items():
+            if not envelope.IsOut(solid.BoundingBox().wrapped):
+                assert abs(path.intersect(solid).Volume())<1e-5,name
+    moving = {name:part for name,part in parts.items() if name.startswith("L_Graflok_")}
+    moving["L_keeper_-1"] = upper
+    stroke = case.BoundingBox().xmax-chamber.BoundingBox().xmin+5
+    for name,part in moving.items():
+        bounds = part.BoundingBox()
+        clear(block(bounds.xmin-stroke,bounds.xmax,bounds.ymin-lift,bounds.ymax-lift,
+                    bounds.zmin,bounds.zmax),fixed)
+        clear(block(bounds.xmin,bounds.xmax,bounds.ymin-lift,bounds.ymax,
+                    bounds.zmin,bounds.zmax),fixed)
+    base = lower.BoundingBox()
+    clear(block(base.xmin,base.xmax,base.ymin,base.ymax,base.zmin-50,base.zmax),fixed|moving)
+    gaps = {}
+    for label,vector in [("right",(1,0,0)),("top",(0,0,1)),("bottom",(0,0,-1))]:
+        offset = tuple(value*(lomo.case_clearance-.01) for value in vector)
+        assert abs(case.translate(offset).intersect(chamber).Volume())<1e-5
+        offset = tuple(value*(lomo.case_clearance+.01) for value in vector)
+        assert case.translate(offset).intersect(chamber).Volume()>.1
+        gaps[label] = lomo.case_clearance
+    return {"rail_clearances_mm":gaps,"keeper_engagement_mm":engagement,
+            "keeper_side_clearance_mm":(lomo.slot_span-lomo.tongue_span)/2,
+            "keeper_slot_free_width_mm":round(lomo.slot_width-lomo.keeper_thickness,4),
+            "keeper_route":"Carry the unscrewed upper strip in the top slot. Slide from left off the seat, then seat the rib. Offer the lower strip from below. Two screws per strip.",
+            "left_entry_sweep_mm":round(stroke,3),"loading_lift_mm":lift,
+            "rib_to_seat_during_slide_mm":round(margin,4),
+            "entry_seating_and_lower_strip_sweeps_clear":True}
 
 
 def support_check(parts):

@@ -158,8 +158,8 @@ def array(kind,values):
     return result
 
 
-def shoulder_outline(inset=0):
-    width = -back.left_edge-inset
+def shoulder_outline(inset=0,extension=0):
+    width = -back.left_edge-inset+extension/2
     height = 68-inset
     radius = back.corner_radius-inset
     assert radius>0
@@ -171,7 +171,8 @@ def shoulder_outline(inset=0):
     trailing = [complex(corner.real*fraction,height) for fraction in [1,.85,.68,.51,.34,.17]]
     quadrant = leading+arc+trailing
     half = quadrant+[height*1j]+[-point.conjugate() for point in quadrant[:0:-1]]
-    return [-point for point in half[len(quadrant):]]+half+[-point for point in half[:len(quadrant)]]
+    outline = [-point for point in half[len(quadrant):]]+half+[-point for point in half[:len(quadrant)]]
+    return [point-extension/2 for point in outline]
 
 
 def taper_stations():
@@ -186,8 +187,8 @@ def taper_stations():
     return knots,[(station,value/blend[-1]) for station,value in zip(fraction,blend)]
 
 
-def bell(depth,inset=0,layout=layout):
-    outline = shoulder_outline(inset)
+def bell(depth,inset=0,layout=layout,extension=0):
+    outline = shoulder_outline(inset,extension)
     count = len(outline)
     knots,stations = taper_stations()
     poles = TColgp_Array2OfPnt(1,count,1,len(stations))
@@ -232,17 +233,9 @@ def raised_throat(body,aperture,layout):
     return body.cut(aperture,open_bore,recess).clean()
 
 
-def rear_groove(depth,layout):
-    frame = layout.pattern.rear_frame
-    def edge(offset):
-        width,height = frame.center_x+offset,frame.center_z+offset
-        return block(-width,width,depth-1,depth+frame.depth,-height,height)
-    return edge(frame.groove_width/2).cut(edge(-frame.groove_width/2))
-
-
-def chamber(depth,receiver,layout=layout):
-    rail = back.rail_gap/2
-    body = bell(depth,layout=layout)
+def chamber(depth,receiver,layout=layout,extension=0):
+    rail = receiver.rib_length/2+2 if receiver is lomo else back.rail_gap/2
+    body = bell(depth,layout=layout,extension=extension)
     neck_y = layout.insert_face
     start = depth-1
     end = neck_y+1
@@ -255,7 +248,7 @@ def chamber(depth,receiver,layout=layout):
     aperture = cone.intersect(taper(start,end,start_dims,(69,69)))
     rib = block(receiver.rib_x-receiver.groove_width/2,receiver.rib_x+receiver.groove_width/2,
                 depth-1,depth+receiver.groove_depth,-rail,rail)
-    body = raised_throat(body,aperture,layout).cut(rib,rear_groove(depth,layout))
+    body = raised_throat(body,aperture,layout).cut(rib)
     return body.cut(*[heat.pilot(heat.kit.M4,(xpos,layout.receiver_face,zpos),heat.front)
                       for xpos,zpos in layout.receiver_sites()])
 
@@ -264,6 +257,22 @@ def chamber_inserts(add,prefix,layout):
     for index,(xpos,zpos) in enumerate(layout.receiver_sites()):
         insert = heat.installed(heat.kit.M4,(xpos,layout.receiver_face,zpos),heat.front)
         add(f"{prefix}_flange_insert_{index}",insert,BUY,"brass")
+
+
+def guide_blank(body,depth,rear):
+    datum = max((face for face in body.Faces() if face.geomType()=="PLANE"
+                 and abs(face.Center().y-depth)<1e-4),key=lambda face:face.Area())
+    return cq.Solid.extrudeLinear(datum.outerWire(),[],(0,rear-depth,0))
+
+
+def side_guides(body,depth,shoulder,stop,low,high):
+    guides = guide_blank(body,depth,shoulder)
+    channel = block(stop,-back.left_edge+1,shoulder-1,depth+1,low,high)
+    guides = guides.cut(channel)
+    tips = [edge for edge in guides.Edges() if edge.Center().x>back.rib_x
+            and low-.01<edge.Center().z<high+.01 and edge.BoundingBox().ylen>depth-shoulder-.01]
+    assert len(tips)==2
+    return rounded(guides.fillet(back.entry_radius,tips),"<Y",back.rear_roll)
 
 
 def lightbox(add,layout=layout):
@@ -277,16 +286,7 @@ def lightbox(add,layout=layout):
     shoulder = frame_face+1.5
     head = frame_rear-back.spring_length
     body = chamber(depth,back,layout)
-    datum = max((face for face in body.Faces() if face.geomType()=="PLANE"
-                 and abs(face.Center().y-depth)<1e-4),key=lambda face:face.Area())
-    guides = cq.Solid.extrudeLinear(datum.outerWire(),[],(0,shoulder-depth,0))
-    channel = block(back.holder_left,-back.left_edge+1,shoulder-1,depth+1,-rail,rail)
-    guides = guides.cut(channel)
-    tips = [edge for edge in guides.Edges() if edge.Center().x>back.rib_x
-            and abs(edge.Center().z) < rail+.01 and edge.BoundingBox().ylen>depth-shoulder-.01]
-    assert len(tips)==2
-    guides = guides.fillet(back.entry_radius,tips)
-    guides = rounded(guides,"<Y",back.rear_roll)
+    guides = side_guides(body,depth,shoulder,back.holder_left,-rail,rail)
     body = body.fuse(guides).clean()
     frame = rounded(block(-69,65,frame_rear,frame_face,-67.7,67.7),"|Y",4)
     window = rounded(block(-55,53,frame_rear-1,frame_face+1,-47,47),"|Y",7)
@@ -321,35 +321,32 @@ def lightbox(add,layout=layout):
 def instant_back(add,layout=layout):
     add = left_entry(add)
     chamber_inserts(add,"L",layout)
-    body = chamber(lomo_seat,lomo,layout)
+    stop = lomo.outer_center_x-lomo.width/2-lomo.case_clearance
+    extension = back.left_edge-stop+lomo.stop_wall
+    body = chamber(lomo_seat,lomo,layout,extension)
     shoulder = lomo_seat-lomo.slot_setback
-    lock = layout.baffle.lower_lock
-    assert lock.length==lomo.slot_setback and lock.spacer_OD>lock.spacer_ID>3
-    top = lomo.height/2-lomo.outer_center_z
-    bottom = lomo.height/2+lomo.outer_center_z
-    assert 59<=min(top,bottom)<=max(top,bottom)<=61
-    thickness = lomo.slot_width-.6
-    lip = block(-47,47,shoulder-thickness,lomo_seat,-68,-top-.6)
-    lip = lip.fuse(block(-47,47,shoulder-thickness,shoulder,-68,-top+lomo.slot_depth-.7)).clean()
-    lip = rounded(lip,"|Y and <Z",3)
-    lip = rounded(lip,"|Y and >Z",1.5)
-    lip = rounded(lip,"<Y",.65)
-    body = body.fuse(lip).clean()
-    strip = block(-37,37,shoulder-1.5,shoulder,bottom-lomo.slot_depth+.7,67.5)
-    keeper = bevel(rounded(strip,"|Y",1.75),"<Y",.24)
-    for xpos in [-30,30]:
-        site = (xpos,lomo_seat,64.3)
-        boss = axial(xpos,site[2],lomo_seat,lomo_seat+heat.kit.M3.depth+1.5,3.6)
-        boss = cq.Workplane(obj=boss).edges(">Y").fillet(.85).val()
-        body = body.fuse(boss).clean().cut(heat.pilot(heat.kit.M3,site,heat.rear))
-        spacer = sleeve(shoulder,lomo_seat,lock.spacer_OD/2,lock.spacer_ID/2)
-        add(f"L_lower_spacer_{xpos}",spacer.translate((xpos,0,site[2])),BUY,"metal")
-        keeper = keeper.cut(axial(xpos,site[2],shoulder-2,shoulder+1,1.7))
-        insert = heat.installed(heat.kit.M3,site,heat.rear)
-        add(f"L_lip_insert_1_{xpos}",insert,BUY,"brass")
-        screw = fasteners.button(3,lock.screw)
-        add(f"L_lip_screw_1_{xpos}",fasteners.along_y(screw,xpos,shoulder-1.5,site[2]),BUY,"metal")
-    add("L_keeper_1",keeper,METAL,"saddle")
+    rail = lomo.height/2+lomo.case_clearance
+    guides = side_guides(body,lomo_seat,shoulder,stop,lomo.outer_center_z-rail,lomo.outer_center_z+rail)
+    body = body.fuse(guides).clean()
+    half = lomo.tongue_span/2
+    sheet = shoulder-lomo.keeper_thickness
+    reach = lomo.slot_depth-lomo.slot_floor_gap
+    assert 0<reach<lomo.slot_depth and lomo.keeper_thickness<lomo.slot_width
+    assert lomo.keeper_half_pitch+4<half<lomo.slot_span/2
+    for side in (-1,1):
+        inner = lomo.outer_center_z+side*(lomo.height/2-reach)
+        edges = sorted((inner,side*67.5))
+        keeper = rounded(block(-half,half,sheet,shoulder,*edges),"|Y",1.75)
+        level = (lomo.outer_center_z+side*(rail+68))/2
+        for xpos in (-lomo.keeper_half_pitch,lomo.keeper_half_pitch):
+            site = (xpos,shoulder,level)
+            body = body.cut(heat.pilot(heat.kit.M3,site,heat.rear))
+            keeper = keeper.cut(axial(xpos,level,sheet-1,shoulder+1,1.7))
+            insert = heat.installed(heat.kit.M3,site,heat.rear)
+            add(f"L_lip_insert_{side}_{xpos}",insert,BUY,"brass")
+            screw = fasteners.button(3,lomo.keeper_screw)
+            add(f"L_lip_screw_{side}_{xpos}",fasteners.along_y(screw,xpos,sheet,level),BUY,"metal")
+        add(f"L_keeper_{side}",keeper,METAL,"saddle")
     add("L_short_chamber",body.clean(),PRINT,"ivory")
 
 
