@@ -49,7 +49,7 @@ def fit(parts):
         lower,upper = [f"C_{label}_{side}_bush" for side in ("lower","upper")]
         for key,plate in [(lower,"C_flush_service_cover"),(upper,"C_bearing_bridge")]:
             assert abs(audit.center(parts,key)-axis)<1e-6
-            assert np.allclose([box(key).xlen,box(key).zlen],[7,3])
+            assert np.allclose([box(key).xlen,box(key).zlen],[7,CFG.cassette.bush_length])
             assert parts[key].distance(parts[plate])<1e-6
             assert abs(parts[key].distance(parts[shaft])-.0085)<1e-5
         pads = [f"C_{label}_lower_thrust",f"C_{label}_upper_thrust"]
@@ -150,6 +150,10 @@ def verify():
     print(report,flush=True)
     stressed = calibrated_states(trial.geometry)
     report["contour"] = check_contour(local,trial.geometry,stressed["turn"])
+    radial_slip = (CFG.cassette.thrust_ID-stock.shaft)/2
+    worst = min(row["washer_mm"] for row in report["contour"]["sampled_extremes"])-radial_slip
+    assert worst>.30
+    report["contour"]["collar_gap_after_radial_slip_mm"] = worst
     report["pickup"] = pickup_adjustment()
     report["pickup"]["compliance_mm_per_N"] = compliance(model["A_pickup_plate"],trial.strip)
     report["performance"] = evaluate(trial,stressed)

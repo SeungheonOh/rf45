@@ -9,7 +9,7 @@ from OCP.gp import gp_Pnt
 from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
 from OCP.TColgp import TColgp_Array2OfPnt
 from OCP.TColStd import TColStd_Array1OfInteger, TColStd_Array1OfReal
-from mechanism import CFG, back, mount, lens, head_shift, lomo, lomo_seat
+from mechanism import CFG, back, mount, lens, head_shift, lomo, lomo_seat, pivot
 
 grip = CFG.grip
 
@@ -387,6 +387,17 @@ def sheet_bend(tangent_y,tangent_z,inner,thickness,xmin,xmax,side=1):
     return tube.intersect(block(xmin,xmax,tangent_y,tangent_y+outer,bottom,top))
 
 
+def rocker_relief(pad):
+    center = pivot+head_shift
+    radius = CFG.cassette.bush_relief_radius
+    cutter = pin(0,68,72,radius).rotate((0,0,0),(0,0,1),90)
+    pad = pad.cut(cutter.translate((center.real,center.imag,0))).clean()
+    ends = [edge for edge in pad.Edges() if edge.BoundingBox().zlen>mount.strap-.01
+            and abs(abs(complex(edge.Center().x,edge.Center().y)-center)-radius)<1e-6]
+    assert len(ends)==2
+    return pad.fillet(3.,ends).clean()
+
+
 def support_sections(layout=layout):
     thick = mount.strap
     neck_y,flange_y = layout.box_front,layout.fork_front
@@ -414,7 +425,7 @@ def support_sections(layout=layout):
            (-43,5),(-half,5),(-half,bend_y)]
     pad = cq.Workplane("XY",origin=(0,0,69)).polyline(rim).close().extrude(thick)
     pad = pad.edges("|Z and not >Y").fillet(4).val()
-    return web,pad,bend_y,bend_z
+    return web,rocker_relief(pad),bend_y,bend_z
 
 
 def support_blank(layout=layout):

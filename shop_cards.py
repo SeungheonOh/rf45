@@ -172,6 +172,7 @@ def cards():
         f"Inside R{mount.bend_radius:.2f} / outside R{mount.bend_radius+mount.strap:.2f}. Shop to develop for tooling.",
         "Inner 4 x Ø3.40 on Ø72.50 at 12/3/6/9. Outer 4 x Ø4.50 on Ø92.",
         "Pad: 4 x Ø2.70 through; countersink Ø5.10 x 90° from below.",
+        f"Retain R{CFG.cassette.bush_relief_radius:.2f} rocker clearance with R3 edge blends on pad.",
         f"Flat only: estimated K {mount.bend_k:g}, allowance {allowance:.3f}. Not cut data.",
         f"Orange tangent lines Y {-bend_z:.3f} and {-bend_z-allowance:.3f} from main bore.",
         "Bench: check square, both pad ends and back clearance before fitting."])
@@ -249,6 +250,7 @@ def cards():
     label(550,327,"Ø5.10 x 90° countersink this face",11,orange,True)
     label(550,347,"1.20 depth, 0.30 land nominal.",10.5)
     label(550,365,"Opposite face seats flat on finder.",10.5)
+    label(550,383,f"R{CFG.cassette.bush_relief_radius:.2f} edge relief at rocker, R3 blends.",10.5)
     notes(30,423,"Mount face",[
         f"Main aperture Ø66.50. Lower arc R{layout.web_radius:.2f}.",
         "4 x Ø3.40 on Ø72.50 at 12/3/6/9.",
@@ -365,7 +367,7 @@ def rows(name):
 def package():
     budget()
     infill_report()
-    for guide in ("budget.csv","budget.md","assembly.md","readiness.md","infill.md","jlc_inquiry.txt","spring_section.png"):
+    for guide in ("budget.csv","budget.md","assembly.md","readiness.md","rf_sourcing.md","infill.md","jlc_inquiry.txt","spring_section.png"):
         assert (folder/guide).stat().st_size>0,guide
     manifest = rows("manifest.csv")
     parts = rows("hardware.csv")

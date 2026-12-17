@@ -95,7 +95,8 @@ def carrier(free):
     key = block(-slot,slot,lock_stop-trim.slot_depth,lock_stop,82,lock_pocket_top)
     pocket = block(-slot,slot,vertical_stop,vertical_stop+trim.slot_depth,trim.screw_z-2.1,top+1)
     relief = block(-13,13,-11,11,82,83).cut(pin(0,81,84,hub_radius))
-    return body.fuse(lock_crown()).clean().cut(relief,radial(saddle),radial(key),pocket,
+    journal = pin(0,82,cassette.hub_pocket_top,4.2)
+    return body.fuse(lock_crown()).clean().cut(relief,journal,radial(saddle),radial(key),pocket,
         radial(driver),axial(0,trim.screw_z,rear-1,face+.25,bore)).clean()
 
 

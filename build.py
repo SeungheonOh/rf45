@@ -336,6 +336,8 @@ def generate():
     head = {name:item for name,item in parts.items() if name.startswith("C_") and
             not name.startswith(("C_saddle","C_fork_screw"))}
     assembly(head,"finder")
+    long_bushes = {name:(solid,*head[name][1:]) for name,solid in direct.journals(4,head_shift)}
+    assembly(head|long_bushes|{"C_saddle":parts["C_saddle"]},"finder_amazon_fit")
     finder_views(head)
     drive_parts = {name:item for name,item in head.items() if name in pins or name.startswith(
         ("C_flush_service","C_rocker","C_input","C_output","C_park","C_profile","C_spindle","C_spring","C_extension",

@@ -9,7 +9,7 @@ import cassette
 import handle
 from body import BUY, METAL, axial, block, pin, ring, rounded
 from finder import dowel, planar, swivel, rear_clear, front_clear
-from mechanism import (cam_hook, cam_stations, drive, fits, fixed_bore, head_shift,
+from mechanism import (CFG, cam_hook, cam_stations, drive, fits, fixed_bore, head_shift,
                        mirror, motion, output, pivot, rf, setup_hole, travel)
 from pins import pins
 from trim import mirror_stage, trim
@@ -156,13 +156,15 @@ def cavity(body,pickup_slot=None):
     body = body.cut(planar(bay,72,79.15),opening() if pickup_slot is None else pickup_slot)
     for xmin,xmax in [(-51,-19),(-10,20),(23,48)]:
         bottom = max(84.50 if xmin==-10 else 83.5,cassette.roof+2.05)
+        if xmin<pivot.real<xmax:
+            bottom = max(bottom,CFG.cassette.rocker_pocket_top+1.65)
         body = body.cut(rounded(block(xmin,xmax,11.8,front_clear,bottom,108),"|Z",2.1))
     for xmin,xmax in [(-51,-41),(-23,20),(28,54)]:
         bottom = max(84.85 if xmin==28 else 83.5,cassette.roof+2.05)
         body = body.cut(rounded(block(xmin,xmax,rear_clear,-9,bottom,108),"|Z",1.05))
     if pickup_slot is not None:
         chamber = body.cut(block(-24,80,-13.6,18.75,72,79.66),cassette.pocket(),
-                           pin(pivot,79,82.85,4),pin(mirror,79,82.65,4))
+                           pin(pivot,79,CFG.cassette.rocker_pocket_top,4.1),pin(mirror,79,82.65,4))
         return chamber.fuse(block(54.5,57,11.8,19.5,72.9,80)).clean()
     state = motion(0)
     driver = lock(axial(boss,74.35,4,35,.80))

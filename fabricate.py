@@ -44,7 +44,7 @@ routes = {
     "C_bearing_bridge":("304 stainless","3.00 plate; two Ø7 H7 bush seats through. Tap four Ø1.60 pilots M2x0.4 through. See PDF."),
     "C_profile_cam":("5052 aluminum","Flat 2.00; Ø4.15 bond, Ø2.00 hook. STEP controls edge. Inspect combined residual after calibration; no piercing on track."),
     "C_rocker":("5052 aluminum","Flat 2.50; Ø4.15 and 2.15 fixture bond bores. No threads. Check R3.50 contact and smooth edge."),
-    "C_saddle":("304 stainless",f"{mount.strap:.2f} sheet. Quote formed STEP with step/C_saddle.pdf. One shop bend 90° rearward R{mount.bend_radius:.2f} inside; four underside countersinks. DXF reference only."),
+    "C_saddle":("304 stainless",f"{mount.strap:.2f} sheet. Quote formed STEP with step/C_saddle.pdf. Preserve rocker cutout R{cassette.bush_relief_radius:.2f}. One shop bend 90° rearward R{mount.bend_radius:.2f} inside; four underside countersinks. DXF reference only."),
     "D_upper_arm":("304 stainless","1.50 annealed sheet. Laser only. Upper: 12 and 3 o'clock from rear. Hand twist."),
     "D_lower_arm":("304 stainless","1.50 annealed sheet. Laser only. Lower: 6 and 9 o'clock from rear. Hand twist opposite."),
     "L_keeper_1":("304 stainless",f"Two identical flat locks, {lomo.keeper_thickness:.2f} sheet. Two round Ø3.4 holes each. Deburr both sides."),
@@ -309,7 +309,7 @@ def generate():
             if name.startswith("C_shell"):
                 notes += " Thin walls below 1.6: confirm with supplier before release."
             if name=="C_yaw_carrier":
-                notes = "Unloaded. Clear both open M1.6 nut slots and V seat of powder. No tapped holes. Dry-fit before bonding."
+                notes = "Unloaded. Keep Ø8.40 underside relief. Clear both open M1.6 nut slots and V seat of powder. No tapped holes. Dry-fit before bonding."
             if name=="B_pull_-1":
                 notes = "Two identical printed pulls. Verify PA12 bond to aluminum and load test before use."
             if name=="D_cylindrical_grip":

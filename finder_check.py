@@ -11,14 +11,15 @@ import audit
 from direct import pickup_slot
 from finder import (axis, eye_mouth_radius, eye_recess_depth, eye_recess_radius, left,
                     main_taper, mirror_bay_half_width, plate_y, right, split_level, window_reach)
-from mechanism import OUT, head_shift, mirror, mirror_top, motion, rf, travel
+from mechanism import OUT, head_shift, mirror, mirror_top, motion, pivot, rf, travel
 from printcheck import polydata
 
 
 def obstacles(parts,lift):
     meshes = []
     for name in ("C_shell_lower","C_shell_upper","C_bearing_bridge","C_flush_service_cover",
-                 "C_main_gasket","C_bezel"):
+                 "C_main_gasket","C_bezel","C_pivot_lower_bush","C_pivot_upper_bush","C_fulcrum",
+                 "C_mirror_lower_bush","C_mirror_upper_bush","C_spindle"):
         shift = lift if name=="C_shell_upper" else 0
         shape = parts[name].translate((-head_shift.real,-head_shift.imag,shift))
         vertices,faces = shape.tessellate(.005,.055)
@@ -58,6 +59,9 @@ def entries(lift):
     slot = pickup_slot().BoundingBox()
     yield "open_pickup",[(xpos,front,height) for xpos in np.linspace(slot.xmin+.01,slot.xmax-.01,9)
                          for height in np.linspace(slot.zmin+.01,slot.zmax-.01,5)]
+    yield "journal_ends",[(site.real+radius*math.cos(angle),site.imag+radius*math.sin(angle),70.49)
+                          for site in (pivot,mirror) for angle in np.arange(24)*math.pi/12
+                          for radius in (1.997,2.,2.002,2.5,3.49)]
     yield "front",[(xpos,front,height) for xpos in np.arange(-53.7,95.9,.8)
                   if xpos<inner-4 or xpos>outer+4 for height in seam]
     yield "window_edges",[(edge+sign*offset,front,height) for edge,sign in ((inner,-1),(outer,1))

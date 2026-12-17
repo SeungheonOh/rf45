@@ -138,6 +138,13 @@ def stop_slot():
     return tangent_link(limit-.385j*unit,1.05,limit+.385j*unit,1.05,70,73)
 
 
+def journals(length,offset=0):
+    assert length in (3,4)
+    for label,site,upper in (("pivot",pivot,79.40),("mirror",mirror,79.30)):
+        for face,start in (("lower",73.60-length),("upper",upper)):
+            yield f"C_{label}_{face}_bush",ring(site+offset,start,start+length,3.50,2.003)
+
+
 def components(add):
     sites = dict(C_output_pin=geometry.tip,C_park_stop=limit,
                  C_fulcrum=pivot,C_spindle=mirror)
@@ -149,10 +156,9 @@ def components(add):
     add("C_rocker",rocker(geometry),METAL,"arm")
     add("C_profile_cam",tangent_arm(geometry,cam_hole),METAL,"cam")
     add("C_extension_return",return_spring(0),BUY,"spring")
-    for label,site,upper in (("pivot",pivot,79.40),("mirror",mirror,79.30)):
-        for face,start in (("lower",70.60),("upper",upper)):
-            add(f"C_{label}_{face}_bush",ring(site,start,start+3,3.50,2.003),BUY,"brass")
     sizes = CFG.cassette
+    for name,journal in journals(sizes.bush_length):
+        add(name,journal,BUY,"brass")
     for label,site,start in [("pivot_upper",pivot,76.40),("mirror_lower",mirror,73.60)]:
         spacer = ring(site,start,start+sizes.thrust_length,sizes.thrust_OD/2,sizes.thrust_ID/2)
         add(f"C_{label}_thrust",spacer,BUY,"graphite")

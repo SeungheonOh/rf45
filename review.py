@@ -17,7 +17,7 @@ import handle
 import insert_check
 import linkage
 import mounting
-from body import axial, block, sleeve, layout, pin, support_sections, wall_sites
+from body import axial, block, sleeve, layout, pin, ring, support_sections, wall_sites
 from dry_seals import seal_check
 from mechanism import CFG, OUT, head_shift, lomo, mirror, motion, rf, travel
 from mounting import floor, top
@@ -49,6 +49,36 @@ def cameras():
         assert (first[name].Center()-second[name].Center()).Length<1e-5,name
     assert all(name.startswith(("L_","B_")) for name in set(first)^set(second))
     return first,second,shared
+
+
+def sleeve_clearance(parts):
+    long_set = audit.read_parts("finder_amazon_fit.step")
+    measured = {}
+    for name,solid in direct.journals(4,head_shift):
+        actual = long_set[name]
+        assert abs(actual.cut(solid).Volume())<1e-6 and abs(solid.cut(actual).Volume())<1e-6
+        installed = parts[name].BoundingBox()
+        bounds = actual.BoundingBox()
+        lower = "_lower_" in name
+        tip = installed.zmax if lower else installed.zmin
+        assert abs(tip-(bounds.zmax if lower else bounds.zmin))<1e-5
+        ends = (tip-4.127-.02,tip-3) if lower else (tip+3,tip+4.127+.02)
+        guard = ring(audit.center(parts,name),*ends,3.52,2.)
+        gaps = {}
+        for target in ("C_saddle","C_shell_lower","C_yaw_carrier","C_yaw_lock","C_yaw_lock_nut",
+                       "B_dark_chamber","L_short_chamber","L_Graflok_case"):
+            item = parts[target]
+            if target.startswith("C_yaw"):
+                item = item.translate((0,0,-.06))
+            gap = guard.distance(item)
+            assert gap>.30,(name,target,gap)
+            if gap<2:
+                gaps[target] = round(gap,5)
+        measured[name] = dict(thrust_face_mm=round(tip,3),extended_envelope_mm=np.round(ends,3).tolist(),
+                              gaps_mm=gaps)
+    return dict(geometry_only=True,press_and_shaft_fit_verified=False,seat_depth_error_mm=.02,
+                outside_envelope_diameter_mm=7.04,max_length_mm=4.127,carrier_drop_mm=.06,
+                measured_from_step=measured)
 
 
 def settled_hook(parts):
@@ -538,6 +568,7 @@ def review():
             assert (part.Center()-expected[key].Center()).Length<1e-4,(name,key)
         data[name] = audit.stack(model,loaded,settings,name=="Lomo")
     parts = first|second
+    data["amazon_sleeve"] = sleeve_clearance(parts)
     boxes = {name:solid.BoundingBox() for name,solid in parts.items()}
     heads = []
     for joint in fastener_check.joints:
