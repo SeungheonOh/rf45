@@ -1,6 +1,6 @@
 import cadquery as cq
-from body import BUY, block, bevel, axial, rounded, taper, cross, left_entry, turn_back
-from mechanism import lomo, lomo_seat
+from body import BUY, block, bevel, axial, rounded, cross, left_entry, turn_back
+from mechanism import lomo, lomo_gate, lomo_seat
 
 rear = lomo_seat-lomo.depth
 left = lomo.outer_center_x-lomo.width/2
@@ -16,6 +16,12 @@ def register_rib():
 
 def graflok_bounds():
     return turn_back(block(left,right,rear,lomo_seat,low,high).fuse(register_rib()))
+
+
+def film_opening():
+    gate = cq.Workplane("XZ",origin=(-lomo_gate.real,0,-lomo_gate.imag)).rect(lomo.frame_width,lomo.frame_height)
+    mouth = cq.Workplane("XZ",origin=(0,lomo_seat+1,0)).rect(120,94)
+    return cq.Solid.makeLoft([gate.val(),mouth.val()],ruled=True)
 
 
 def exit_check(parts):
@@ -59,7 +65,7 @@ def graflok(add):
     for side,level in [(-1,low),(1,high)]:
         edges = sorted([level-side*lomo.slot_depth,level+side])
         case = case.cut(block(-lomo.slot_span/2,lomo.slot_span/2,shoulder-lomo.slot_width,shoulder,*edges))
-    opening = taper(0,lomo_seat+1,(lomo.frame_width,lomo.frame_height),(120,94))
+    opening = film_opening()
     slot = cq.Workplane("XY",origin=(-14,base+15,high-5)).slot2D(112,4.2).extrude(6).val()
     case = case.cut(opening,slot)
     part("case",case,"slide")

@@ -61,6 +61,8 @@
     "height": 120,
     "frame_width": 99,
     "frame_height": 62,
+    "gate_center_x": -1.90,
+    "gate_center_z": 9.85,
     "outer_center_x": 0,
     "outer_center_z": 0,
     "case_clearance": 0.6,

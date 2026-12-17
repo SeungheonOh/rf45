@@ -17,7 +17,7 @@ import frame_check
 import framelines
 import insert_check
 import printcheck
-from mechanism import OUT, head_shift, travel
+from mechanism import OUT, head_shift, lomo, lomo_gate, travel
 from render import render
 
 
@@ -42,6 +42,10 @@ def print_shell(name,solid):
 
 
 def installation(parts,close):
+    gate, = [face.BoundingBox() for face in parts["L_Graflok_case"].Faces()
+             if face.BoundingBox().ylen<1e-5 and abs(face.Center().y)<1e-5]
+    assert abs(complex(gate.center.x,gate.center.z)-lomo_gate)<1e-5
+    assert abs(gate.xlen-lomo.frame_width)<1e-5 and abs(gate.zlen-lomo.frame_height)<1e-5
     boxes = {name:part.BoundingBox() for name,part in parts.items()}
     screws = []
     for joint in fastener_check.joints:
@@ -61,7 +65,8 @@ def installation(parts,close):
         assert shell.distance(parts[optic])<1e-6,optic
     for step in (.1,1,3,5,10,15):
         assert shell.intersect(parts["C_L11737_gauge"].translate((0,step,0))).Volume()<1e-6
-    return {"insert_gauges":len(gauges),"screw_access":len(screws),"vertical_exchange":True,
+    return {"Lomo_film_face_XZ_mm":[gate.center.x,gate.center.z],
+            "insert_gauges":len(gauges),"screw_access":len(screws),"vertical_exchange":True,
             "reverse_card_blocked":True,"objective_loads_from_front":True,
             "external_blocked_per_201_edge_rays":frame_check.occlusion({0:parts,travel:close})}
 

@@ -113,8 +113,9 @@ def view(page,extension,center,parts):
     page.restoreState()
     distance = "Infinity" if not extension else f"{subject(extension):.1f} mm from film"
     label(page,center-183,458,f"{extension:02d}     /     {distance}",13,ink,"Helvetica-Bold")
-    shift = frame("Toyo",extension).center
-    label(page,center-183,142,f"Mask offset     X {shift.real:+.2f}    Z {shift.imag:+.2f} mm",10,teal)
+    positions = [frame(name,extension).center for name in backs]
+    centers = "      ".join(f"{name}  ({pos.real:+.2f}, {pos.imag:+.2f})" for name,pos in zip(backs,positions))
+    label(page,center-183,142,"X / Z mm     "+centers,10,teal)
 
 
 def artwork(page):
@@ -151,16 +152,18 @@ def export(folder,parts,close,gasket):
     tested = 0
     with (folder/"calibration.csv").open("w",newline="") as stream:
         writer = csv.writer(stream,lineterminator="\n")
-        writer.writerow("extension_mm subject_from_film_mm right_mm up_mm Toyo_width_mm Toyo_height_mm Lomo_width_mm Lomo_height_mm".split())
+        writer.writerow(["extension_mm","subject_from_film_mm",*[f"{name}_{field}_mm"
+                         for name in backs for field in ("right","up","width","height")]])
         for extension in stations:
             foil,guide = head.card(extension)
             tested += verify_foil(foil,extension)
             flat(cuts/f"mask_{extension:02d}.dxf",foil,"X",14)
             if not extension:
                 flat(cuts/"guide.dxf",guide,"X",2)
-            shift = frame("Toyo",extension).center
-            spans = [2*frame(name,extension).half for name in backs]
-            row = [shift.real,shift.imag,*[value for span in spans for value in (span.real,span.imag)]]
+            row = []
+            for name in backs:
+                outline = frame(name,extension)
+                row.extend([outline.center.real,outline.center.imag,2*outline.half.real,2*outline.half.imag])
             writer.writerow([extension,round(subject(extension),3),*[round(value,5) for value in row]])
     flat(cuts/"spider.dxf",head.spider(),"X",2)
     flat(cuts/"gasket.dxf",gasket,"Y",2)
@@ -175,7 +178,7 @@ def export(folder,parts,close,gasket):
     label(page,438,110,"Split corners   /   Lomo 99 x 62",13,ink,"Helvetica-Bold")
     label(page,38,82,"Select the tab nearest the measured lens extension in mm. Both frames shrink and shift right and down as focus comes closer.",11)
     label(page,38,62,"Dark area: scene hidden by the camera in the CAD chief-ray test. The mask light takes a separate path. The central patch is schematic.",11)
-    label(page,38,31,"FIRST-ORDER MODEL     /     Color separates the formats here only. Check coverage, brightness and focus on a bench before cutting the set.",9,teal)
+    label(page,38,31,"FIRST-ORDER MODEL     /     Lomo gate offset estimated from the factory mask drawing. Check both centers on ground glass before cutting.",9,teal)
     page.showPage()
     artwork(page)
     page.save()

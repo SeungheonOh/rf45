@@ -21,6 +21,7 @@ spring = drive.spring
 setup_hole = complex(*cassette.setup)
 fixed_bore = fits.shaft_seat
 lomo = CFG.lomo
+lomo_gate = complex(lomo.gate_center_x,lomo.gate_center_z)
 lomo_seat = back.film_depth+lomo.film_shift
 head_shift = complex(back.left_edge+96,lomo_seat-lomo.depth-rf.rear)
 mirror_film_y = rf.mirror_y+head_shift.imag

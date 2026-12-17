@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from mechanism import (CFG, back, cube_x, cube_y, cube_z, eye_plane, head_shift, lens,
-                       lomo, mirror, reduction, rf, subject, travel)
+                       lomo, lomo_gate, mirror, reduction, rf, subject, travel)
 
 
 spec = CFG.brightline
@@ -19,6 +19,7 @@ patch = -mirror.real+fold_offset+spacing
 mask = patch+scale
 origin = complex(head_shift.real-mirror.real,rf.axis_z)
 backs = {"Toyo":back,"Lomo":lomo}
+gate_centers = {"Toyo":0j,"Lomo":lomo_gate}
 stations = range(0,travel+1,spec.step_mm)
 
 
@@ -45,9 +46,10 @@ def frame(name,extension):
     gate = backs[name]
     distance = subject(extension)
     inverse = 1/(distance-entrance)
-    center = -origin*scale*inverse
     field = 1-(lens.front_H_at_infinity+extension-entrance)*inverse
-    half = complex(gate.frame_width,gate.frame_height)*scale*field/(2*(lens.f+extension))
+    ratio = scale*field/(lens.f+extension)
+    center = -origin*scale*inverse-gate_centers[name]*ratio
+    half = complex(gate.frame_width,gate.frame_height)*ratio/2
     return Frame(center,half)
 
 
@@ -62,7 +64,7 @@ def strokes(name,extension):
             yield corner,corner+inward*min(3.,outline.half.real*.4)
             yield corner,corner+down*min(2.3,outline.half.imag*.4)
         else:
-            yield corner+inward*.12,corner+inward*.43
+            yield corner-inward*.12,corner-inward*.43
             yield corner+down*.22,corner+down*1.25
 
 
@@ -76,8 +78,11 @@ def verify():
     assert abs(mask+mirror.real-fold_offset-power)<1e-9
     assert abs(patch+mirror.real-fold_offset-spacing)<1e-9
     for name,gate in backs.items():
-        assert frame(name,0)==Frame(0,complex(gate.frame_width,gate.frame_height)*scale/(2*lens.f))
-        assert frame(name,travel).center.real>0>frame(name,travel).center.imag
+        infinity = frame(name,0)
+        assert abs(infinity.center*lens.f/scale+gate_centers[name])<1e-9
+        assert abs(infinity.half*2*lens.f/scale-complex(gate.frame_width,gate.frame_height))<1e-9
+        shift = frame(name,travel).center-infinity.center
+        assert shift.real>0>shift.imag
     half_pupil = spec.full_field_pupil/2
     radius = spec.line/2
     clearances = {}
@@ -103,6 +108,11 @@ def verify():
         error = 0.
         for extension in np.linspace(0,travel,1401):
             outline = frame(name,extension)
+            if name=="Lomo":
+                outer = frame("Toyo",extension)
+                delta = outline.center-outer.center
+                reserve("between_frame_marks",min(outer.half.real-outline.half.real-abs(delta.real)-.43,
+                        outer.half.imag-outline.half.imag-abs(delta.imag))-spec.line)
             chosen = min(stations,key=lambda item:abs(extension-item))
             marks = frame(name,chosen)
             for point,manual in zip(outline.corners(),marks.corners()):
@@ -112,9 +122,10 @@ def verify():
                     distance = subject(extension)
                     ray = point/scale
                     hit = origin+gain*lever(spacing)*ray+(distance-head_shift.imag-front)*ray
-                    image = hit*(lens.f+extension)/(distance-lens.front_H_at_infinity-extension)
-                    residual = max(residual,abs(abs(image.real)-gate.frame_width/2),
-                                   abs(abs(image.imag)-gate.frame_height/2))
+                    image = -hit*(lens.f+extension)/(distance-lens.front_H_at_infinity-extension)
+                    expected = gate_centers[name]-complex(math.copysign(gate.frame_width/2,(point-outline.center).real),
+                                                           math.copysign(gate.frame_height/2,(point-outline.center).imag))
+                    residual = max(residual,abs(image-expected))
             for start,end in strokes(name,extension):
                 for point in (start,end):
                     reserve("RF_port_to_line",abs(point)-radius-spec.patch_port/2)
@@ -127,8 +138,11 @@ def verify():
     assert min(clearances.values())>0,clearances
     assert residual<1e-8 and max(worst.values())<3, (residual,worst)
     return {"angular_gain":gain,"reduced_spacing_mm":spacing,"entrance_film_y_mm":entrance,
-            "field_deg":{name:[2*math.degrees(math.atan(span/(2*lens.f))) for span in
-                               (gate.frame_width,gate.frame_height)] for name,gate in backs.items()},
+            "estimated_Lomo_gate_from_rear_XZ_mm":[lomo_gate.real,lomo_gate.imag],
+            "field_deg":{name:[math.degrees(math.atan2(center+span/2,lens.f)-math.atan2(center-span/2,lens.f))
+                               for center,span in ((gate_centers[name].real,gate.frame_width),
+                                                   (gate_centers[name].imag,gate.frame_height))]
+                         for name,gate in backs.items()},
             "H_local_Y_mm":front,"RF_H_local_X_mm":patch,"foil_local_X_mm":mask,
             "full_field_pupil_diameter_mm":spec.full_field_pupil,"clearance_mm":clearances,
             "continuous_stations":1401,"ideal_projection_residual_mm":residual,
