@@ -43,9 +43,9 @@ def dowel(add, name, center,stock=pins):
     add(name,bevel(shape,"%Circle",.30),BUY,"hardware")
 
 
-def platforms(add):
+def platforms(add,studs=clamps):
     from linkage import stop, opening
-    sites,studs,fulcrum = fasteners,clamps,pivot
+    sites,fulcrum = fasteners,pivot
     access = seats(skin(70.5,72.5).cut(opening()))
     supports(add)
     access = vertical_holes(access,sites,69,74,1.12)
@@ -100,21 +100,22 @@ def main_profile(pocket):
             .close().revolve(360,(0,0),(0,1)).val())
 
 
-def faceplate(add):
-    plate = block(-96,left+20.9,plate_y,rf.front,70.5,110.5)
+def faceplate(add,front=rf.front,glass=main_front,gasket_od=rf.gasket_OD):
+    seat = front-rf.retainer_thickness
+    plate = block(-96,left+20.9,seat,front,70.5,110.5)
     plate = rounded(plate,"|Y and <X",rf.case_radius)
-    plate = plate.cut(axial(left,axis,plate_y-1,rf.front+1,16.4))
+    plate = plate.cut(axial(left,axis,seat-1,front+1,16.4))
     for index,(xpos,zpos) in enumerate(retainer_sites):
-        recess = cq.Solid.makeCone(1.1,2.15,1.05,(xpos,rf.front-1.05,zpos),(0,1,0))
-        plate = plate.cut(axial(xpos,zpos,plate_y-1,rf.front+1,1.1),recess)
-        foot = (xpos,plate_y,zpos)
+        recess = cq.Solid.makeCone(1.1,2.15,1.05,(xpos,front-1.05,zpos),(0,1,0))
+        plate = plate.cut(axial(xpos,zpos,seat-1,front+1,1.1),recess)
+        foot = (xpos,seat,zpos)
         insert = heat.installed(heat.kit.M2,foot,heat.front)
         add(f"C_bezel_insert_{index}",insert,BUY,"brass")
-        screw = stock.along_y(stock.countersunk(2,4,2.15),xpos,rf.front,zpos,-1)
+        screw = stock.along_y(stock.countersunk(2,4,2.15),xpos,front,zpos,-1)
         add(f"C_bezel_screw_{index}",screw,BUY,"sleeve")
     add("C_bezel",plate,METAL,"brass")
-    seal = axial(left,axis,main_front,plate_y,rf.gasket_OD/2)
-    seal = seal.cut(axial(left,axis,main_front-1,plate_y+1,rf.gasket_ID/2))
+    seal = axial(left,axis,glass,seat,gasket_od/2)
+    seal = seal.cut(axial(left,axis,glass-1,seat+1,rf.gasket_ID/2))
     add("C_main_gasket",seal,CUT,"seal")
 
 
@@ -139,11 +140,11 @@ def finder_blank():
     return rounded(case,">Y or <Y",rf.edge_radius)
 
 
-def housing():
+def case_with_drive(studs):
     from linkage import cavity
     body = finder_blank().cut(skin(69,72.5,.12),pin(mirror,77,83,3.5+fits.pocket_relief))
     body = cavity(body)
-    sites,studs = fasteners,clamps
+    sites = fasteners
     for site in wall_sites():
         if site in wall_sites()[2:]:
             continue
@@ -156,6 +157,11 @@ def housing():
         body = body.cut(cq.Solid.makeCone(2.1,1.1,1,(center.real,center.imag,70.5)))
     body = body.cut(block(left-cube_x/2-.05,left+cube_x/2+.05,eye_plane,beam+cube_y/2+.25,
                           axis-cube_z/2-.1,axis+cube_z/2+.1))
+    return body
+
+
+def housing():
+    body = case_with_drive(clamps)
     body = body.cut(axial(left,axis,-17,eye_rim,8.75),
                     axial(left,axis,eye_rim-.2,eye_plane,rf.eye_OD/2+.2))
     throat = block(left-cube_x/2-.05,left+cube_x/2+.05,beam+cube_y/2,
@@ -165,6 +171,10 @@ def housing():
         body = body.cut(heat.pilot(heat.kit.M2,(xpos,plate_y,zpos),heat.front))
     body = body.cut(cross(beam,axis,left+7,aux_end,rf.aux_OD/2+.2),
                     cross(beam,axis,aux_end-.1,left+29,6),cross(beam,axis,left+29,right-10,6.5))
+    return mirror_opening(body)
+
+
+def mirror_opening(body,eye_recess=1.4):
     mirror_space = block(right-13.5,right+13.5,beam-13.25,beam+13,81.3,axis+10.5)
     corner = max((edge for edge in mirror_space.Edges() if edge.BoundingBox().zlen>1),
                  key=lambda edge:edge.Center().x+edge.Center().y)
@@ -172,7 +182,7 @@ def housing():
                     patch_window(10,rf.front+1),patch_window(rf.front-.3,rf.front+1,2.3),
                     patch_window(rf.front-1.55,rf.front+1,.15),
                     axial(left,axis,rf.rear-1,rf.rear+.15,12.45),
-                    axial(left,axis,rf.rear-1,rf.rear+1.4,8.9))
+                    axial(left,axis,rf.rear-1,rf.rear+eye_recess,8.9))
     return body.clean()
 
 

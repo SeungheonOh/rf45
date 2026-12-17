@@ -363,7 +363,7 @@ def adjusted_loads(grid,phase,arm,turn,gravity):
             min(returned-envelope-.05*rates),max(push+envelope))
 
 
-def trim_screen(parts,grid,curve,flex,gravity=None,*,trial_cam_error=None):
+def trim_screen(parts,grid,curve,flex,gravity=None,*,trial_cam_error=None,magnification=mag):
     shaft = audit.center(parts,"C_spindle")
     fulcrum = audit.center(parts,"C_fulcrum")
     center = audit.bush_axis(parts)-fulcrum
@@ -376,7 +376,7 @@ def trim_screen(parts,grid,curve,flex,gravity=None,*,trial_cam_error=None):
     zero_curve = curve(0.)
     variations = [curve(-normal),curve(normal)]
     drift = fits.input_error+fits.axis_excursion
-    angular = (fits.mirror_arcmin+fits.observer_arcmin/(2*mag))*arcmin
+    angular = (fits.mirror_arcmin+fits.observer_arcmin/(2*magnification))*arcmin
     worst = [0.,0.]
     clearance,margin = np.inf,np.inf
     minimum_face = np.inf

@@ -21,7 +21,7 @@ from dry_seals import mount_seals
 from render import render
 
 
-def scene():
+def scene(finder_optics=optics,finder_platforms=platforms):
     parts = {}
     def add(name,shape,kind,color):
         assert name not in parts
@@ -37,8 +37,8 @@ def scene():
     bracket(add)
     handgrip(add)
     handle(add)
-    platforms(add)
-    optics(add)
+    finder_platforms(add)
+    finder_optics(add)
     mounting.front(add)
     linkage.linkage(add)
     return parts|mount_seals(layout)
