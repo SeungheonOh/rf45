@@ -85,7 +85,7 @@ wire = .40
 outside = 3.50
 turns = 36
 eye_id = 4.40
-eye_inset = (eye_id-4)/2
+eye_inset = (eye_id-CFG.cassette.post_OD)/2
 inset = hole_radius-wire/2
 height = 74.775
 reach = 3.875
@@ -152,10 +152,11 @@ def components(add):
     for label,site,upper in (("pivot",pivot,79.40),("mirror",mirror,79.30)):
         for face,start in (("lower",70.60),("upper",upper)):
             add(f"C_{label}_{face}_bush",ring(site,start,start+3,3.50,2.003),BUY,"brass")
+    sizes = CFG.cassette
+    for label,site,start in [("pivot_upper",pivot,76.40),("mirror_lower",mirror,73.60)]:
+        spacer = ring(site,start,start+sizes.thrust_length,sizes.thrust_OD/2,sizes.thrust_ID/2)
+        add(f"C_{label}_thrust",spacer,BUY,"graphite")
     for label,site,start,thickness in [
-        ("pivot_lower",pivot,73.60,.20),("pivot_upper",pivot,76.40,3.00),
-        ("mirror_lower",mirror,73.60,3.00),("mirror_trim",mirror,76.60,.40),
-        ("mirror_upper",mirror,79.10,.20)]:
-        outer,inner = (3.,2.) if thickness==3. else (3.5,2.05)
-        add(f"C_{label}_thrust",ring(site,start,start+thickness,outer,inner),BUY,"metal")
+        ("pivot_lower",pivot,73.60,.20),("mirror_trim",mirror,76.60,.40),("mirror_upper",mirror,79.10,.20)]:
+        add(f"C_{label}_thrust",ring(site,start,start+thickness,3.5,2.05),BUY,"metal")
     mirror_stage(add,0)

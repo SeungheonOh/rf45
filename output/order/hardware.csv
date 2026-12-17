@@ -41,11 +41,11 @@ common,2,support screw right,DIN 965 M2.5 x 6 countersunk 90 degrees,Metal taps 
 common,1,mirror shaft,Amazon B08MT3QPMB/4x16 measured only,One mixed pack covers all four pin sizes/positions if qualified; top 85.25; 3.988–3.990 OD; MSHHM4-15 alternative; https://www.amazon.com/dp/B08MT3QPMB
 common,1,rocker pivot,Amazon B08MT3QPMB/4x10 measured only,Same pack; 3.988–3.990 OD; hardened MSHHM4-10 fallback; https://www.amazon.com/dp/B08MT3QPMB
 common,4,axis bushing,Bowman AM 04 07 03 oil bronze ID4 OD7 x 3,Press OD in shop Ø7 H7 seats; match fitted ID to shaft after pressing; https://old.bowman.co.uk/bearing-selector?code=BI/4/7X3
-common,2,thrust spacer,goBILDA 1502-0006-0030 nominal ID4 OD6 x 3,One above rocker and one below cam; check free slip; https://www.gobilda.com/1502-series-4mm-id-spacer-6mm-od-3mm-length-4-pack/
+common,2,thrust spacer,PA12 ID4.15 OD6.20 x 3,Included on C_spacer_tree; select to measured end float; one above rocker and one below cam
 common,3,thrust shim,Flat ID4.1 OD7 two x 0.20 and one x 0.40,Select to actual stack for 0.08–0.12 total float each shaft; see assembly.md
 common,1,follower axle,Amazon B08MT3QPMB/2x6 measured only,Same pack; direct cam contact needs wear and finish check; hardened MSHHM2-6 fallback; https://www.amazon.com/dp/B08MT3QPMB
 common,1,park stop,Amazon B08MT3QPMB/2x6 measured only,Same pack; set after calibration in cover slot; MSHHM2-6 fallback; https://www.amazon.com/dp/B08MT3QPMB
-common,4,bridge spacer,Smooth metal tube 2.1 ID 4 OD x 7,Match within 0.02 and capture closed eye around spacer 0; https://www.ebay.com/itm/298254226428
+common,4,bridge spacer,PA12 ID2.09 OD4.10 x 7,Included on C_spacer_tree; match within 0.02 under clamp and recheck after settling; capture closed eye around spacer 0
 common,4,bridge screw,M2 x 0.4 x 12 DIN 965 Phillips 90 deg,Insert from underside of cover; tap only bridge; https://www.mfsupply.com/M2_0_4X12_DIN965_PHIL_FLAT_MS_STAINLESS_p/mpfm2x12ssd965.htm
 common,1,yaw lock,Bossard BN 617 1080741 DIN 913 M1.6 x 0.35 x 5,Flat point 0.7 hex from front RF window; https://www.tme.eu/Document/3fdc67b896f26b2370c41fed36ef1927/1081438.pdf
 common,1,mirror vertical screw,Bossard BN 617 1080741 M1.6 x 0.35 x 5 DIN 913,0.7 hex; flat point on one-piece carrier; https://www.tme.eu/Document/3fdc67b896f26b2370c41fed36ef1927/1081438.pdf

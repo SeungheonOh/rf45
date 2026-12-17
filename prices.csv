@@ -58,11 +58,12 @@ support screw right,2,0.14,Bolt Depot 6853,Retail,Two right into taps
 mirror shaft,1,17.99,Amazon,Retail,One 225-piece assortment for all four pins; trial only until diameter finish and wear checks; excludes hardened fallback
 rocker pivot,1,0,Amazon,Included,From same pin pack
 axis bushing,4,,Bowman,RFQ,AM 04 07 03; check installed ID and stock lots
-thrust spacer,2,1.79,goBILDA,Retail,One pack of four 1502-0006-0030; check running fit
+C_spacer_tree,1,,JLC3DP,RFQ,One MJF tree includes four collars and six posts; confirm minimum walls and connected-part surcharge
+thrust spacer,2,0,Spacer tree,Included,Measure and sort; metal backup not included
 thrust shim,3,,Shim stock,RFQ,Select to measured end float
 follower axle,1,0,Amazon,Included,From same pin pack; do not assume hardened
 park stop,1,0,Amazon,Included,Second 2 x 6 from same pack
-bridge spacer,4,7.00,Spacer stock,Allowance,Select four out of one small lot; 0.02 spread not guaranteed
+bridge spacer,4,0,Spacer tree,Included,Select four under clamp and recheck creep; metal backup not included
 bridge screw,4,0.28,Bolt Depot 6848,Retail,Confirm DIN head
 yaw lock,1,1.50,Bossard,Allowance,Two 1080741 in total
 mirror vertical screw,1,1.50,Bossard,Allowance,Same 1080741

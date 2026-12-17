@@ -63,7 +63,7 @@ def bearing_plate(*,pilots=False):
 def supports(add):
     add("C_bearing_bridge",bearing_plate(),METAL,"metal")
     for index,point in enumerate(posts):
-        add(f"C_bridge_spacer_{index}",ring(point,72.5,deck,2,1.05),BUY,"brass")
+        add(f"C_bridge_spacer_{index}",ring(point,72.5,deck,cassette.post_OD/2,cassette.post_ID/2),BUY,"graphite")
         screw = fasteners.countersunk(2,cassette.bolt,2.1)
         add(f"C_bridge_screw_{index}",screw.translate((point.real,point.imag,70.5)),BUY,"hardware")
 

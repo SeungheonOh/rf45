@@ -244,6 +244,11 @@
       [81.5, 7.5]
     ],
     "spacer": 7,
+    "post_OD": 4.1,
+    "post_ID": 2.09,
+    "thrust_OD": 6.2,
+    "thrust_ID": 4.15,
+    "thrust_length": 3,
     "bridge": 3,
     "cover_boss_height": 5,
     "bolt": 12,

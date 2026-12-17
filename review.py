@@ -154,7 +154,7 @@ def spring_install(parts):
     assert max(spring.distance(column),spring.distance(blade))<1e-5
     assert max(column.distance(plate),column.distance(cover))<1e-5
     eye_clear = direct.eye_id-column.BoundingBox().xlen
-    assert .30<eye_clear<.50
+    assert .30-1e-6<=eye_clear<.50
     axis = audit.center(parts,"C_bridge_spacer_0")
     assert abs(axis-head_shift-direct.base)<1e-5
     screw = parts["C_bridge_screw_0"]
@@ -468,7 +468,7 @@ def bridge_fit(parts):
     for index in range(4):
         screw = parts[f"C_bridge_screw_{index}"]
         spacer = parts[f"C_bridge_spacer_{index}"]
-        assert abs(screw.distance(spacer)-.05)<1e-5
+        assert abs(screw.distance(spacer)-(CFG.cassette.post_ID-2)/2)<1e-5
         assert spacer.distance(plate)<1e-5 and spacer.distance(cover)<1e-5
         assert screw.distance(plate)<1e-5
         post_gaps.append(screw.distance(shell))

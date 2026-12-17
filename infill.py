@@ -98,7 +98,7 @@ def infill_report():
         "## Order decision", "",
         "Keep default infill unless JLC confirms a lower price and can keep the protected areas solid. "
         "Do not lighten the grip, lens seats, fastener supports or test coupon. Do not apply an FDM infill "
-        "setting to the four small MJF lines. The estimator does not establish printability.", "",
+        "setting to the small MJF parts or the spacer tree. The estimator does not establish printability.", "",
         "Use the same local wall settings on the [coupon](00_heatset_coupon.stl) and housing. "
         "Measure the flat lands, reject warped prints and try the actual inserts before assembly. "
         "Check the chamber and seams for pinholes with a bright light from every direction, then fog-test "

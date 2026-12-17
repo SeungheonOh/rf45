@@ -11,7 +11,7 @@ import trimesh
 
 import audit
 import insert_check
-from body import block, layout, support_blank, taper, vertical_holes, wall_sites
+from body import block, layout, pin, ring, support_blank, taper, vertical_holes, wall_sites
 from cassette import axes, bearing_plate, posts
 from finder import service_cover
 from build import solid_volume
@@ -220,6 +220,29 @@ def cam_check(path):
     return {"points":len(points),"max_error_mm":error}
 
 
+def spacer_tree():
+    runner = block(-21,21,-1.5,1.5,0,6.4)
+    checks = []
+    spacers = []
+    for count,side,diameter,bore,height,gate in [
+        (6,1,cassette.post_OD,cassette.post_ID,cassette.spacer,4.6),
+        (4,-1,cassette.thrust_OD,cassette.thrust_ID,cassette.thrust_length,.7)]:
+        assert diameter-bore>=2-1e-8 and gate+1.6<height
+        for index in range(count):
+            center = 8*(index-(count-1)/2)
+            site = complex(center,side*(5+diameter/2))
+            sleeve = ring(site,0,height,diameter/2,bore/2)
+            start,end = sorted((side,5.45*side))
+            tab = block(center-.8,center+.8,start,end,gate,gate+1.6)
+            runner = runner.fuse(tab,sleeve)
+            checks.append(pin(site,-.1,height+.1,bore/2-.001))
+            spacers.append(sleeve)
+    runner = runner.clean()
+    assert len(spacers)==10 and len(runner.Solids())==1 and runner.isValid()
+    assert all(abs(runner.intersect(gauge).Volume())<1e-6 for gauge in checks)
+    return runner
+
+
 def generate():
     assert __debug__
     for directory in (STEP,NYLON,FDM,FLATS):
@@ -265,6 +288,12 @@ def generate():
         lines.append([system,name,quantity,stock,str(path.relative_to(ORDER)),reference,notes,
                       sha256(path.read_bytes()).hexdigest()])
     add("test","heatset_coupon",1,"PLA-P black FDM",ORDER/"00_heatset_coupon.stl","","Print first; match walls and infill; see coupon.csv.")
+    name = "C_spacer_tree"
+    tree = spacer_tree()
+    path,report["nylon"][name] = printable(name,tree)
+    reference = str(single_step(name,tree,STEP).relative_to(ORDER))
+    add("common",name,1,"PA12 HP MJF black",path,reference,
+        "One connected tree: six posts and four collars. Clip side gates; select four and two under clamp per assembly.md. Do not print the shims or bushes.")
     for name in sorted(shapes):
         if name in pairs.values():
             continue
