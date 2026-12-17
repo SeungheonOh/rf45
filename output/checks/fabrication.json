@@ -19,7 +19,7 @@
       "shell_count": 1,
       "smallest_flag_xyz_mm": null,
       "smallest_flag_mm": null,
-      "triangles": 5880,
+      "triangles": 5886,
       "watertight": true
     },
     "D_release_cap": {
@@ -68,30 +68,30 @@
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 10149,
+      "opposed_hits_in_screen": 10110,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
-        50.91,
-        -2.51,
-        12.45
+        -94.78,
+        12.6,
+        19.99
       ],
-      "smallest_flag_mm": 1.0502,
-      "triangles": 45064,
+      "smallest_flag_mm": 1.0251,
+      "triangles": 43398,
       "watertight": true
     },
     "C_shell_upper": {
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 184,
+      "opposed_hits_in_screen": 917,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
-        -75.0,
-        15.94,
-        18.75
+        -96.0,
+        -3.34,
+        11.92
       ],
-      "smallest_flag_mm": 1.2502,
-      "triangles": 32380,
+      "smallest_flag_mm": 1.025,
+      "triangles": 33700,
       "watertight": true
     },
     "D_cylindrical_grip": {

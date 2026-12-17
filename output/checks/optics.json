@@ -12,6 +12,7 @@
     "min_gap_mm": 0.461758521154674
   },
   "front_insertion_nominal_radial_gap_mm": 0.25,
+  "main_lens_rim_contact_width_mm": 0.3999999999999986,
   "clear_shell_probe_diameter_mm": 2.3626179761220376,
   "proxy_full_pupil_field_at_stops_deg": 44.46211505176932
 }

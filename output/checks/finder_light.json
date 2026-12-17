@@ -1,0 +1,16 @@
+{
+  "upper_shell_lift_mm": 0.1,
+  "rays_by_origin": {
+    "open_pickup": 12915,
+    "front": 86961,
+    "window_return": 55965,
+    "eyepiece_return": 35301,
+    "rear": 104181,
+    "sides": 72324,
+    "faceplate": 65436,
+    "cover": 150388,
+    "cover_ends": 29848
+  },
+  "direct_paths_found": 0,
+  "scope": "Opaque fixed geometry; open rod port. Excludes intended apertures, transmission, reflections and print errors."
+}

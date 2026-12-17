@@ -29,7 +29,7 @@
 
 **Black print holds.** [JLC PLA-P](https://jlc3dp.com/help/article/pla-plastic) recommends walls above 1.60, a 30 × 30 × 10 minimum build and 50% default infill. See [where infill matters](infill.md). The 48 × 36 × 11 coupon fits. The pull pair, mirror carrier and two cable jaws stay in black PA12 because of small dimensions. No sub-1.60 opposing faces were found on either chamber or the grip in 60,000 samples each. This is a screen, not a minimum-wall guarantee. Confirm support removal and opacity. PLA-P is a **prototype** option: JLC excludes direct sun, high heat and load-bearing use. Support the camera underneath during testing.
 
-**Finder walls need approval.** The revised lower shell sampled down to 1.050 and upper to 1.250 mm. Confirm printing without filling the port, bridge-screw relief or glass seats. If using black PA12 instead, requote and requalify the insert pilots. No chamber or grip price is a guarantee of opacity, strength or film register.
+**Finder walls need approval.** The end lap beside the Ø37.50 bore leaves two nominal 1.025 mm walls and a 0.20 gap. Confirm the supplier can print this in opaque black, keep the lap straight and remove supports from the returns and rod baffle. The end gap is smaller than the quoted general tolerance. Test the two halves together before installing glass; do not draw a binding pair together with the screws. If using black PA12 instead, requote and requalify the insert pilots. No chamber or grip price is a guarantee of opacity, strength or film register.
 
 ## Loose parts · both backs
 
