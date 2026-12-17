@@ -30,7 +30,7 @@
       "shell_count": 1,
       "smallest_flag_xyz_mm": null,
       "smallest_flag_mm": null,
-      "triangles": 6510,
+      "triangles": 8126,
       "watertight": true
     }
   },
@@ -57,14 +57,14 @@
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 10098,
+      "opposed_hits_in_screen": 10088,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
         -94.78,
-        9.78,
-        19.98
+        14.38,
+        19.81
       ],
-      "smallest_flag_mm": 1.0253,
+      "smallest_flag_mm": 1.0282,
       "triangles": 43902,
       "watertight": true
     },
@@ -72,12 +72,12 @@
       "rays": 60000,
       "opposed_hits_under_1mm": 0,
       "screen_depth_mm": 1.6,
-      "opposed_hits_in_screen": 579,
+      "opposed_hits_in_screen": 510,
       "shell_count": 1,
       "smallest_flag_xyz_mm": [
         -94.97,
-        12.23,
-        1.53
+        12.95,
+        1.6
       ],
       "smallest_flag_mm": 1.025,
       "triangles": 32144,
