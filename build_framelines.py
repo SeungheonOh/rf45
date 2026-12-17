@@ -79,6 +79,16 @@ def pose(camera):
     return close
 
 
+def installed_models(destination,camera,close):
+    with TemporaryDirectory() as temporary, ZipFile(destination/"cameras.zip","w",ZIP_DEFLATED) as archive:
+        for suffix,parts in (("",camera),("_near",close)):
+            for label,include in (("Toyo","ABCD"),("Lomo","ACDL")):
+                name = label+suffix
+                build.assembly(parts,name,include,folder=Path(temporary))
+                archive.write(Path(temporary)/(name+".step"),name+".step")
+                print("Packed",name,flush=True)
+
+
 def generate(cameras=False):
     assert __debug__, "Run with assertions enabled"
     folder.mkdir(exist_ok=True,parents=True)
@@ -114,13 +124,7 @@ def generate(cameras=False):
     cards = {name:item for name,item in camera.items() if name.startswith("C_frame_")}
     render(cards,"framelines/card.png",(-1,.38,.27),(-41,-10,98.5),44,(1040,1180))
     if cameras:
-        with TemporaryDirectory() as temporary, ZipFile(folder/"cameras.zip","w",ZIP_DEFLATED) as archive:
-            for suffix,parts in (("",camera),("_near",close)):
-                for label,include in (("Toyo","ABCD"),("Lomo","ACDL")):
-                    name = label+suffix
-                    build.assembly(parts,name,include,folder=Path(temporary))
-                    archive.write(Path(temporary)/(name+".step"),name+".step")
-                    print("Packed",name,flush=True)
+        installed_models(folder,camera,close)
 
 
 if __name__=="__main__":

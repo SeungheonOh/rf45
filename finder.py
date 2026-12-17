@@ -100,9 +100,9 @@ def main_profile(pocket):
             .close().revolve(360,(0,0),(0,1)).val())
 
 
-def faceplate(add,front=rf.front,glass=main_front,gasket_od=rf.gasket_OD):
+def faceplate(add,front=rf.front,glass=main_front,gasket_od=rf.gasket_OD,edge=20.9):
     seat = front-rf.retainer_thickness
-    plate = block(-96,left+20.9,seat,front,70.5,110.5)
+    plate = block(-96,left+edge,seat,front,70.5,110.5)
     plate = rounded(plate,"|Y and <X",rf.case_radius)
     plate = plate.cut(axial(left,axis,seat-1,front+1,16.4))
     for index,(xpos,zpos) in enumerate(retainer_sites):

@@ -80,7 +80,7 @@ def spider():
     return collar.fuse(bar).clean().cut(cross(beam,axis,near_face-1,far_face+1,spec.patch_OD/2))
 
 
-def housing():
+def housing(relay=None):
     body = finder.case_with_drive(studs)
     body = body.cut(axial(left,axis,rf.rear-1,eye_plane-spec.eye_CT,7.5),
                     axial(left,axis,eye_plane-spec.eye_CT,eye_plane, spec.eye_OD/2+.15),
@@ -89,28 +89,36 @@ def housing():
                     block(left-7.9,left+7.9,beam+cube_y/2,spec.objective_rear+.1,axis-7.6,axis+7.6))
     for xpos,zpos in finder.retainer_sites:
         body = body.cut(heat.pilot(heat.kit.M2,(xpos,seat,zpos),heat.front))
-    body = body.cut(side_light(),panel(mask-.08,end+.08,.12),
+    slot = panel(mask-.08,end+.08,.12) if relay is None else relay.pocket()
+    tunnel = end if relay is None else relay.tunnel
+    body = body.cut(side_light(),slot,
                     block(left+7.55,left+18.6,6,11,axis-8.3,axis+8.3),
                     block(left+5.2,left+8.85,-8.6,-6,axis-6.6,axis+6.6),
                     block(left+7.55,far_face,-.6,.6,axis-7.6,axis+7.6),
                     block(near_face-.1,far_face+.1,-.5,.5,axis-shoulder-.1,axis+shoulder+.1),
-                    cross(beam,axis,end,right-10,1.85),
-                    cross(beam,axis,end+2,right-10,6.5))
+                    cross(beam,axis,tunnel,right-10,1.85),
+                    cross(beam,axis,tunnel+2,right-10,6.5))
     return finder.mirror_opening(body,.3)
 
 
-def optics(add):
+def optics(add,relay=None):
     cube = block(left-cube_x/2,left+cube_x/2,beam-cube_y/2,beam+cube_y/2,axis-cube_z/2,axis+cube_z/2)
     add("C_cube",cube,BUY,"glass")
     add("C_L11737_gauge",objective(),BUY,"glass")
     add("C_L3857_gauge",ocular(),BUY,"glass")
     add("C_L11744_core",cross(beam,axis,near_face,far_face,spec.patch_OD/2),BUY,"glass")
     add("C_patch_spider",spider(),CUT,"seal")
-    foil,light = card(0)
-    add("C_frame_foil",foil,CUT,"graphite")
-    add("C_frame_guide",light,CUT,"trim")
-    finder.faceplate(add,spec.bezel_front,rim,35.8)
-    body = housing()
+    if relay is None:
+        foil,light = card(0)
+        add("C_frame_foil",foil,CUT,"graphite")
+        add("C_frame_guide",light,CUT,"trim")
+        finder.faceplate(add,spec.bezel_front,rim,35.8)
+    else:
+        relay.add_parts(add)
+        finder.faceplate(add,spec.bezel_front,rim,35.8,19.15)
+    body = housing(relay)
+    if relay is not None:
+        body = relay.service_lid(body,add)
     for label,low,high in [("lower",65,axis),("upper",axis,112)]:
         half = body.intersect(block(left-26,right+26,-37,45,low,high))
         add("C_shell_"+label,half,PRINT,"body")
