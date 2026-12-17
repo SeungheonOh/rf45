@@ -12,14 +12,20 @@ Use the **long joined corners for Toyo 120 × 95** and the **short split corners
 
 Zero the extension at true infinity. Measure forward travel of the non-rotating lens carriage relative to its collapsed stop, not distance from the finder. Pick the nearest whole millimeter, **00–14**, and insert that numbered card until it bottoms. Each has both formats. Keep the projecting key toward the photographer, foil toward the splitter, light guide toward the moving mirror. The exposed top edge collects light. Recheck the patch after changing cards.
 
-| Card | Subject from film | Frame center in sight, right / up (mm on foil) | Toyo width × height | Lomo width × height |
-|---|---:|---:|---:|---:|
-| 00 | Infinity | 0 / 0 | 20.31 × 16.08 | 16.75 × 10.49 |
-| 02 | 2.271 m | +0.30 / −0.44 | 18.81 × 14.89 | 15.52 × 9.72 |
-| 05 | 1.007 m | +0.67 / −0.98 | 16.89 × 13.37 | 13.93 × 8.73 |
-| 14 | 0.472 m | +1.42 / −2.07 | 12.72 × 10.07 | 10.50 × 6.57 |
+| Card | Subject from film | Toyo right / up | Lomo right / up | Toyo width × height | Lomo width × height |
+|---|---:|---:|---:|---:|---:|
+| 00 | Infinity | 0 / 0 | +0.32 / −1.67 | 20.31 × 16.08 | 16.75 × 10.49 |
+| 02 | 2.271 m | +0.30 / −0.44 | +0.60 / −1.98 | 18.81 × 14.89 | 15.52 × 9.72 |
+| 05 | 1.007 m | +0.67 / −0.98 | +0.94 / −2.37 | 16.89 × 13.37 | 13.93 × 8.73 |
+| 14 | 0.472 m | +1.42 / −2.07 | +1.62 / −3.11 | 12.72 × 10.07 | 10.50 × 6.57 |
 
-The cam still couples range to focus. It does **not** move the frame. The screened spring return margin is only 0.007 N under the adverse drive assumptions. A follower would add unqualified drag, and translating a fixed reticle would leave a substantial size error. These inserts change both position and size without loading the drive. For the 1,401 sampled settings, nearest-card rounding alone moves any edge by at most 1.72% of the corresponding Toyo dimension or 2.11% for Lomo. This does not include lens distortion, eye position, printing or registration error.
+The cam still couples range to focus. It does **not** move the frame. The screened spring return margin is only 0.007 N under the adverse drive assumptions. A follower would add unqualified drag, and translating a fixed reticle would leave a substantial size error. These inserts change both position and size without loading the drive. For the 1,401 sampled settings, nearest-card rounding alone moves any edge by at most 1.72% of the corresponding Toyo dimension or 1.80% for Lomo. This does not include lens distortion, eye position, printing or registration error.
+
+## Lomo offset
+
+The [factory manual, pp. 4–6](https://photoscapes.com/wp-content/uploads/2026/11/lomograflok-manual.pdf#page=5) gives gate dimensions but no center coordinates. In figure 13 the inner opening spans 333.70 × 532.90 drawing units. Its center lies 53.00 right and 10.22 up from the larger aperture center. Scaling by 62/333.70 and 99/532.90 gives 9.85 right and 1.90 up in that portrait view. With the slide pulling left and exit down, rotate the rear view 90° counterclockwise: **film center ≈ 1.90 mm left, 9.85 mm up**. This is a drawing estimate, not a dimensioned tolerance. Verify it on the actual spacer; change `lomo.gate_center_x` and `lomo.gate_center_z` in mounted rear-view coordinates, not the case center or 19.4 mm depth correction.
+
+The real image is inverted. Subtract that gate offset multiplied by the same scale as the frame spans from the Toyo center below. The Lomo framing thus moves right and down in the sight. Its short horizontal ticks extend outward to keep the closest corner clear of the patch support. The opening tapers back to the existing chamber mouth; the support, outer case, register rib and eject direction are unchanged.
 
 ## Optical path
 
@@ -52,7 +58,7 @@ Surplus Shed's [negative lens search](https://www.surplusshed.com/search_lenses.
 1. Bench-test one card before duplicating it. Scatter light locally on the guide face behind the openings, keep the collector edge clear and blacken the port wall. Use an opaque reflective backing away from the port. Keep bonding and backing inside the slot allowance of 0.08 per face. Label the tab, not the active area. Check contrast in shade and against a bright background.
 2. Fit the existing [mechanism and trim](output/order/assembly.md#optics-and-trim) using the new shell pair. Omit the old objective, PCX, auxiliary negative and PET spacer. Center the small negative in its spider and seat the two ends in the split pockets. Secure non-optical edges only after alignment. Fit the ocular against the rear lip, then the cube and upper shell. Check for tilt and play.
 3. Insert the objective from the front with the side clearance toward the card. Seat the new gasket and bezel. The card drops in from above. Fit light friction shims at the slot edges if needed to retain it against the stops; keep them clear of both light paths. Check retention inverted.
-4. Use a distant target and a fixed eye point. Adjust actual glass spacing for an afocal direct image and matched patch, then shim the mask until the lines are sharp without refocusing the eye. A 0.10 mm axial mask error is about 0.19 diopter at 23 mm. Check all four corners: modeled minimum spider-to-ray clearance is only 0.087 mm. A clipped or blurry corner fails this test.
+4. Use a distant target and a fixed eye point. Adjust actual glass spacing for an afocal direct image and matched patch, then shim the mask until the lines are sharp without refocusing the eye. A 0.10 mm axial mask error is about 0.19 diopter at 23 mm. Check all four corners: modeled minimum spider-to-ray clearance is only 0.099 mm. A clipped or blurry corner fails this test.
 5. Sight a ruled wall at infinity, approximately 1 m and the near stop. Compare each mark with the **loaded film gate** on ground glass at its actual register, including the Lomo offset. Measure deviations on every edge; revise mask geometry if the real glass distorts the field. Check intermediate settings, the whole patch stroke, and lateral eye movement. Reject any design that requires eye movement to see all four corners.
 
 ## Rebuild
