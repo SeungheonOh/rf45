@@ -1,5 +1,7 @@
 # Direct drive · procurement and acceptance
 
+**Without dimensional inspection at home**, start with the [whole-camera audit](camera_audit.md) and [matched-part requirements](fit_requirements.md). The measurement steps here are inspection requirements, not an instruction to guess fits during assembly.
+
 **Fit and quote package, not a production release.** Confirm the spring, post-press shaft fits and optical test before buying the entire camera. Use [hardware.csv](hardware.csv) for quantities, [manifest.csv](manifest.csv) for fabrication, [assembly.md](assembly.md) for setting dimensions, and [budget.csv](budget.csv) for priced and unpriced rows. The [previous supplier correspondence](jlc_inquiry.txt) is about different geometry.
 
 ## Order sequence
