@@ -1,6 +1,9 @@
 """Build the alternate head without touching the production quote or camera outputs."""
 import argparse
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import cadquery as cq
 import trimesh
@@ -9,6 +12,7 @@ import audit
 import brightfinder as head
 import build
 import fastener_check
+import frame_cards
 import frame_check
 import framelines
 import insert_check
@@ -79,13 +83,13 @@ def generate(cameras=False):
     print("Solids",len(camera),flush=True)
     report["installation"] = installation(solids(camera),solids(close))
     print(report["installation"],flush=True)
+    gasket = camera["C_main_gasket"][0].translate((-head_shift.real,-head_shift.imag,0))
+    report["foil_rays"] = frame_cards.export(folder,solids(camera),solids(close),gasket)
     overlaps = {}
     for suffix,parts in (("",camera),("_near",close)):
         for label,include in (("Toyo","ABCD"),("Lomo","ACDL")):
             selection = {key:item for key,item in parts.items() if key[0] in include}
             overlaps[label+suffix] = build.overlap_check(selection,0,extra_only=label=="Lomo")
-            if cameras:
-                build.assembly(selection,label+suffix,folder=folder)
         finder = {name:item for name,item in parts.items() if name.startswith("C_")
                   and not name.startswith(("C_saddle","C_fork_screw"))}
         build.assembly(finder,"finder"+suffix,folder=folder)
@@ -102,6 +106,16 @@ def generate(cameras=False):
     detail = {name:item for name,item in camera.items() if name.startswith(("C_shell_lower","C_L1","C_cube",
               "C_frame_","C_patch_spider","C_bezel","C_main_gasket"))}
     render(detail,"framelines/open.png",(.65,-1,.83),(-54,-10,94),52,(1550,1070))
+    cards = {name:item for name,item in camera.items() if name.startswith("C_frame_")}
+    render(cards,"framelines/card.png",(-1,.38,.27),(-41,-10,98.5),44,(1040,1180))
+    if cameras:
+        with TemporaryDirectory() as temporary, ZipFile(folder/"cameras.zip","w",ZIP_DEFLATED) as archive:
+            for suffix,parts in (("",camera),("_near",close)):
+                for label,include in (("Toyo","ABCD"),("Lomo","ACDL")):
+                    name = label+suffix
+                    build.assembly(parts,name,include,folder=Path(temporary))
+                    archive.write(Path(temporary)/(name+".step"),name+".step")
+                    print("Packed",name,flush=True)
 
 
 if __name__=="__main__":

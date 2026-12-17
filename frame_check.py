@@ -33,6 +33,23 @@ def offset(point,station,lateral=False):
     return left+point.real,station,axis+point.imag
 
 
+def verify_foil(foil,extension):
+    probe = locator([foil.translate((head_shift.real,head_shift.imag,0))])
+    count = 0
+    assert not probe(offset(0,mask-.1,True),offset(0,head.guide+.1,True))
+    assert probe(offset(2.5,mask-.1,True),offset(2.5,head.guide+.1,True))
+    for name in backs:
+        for start,stop in strokes(name,extension):
+            for mark in np.linspace(start,stop,5):
+                for pupil in np.exp(2j*math.pi*np.arange(12)/12)*spec.full_field_pupil/2:
+                    slope = (mark-bundle(mark,0,pupil))/power
+                    entry = offset(mark-.01*slope,mask-.01,True)
+                    exit_point = offset(mark+(spec.mask_thickness+.01)*slope,head.guide+.01,True)
+                    assert not probe(entry,exit_point),(extension,name,mark,pupil)
+                    count += 1
+    return count
+
+
 def through_cube(mark,pupil,fold):
     eye = eye_plane-spec.relief-spec.eye_CT*(1-1/spec.eye_index)
     entry = bundle(mark,rf.eye_gap,pupil)
@@ -84,28 +101,34 @@ def path_check(parts):
     return counts
 
 
+def external_probe(parts,name):
+    gate = "B" if name=="Toyo" else "L"
+    shapes = [part for key,part in parts.items() if key[0] in "ACD"+gate
+              and part.BoundingBox().ymax>spec.bezel_front+head_shift.imag+.001]
+    probe = locator(shapes)
+    def blocked(mark):
+        height = bundle(mark,spacing,0)
+        start = offset(height+(spec.bezel_front+.001-front)*mark/scale,spec.bezel_front+.001)
+        stop = offset(height+(200-front)*mark/scale,200)
+        return probe(start,stop) is not None
+    return blocked
+
+
 def occlusion(parts):
     """Sample the full scene perimeter beyond the bezel, including the taking lens."""
     report = {}
     for name in backs:
-        gate = "B" if name=="Toyo" else "L"
         for extension in (0,travel):
-            shapes = [part for key,part in parts[extension].items() if key[0] in "ACD"+gate
-                      and part.BoundingBox().ymax>spec.bezel_front+head_shift.imag+.001]
-            probe = locator(shapes)
+            blocked = external_probe(parts[extension],name)
             outline = frame(name,extension)
             edges = {}
             for edge,direction in (("top",1j),("bottom",-1j),("left",-1),("right",1)):
-                blocked = []
+                count = 0
                 for fraction in np.linspace(-1,1,201):
                     unit = direction+(fraction if direction.imag else fraction*1j)
                     mark = outline.center+complex(unit.real*outline.half.real,unit.imag*outline.half.imag)
-                    height = bundle(mark,spacing,0)
-                    start = offset(height+(spec.bezel_front+.001-front)*mark/scale,spec.bezel_front+.001)
-                    stop = offset(height+(200-front)*mark/scale,200)
-                    if probe(start,stop):
-                        blocked.append(round(float(fraction),2))
-                edges[edge] = len(blocked)
+                    count += blocked(mark)
+                edges[edge] = count
             report[f"{name}_{extension}mm"] = edges
     return report
 
