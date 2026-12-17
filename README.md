@@ -1,5 +1,7 @@
 # TOYO / 65 · straight-arm rangefinder
 
+**[Experimental dual-frame finder](FRAMELINES.md)** · [Sight preview](output/framelines/sight.png) · [Finder STEP](output/framelines/finder.step) · [1:1 cards](output/pdf/framelines.pdf). Both film gates appear together; change the keyed insert for parallax. This alternate head keeps the coupled drive. The production files and prices below describe the original head.
+
 [One-camera cost](output/order/budget.md) · [Parts and prices](output/order/budget.csv) · [Order readiness](output/order/readiness.md) · [Camera walkthrough](output/toyo65.mp4) · [Assembly sequence](output/order/assembly.md) · [Parts to quote](output/order/manifest.csv) · [Shop drawings](output/order/shop_cards.pdf) · [Hardware](output/order/hardware.csv)
 
 ![Toyo 4×5 camera with the coupled finder](output/Toyo.png)
