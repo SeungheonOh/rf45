@@ -1,43 +1,39 @@
-# Single left spring · curved cam trial
+# Swept cam · direct-hook trial
 
-**The return is stronger, but this is not a focusing upgrade.** The single spring on the left narrowly reaches 10 gram-force at the rod under the modeled adverse conditions. It also pulls hard enough to increase connector flex and the difference between the two focusing directions. Leave the current camera alone pending a physical return and repeatability test.
+[Assembly STEP](curved_pin_trial.step) · [2 mm cam STEP](cam_2mm.step) · [Service cover STEP](cover.step) · [Clearances](clearance.json) · [Force and focus](comparison.json)
 
-[Trial assembly](curved_pin_trial.step) · [Orange arm](cam_2mm.step) · [Cover](cover.step) · [Force and focus](comparison.json) · [Clearances](clearance.json) · [Original pin trial](../README.md)
+![Bare cam showing the longer transitions, hook hole and round hub](profile.png)
 
-![At infinity, viewed from below with the service cover removed](infinity.png)
+**Fit study only.** The arm has two holes: the Ø4.15 shaft bore and the Ø2.00 spring hole. The matching Ø2.00 hole in the cover takes the other spring leg. Neither spring post remains. Both temporary setup holes and the large wing by the mirror are gone. Use an external stop or fixture for initial clocking, not the old setup pin. The actual two Ø2 sliding contact pins remain on the rocker.
 
-![At 14 mm extension](close.png)
+The free edge starts its gradual transition at the crest. The lower edge stays on the original pin-contact curve through the 14.70 mm profile limit, including detached park, then blends into the web. Both blends end at finder X 30 with horizontal tangents. The round hub is R4.60. Comparison of the two reimported STEP working edges gave zero difference at 1,561 samples. Nominal rotation is 8.62522° at 14 mm. This checks rigid geometry, not manufactured accuracy.
 
-The free-looking post at the top of these views is fixed in the omitted cover. The other is in the orange arm, not in the rocker. One [LE 014A 03 M](https://www.lily-bearing.com/products/le-014a-03-m/) spans these posts. No extra spring, bearings or changes to the working contour, rocker, pivots or rectangular 6.20 mm strip. The moving post at infinity goes from (71, 10) to (14.25, 6.25), and the cover post from (51, 3.75) to (38, −11.50) in finder-local XY, mm. Hide C_trial_cover in STEP to see the mechanism from below. The coil in STEP is a clearance envelope.
+![Top, with the bridge removed](arm.png)
 
-## What changed
+[Spring at infinity](infinity.png) · [Spring at close focus](close.png). The underside renders omit the cover to show the fixed hook. The STEP uses a solid coil envelope, not a spring manufacturing model.
 
-| Modeled result | Pivot-side spring | Left spring |
-|---|---:|---:|
-| Peak return pressure angle | 60.37° | 60.37° |
-| High friction, anchors varied: minimum return | 1.50 gf | 11.89 gf |
-| High friction, anchors and linkage varied: minimum return | 1.17 gf | 10.15 gf |
-| Same screen: required peak push at infinity | 1.21 N | 5.91 N |
-| Same screen: peak spring tension | 2.53 N | 4.82 N |
-| Same screen: detached park equivalent, not usable focus | 0.70 gf | 7.78 gf |
-| Moderate friction, nominal linkage: connector deflection difference on reversal | 14.7 µm | 71.5 µm |
+## Direct-hook fit
 
-The longer moment arm increases torque. It cannot change the contact normal. The 10 gf goal applies only to 0–14 mm, with the weakest point at 14 mm. The screen samples every 0.01 mm through detached park (14.49 mm), with ±5% spring force, 16 combinations of ±0.20 mm on both post coordinates, journal friction 0.10, 1 N·mm extra mirror drag and adverse 2.25 / 0.36 N·mm gravity moments. The combined screen adds 192 calibrated combinations of relative pivot and pin-vector errors up to ±0.10 mm. It evaluates normals on the nominal curved face, not local burrs, binding or dynamic breakaway. Required spring length 26.76–32.40 mm; the assumed 33.655 mm length and 4.893 N load limits leave little room for stretching it during installation. The assumed ±5% is not a supplier guarantee. Verify load, eye orientation and end capture on real hardware.
+**No matching stock SKU verified. Do not order the previous loop spring for these holes.** The [previous LE 014A 03 M listing](https://www.lily-bearing.com/products/le-014a-03-m/) describes standard loops at random orientation. These seats instead require opposite open 90° legs. The following is a candidate specification to check with a supplier, not a catalog guarantee.
 
-## Focus risk
+- Fixed cover hole (38, −11.50); moving arm hole at infinity (14.25, 6.25). Dimensions in finder-local mm. Hole faces are at Z 72.50 and 77.05. Each straight leg enters 1.60 into a 2.00 plate, ending 0.40 short of the far face. No projecting tips.
+- Proposed Ø0.40 wire, Ø3.50 coil OD, 35 active turns, 2.35 axial length from each leg center to coil, R0.85 centerline bends, 3.875 from coil centerline to each tip. Free leg-center pitch 18.70. The tube extensions are schematic; confirm end clocking, leg reach, hook strength and free pitch on the real part.
+- Estimated 0.24245 N/mm using a 79 GPa shear modulus; initial tension assumed 0.50 N. The estimated leg spacing is **23.16–28.80** under coordinate offsets; peak demand **3.10 N** with the assumed force tolerance. No proof of fatigue life or load rating.
+- With the bridge removed, locate the mechanism at detached park. Seat the downturned leg in the cover first. Hold the spring extended in a fixture and lower the arm onto the upturned leg, then fit the bridge and clock the mirror. Each axial insertion was sampled at 11 heights with the spring held extended. This does not test tool access or retention against twisting and shock.
+- Check that both legs remain seated when reversing and tilting, that the coil does not rub, and that the rocker returns from close focus. Nominal coil-to-plate space is 0.525 per side. The 33-solid assembly passed the selected contact and interference checks at 58 poses. Hook retention, end geometry and spring strength require physical verification.
 
-Both rigid assemblies reproduce the same 1,401-point ideal curve. The 35-solid STEP reimported, and the selected clearance checks passed at 58 nominal positions. The nearest coil/eye-to-shell gap is 0.589 mm. Both contacts close throughout. This does not check tolerance stacks by solid collision or establish repeatability under spring force.
+## Performance limits
 
-Predicted peak f/4 defocus blur, µm, with 10 µm remaining contact error. Limit **50 µm**. Each row uses the same assumed sliding coefficient at both contacts.
+The `existing` entry in the JSON uses the [earlier pinned pivot spring](../README.md) as a reference. The following figures are for the **direct-hook trial**. Return and push use the combined post and linkage scatter model; the active range is 0–14 mm. The detached stop is at 14.49 mm. Contact geometry is unchanged, so peak return pressure angle remains 60.37°.
 
-| Friction | Original reversal screen | Left reversal screen | Original loaded midpoint | Left loaded midpoint |
+| Sliding friction at both contacts | Minimum return (gf) | Maximum push (N) | Reversal blur (µm) | Loaded midpoint blur (µm) |
 |---|---:|---:|---:|---:|
-| 0.10 | 47.5 | 49.0 | 47.7 | 54.2 |
-| 0.20 | 47.9 | 54.4 | 47.7 | 55.9 |
-| 0.40 | 48.7 | 83.5 | 50.6 | 64.5 |
+| 0.10 | 14.02 | 2.10 | 48.28 | 50.92 |
+| 0.20 | 10.96 | 2.47 | 49.14 | 52.16 |
+| 0.40 | 4.20 | 3.83 | 66.03 | 57.16 |
 
-- **Reversal screen:** prior three-point calibration with 0.01 mm shim steps, plus the full direction-dependent blade and connector difference. It treats static bending as compensated.
-- **Loaded midpoint:** first-order estimate including the spring's own bending moment at its new hole, the opposing follower force and connector compliance. Set the infinity zero halfway between approach directions, then select shims to minimize the larger equivalent-extension error over both directions at 7 and 14 mm. This also catches position-dependent bending that a constant zero cannot remove.
-- The two methods are separate, not additive. Both use nominal gravity-neutral deflections, the same geometry error cases, ±0.037 mm input drift, 0.060 mm lens and register allowance, and the original observer and mirror allowances. Neither is a measured result or a coupled nonlinear simulation of every force and geometry error. The force test does not certify the focus test. Check the patch from both directions against ground glass at the film plane.
+The return passes the proposed 10 gf threshold at moderate friction, **not** at high friction. The 50 µm f/4 limit is not assured. The reversal estimate adds the full direction difference after geometric calibration; the loaded midpoint estimate includes common bending from the spring and follower, clocking between approach directions and selecting 0.01 mm shims at 7 and 14 mm. These are separate models, not additive. Both include a 10 µm residual and the parent trial’s register, input and observer allowances.
 
-Run `python left_spring.py` and `python left_check.py` in the CAD environment after the parent pin-cam selection exists. Only the trial outputs in this directory are generated.
+The force scan uses 1,450 positions, 192 calibrated geometries, 16 anchor-offset combinations (±0.20 mm per coordinate), ±5% estimated tension, 0.10 journal friction and adverse gravity loads. It assumes planar force along the hole centers and does not resolve leg twist, edge wear, spring tilt or axial thrust. The focus estimates use nominal gravity-neutral load deflections. Confirm coincidence from both directions against ground glass.
+
+Run `python left_spring.py` then `python left_check.py` in the project CAD environment after generating the parent trial. The latter reads both STEP assemblies for comparison.
