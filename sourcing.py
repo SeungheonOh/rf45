@@ -10,7 +10,7 @@ from mechanism import OUT, ROOT, back
 ORDER = OUT/"order"
 OWNED = {"taking lens and shutter","focusing unit","shutter adapter","flange","main glass","eyepiece",
          "RF negative","beam splitter","first surface mirror","double dark slide holder","instant back"}
-TOOLS = {"pickup setting tools","V and lock driver","input trim tool"}
+TOOLS = {"pickup setting tools","V and lock driver","bushing fitting tools"}
 URLS = {
     "JLC3DP":"https://jlc3dp.com/3d-printing-quote",
     "JLC sheet":"https://jlccnc.com/sheet-metal-quote",
@@ -46,23 +46,25 @@ def source_link(source,row):
 def validate(hardware):
     requirements = {row["part"]:int(row["qty"]) for row in hardware}
     stock = Counter(row["stock"] for row in records(ORDER/"pins.csv"))
-    stock["MSHHM2-10"] += 1
     purchases = Counter()
     for row in hardware:
         if "MSHHM" in row["nominal_spec_mm"]:
             purchases[row["nominal_spec_mm"].split()[1]] += int(row["qty"])
     assert purchases==stock,(purchases,stock)
     parts = [row["name"] for row in records(OUT/"parts.csv")]
-    for label,prefix in [("axis bearing","MR74"),("follower bearing","_roller"),("bridge spacer","C_bridge_spacer"),
-                         ("extension anchors","C_spring_"),("guide shoulder screw","B_guide_"),
+    for label,prefix in [("axis bushing","_bush"),("pickup spacer","A_pickup_spacer"),("bridge spacer","C_bridge_spacer"),
+                         ("return spring","C_extension_return"),("follower axle","C_output_pin"),("guide shoulder screw","B_guide_"),
                          ("compression spring","B_spring_"),("pressure pads","B_pad_"),
                          ("keeper screw","L_lip_screw_"),("pickup reach shim nominal","A_pickup_shim_"),
                          ("grip through bolt","D_grip_bolt"),("grip collars","_collar"),("grip tube","D_core_tube"),
                          ("release clamp screw","D_release_screw"),("release clamp nut","D_release_nut")]:
         matches = [name for name in parts if prefix in name]
         assert len(matches)==requirements[label],(label,matches)
+    thrust = [name for name in parts if name.endswith("_thrust")]
+    assert len(thrust)==requirements["thrust spacer"]+requirements["thrust shim"]==5
+    assert not any("roller" in name or "eccentric" in name or name.startswith("C_spring_") for name in parts)
     heads = records(ORDER/"screw_stacks.csv")
-    extra = {"inner flange screw","yaw lock","mirror vertical screw","input eccentric lock"}
+    extra = {"inner flange screw","yaw lock","mirror vertical screw"}
     assert sum(count for name,count in requirements.items() if ("screw" in name or name=="grip through bolt")
                and name not in extra)==len(heads)
     report = json.loads((OUT/"checks"/"review.json").read_text())
@@ -81,30 +83,6 @@ def stock_springs():
             f"At {lengths[0]:.2f} mm seated / {lengths[1]:.2f} mm open: {forces[0]:.2f} / {forces[1]:.2f} N total; "
             f"{min(lengths)-3.20:.2f} mm nominal travel remaining to solid. "
             "Check [guide and head fit](readiness.md) before substituting for the CAD reference springs.")
-
-
-def quote_limits(prices,total):
-    amounts = {price["part"]:Decimal(price["line_usd"]) for price in prices}
-    arms = amounts["C_profile_cam"]+amounts["C_rocker"]
-    drive = arms+amounts["C_input_eccentric"]+amounts["C_flush_service_cover"]+amounts["C_bearing_bridge"]
-    lines = ["## Replace an estimate, do not add it twice","",
-             f"- Both backs: ${total-arms:.2f} plus the confirmed cam and rocker quote (replaces ${arms:.2f}).",
-             f"- If one shop supplies all five precision parts: ${total-drive:.2f} plus its quote (replaces ${drive:.2f}).",
-             "- These are alternative calculations. All remaining web estimates and allowances still apply.","",
-             "## Effect of cam error at f/4","",
-             "Only the cam normal error bound changes. This uses the same nominal flex, other fit errors and trim grid "
-             "as the production check. These are modeled bounds, not predictions of a particular shop's accuracy.","",
-             "| Cam error ±mm | Peak blur mm | Minimum face beyond infinity mm | Blur and reserve |",
-             "|---:|---:|---:|---|"]
-    screen = json.loads((OUT/"checks"/"accuracy.json").read_text())
-    for trial in screen["cam_tolerance_at_nominal_flex"]:
-        status = "pass" if trial["blur_ok"] and trial["reserve_ok"] else "fail"
-        lines.append(f'| {trial["normal_error_mm"]:.3f} | {trial["peak_blur_mm"]:.5f} | '
-                     f'{trial["infinity_face_mm"]:.3f} | {status} |')
-    lines += ["",f'At 1.5× estimated flex the drawing specification gives {screen["residual_at_1.5x_flex_mm"]:.5f} mm '
-              "blur against 0.050 mm. Keep the ±0.003 mm drawing until an actual supplier process is qualified. "
-              "This screen does not model laser taper, local roughness, burrs or shaft location errors outside the fit budget."]
-    return lines
 
 
 def budget():
@@ -129,9 +107,10 @@ def budget():
             assert int(price["qty"])==int(row["qty"]),name
             source = price["source"]
             basis = price["basis"]
-            assert (basis=="Preview")==source.startswith("JLC")
-            amount = Decimal(price["line_usd"])
-            assert amount>0 or basis=="Included"
+            assert basis=="RFQ" or (basis=="Preview")==source.startswith("JLC")
+            assert bool(price["line_usd"])==(basis!="RFQ"),name
+            amount = Decimal(price["line_usd"] or 0)
+            assert amount>0 or basis in ("Included","RFQ")
             if "heat-set" in row.get("nominal_spec_mm",""):
                 assert source=="Owned" and not amount
             quantity = int(row["qty"])
@@ -141,6 +120,10 @@ def budget():
                 count = both_count if build=="Both" else 1
                 if system in ("Lomo","Toyo") and build not in (system,"Both"):
                     count = 0
+                if count and basis=="RFQ":
+                    costs.append("RFQ")
+                    subtotal["holds"] += 1
+                    continue
                 value = count*amount
                 costs.append(f"{value:.2f}")
                 subtotal["total"] += value
@@ -154,40 +137,27 @@ def budget():
             writer.writerow([name,system,quantity,both_count*quantity,spec,source,basis,*costs,
                              file,source_link(source,row),price["check"]])
     lines = ["# One camera · USD before shipping and tax","",
-             "2026-12-16 · [Every priced item](budget.csv) · [Order holds](readiness.md) · [Hardware dimensions](hardware.csv)","",
-             "| Scope | Black prints | Sheet | CNC | JLC subtotal | Retail | Prior + allowances | Planning total |",
+             "**Partial costs only.** RFQ means unpriced, not free. The previous CNC arm quotes and spring do not apply.",
+             "See [line items](budget.csv), [release checks](readiness.md) and [hardware](hardware.csv).","",
+             "| Scope | Black prints | Sheet | CNC | Retail | Prior + allowances | Priced subtotal | RFQ rows |",
              "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for build,subtotal in totals.items():
-        services = [subtotal[source] for source in ("JLC3DP","JLC sheet","JLCCNC")]
-        columns = [*services,sum(services),subtotal["Retail"],subtotal["Prior"]+subtotal["Allowance"],subtotal["total"]]
-        assert sum(columns[3:6])==subtotal["total"]
-        lines.append("| "+build+" | "+" | ".join(f"${value:.2f}" for value in columns)+" |")
-    both = totals["Both"]["total"]
-    lines += ["", "## Which back adds what?", "",
-              f"- Adding Toyo to Lomo: **${both-totals['Lomo']['total']:.2f}**. "
-              f"Adding Lomo to Toyo: **${both-totals['Toyo']['total']:.2f}**. No second finder, grip or M65 assembly.",
-              f"- Both cost **${Decimal('787.83')-both:.2f} less** than the previous $787.83 plan. "
-              "The previous $191.34 Toyo increment was $102.52 for nylon, $43.82 for the machined frame and pulls, "
-              "$42 for hardware and pads, and $3 for inserts. It was not a single print price.",
-              "- See [core infill vs hollowing](infill.md) and the [CNC changes and print holds](readiness.md#fabrication-changes). "
-              "Heat-set inserts are on hand ($0); no shop installation or labor is included.", "",
-              stock_springs(),"","One shared front, grip, cable, finder and coupon. Both means two complete chambers, one fitted at a time. "
-              "Includes stock hardware, eight dowels including setup, trim shims, adhesives and DIY seals. "
-              "Excludes all optics including the 26 × 10 mirror, lens/shutter, adapter, helicoid, flange, holders, tools, film, labor, "
-              "freight, tax, spare builds and cosmetic finishes. If the mirror is missing, source it separately before assembly.","",
-              "Preview = individual web estimator, not an accepted drawing. Threads were selected on the rocker, cover and bridge. "
-              "The PDFs were attached but nobody has confirmed the critical fits. "
-              "Retail = catalog reference, not a checked cart. Prior = earlier price on the same shaft. "
-              "Allowance = unconfirmed purchasing estimate; check pack quantities, minimum orders and availability. "
-              "The planning total does not include an unknown precision-shop premium. Do not add a second set of blanks "
-              "if the shop quotes finished parts instead. See [holds and cost sensitivity](readiness.md).","",
-              "Prices in budget.csv are per complete configuration, not per piece. qty_per_scope applies once per system "
-              "(twice only for per chamber in the Both configuration). qty_both is the physical total. "
-              "Use the column for your build, not the sum of the three columns. "
-              "The quote_input is the actual file type tested; do not buy a STEP and a DXF for the same part."]
-    lines += ["",*quote_limits(prices,totals["Both"]["total"])]
+        columns = [subtotal[source] for source in ("JLC3DP","JLC sheet","JLCCNC","Retail")]
+        columns.append(subtotal["Prior"]+subtotal["Allowance"])
+        assert sum(columns)==subtotal["total"]
+        values = " | ".join(f"${value:.2f}" for value in [*columns,subtotal["total"]])
+        lines.append(f'| {build} | {values} | {subtotal["holds"]} |')
+    holds = [row["part"] for row in prices if row["basis"]=="RFQ"]
+    lines += ["","## Add current quotes once","",", ".join(holds)+".","",
+              "Shared parts are counted once. Do not add the Toyo and Lomo columns. Buy each blank once, "
+              "not both STEP and DXF. If a supplier quotes finished arms, do not add separate blanks. "
+              "Include inspection or finishing and any extra lots needed to match the journals.","",
+              "Preview = earlier JLC estimator for carried-over designs, not purchase approval. Retail = catalog; "
+              "Prior = previous price; Allowance = unconfirmed estimate. No freight, tax, tools, labor, "
+              "owned inserts, lens, RF optics, helicoid, adapter, flange or backs. Check minimums and pack sizes.","",
+              stock_springs()]
     (ORDER/"budget.md").write_text("\n".join(lines)+"\n")
-    print("\n".join(lines[6:9]))
+    print("\n".join(lines[7:10]))
 
 
 if __name__=="__main__":

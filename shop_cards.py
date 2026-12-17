@@ -13,13 +13,13 @@ from reportlab.pdfgen.canvas import Canvas
 
 from body import layout, support_sections, wall_sites
 from infill import infill_report
-from mechanism import CFG, OUT, drive, head_shift, mount, output, pivot
+from mechanism import CFG, OUT, drive, head_shift, mount, pivot
 from mounting import return_point, sites, strip, strip_sections, top
 from sourcing import budget
 
 
 folder = OUT/"order"
-individual = {"C_profile_cam":1,"C_rocker":.32,"C_input_eccentric":2.99,
+individual = {"C_profile_cam":1,"C_rocker":.32,
               "C_flush_service_cover":1.6,"C_bearing_bridge":.75}
 ink,blue,orange,muted = "#182F40","#376382","#AA551F","#4B6778"
 
@@ -56,7 +56,7 @@ def cards():
         page.setFont(face,size)
         page.drawString(left,595-top,text)
     def heading(index,title):
-        label(30,36,"TOYO   /   65       +       STRAIGHT DRIVE",10,blue,True)
+        label(30,36,"TOYO   /   65       +       DIRECT DRIVE",10,blue,True)
         label(661,36,f"RFQ     /     MM     /     {index:02d}   OF   03",10,orange,True)
         label(30,75,title,25,ink,True)
         page.setStrokeColor(HexColor("#B7CFDA"))
@@ -87,34 +87,31 @@ def cards():
         page.drawPath(path,stroke=1,fill=1,fillMode=0)
         return origin,datum,scale
 
-    heading(1,"Rolling contact   /   three loose parts")
+    heading(1,"Sliding contact   /   two flat blanks")
     plot(section("C_profile_cam",1),35,115,475,104,"#EFB280")
-    plot(section("C_rocker",.32),35,276,306,179,"#F1D18E")
-    plot(section("C_input_eccentric",2.99),371,292,103,103,"#B5CEDF")
-    label(36,241,"CAM    /    underside of hook is the working face",10,orange,True)
+    plot(section("C_rocker",.32),35,276,455,179,"#F1D18E")
+    label(36,241,"CAM    /    curved underside is the running face",10,orange,True)
     label(36,479,"ROCKER    /    pivot at local zero",10,orange,True)
-    label(372,421,"H BUSH    /    slot",10,orange,True)
-    notes(535,121,"C_profile_cam   /   6061-T6",[
-        "2.15 thick. Spindle Ø4 H7 at local (0, 0).",
-        "Setup Ø2.20 (-10, 11). Spring Ø2 H7 (-5, 7).",
-        "Hold working flank normal error within ±0.003",
-        "after datum registration. Inspect cam_profile.csv.",
-        "Continuous smooth edge; no rounding onto track.",
-        "No laser finish. Require explicit shop acceptance."])
-    notes(535,269,"C_rocker   /   7075-T651",[
-        "2.50 thick. Pivot Ø4 H7. Bush Ø5 H7 at (30.85, 0).",
-        f"Wheel Ø2 H7 at ({output.real:.5f}, {output.imag:.5f}).",
-        "Tap radially M1.6 x 0.35 from side into Ø5 bore.",
-        "Axis at 51° from +Y toward -X, mid-thickness."])
-    notes(535,383,"C_input_eccentric   /   7075-T651",[
-        "Ø4.994 shank nominal; match to Ø5 H7 bore.",
-        "Select 0.004-0.020 total diametral clearance.",
-        "Ø2 H7 center displaced -0.100 ±0.005 along X.",
-        "Offset top slot 0.80 wide x 0.60 deep. Keep dry."])
-    label(30,528,"Finished bore limits:   2.000-2.010      /      4.000-4.012      /      5.000-5.012      /      7.000-7.015.    Dimensions in mm.",10,muted)
+    notes(535,121,"C_profile_cam   /   5052",[
+        "2.00 sheet. Spindle bond hole Ø4.15 at (0, 0).",
+        "Spring hook Ø2 at (-65.50, 7.35); no pin here.",
+        "Keep pierce starts and tabs off the running face.",
+        "Check cam_profile.csv against STEP, not facets.",
+        "Deburr and preserve the full running band.",
+        "Do not straighten or polish away the rise."])
+    notes(535,269,"C_rocker   /   5052",[
+        "2.50 sheet. Pivot bond hole Ø4.15. No threads.",
+        "Pin Ø2.15 at (-18.04133, -13.63); bond to arm.",
+        "Right end R3.50 centered at (28, -14.5).",
+        "Preserve arc and deburr both faces. No roller."])
+    notes(535,389,"Qualification after calibration",[
+        "Fixture axes within ±0.10 per relative coordinate.",
+        "Combined contact residual 0.010 maximum.",
+        "Not a standard laser tolerance; inspect as built."])
+    label(30,528,"Bond holes are not running fits. Reject taper or dross that spoils fit. No tapped arm holes.   /   mm",10,muted)
     page.showPage()
 
-    heading(2,"Bearing supports   /   do not swap counterbore depths")
+    heading(2,"Oil-bronze supports   /   matched through bores")
     plot(section("C_flush_service_cover",1.6),30,120,475,122,"#C4DBE9")
     plot(section("C_bearing_bridge",.75),35,293,470,140,"#CAD4DA")
     label(31,262,"SERVICE COVER    /    section 1.60 above underside",10,blue,True)
@@ -122,24 +119,24 @@ def cards():
     notes(524,117,"C_flush_service_cover   /   6061-T6",[
         "2.00 floor. Keep two bosses up to 4.90 overall.",
         "Tap bosses M2.5 x 0.45 through. Check end relief.",
-        "From above: Ø7 H7 x 1.70 deep; leave Ø6.20 ID lip.",
-        "Stop Ø2 H7 (28.67622, 16.98357). Do not tap.",
-        "Setup Ø2.20 (65, 11). Foot Ø2 H7 (52, 4.1).",
+        "Two Ø7 H7 through. No bearing lips or steps.",
+        "Stop slot 2.10 wide. No separate spring post.",
+        "Bridge screw 0 at (35.35, -10.45) carries spring.",
         "Countersinks from below per finished STEP."])
     notes(524,269,"C_bearing_bridge   /   304 stainless",[
         "2.50 thick. Four M2 x 0.40 through taps.",
-        "Both Ø7.08 reliefs enter from the underside.",
-        "Rocker depth 1.60; mirror depth 2.10.",
-        "Leave Ø6.20 ID shoulders. Four 7.00 spacers.",
-        "Hold 0.10 nominal axial relief above each bearing;",
-        "locate to actual shaft axes before retaining ODs."])
+        "Both Ø7 H7 through; finish to 7.000-7.015.",
+        "Match center distances to the service cover.",
+        "No edge burr or warp at the press bores.",
+        "Use four 7.00 spacers on assembly; spring eye",
+        "goes around spacer 0 before fitting bridge."])
     notes(524,426,"C_yaw_carrier   /   HP PA12 MJF",[
         "Print unloaded. No taps. Open nut slots 3.55 x 1.80.",
         "Clear the V seat and both nut paths of powder.",
         "Use two DIN 934 M1.6 nuts, 3.20 AF x 1.30.",
         "Gauge before bonding; do not force nuts or shaft."])
     label(31,502,f"Finder XY: rocker ({pivot.real:g}, {pivot.imag:g})  /  mirror (75, 0).",11,ink,True)
-    label(31,525,"Assembled axis excursion allocation: 0.002 per pivot, under load.",10,muted)
+    label(31,525,"Check both shafts for free movement with bridge tightened. Target 0.10 total axial float per shaft.",10,muted)
     page.showPage()
 
     heading(3,"One shop bend   /   hand-formed grip straps")
@@ -187,13 +184,20 @@ def cards():
         plot(section(name,depth),35,120,433,245,"#C4DBE9")
         label(36,393,f"XY SECTION   /   Z +{depth:g} from bottom of STEP   /   not to scale",10,blue,True)
         notes(493,130,"Functional requirements",lines)
-        notes(493,302,"Quote finished to drawing",[
-            "Use STEP axes. Thread envelopes are major diameters;",
-            "make specified internal threads, not clearance holes.",
-            "No coating. Remove burrs without rounding datums.",
-            "Report actual bore sizes and feature positions."])
-        label(32,449,"Finished H7 bore limits where specified",12,blue,True)
-        label(32,474,"Ø2: 2.000-2.010      /      Ø4: 4.000-4.012      /      Ø5: 5.000-5.012      /      Ø7: 7.000-7.015",11)
+        if name in ("C_profile_cam","C_rocker"):
+            notes(493,302,"Flat blank, no threads",[
+                "Sheet cut; report flatness and hole size.",
+                "Hold relative XY within ±0.10 per coordinate.",
+                "STEP controls running edge. DXF is a reference."])
+            label(32,449,"No coating. Validate after deburring and assembly.",12,blue,True)
+            label(32,474,"Combined normal residual after calibration: 0.010 mm maximum, including journal seating.",11)
+        else:
+            notes(493,302,"Quote finished to drawing",[
+                "Thread envelopes are major diameters.",
+                "Finish all taps. Do not tap pivot bores.",
+                "Confirm flatness and matched hole spacing."])
+            label(32,449,"Finished press bores for AM 04 07 03 bronze bushes",12,blue,True)
+            label(32,474,"Ø7 H7: 7.000-7.015. Check actual housing, OD and ID after pressing. Never fix the shaft to the bush.",11)
         label(32,538,"Confirm ability to meet critical geometry before manufacture. No assembly or cosmetic processing.",11,orange,True)
         label(32,565,f"Use with {name}.step"+(" and cam_profile.csv." if name=="C_profile_cam" else "."),10,muted)
         page.save()
@@ -263,7 +267,7 @@ def cards():
     bounds = arm.BoundingBox()
     label(30,117,"01    /    SECTION THROUGH SLOT CENTERS",10,blue,True)
     plot(cut(cq.Plane.YZ(),bounds.center.x),33,147,405,185,"#C4DBE9")
-    label(32,140,"ROLLER EDGE",10,orange,True)
+    label(32,140,"CONTACT EDGE",10,orange,True)
     label(352,140,"TAB",10,blue,True)
     label(58,212,f"Overall reach {bounds.ylen:.2f}",12,ink,True)
     label(58,233,f"Overall height {bounds.zlen:.2f}",12,ink)
@@ -275,7 +279,7 @@ def cards():
         f"Slot centers {strip.levels[0]-strip.bottom:.2f} and {strip.levels[1]-strip.bottom:.2f} above foot end.",
         "Keep both slots centered on the strip. No taps."])
     notes(475,261,"Functional edge",[
-        "Keep laser starts and tabs off the roller edge.",
+        "Keep laser starts and tabs off the contact edge.",
         "Remove dross; preserve a straight, square edge.",
         "Do not round the face or twist the rail.",
         "Confirm bend and contact finish before release."])
@@ -291,7 +295,7 @@ def cards():
         page.line(origin+offset*scale,datum-drive.tab_width/2*scale,origin+offset*scale,datum+drive.tab_width/2*scale)
     page.setDash()
     label(34,504,"SLOTTED FOOT",10,blue,True)
-    label(709,504,"ROLLER EDGE",10,orange,True)
+    label(709,504,"CONTACT EDGE",10,orange,True)
     label(34,530,"Develop from formed STEP using shop tooling. Do not cut or mark orange lines. No coating, welding or assembly.",10.5)
     label(30,573,"A_pushrod.step controls.   Sections not to scale.   Verify one formed sample on camera before acceptance.",10,muted)
     page.save()
@@ -348,7 +352,7 @@ def rows(name):
 def package():
     budget()
     infill_report()
-    for guide in ("budget.csv","budget.md","assembly.md","readiness.md","infill.md","jlc_inquiry.txt"):
+    for guide in ("budget.csv","budget.md","assembly.md","readiness.md","infill.md","jlc_inquiry.txt","spring_section.png"):
         assert (folder/guide).stat().st_size>0,guide
     manifest = rows("manifest.csv")
     parts = rows("hardware.csv")
@@ -378,7 +382,9 @@ def package():
     assert not [path for path in folder.rglob("*") if path.suffix in (".step",".stl",".dxf") and
                 str(path.relative_to(folder)) not in confirmed]
     focus = json.loads((checks/"accuracy.json").read_text())
-    assert focus["conditional_f4"]["within_limit"] and focus["residual_at_1.5x_flex_mm"]<.050
+    assert focus["limits"]["maximum_um"]<=focus["limits"]["target_um"]==50
+    assert focus["contour"]["offset"]["drop_mm"]==0
+    assert focus["performance"]["post_and_link_scatter"]["0.2"]["min_return_gf"]>=10
     for name in ("C_saddle","A_pushrod","A_pickup_plate",*individual):
         formed, = [row for row in manifest if row["part"]==name]
         assert formed["quote_file"]==f"step/{name}.step" and formed["qty"]=="1"
@@ -386,6 +392,8 @@ def package():
             for suffix in ("step","pdf"):
                 part = folder/"step"/f"{name}.{suffix}"
                 bundle.write(part,part.name)
+            if name in ("C_rocker","C_profile_cam"):
+                bundle.write(folder/formed["reference_not_second_order"],name+".dxf")
             if name=="C_profile_cam":
                 bundle.write(folder/"cam_profile.csv","cam_profile.csv")
     archive = OUT/"production.zip"

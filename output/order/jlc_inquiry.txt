@@ -1,3 +1,5 @@
+ARCHIVE ONLY: obsolete rolling drive submitted before the switch to direct contact. Not a current RFQ or fabrication specification.
+
 2026-12-16 · JLCCNC · CNC Inquiry · feasibility and pricing only
 Status at issue: contact form confirmed submission. No manufacturing acceptance or order.
 Individual uploads: C_profile_cam.zip (STEP, PDF, cam_profile.csv), C_rocker.zip (STEP, PDF).

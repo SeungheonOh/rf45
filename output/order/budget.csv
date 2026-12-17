@@ -3,26 +3,25 @@ heatset_coupon,test,1,1,PLA-P black FDM,JLC3DP,Preview,2.12,2.12,2.12,00_heatset
 B_dark_chamber,Toyo,1,1,PLA-P black FDM,JLC3DP,Preview,23.09,0.00,23.09,step/B_dark_chamber.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P relieved; check register and opacity
 L_short_chamber,Lomo,1,1,PLA-P black FDM,JLC3DP,Preview,0.00,17.38,17.38,step/L_short_chamber.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P relieved; check register and opacity
 C_shell_upper,common,1,1,PLA-P black FDM,JLC3DP,Preview,11.50,11.50,11.50,step/C_shell_upper.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P integrated trim; thin walls need approval
-C_shell_lower,common,1,1,PLA-P black FDM,JLC3DP,Preview,8.02,8.02,8.02,step/C_shell_lower.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P integrated trim; thin walls need approval
-C_yaw_carrier,common,1,1,PA12 HP MJF black,JLC3DP,Preview,1.05,1.05,1.05,step/C_yaw_carrier.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; nut and V fit test
+C_shell_lower,common,1,1,PLA-P black FDM,JLC3DP,RFQ,RFQ,RFQ,RFQ,step/C_shell_lower.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P; new drive clearances and port; confirm printability
+C_yaw_carrier,common,1,1,PA12 HP MJF black,JLC3DP,RFQ,RFQ,RFQ,RFQ,step/C_yaw_carrier.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; confirm carrier clearance nut and V fit
 D_cylindrical_grip,common,1,1,PLA-P black FDM,JLC3DP,Preview,7.33,7.33,7.33,step/D_cylindrical_grip.step,https://jlc3dp.com/3d-printing-quote,Black PLA-P; clear channels; tube fit and load test
 D_release_cap,common,1,1,PA12 HP MJF black,JLC3DP,Preview,1.05,1.05,1.05,step/D_release_cap.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; match actual release
 D_release_saddle,common,1,1,PA12 HP MJF black,JLC3DP,Preview,1.89,1.89,1.89,step/D_release_saddle.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; match actual release
 B_pull_-1,Toyo,2,2,PA12 HP MJF black,JLC3DP,Preview,2.10,0.00,2.10,step/B_pull_-1.step,https://jlc3dp.com/3d-printing-quote,PA12 HP black; two pieces in price; verify bond
 C_saddle,common,1,1,304 stainless,JLC sheet,Preview,6.58,6.58,6.58,step/C_saddle.step,https://jlccnc.com/sheet-metal-quote,304 formed STEP; verify bend and four countersinks
-A_pickup_plate,common,1,1,304 stainless,JLC sheet,Preview,3.85,3.85,3.85,step/A_pickup_plate.step,https://jlccnc.com/sheet-metal-quote,304 formed STEP; check bend relief
-A_pushrod,common,1,1,304 stainless,JLC sheet,Preview,2.97,2.97,2.97,step/A_pushrod.step,https://jlccnc.com/sheet-metal-quote,304 formed STEP; confirm short bend and working edge
+A_pickup_plate,common,1,1,304 stainless,JLC sheet,RFQ,RFQ,RFQ,RFQ,step/A_pickup_plate.step,https://jlccnc.com/sheet-metal-quote,304 formed STEP; revised fold length and screw locations
+A_pushrod,common,1,1,304 stainless,JLC sheet,RFQ,RFQ,RFQ,RFQ,step/A_pushrod.step,https://jlccnc.com/sheet-metal-quote,304 formed STEP; direct contact rectangular tip
 D_upper_arm,common,1,1,304 stainless,JLC sheet,Preview,3.60,3.60,3.60,step/D_upper_arm.step,https://jlccnc.com/sheet-metal-quote,Upper flat STEP; 304 laser only; confirm annealed
 D_lower_arm,common,1,1,304 stainless,JLC sheet,Preview,3.63,3.63,3.63,step/D_lower_arm.step,https://jlccnc.com/sheet-metal-quote,Lower flat STEP; 304 laser only; confirm annealed
 L_keeper_1,Lomo,2,2,304 stainless,JLC sheet,Preview,0.00,2.58,2.58,step/L_keeper_1.step,https://jlccnc.com/sheet-metal-quote,304 flat STEP; two pieces in price
 B_pressure_frame,Toyo,1,1,5052 aluminum,JLC sheet,Preview,4.85,0.00,4.85,step/B_pressure_frame.step,https://jlccnc.com/sheet-metal-quote,Raw 5052 3 mm; confirm bevel and guide pattern
 C_bezel,common,1,1,5052 aluminum,JLC sheet,Preview,3.07,3.07,3.07,step/C_bezel.step,https://jlccnc.com/sheet-metal-quote,Raw 5052 1.50 mm; confirm four countersinks included
 A_light_sleeve,common,1,1,6061-T6,JLCCNC,Preview,43.20,43.20,43.20,step/A_light_sleeve.step,https://jlccnc.com/cnc-machining-quote,6061 ISO medium; review flatness and spigot clearance
-C_flush_service_cover,common,1,1,6061-T6,JLCCNC,Preview,54.44,54.44,54.44,step/C_flush_service_cover.step,https://jlccnc.com/cnc-machining-quote,6061 ±0.02 threads Yes + PDF; confirm two M2.5 taps and H7 seats
-C_bearing_bridge,common,1,1,304 stainless,JLCCNC,Preview,45.41,45.41,45.41,step/C_bearing_bridge.step,https://jlccnc.com/cnc-machining-quote,SUS304 ±0.05 threads Yes + PDF; confirm four M2 taps and 0.40 lip
-C_rocker,common,1,1,7075-T651,JLCCNC,Preview,34.59,34.59,34.59,step/C_rocker.step,https://jlccnc.com/cnc-machining-quote,7075 ±0.02 threads Yes + PDF; confirm radial M1.6 tap and H7 seats
-C_input_eccentric,common,1,1,7075-T651,JLCCNC,Preview,30.46,30.46,30.46,step/C_input_eccentric.step,https://jlccnc.com/cnc-machining-quote,7075 ±0.02 + PDF; need H7 and ±0.005 offset; confirm small part
-C_profile_cam,common,1,1,6061-T6,JLCCNC,Preview,25.22,25.22,25.22,step/C_profile_cam.step,https://jlccnc.com/cnc-machining-quote,6061 ±0.02 + PDF; NOT an acceptance of ±0.003 or H7
+C_flush_service_cover,common,1,1,6061-T6,JLCCNC,RFQ,RFQ,RFQ,RFQ,step/C_flush_service_cover.step,https://jlccnc.com/cnc-machining-quote,6061 two M2.5 taps and two through Ø7 H7 seats; check press support and slot
+C_bearing_bridge,common,1,1,304 stainless,JLCCNC,RFQ,RFQ,RFQ,RFQ,step/C_bearing_bridge.step,https://jlccnc.com/cnc-machining-quote,304 with four M2 taps and two matched Ø7 H7 through; spacer 0 also anchors spring
+C_rocker,common,1,1,5052 aluminum,JLC sheet,RFQ,RFQ,RFQ,RFQ,step/C_rocker.step,https://jlccnc.com/sheet-metal-quote,5052 laser 2.50; no threaded hole; inspect right contact arc
+C_profile_cam,common,1,1,5052 aluminum,JLC sheet,RFQ,RFQ,RFQ,RFQ,step/C_profile_cam.step,https://jlccnc.com/sheet-metal-quote,5052 laser 2.00; qualify actual running face; include any supplier finishing
 C_aux_shim_low,common,1,1,black PET,DIY,Allowance,2.00,2.00,2.00,cut_mm/C_aux_shim_low.dxf,,Small black PET sheet
 C_main_gasket,common,1,1,soft opaque foam,DIY,Allowance,3.00,3.00,3.00,cut_mm/C_main_gasket.dxf,,Soft foam sheet for glass
 D_gap_seal_left,common,1,1,opaque foam,DIY,Allowance,3.00,3.00,3.00,cut_mm/D_gap_seal_left.dxf,,One small sheet covers both M65 gap shields
@@ -31,11 +30,12 @@ inner flange screw,common,4,4,DIN 7991 M3 x 12 head OD6 height 1.7 hex 2,Bolt De
 inner nut,common,4,4,DIN 934 M3 full 5.5 AF x 2.4,Bolt Depot 4773,Retail,0.28,0.28,0.28,,https://boltdepot.com/Product-Details?product=4773,Also buy two of the same for the trigger
 outer chamber screw,common,4,4,ISO 7380-1 M4 x 6 head OD7.6 x 2.2,Bolt Depot 6620,Retail,0.32,0.32,0.32,,https://boltdepot.com/Product-Details?product=6620,Reused between backs
 flange insert,per chamber,4,8,M4 knurl OD5 x 5 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Four per chamber; eight for both
-pickup screw,common,2,2,ISO 4762 M2 x 10 thread 0.4 head OD3.8 x 2,Bolt Depot 6365,Retail,0.24,0.24,0.24,,https://boltdepot.com/Product-Details?product=6365,Confirm fully threaded
+pickup screw,common,2,2,ISO 4762 M2 x 14 thread 0.4 head OD3.8 x 2,Metric stock,RFQ,RFQ,RFQ,RFQ,,https://eshop.wuerth.com.mt/hexagon-socket-head-cap-screw-201,Full thread M2 x 14
+pickup spacer,common,2,2,Smooth rigid tube ID2.2 OD5 x 4,Spacer stock,RFQ,RFQ,RFQ,RFQ,,,Two matched ID2.2 OD5 x 4
 pickup nut,common,2,2,DIN 934 M2 x 0.4 4 AF x 1.60,Bolt Depot 18057,Retail,0.14,0.14,0.14,,https://boltdepot.com/Product-Details?product=18057,Check flats
 pickup washer,common,2,2,DIN 125 A M2 steel ID2.2 OD5 THK0.3,Metric stock,Allowance,0.50,0.50,0.50,,https://spaenaur.com/products/657-002,DIN 125 A M2
 pickup reach shim nominal,common,8,8,Yokomo ZC-S350A 3.1 x 5 x 0.50 stainless,Yokomo,Retail,2.49,2.49,2.49,,https://www.teamyokomo.com/en/collections/vintage-parts/products/zc-s350a,One pack of ten
-pickup trim shim selection,tool,1,1,Yokomo 3.1 x 5 ZC-S305A 0.05 / S310A 0.10 / S320A 0.20,Yokomo,Allowance,7.47,7.47,7.47,,https://hobbydex.com/rc/categories/washer-shim/yokomo/,Three packs budgeted like 0.50 pack
+pickup trim shim selection,common,1,1,ID2.2 to 3.1 OD5 matched stock shims incl 0.010 mm increments,Shim stock,RFQ,RFQ,RFQ,RFQ,,,Include 0.010 increments for matched stacks
 grip through bolt,common,1,1,DIN 912 M6 x 1 x 150 head OD10 x 6 hex 5,KL Jack,Allowance,4.50,4.50,4.50,,https://www.kljack.com/products/-6c150kcs-12/,150 under head; price proxy not confirmed by KL Jack
 grip locknut,common,1,1,DIN 985 M6 x 1 AF10 height 6,Bolt Depot 4795,Retail,0.11,0.11,0.11,,https://boltdepot.com/Product-Details?product=4795,Check full nylon engagement
 grip top washer,common,1,1,DIN 9021 M6 ID6.4 OD18 x 1.6,Bolt Depot 23040,Retail,0.14,0.14,0.14,,https://boltdepot.com/Product-Details?product=23040,Confirm 1.60 gauge
@@ -58,21 +58,19 @@ support screw left,common,2,2,DIN 965 M2.5 x 6 countersunk 90 degrees,Bolt Depot
 support screw right,common,2,2,DIN 965 M2.5 x 6 countersunk 90 degrees,Bolt Depot 6853,Retail,0.14,0.14,0.14,,https://boltdepot.com/Product-Details?product=6853,Two right into taps
 mirror shaft,common,1,1,MISUMI MSHHM4-15 4 h7 x 15,MISUMI,Prior,2.54,2.54,2.54,,https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-15,Previous retail capture eff39cf; recheck availability
 rocker pivot,common,1,1,MISUMI MSHHM4-10 4 h7 x 10,MISUMI,Allowance,2.54,2.54,2.54,,https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM4-10,Price proxy from 4 x 15
-axis bearing,common,4,4,MR74 open 4 x 7 x 2,Avid,Retail,4.00,4.00,4.00,,https://www.avidrc.com/product/p/367/4x7x2-Open,Screen loaded running error
-follower bearing,common,2,2,MR52 open 2 x 5 x 2,Avid,Retail,2.00,2.00,2.00,,https://www.avidrc.com/product/p/669/2x5x2-Open,Screen loaded running error
-follower axle,common,2,2,MISUMI MSHHM2-6 2 h7 x 6,MISUMI,Allowance,5.08,5.08,5.08,,https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-6,Price proxy from 4 x 15
-park stop,common,1,1,MISUMI MSHHM2-8 2 h7 x 8,MISUMI,Allowance,2.54,2.54,2.54,,https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-8,Price proxy from 4 x 15
-bridge spacer,common,4,4,Aluminium tube 2.1 ID 4 OD x 7,Spacer stock,Allowance,7.00,7.00,7.00,,https://www.ebay.com/itm/298254226428,Select four out of one small lot; 0.02 spread not guaranteed
+axis bushing,common,4,4,Bowman AM 04 07 03 oil bronze ID4 OD7 x 3,Bowman,RFQ,RFQ,RFQ,RFQ,,https://old.bowman.co.uk/bearing-selector?code=BI/4/7X3,AM 04 07 03; check installed ID and stock lots
+thrust spacer,common,2,2,goBILDA 1502-0006-0030 nominal ID4 OD6 x 3,goBILDA,Retail,1.79,1.79,1.79,,https://www.gobilda.com/1502-series-4mm-id-spacer-6mm-od-3mm-length-4-pack/,One pack of four 1502-0006-0030; check running fit
+thrust shim,common,3,3,Flat ID4.1 OD7 two x 0.20 and one x 0.40,Shim stock,RFQ,RFQ,RFQ,RFQ,,,Select to measured end float
+follower axle,common,1,1,MISUMI MSHHM2-6 2 h7 x 6,MISUMI,Allowance,2.54,2.54,2.54,,https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-6,Fixed 2 x 6; price proxy from 4 x 15
+park stop,common,1,1,MISUMI MSHHM2-6 2 h7 x 6,MISUMI,Allowance,2.54,2.54,2.54,,https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-6,Same stock as follower axle
+bridge spacer,common,4,4,Smooth metal tube 2.1 ID 4 OD x 7,Spacer stock,Allowance,7.00,7.00,7.00,,https://www.ebay.com/itm/298254226428,Select four out of one small lot; 0.02 spread not guaranteed
 bridge screw,common,4,4,M2 x 0.4 x 12 DIN 965 Phillips 90 deg,Bolt Depot 6848,Retail,0.28,0.28,0.28,,https://boltdepot.com/Product-Details?product=6848,Confirm DIN head
 yaw lock,common,1,1,Bossard BN 617 1080741 DIN 913 M1.6 x 0.35 x 5,Bossard,Allowance,1.50,1.50,1.50,,https://www.tme.eu/Document/3fdc67b896f26b2370c41fed36ef1927/1081438.pdf,Two 1080741 in total
 mirror vertical screw,common,1,1,Bossard BN 617 1080741 M1.6 x 0.35 x 5 DIN 913,Bossard,Allowance,1.50,1.50,1.50,,https://www.tme.eu/Document/3fdc67b896f26b2370c41fed36ef1927/1081438.pdf,Same 1080741
-input eccentric lock,common,1,1,Bossard BN 617 1080725 M1.6 x 0.35 x 3 DIN 913,Bossard,Allowance,1.50,1.50,1.50,,https://www.tme.eu/Document/3fdc67b896f26b2370c41fed36ef1927/1081438.pdf,One 1080725
 adjuster thread drag,common,1,1,Vibra-Tite VC-3 candidate,JD Industrial,Retail,6.49,6.49,6.49,,https://www.jdindustrialsupply.com/collections/vibra-tite-vc-series-threadlockers,VC-3 5 ml
-return spring,common,1,1,LILY LE 014A 03 M extension spring 3.175 OD x 15.875 free inside loops,Lee / LILY,Allowance,8.00,8.00,8.00,,https://www.lily-bearing.com/products/le-014a-03-m/,One usable spring; price on inquiry and random eye clock
-extension anchors,common,2,2,MISUMI MSHHM2-6 2 h7 x 6,MISUMI,Allowance,5.08,5.08,5.08,,https://us.misumi-ec.com/vona2/detail/110300255710/?HissuCode=MSHHM2-6,Four total 2 x 6 including follower pins
+return spring,common,1,1,Extension wire 0.40 OD3.50 36 active turns free pitch 20.50 closed eye ID4.4 + upward leg 3.875,Spring supplier,RFQ,RFQ,RFQ,RFQ,,,Closed eye and upturned leg; no verified matching SKU
 carrier nuts,common,2,2,DIN 934 M1.6 x 0.35 steel 3.20 AF x 1.30,Fix Supply,Retail,0.44,0.44,0.44,,https://www.fixsupply.com/bulk-nut-1641-hex-nut-18-8-stainless-steel-m1-6-x-0-35-mm-thread-x-3-2-mm-width,Check nut slot and flats
-temporary spring lock,tool,1,1,MISUMI MSHHM2-10 2 h7 x 10,MISUMI,Allowance,2.54,2.54,2.54,,https://us.misumi-ec.com/pdf/fa/2019/2019_US_2452.pdf,Required setup pin removed after assembly
-RF retention compound,tool,1,1,LOCTITE 641 candidate,Silmid,Retail,13.66,13.66,13.66,,https://www.silmid.com/us/adhesives/Retaining-Compounds/loctite-641-10ml-bottle/,641 10 ml; check regional pricing
+RF retention compound,common,1,1,Gap-filling structural metal bond qualified for measured joints including stop slot,Adhesive supplier,RFQ,RFQ,RFQ,RFQ,,,Select for measured gaps and full stop slot
 guide shoulder screw,Toyo,4,4,AMPG STR601M3X14 OD3 x 14 shoulder M2 x 3.8 tip,AMPG,Allowance,32.00,0.00,32.00,,https://us.c.misumi-ec.com/book/1AM1_USA_02/pdf/0020.pdf,STR601M3X14; exact unit price not confirmed
 guide insert,Toyo,4,4,M2 knurl OD3.2 x 3 heat-set,Owned,Included,0.00,0.00,0.00,,https://www.amazon.com/dp/B0D2KB8743,Same M2 insert lot
 compression spring,Toyo,4,4,Lee LCM045B 05S candidate Ø4.60 OD Ø3.70 ID wire 0.45 free 12.50 solid 3.20,Lee Spring,Allowance,8.00,0.00,8.00,,https://www.leespring.com/sites/default/files/2021-02/compression-springs-lee-spring-us.pdf,LCM045B 05S candidate; verify forces and pack minimum; not a confirmed price

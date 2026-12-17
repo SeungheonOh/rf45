@@ -1,6 +1,6 @@
-# TOYO / 65 · straight-arm rangefinder
+# TOYO / 65 · direct-drive rangefinder
 
-[One-camera cost](output/order/budget.md) · [Parts and prices](output/order/budget.csv) · [Order readiness](output/order/readiness.md) · [Camera walkthrough](output/toyo65.mp4) · [Assembly sequence](output/order/assembly.md) · [Parts to quote](output/order/manifest.csv) · [Shop drawings](output/order/shop_cards.pdf) · [Hardware](output/order/hardware.csv)
+[Priced subtotal and unquoted items](output/order/budget.md) · [Parts and prices](output/order/budget.csv) · [Order readiness](output/order/readiness.md) · [Camera walkthrough](output/toyo65.mp4) · [Assembly sequence](output/order/assembly.md) · [Parts to quote](output/order/manifest.csv) · [Shop drawings](output/order/shop_cards.pdf) · [Hardware](output/order/hardware.csv)
 
 ![Toyo 4×5 camera with the coupled finder](output/Toyo.png)
 
@@ -53,41 +53,35 @@ Check squareness on the bench before assembly. The nominal clearance over both c
 
 Both cells seat on the shutter, not on the plate. Adding material between the shutter and the helicoid moves the whole lens forward. The [Nikon 65/4 drawing, p. 8](https://www.galerie-photo.com/manuels/nikkor-lenses-for-large-format%20cameras.pdf#page=8) specifies 70.80 mm from the shutter shoulder to film. The separate [purchased adapter](https://www.ebay.com/itm/145732415424) replaces the old custom threaded board; the pickup plate has only a bore and two plain holes.
 
-- The lower edge of the slim 1.50 mm pickup plate bends toward the lens. All four outer M4 buttons have a straight Ø7.6 × 100 mm approach with the lens and pushrod installed. The closest plate clearance is 5.99 mm; the grip straps limit the overall nominal margin to 0.83 mm. Check the actual driver and shutter controls before use.
+- The lower edge of the slim 1.50 mm pickup plate bends toward the lens. All four outer M4 buttons have a straight Ø7.6 × 100 mm approach with the lens and pushrod installed. The closest plate clearance is 3.04 mm; the grip straps limit the overall nominal margin to 0.83 mm. Check the actual driver and shutter controls before use.
 - Clamp: 1.50 estimated web + 1.50 connector = 3.00. The modeled retainer clears the rear cell by 0.50. The 5.00 estimated adapter rise is **not** its web thickness.
 - Register: 39.30 film to chamber front + 1.50 support + 1.50 grip + 5.00 flange + 17.00 helicoid + 5.00 rise + 1.50 connector = 70.80. The two [reimported stacks](output/checks/review.json) extend to 84.80. The support pad still locates the same finder; the cam does not change.
 - Hold the order pending the actual stop heights and optical test. The projection, thread fit, local web, ring and film seats are not verified. Update `mount.collapsed`, `mount.adapter`, `mount.plate` and the measured back datums before rebuilding.
 
+## Direct drive
+
+[Open mechanism](output/open.png) · [Running edge](output/infinity.png) · [Spring underside](output/extension.png) · [Mirror mount](output/mirror_holder.png) · [Bench assembly](output/order/assembly.md#loose-cassette--open-bench)
+
+![Spring on the existing M2 bridge screw spacer, at right; direct hook through cam, at left](output/order/spring_section.png)
+
+The rectangular pickup pushes the gold rocker directly. Its single Ø2 × 6 follower slides on the orange cam. Both arms are flat 5052 sheet blanks. The cam has a 4.90 mm wide contact region with a monotone running edge and horizontal exit, not a U-shaped groove. The mirror rotates 8.62522° over 14 mm. Its vertical screw sets patch height; clock the carrier for infinity and adjust equal pickup shim stacks for tracking.
+
+One existing M2 × 12 bridge screw doubles as the spring anchor. The closed eye goes around the **smooth Ø4 × 7 spacer**, not the thread. The bridge traps it against the service cover. The upward leg enters the Ø2 cam hole 1.60 mm. The level-coil check retained 1.015 mm engagement at the floor with 0.06 cam lift; check for twist, wear and unhooking under shock. The spring is a fit and force specification, **not a verified stock SKU**.
+
+Steel shafts turn in four stationary [4 × 7 × 3 oil-bronze bushes](https://old.bowman.co.uk/bearing-selector?code=BI/4/7X3). Press the outside only, into matched shop-finished bores. Select 0.010–0.012 diametral running clearance after pressing and set 0.08–0.12 end float with loose thrust packs. Do not bond the journals. Verify smooth rotation with the bridge fully tightened.
+
 ## Bent pickup
 
-[Installed](output/pickup.png) · [Mount detail](output/pickup_mount.png) · [Formed STEP](output/order/step/A_pushrod.step) · [Shop drawing](output/order/step/A_pushrod.pdf) · [Setup and removal](output/order/assembly.md#bent-pickup)
+[Rod fitting](output/pickup_mount.png) · [Installed](output/pickup.png) · [Formed strip drawing](output/order/step/A_pushrod.pdf) · [Pickup procedure](output/order/assembly.md#bent-pickup)
 
-The pickup is a 1.50 mm 304 strip with a single shop bend, an 8 mm slotted foot and a 6.20 mm rail. No pickup machining or threading. Two M2 × 10 socket screws and matched 2.00 shim stacks attach the strip to the folded connector. Confirm that the shop accepts the short bend line and roller edge. Vertical slots set contact height; equal stock shims set reach; the existing eccentric trims infinity. The cam, lever ratios, bracket and finder stay fixed.
-
-The [pickup screen](output/checks/accuracy.json) tests 7,392 bend and fit combinations **after squaring the bracket**, not a raw 1° bracket. It allows ±1° on the pickup, ±0.30 mm bracket placement, and ±0.40 mm pickup reach. Required vertical adjustment reaches 2.07 mm against 2.25 mm nominal. The 14 mm stroke loses at most 0.000175 mm to bracket pitch after zeroing. About 0.0030 mm remains in the input budget for edge variation, joint slip and unmodelled flex. Standard laser tolerances alone cannot guarantee the f/4 result; check a sample.
-
-## Drive
-
-![Straight two-arm linkage with the upper bridge removed](output/open.png)
-
-The external pickup at X +57 operates the eccentric input wheel. Both rollers are on the rocker. The straight mirror arm keeps the 4.75 × 2.15 web, Ø2 H7 spring anchor and Ø2.20 setup hole. The [infinity close-up](output/infinity.png) shows the Ø5 roller contacting the working flank 0.882 mm before the elliptical tip. Minimum modeled reserve across 972 drive settings is 0.809 mm. Nominal rear clearance is 0.756 mm at close focus and 0.517 mm at detached park.
-
-The 150 mm base calls for a half-angle mirror rotation of 0–8.62522° as the shutter moves from 70.80 to 84.80 mm ahead of film. The profile follows the roller envelope, not a constant-ratio circular arc. The [travel table](output/checks/motion.csv) includes pressure angle and load. Check for sticking near close focus: the nominal pressure angle reaches 56.62°. Animation shows the motion and a schematic explosion, not tool access or race spin.
-
-[Extension spring and cam](output/extension.png) · [Printed mirror holder](output/mirror_holder.png) · [Carrier STL](output/order/PA12/C_yaw_carrier.stl)
-
-The [LE 014A 03 M](https://www.lily-bearing.com/products/le-014a-03-m/) pulls between two additional stock Ø2 × 6 dowels. Select coplanar loops. The model measures length inside the eyes, computes tension from initial tension plus rate × stretch, then multiplies by the perpendicular moment arm. Torque drops from 12.34 to 9.12 N·mm as the lens extends. With 5% less force and the extra bearing drag allowance, the worst modeled return margin is only **0.007 N**. Check free return in both directions and at different camera orientations. The coil in STEP is a clearance envelope.
-
-The PA12 mirror holder seats against a V and uses two captive DIN 934 M1.6 nuts. Keep the cam, pivots, bridge and screws metal. Gauge each print, set the height and optical zero, then recheck after settling. [Assembly and fit checks](output/order/assembly.md#optics-and-trim) are required, particularly for creep and shaft retention.
+The two M2 × 14 screws at X +57, Z +55/+65 carry 4 mm removable spacers and matched shim packs. To release, unplug the cable at +14, remove both fastener stacks, withdraw 4.30 toward the lens, move 25 toward the grip, then forward. Never rotate the adapter with the strip engaged. Square the bracket and check assembled reach first: the same 1.10–2.90 shim range must cover both bend error and tracking trim.
 
 ## Verification and release conditions
 
-- [Contact and focus](output/checks/accuracy.json): 1,401 focus positions, 3,001 runout positions, 2,916 optical combinations. Maximum modeled on-axis f/4 defocus blur **0.04687 mm** against 0.050 mm; 0.04938 mm at 1.5× estimated mechanism flex. This is a conditional model, not an uncertainty guarantee.
-- [Motion](output/checks/motion.json) and [assembly](output/checks/review.json): 15 working stations plus park, loaded backs, pin envelopes, pickup withdrawal, offset tool access, 43 screw-head approaches, 36 heat-set gauges and 16 cassette insertion heights.
-- [Toyo](output/checks/Toyo.json) and [Lomo](output/checks/Lomo.json): independent flange screws and nuts, dry sleeve seat, support around inserts, holder loading, back removal and ideal capped-volume tests. [Finder optics](output/checks/optics.json) covers insertion and nominal probe paths, not a lens prescription.
-- [Fabrication](output/checks/fabrication.json): single-solid STEP reimports, closed 1:1 DXFs in mm, five FDM and four MJF designs plus an FDM test coupon, 60,000 sampled thickness rays per print and 3,081 points on the actual order cam. Use the formed plate STEP with its bend drawing; no custom M65 thread. The grip arms are laser blanks, not CNC orders.
-
-**Do not release a complete order on nominal measurements.** Confirm the owned flange seats and thread engagement, both helicoid stops and rotation, the two loaded film planes, actual glass and heat-set kit, and spring torque. Test intrinsic light tightness, repeatability and loaded focus on the built camera. A centered ray or sealed CAD volume is not a physical light test. See the [assembly guide](output/order/assembly.md) for the specific holds.
+- [Motion](output/checks/motion.json) · [Spring, rod and register](output/checks/review.json) · [Full focus sweep](output/checks/motion.csv) · [Numerical checks](output/checks/accuracy.json) · [Manufacturing checks](output/checks/fabrication.json)
+- Tested both backs at 15 focus positions plus detached park. At contact friction 0.20 and journal friction 0.10, the sampled force screen predicts minimum return 11.46 gf in use, 10.48 gf parked, peak push 2.73 N. At contact friction 0.40 the return fails. Test for sticking under actual loads.
+- For 4,569 sampled layouts and 1,401 extensions the maximum predicted f/4 defocus blur is **0.04938 mm** against 0.050. This requires three-point calibration, ±0.10 relative coordinate placement and **0.010 combined** residual at contact, including journal play. It is not a laser cutting tolerance or an optical guarantee. See [assumptions and release checks](output/order/readiness.md#what-passed-in-cad).
+- Do not order from archived trials under `output/checks/`. Only [the current manufacturing manifest](output/order/manifest.csv) and [hardware list](output/order/hardware.csv) describe this build. Confirm the actual spring, contact finish, installed bushing fits, inserts, optics, flange dimensions and light seals before releasing parts.
 
 ## Rebuild
 
@@ -100,4 +94,4 @@ Python 3.12 with the packages in [requirements.txt](requirements.txt); FFmpeg on
     python shop_cards.py
     python animate.py
 
-The [parameters](design.json), [drive equations](mechanism.py) and [linkage geometry](linkage.py) define one configuration. When changing a datum, requalify the hard dimensions, stock hardware, drawings and instructions as well as the checks. The final two commands produce five individual RF drawing packets and separate formed-part quote pairs in `output/C_saddle.zip`, `output/A_pickup_plate.zip` and `output/A_pushrod.zip`, the full production ZIP and the 55-second MP4. The ZIP includes the heat-set coupon, quote manifest with SHA-256 hashes, infill comparison, cost and readiness sheets, assembly guide and matching individual fabrication files. Running the build does not refresh external prices. The budget refers to the 2026-12-16 quote session; requote changed parts.
+[Parameters](design.json) → [optical target](mechanism.py) → [cam equations](pin_cam.py) → [production geometry and spring](direct.py) → [assembled checks](drive_check.py). The direct drive uses the `direct` and `pickup` settings and `cassette.posts`; the legacy roller and spring definitions are not a shopping list. When changing a datum, requalify the hard dimensions, stock hardware, drawings and instructions as well as the checks. The final two commands produce four individual RF drawing packets and separate formed-part quote pairs in `output/C_saddle.zip`, `output/A_pickup_plate.zip` and `output/A_pushrod.zip`, the full production ZIP and the 55-second MP4. The ZIP includes the heat-set coupon, quote manifest with SHA-256 hashes, infill comparison, cost and readiness sheets, assembly guide and matching individual fabrication files. Running the build does not refresh external prices. The budget refers to the 2026-12-16 quote session; requote changed parts.
