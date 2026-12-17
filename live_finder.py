@@ -13,6 +13,7 @@ import shapely as geom
 import brightfinder as head
 import build
 import frame_check
+import mask_proof
 import reticle
 from body import CUT, METAL, PRINT, block, cross
 from build_framelines import installed_models
@@ -122,7 +123,13 @@ def artwork():
             outlines = [stock,*cuts]
         for outline in outlines:
             model.add_lwpolyline(list(outline.exterior.coords)[:-1],close=True)
-        drawing.saveas(folder/(name+".dxf"))
+        output = folder/(name+".dxf")
+        drawing.saveas(output)
+        loaded = ezdxf.readfile(output)
+        assert loaded.units==ezdxf.units.MM and len(loaded.modelspace())==len(outlines)
+        for entity,shape in zip(loaded.modelspace(),outlines):
+            assert entity.closed and abs(abs(ezdxf.math.area(entity.get_points("xy")))-shape.area)<1e-6
+    mask_proof.export(folder,[profiles(0),profiles(1)])
 
 
 def trace(parts):
