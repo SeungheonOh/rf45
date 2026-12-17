@@ -13,7 +13,7 @@ from build import assembly
 from fabricate import single_step
 from linkage import tangent_link
 from mechanism import head_shift, mirror, motion, pivot, setup_hole, travel
-from pin_cam import end, face_width, folder, nose_length, pad_width, pad_x, pin_radius, profile, selected
+from pin_cam import end, face_width, folder, nose_length, pad_width, pad_x, pin_radius, profile, selected, spring_action
 from pins import pins
 from render import render
 from trim import mirror_stage
@@ -79,6 +79,9 @@ def shell():
 
 class Trial(angle_parts.Trial):
     pivot = pivot
+    arm_shape = staticmethod(blade)
+    spring_action = staticmethod(spring_action)
+    direct_hooks = False
 
     def __init__(self,posts=None):
         self.geometry,self.base,self.hook = selected()
@@ -88,8 +91,11 @@ class Trial(angle_parts.Trial):
         self.limit = pivot+unit*(14+2.90j)
         self.static = angle_parts.supports(self.base,pivot,cassette.outline,opening,self.limit,.35j*unit)
         self.static['C_park_stop'] = pin(self.limit,*pins['C_park_stop'].ends(),1),'hardware'
-        plate,color = self.static['C_trial_cover']
-        self.static['C_trial_cover'] = plate.cut(pin(mirror+setup_hole,70,73,1.1)),color
+        if self.direct_hooks:
+            del self.static['C_fixed_post']
+        else:
+            plate,color = self.static['C_trial_cover']
+            self.static['C_trial_cover'] = plate.cut(pin(mirror+setup_hole,70,73,1.1)),color
         for index,(axis,below,above) in enumerate([(pivot,.45,3.85),(mirror,4.4,.4)]):
             self.static[f'C_lower_thrust_{index}'] = ring(axis,72.60,72.60+below,3,2.05),'metal'
             self.static[f'C_upper_thrust_{index}'] = ring(axis,79.50-above,79.50,3,2.05),'metal'
@@ -99,9 +105,10 @@ class Trial(angle_parts.Trial):
                           C_input_pin=(pin(self.geometry.pickup,70.70,76.70,1),'hardware'),
                           C_contact_pin=(pin(self.geometry.tip,73.29,79.29,1),'hardware'))
         shaft = pins['C_spindle']
-        self.long = dict(C_mirror_arm=(blade(self.geometry,self.hook),'cam'),
-                         C_mirror_shaft=(pin(mirror,*shaft.ends(),shaft.reference_od/2),'hardware'),
-                         C_moving_post=(pin(self.hook,72.70,78.70,1),'hardware'))
+        self.long = dict(C_mirror_arm=(self.arm_shape(self.geometry,self.hook),'cam'),
+                         C_mirror_shaft=(pin(mirror,*shaft.ends(),shaft.reference_od/2),'hardware'))
+        if not self.direct_hooks:
+            self.long['C_moving_post'] = pin(self.hook,72.70,78.70,1),'hardware'
         def add(name,shape,kind,color):
             self.long[name] = shape,color
         mirror_stage(add,0)
@@ -148,6 +155,16 @@ def clearances(trial,section):
         'C_first_surface':['C_section']}
     stations = np.r_[np.linspace(0,travel,57),end]
     contacts = [('C_contact_pin','C_mirror_arm'),('A_pushrod','C_input_pin')]
+    if trial.direct_hooks:
+        del pairs['C_moving_post']
+        for others in pairs.values():
+            if 'C_fixed_post' in others:
+                others.remove('C_fixed_post')
+        pairs['C_mirror_arm'].remove('C_trial_spring')
+        pairs['C_trial_spring'].remove('C_trial_cover')
+        pairs['C_trial_spring'].extend(['C_park_stop','C_lower_thrust_0','C_upper_thrust_0',
+                                        'C_rocker_shaft','C_contact_pin','C_fork_screw_0'])
+        contacts.extend([('C_trial_spring','C_mirror_arm'),('C_trial_spring','C_trial_cover')])
     gaps = {}
     error = volume = 0.
     free = []

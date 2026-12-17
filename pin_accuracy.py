@@ -9,7 +9,7 @@ from scipy.optimize import brentq
 import audit
 from accuracy import segments, top_face
 from angle_parts import stop_range
-from angle_study import factors, spring_action
+from angle_study import factors
 from mechanism import CFG, lens, mirror, motion, pivot, travel
 from mounting import pickup
 from pin_cam import (Geometry, balance, end, extensions, folder, gravity, pad_width, pad_x, pin_radius,
@@ -171,7 +171,7 @@ def elastic_response(trial,friction):
     geometry = trial.geometry
     data = geometry.path(grid)
     state = geometry.state(grid)
-    action = spring_action(state['turn'],trial.base,trial.hook)
+    action = trial.spring_action(state['turn'],trial.base,trial.hook)
     stiffness = compliance(pickup()['A_pickup_plate'][0],trial.strip)
     normal = data.normal*np.exp(-1j*data.target.theta)
     blade = trial.long['C_mirror_arm'][0]

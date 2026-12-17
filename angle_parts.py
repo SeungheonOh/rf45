@@ -173,6 +173,7 @@ def extension_spring(base,hook,illustration=False):
 
 class Trial:
     pivot = axis
+    spring_model = staticmethod(extension_spring)
     rotation = staticmethod(angles)
     check_stop = staticmethod(stop_check)
 
@@ -195,7 +196,7 @@ class Trial:
                 parts[name] = rotate(solid,center,angle),color
         parts['A_pushrod'] = self.strip.translate((0,extension,0)),'metal'
         hook = mirror+(self.hook-mirror)*np.exp(1j*blade)
-        parts['C_trial_spring'] = extension_spring(self.base,hook),'spring'
+        parts['C_trial_spring'] = self.spring_model(self.base,hook),'spring'
         return {name:(shape,'study',color) for name,(shape,color) in parts.items()}
 
 

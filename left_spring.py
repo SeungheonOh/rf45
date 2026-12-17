@@ -1,34 +1,42 @@
-"""One fixed post and one moving post, both shifted toward the cam end."""
+"""Left-side spring hooked directly into the curved cam and service cover."""
 import json
 
 import numpy as np
 
-from angle_parts import extension_spring
 from build import assembly
 from fabricate import single_step
+from hook_arm import DirectTrial
 from mechanism import mirror, pivot, travel
 from pin_accuracy import recover
 from pin_cam import folder
-from pin_parts import Trial, clearances, shell
+from pin_parts import clearances, shell
 from render import render
 from straight_loads import gravity as weight_moment
 
 directory = folder/'left_spring'
-cover_post = 38-11.50j
-cam_post = 14.25+6.25j
+cover_hole = 38-11.50j
+cam_hole = 14.25+6.25j
 
 
 def model():
-    return Trial((cover_post,cam_post))
+    return DirectTrial((cover_hole,cam_hole))
 
 
 def underside(trial,extension,name):
     parts = trial.pose(extension)
     hook = mirror+(trial.hook-mirror)*np.exp(1j*trial.rotation(extension)[1])
-    parts['C_trial_spring'] = extension_spring(trial.base,hook,True),'study','spring'
+    parts['C_trial_spring'] = trial.spring_model(trial.base,hook,True),'study','spring'
     visible = {key:value for key,value in parts.items()
                if not key.startswith(('C_trial_cover','C_lower','C_shell_clamp','C_fork_screw'))}
     render(visible,directory/name,(0,-.43,-1),(34,1,76),54,(2048,896))
+
+
+def top_view(trial):
+    parts = trial.pose(0)
+    parts['C_trial_spring'] = trial.spring_model(trial.base,trial.hook,True),'study','spring'
+    visible = {key:value for key,value in parts.items()
+               if not key.startswith(('C_trial_bridge','C_upper','C_shell_clamp'))}
+    render(visible,directory/'arm.png',(0,-.42,1),(32,4,77),39,(2160,756))
 
 
 def export():
@@ -41,6 +49,7 @@ def export():
         single_step(name,parts[key][0],directory)
     underside(trial,0,'infinity.png')
     underside(trial,travel,'close.png')
+    top_view(trial)
     result = dict(step=recover(directory),gravity_Nmm=[weight_moment(trial.long,mirror),
                                                        weight_moment(trial.short,pivot)])
     result.update(clearances(trial,section))
