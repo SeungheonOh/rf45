@@ -3,4 +3,5 @@ output/order/*.pdf binary
 output/pdf/*.pdf binary
 output/framelines/*.step binary
 output/framelines/live/*.step binary
+output/framelines/live/*.dxf binary
 output/framelines/cut_mm/*.dxf binary
