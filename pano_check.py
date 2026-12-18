@@ -5,12 +5,13 @@ from itertools import combinations
 import cadquery as cq
 import numpy as np
 from shapely import Point, Polygon, box, unary_union
-from shapely.affinity import rotate
+from shapely.affinity import rotate, translate
 
 from body import BUY, axial, block, layout, pin, ring
 from mechanism import lens, mount
 import pano35 as frame
 import pano_drive as drive
+import pano_lever as pump
 
 
 def film_parts(add):
@@ -57,8 +58,11 @@ def installed(prints):
     tap("carrier", cuts)
     for name, site in (("meter", frame.METER), ("wind", frame.TAKEUP)):
         tap(name+"_drum", [pin(site, 10, 17, 1.5)])
-    tap("latch", [pin(drive.PARK+drive.LIFT*1j, drive.CAM, drive.STAR, 1.5)])
-    tap("housing", [pin(drive.STOW, 43.5, drive.TOP+1, 1.5)])
+    tap("housing", [pin(site, 47.45, drive.TOP+1, 1.5) for site in drive.GUIDES]
+        + [pin(drive.PARK, 47.5, drive.TOP+1, 1.5)])
+    tap("wind_drive", [pin(pump.DOG, 36.05, 40, 1.5)])
+    for name, angle in (("lever", pump.PARK_ANGLE+pump.PAWL_ANGLE), ("carrier", pump.HOLD_ANGLE)):
+        tap(name, [pin(frame.TAKEUP+pump.turn(site, angle), 35.15, 40, 1) for site in pump.FOOT])
     return parts
 
 
@@ -105,11 +109,12 @@ def fit(parts, camera, extension):
 def access(parts, camera):
     tools = [axial(xpos, zpos, layout.fork_front+2.21, 142, 3.8)
              for xpos, zpos in layout.receiver_sites()]
-    for center in (drive.PARK, drive.STOW):
-        tools.append(pin(center, drive.TOP+1.66, 125, 2))
+    tools.append(pin(drive.PARK, drive.SLIDE+4.01, 125, 2))
+    tools.append(pin(pump.DOG, 48.61, 125, 2))
     tools.append(pin(frame.KEEP, 47.91, 125, 2))
     tools.append(pin(frame.SUPPLY, 48.01, 72, 13))
-    bench = [pin(center, drive.TOP+1.66, 125, 2) for center in drive.HOLES]
+    bench = [pin(center, drive.TOP+1.66+(4 if center == drive.HOLES[-1] else 0), 125, 2)
+             for center in drive.HOLES]
     for probes, assembly in ((tools, camera | parts), (bench, parts)):
         for probe in probes:
             for name, (part, _, _) in assembly.items():
@@ -177,31 +182,79 @@ def timing(parts):
         gap = min(gap, rotate(sector, -angle, origin=driver).distance(follower))
     assert min(np.diff(positions)) > -1e-6 and positions[-1] == 360/drive.STEPS
     assert mesh > .09 and gap > .2, (mesh, gap)
-    latch = profile(parts["latch"][0], drive.CAM+1)
-    cam = profile(parts["frame_54T"][0], drive.CAM+1)
-    assert rotate(cam, -2, origin=driver).intersects(latch)
-    assert rotate(cam, 5, origin=driver).intersects(latch)
-    radius = drive.CAM_RADIUS
-    clearance = min(math.dist(driver, point) for point in latch.exterior.coords)
-    angle = math.degrees(math.asin(drive.LIFT/25))
-    arm = latch.intersection(box(60, -43, 96, -18))
-    parked = rotate(arm, angle, origin=(96, -24))
-    shell = profile(parts["housing"][0], drive.CAM+1)
-    for step in np.linspace(0, angle, 30):
-        assert not rotate(arm, step, origin=(96, -24)).intersects(shell)
-    hole = rotate(Point(drive.PARK.real, drive.PARK.imag+drive.LIFT), angle, origin=(96, -24))
-    parked_bolt = pin(complex(hole.x, hole.y), drive.TOP-10, drive.TOP, 1.5)
-    assert parked_bolt.intersect(parts["housing"][0]).Volume() < 1e-6
-    park_gap = parked.distance(Point(*driver))-radius
-    assert clearance < radius and park_gap > .6
     per_frame = frame.PERFS * ratio
     step = per_frame*frame.PITCH
     assert per_frame == 27 and step-frame.WIDTH == 8.25
     return dict(perfs_per_frame=per_frame, pitch_mm=step, gap_mm=step-frame.WIDTH,
                 meter_turns=ratio, gear_teeth=[drive.SMALL, drive.LARGE],
                 gear_clearance_mm=round(mesh, 4), geneva_clearance_mm=round(gap, 4),
-                gear_samples=121, geneva_samples=len(positions), count_step_degrees=positions[-1],
-                parked_to_cam_mm=round(park_gap, 3))
+                gear_samples=121, geneva_samples=len(positions), count_step_degrees=positions[-1])
+
+
+def lever_sweep(parts):
+    axis = frame.TAKEUP.real, frame.TAKEUP.imag
+    travel = pump.LIMIT_ANGLE-pump.PARK_ANGLE
+    arm = profile(parts["lever"][0], 37)
+    base = profile(parts["carrier"][0], 37)
+    finger = profile(parts["pump_pawl"][0], 41)
+    fixed = profile(parts["hold_pawl"][0], 41)
+    teeth = profile(parts["wind_knob"][0], 41)
+    for stroke in range(travel+1):
+        assert rotate(arm, stroke, origin=axis).intersection(base).area < 1e-5, stroke
+        assert rotate(finger, stroke, origin=axis).distance(fixed) > .5
+    for limit in (-1, travel+1):
+        assert rotate(arm, limit, origin=axis).intersects(base)
+    for face in (finger, fixed):
+        assert rotate(teeth, -.5, origin=axis).intersection(face).area > .01
+        assert rotate(teeth, .5, origin=axis).intersection(face).area < .001
+    return dict(stroke_deg=travel, swept_positions=travel+1, ratchet_teeth=pump.TEETH,
+                full_clicks_per_stroke=math.floor(travel*pump.TEETH/360))
+
+
+def advance_lock(parts):
+    axis = frame.TAKEUP.real, frame.TAKEUP.imag
+    center = drive.DRIVER.real, drive.DRIVER.imag
+    cam = profile(parts["frame_54T"][0], drive.CAM+1)
+    feeler = profile(parts["latch"][0], drive.CAM+1)
+    brake = profile(parts["wind_knob"][0], drive.SLIDE+2)
+    stop = profile(parts["latch"][0], drive.SLIDE+2)
+    pitch = 360/pump.BRAKE_TEETH
+    assert rotate(brake, .5, origin=axis).intersection(stop).area > .02
+    assert not rotate(brake, -.5, origin=axis).intersects(stop)
+    roll_radius = math.sqrt(frame.CORE**2+1650*.16/math.pi)
+    max_run = math.radians(pitch)*roll_radius
+    frame_step = frame.PERFS*frame.PITCH*drive.LARGE/drive.SMALL
+    dwell = 360*max_run/frame_step
+    free = min(rotate(cam, -angle, origin=center).distance(feeler)
+               for angle in np.linspace(0, dwell, 65))
+    assert free > .25 and frame_step-frame.WIDTH-max_run > 6
+    riding = drive.CAM_RADIUS-feeler.distance(Point(center))
+    clear = translate(stop, yoff=-riding).distance(Point(axis))-pump.BRAKE_TIP
+    assert clear > 1 and drive.LIFT-riding > 1
+    for lift in (riding, drive.LIFT):
+        latch = parts["latch"][0].translate((0, -lift, 0))
+        leaf = drive.return_leaf(lift)
+        assert abs(leaf.intersect(latch).Volume()) < 1e-5
+        for name in ("housing", "wind_knob", "frame_54T", "slide_guide_0", "slide_guide_1"):
+            assert abs(latch.intersect(parts[name][0]).Volume()) < 1e-5, name
+    assert abs(parts["wind_knob"][0].intersect(pin(frame.TAKEUP, 39.45, 49.75, 4)).Volume()) < 1e-5
+    return dict(brake_teeth=pump.BRAKE_TEETH, capture_angle_bound_deg=pitch,
+                one_tooth_at_full_roll_mm=round(max_run, 3),
+                min_gap_from_tooth_phase_only_mm=round(frame_step-frame.WIDTH-max_run, 3),
+                cam_clearance_during_capture_mm=round(free, 3), brake_running_gap_mm=round(clear, 3))
+
+
+def rewind(parts):
+    result = parts.copy()
+    def move(name, solid):
+        result[name] = solid, *parts[name][1:]
+    move("dog_M3x10", pump.screw(3, 10, drive.PARK, drive.SLIDE+4))
+    move("return_leaf", drive.return_leaf(drive.LIFT))
+    move("latch", parts["latch"][0].translate((0, -drive.LIFT, 0)))
+    axis = frame.TAKEUP.real, frame.TAKEUP.imag
+    for name in ("lever", "pump_pawl", "pump_M2x8_0", "pump_M2x8_1"):
+        move(name, parts[name][0].rotate((*axis, 0), (*axis, 1), 5*360/pump.TEETH))
+    return result
 
 
 def transport(parts):
