@@ -27,11 +27,13 @@ STAR = CAM + 4.25
 CEILING = STAR + 4.35
 TOP = CEILING + 3
 CAM_RADIUS = 16
-PARK = 71 - 31j
-HOLES = (17-30.5j, 17+18j, 81+18j, 101-28j)
+PARK = 50 - 39.25j
+HOLES = (-4-30.5j, -4+18j, 60+18j, 80-28j)
 LIFT = 3.5
-GUIDES = (82-17.5j, 96-7j)
+PARK_LIFT = 3
+GUIDES = (61-17.5j, 75-7j)
 SLIDE = TOP+.25
+PARK_HEIGHT = SLIDE-4.5
 
 
 def place(shape, center):
@@ -108,8 +110,8 @@ def meter():
 def spool():
     barrel = pin(0, -19.8, 19.8, CORE)
     flanges = [pin(0, low, high, 12.6) for low, high in ((-19.8, -17.9), (17.9, 19.8))]
-    slit = block(-8, 8, -.55, .55, -11, 11)
-    mouth = prism([(-7, -2), (-4.8, -.55), (-4.8, .55), (-7, 2)], -11, 11)
+    slit = block(-8, 8, -.55, .55, -10, 10)
+    mouth = prism([(-7, -2), (-4.8, -.55), (-4.8, .55), (-7, 2)], -10, 10)
     return rotor(barrel.fuse(*flanges).cut(slit, mouth).clean())
 
 
@@ -137,9 +139,14 @@ def winding(add):
         add(name+"_drum", place(drum, center), PRINT, "trim")
         add(name+"_pin_4x20", pin(center, -35, -15, 2), BUY, "metal")
     fork = pin(0, 15.6, 35.35, JOURNAL).cut(block(-1.37, 1.37, -5, 5, 14, 21.8))
+    fork = fork.fuse(pin(0, 22.3, 24.5, 5.7), key(35.35, 40)).cut(pin(0, 29, 41, PILOT_M3))
     grip = rounded(block(-11, 11, -2.5, 2.5, 42, 48), "|Z", 2.3)
-    rewind = fork.fuse(pin(0, 33, 35.35, 6.1), knob(13).cut(arrow(True)), grip).clean()
-    add("rewind", place(rewind, SUPPLY), PRINT, "cam")
+    rewind = knob(13).cut(arrow(True)).fuse(grip, pin(0, 42, 48, 4))
+    rewind = rewind.cut(key(35, 40.2, .15), pin(0, 39, 49, 1.7), pin(0, 45, 49, 3.15))
+    screw = button(3, 14).rotate((0, 0, 0), (1, 0, 0), 180)
+    add("fork", place(fork.clean(), SUPPLY), PRINT, "notch")
+    add("rewind", place(rewind.clean(), SUPPLY), PRINT, "graphite")
+    add("fork_M3x14", place(screw.translate((0, 0, 45)), SUPPLY), BUY, "notch")
 
 
 def driver():
@@ -180,39 +187,46 @@ def geneva():
 
 def release():
     high = SLIDE+4
-    beam = prism([(67,-24), (79.5,-24), (91,-20), (123,-20), (123,-9), (102,-9),
-                  (102,2), (90,2), (90,-9), (75,-9), (67,-15)], SLIDE, high)
+    beam = prism([(46,-24), (58.5,-24), (70,-20), (102,-20), (102,-9), (81,-9),
+                  (81,2), (69,2), (69,-9), (54,-9), (46,-15)], SLIDE, high)
     feeler = pin(DRIVER-14.6j, CAM+.65, SLIDE, .95)
-    pull = block(67, 74.5, -40, -22, SLIDE, high)
-    tab = rounded(block(64, 78, -41, -37, SLIDE, high), "|Z", 1.5)
-    dog = prism([(119,-19), (126,-19), (126,-5), (123.8,-3.25),
-                 (122.8,-1.85), (122,-1.85), (122,-4), (119,-6)], SLIDE, high)
-    latch = beam.fuse(feeler, pull, tab, dog).clean()
+    pull = block(46, 53.5, PARK.imag, -22, SLIDE, high)
+    tab = pin(PARK, SLIDE, high, 4)
+    dog = prism([(98,-19), (105,-19), (105,-5), (102.8,-3.25),
+                 (101.8,-1.85), (101,-1.85), (101,-4), (98,-6)], SLIDE, high)
+    latch = beam.fuse(feeler, pull, tab, dog, pin(PARK, PARK_HEIGHT, SLIDE, 2.6)).clean()
     for site in GUIDES:
         slot = (cq.Workplane("XY", origin=(site.real, site.imag+LIFT/2, SLIDE-1))
                 .slot2D(6.3+LIFT, 6.3, 90).extrude(6).val())
         latch = latch.cut(slot)
-    return latch.cut(pin(PARK+LIFT*1j, SLIDE-1, high+1, 1.7))
+    return rounded(latch, ">Z", .4).cut(pin(PARK, PARK_HEIGHT-1, high-.8, PILOT_M3))
+
+
+def park_switch():
+    tab = rounded(block(-7.25, 7.25, -4, 4, PARK_HEIGHT+.2, SLIDE-.2), "|Z", 1.7)
+    tab = rounded(tab, "<Z", .55)
+    return place(tab.cut(pin(0, PARK_HEIGHT, SLIDE, 2.82)), PARK)
 
 
 def return_leaf(lift=0):
-    heel = block(96, 105, -32, -25, TOP, TOP+4)
+    heel = block(75, 84, -32, -25, TOP, TOP+4)
     tip = -24-lift
-    end = block(75.5, 78, tip-2.6, tip, TOP+.25, TOP+3.75)
-    edge = [(97, -28.6), (95, -28.6), (85, -27.8), (77, tip-2.2)]
+    end = block(54.5, 57, tip-2.6, tip, TOP+.25, TOP+3.75)
+    edge = [(76, -28.6), (74, -28.6), (64, -27.8), (56, tip-2.2)]
     leaf = (cq.Workplane("XY", origin=(0, 0, TOP+.25)).moveTo(*edge[0])
             .bezier(edge[1:], includeCurrent=True).lineTo(77, tip-.9)
-            .bezier([(85,-26.5), (95,-27.3), (97,-27.3)], includeCurrent=True)
+            .bezier([(64,-26.5), (74,-27.3), (76,-27.3)], includeCurrent=True)
             .close().extrude(3.5).val())
     return heel.fuse(leaf, end).cut(pin(HOLES[-1], TOP-1, TOP+5, 1.7)).clean()
 
 
 def casing():
-    base = rounded(block(12, 106, -35, 22.95, 35, DECK), "|Z", 4)
-    base = base.cut(block(11, 107, -36, -9.9, 34, 35.45))
-    lid = rounded(block(12, 106, -35, 22.95, DECK, TOP), "|Z", 4)
-    cavity = block(13.9, 104.1, -33, 21.3, DECK-1, CEILING)
-    slot = block(68.7, 71.4, -25, -18, CEILING-1, TOP+1)
+    base = rounded(block(-9, 85, -35, 22.65, 35, DECK), "|Z", 7)
+    base = base.cut(block(-10, 86, -36, -9.9, 34, 35.45))
+    lid = rounded(block(-9, 85, -35, 22.65, DECK, TOP), "|Z", 7)
+    lid = rounded(lid, ">Z", 1.35)
+    cavity = rounded(block(-7.1, 83.1, -33, 21.3, DECK-1, CEILING), "|Z", 5)
+    slot = block(47.7, 50.4, -25, -18, CEILING-1, TOP+1)
     center = DIAL.imag-DIGITS
     window = (cq.Workplane("XY", origin=(DIAL.real, center-.5, CEILING-.1)).rect(7, 9)
               .workplane(offset=TOP-CEILING+.2).center(0, -2).rect(9, 14).loft(ruled=True).val())
@@ -223,33 +237,38 @@ def casing():
         lid = lid.cut(pin(site, DECK-1, CAM+.3, 3.8))
         lid = lid.fuse(pin(site, CAM+.3, CEILING, 3.6))
         lid = lid.cut(pin(site, DECK-1, TOP+1, 1.7))
-    lid = lid.fuse(block(95, 106, -34, -32.15, TOP, TOP+2.8),
-                   block(95, 106, -24.85, -23.6, TOP, TOP+2.8))
+        if site != HOLES[-1]:
+            lid = lid.cut(pin(site, TOP-1.8, TOP+1, 3.1))
+    lid = lid.fuse(block(74, 84, -33.5, -32.15, TOP, TOP+2.8),
+                   block(74, 84, -24.85, -23.6, TOP, TOP+2.8))
     for site in GUIDES:
         lid = lid.fuse(pin(site, 47, CEILING, 4)).cut(pin(site, 47.45, TOP+1, PILOT_M3))
     for site in (DRIVER, DIAL):
         base = base.cut(pin(site, DECK-2.6, DECK+1, 1.5))
         lid = lid.cut(pin(site, CEILING-1, TOP-.4, 1.62))
-    lid = lid.fuse(pin(PARK, 47, CEILING, 3.4)).cut(pin(PARK, 47.5, TOP+1, PILOT_M3))
     return base.clean(), lid.clean()
 
 
 def gearbox(add):
     deck, lid = casing()
     add("housing", lid, PRINT, "graphite")
-    add("latch", release(), PRINT, "switch")
-    add("return_leaf", return_leaf(), PRINT, "rail")
+    add("latch", release(), PRINT, "slide")
+    add("park_tab", park_switch(), PRINT, "switch")
+    add("park_M3x6", place(button(3, 6).translate((0, 0, PARK_HEIGHT)), PARK), BUY, "notch")
+    add("return_leaf", return_leaf(), PRINT, "ebony")
     for index, site in enumerate(GUIDES):
-        guide = ring(site, TOP, TOP+4.5, 3, 1.68).fuse(ring(site, TOP+4.5, TOP+6.5, 5, 1.68)).clean()
-        add(f"slide_guide_{index}", guide, PRINT, "rail")
+        cap = rounded(ring(site, TOP+4.5, TOP+8.3, 5, 1.68), ">Z", .55)
+        guide = ring(site, TOP, TOP+4.5, 3, 1.68).fuse(cap).cut(pin(site, TOP+6.5, TOP+9, 3.1)).clean()
+        add(f"slide_guide_{index}", guide, PRINT, "ebony")
         screw = button(3, 12).rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, TOP+6.5))
-        add(f"guide_M3x12_{index}", place(screw, site), BUY, "metal")
+        add(f"guide_M3x12_{index}", place(screw, site), BUY, "notch")
     add("frame_54T", place(driver(), DRIVER), PRINT, "brass")
     add("counter", place(geneva(), DIAL), PRINT, "ivory")
     for index, site in enumerate((DRIVER, DIAL)):
         add(f"axis_{index}_3x18", pin(site, DECK-2.6, DECK+15.4, 1.5), BUY, "metal")
     for index, site in enumerate(HOLES):
-        extra = 4 if site == HOLES[-1] else 0
-        bolt = button(3, 16+extra).rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, TOP+extra))
-        add(f"housing_M3x{16+extra}_{index}", place(bolt, site), BUY, "metal")
+        length = 20 if site == HOLES[-1] else 14
+        level = TOP+4 if site == HOLES[-1] else TOP-1.8
+        bolt = button(3, length).rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, level))
+        add(f"housing_M3x{length}_{index}", place(bolt, site), BUY, "notch")
     return deck
