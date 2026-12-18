@@ -32,7 +32,7 @@ def carrier():
     flange = axial(0, 0, 23, face, layout.outer.land_radius)
     wings = taper(0, 32, (176, 47), (98, 47))
     shell = rounded(block(-132, 139, BACK, 6, -35, 35), "|Y", 4)
-    left = rounded(block(-132, -88, 3, 27, -35, 35), "|Z", 3)
+    left = rounded(block(-132, -85, 3, 27, -35, 35), "|Z", 3)
     right = rounded(block(82, 139, 2, 28.5, -35, 35), "|Z", 3)
     shell = shell.fuse(left, right, wings, flange)
     recess = axial(0, 0, seat, face + 1, layout.retention.rim_radius + layout.baffle.pocket_clearance)
@@ -79,6 +79,8 @@ def cover():
 
 def platen(free=False):
     plate = rounded(block(-86.3, 86.3, -4.2, -BASE, -17.55, 17.55), "|Z", .9)
+    stop = block(-85.5, 83.5, -8, -1.45, 15.1, 20.85)
+    plate = plate.fuse(stop, stop.mirror("XY"))
     root = block(17, 22, -8.5, -4.2, -14, -5)
     leaf = block(20, 55, -8.5, -6.9, -14, -5)
     pad = rounded(block(52, 57, BACK, -7.4, -14, -5), "|Z", .8)
