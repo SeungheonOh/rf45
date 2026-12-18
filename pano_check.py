@@ -196,8 +196,9 @@ def timing(parts):
     assert clearance < radius and park_gap > .6
     per_frame = frame.PERFS * ratio
     step = per_frame*frame.PITCH
-    assert per_frame == 36 and step-frame.WIDTH >= 5
+    assert per_frame == 27 and step-frame.WIDTH == 8.25
     return dict(perfs_per_frame=per_frame, pitch_mm=step, gap_mm=step-frame.WIDTH,
+                meter_turns=ratio, gear_teeth=[drive.SMALL, drive.LARGE],
                 gear_clearance_mm=round(mesh, 4), geneva_clearance_mm=round(gap, 4),
                 gear_samples=121, geneva_samples=len(positions), count_step_degrees=positions[-1],
                 parked_to_cam_mm=round(park_gap, 3))

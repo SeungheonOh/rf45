@@ -1,4 +1,4 @@
-"""Film-driven 36-perf stop, ten-position external Geneva and direct wind shafts."""
+"""Film-driven 27-perf stop, ten-position external Geneva and wind shafts."""
 import math
 
 import cadquery as cq
@@ -8,8 +8,8 @@ from fasteners import button
 from pano35 import (CORE, DECK, JOURNAL, METER, PERFS, PILOT_M3, RADIUS, ROW,
                     SUPPLY, TAKEUP)
 
-MODULE = .8
-SMALL, LARGE = 18, 54
+SMALL, LARGE = 24, 54
+MODULE = 2*28.8/(SMALL+LARGE)
 LINE = math.radians(210)
 DRIVER = METER + MODULE*(SMALL+LARGE)/2 * complex(math.cos(LINE), math.sin(LINE))
 STEPS = 10
@@ -29,7 +29,7 @@ TOP = CEILING + 3
 CAM_RADIUS = 16
 PARK = 71 - 31j
 STOW = 89 - 31.5j
-HOLES = (17-30.5j, 17+18j, 102+19.1j, 101-28j)
+HOLES = (17-30.5j, 17+18j, 81+18j, 101-28j)
 LIFT = 3.5
 
 
@@ -200,7 +200,7 @@ def casing():
     center = DIAL.imag-DIGITS
     window = (cq.Workplane("XY", origin=(DIAL.real, center-.5, CEILING-.1)).rect(7, 9)
               .workplane(offset=TOP-CEILING+.2).center(0, -2).rect(9, 14).loft(ruled=True).val())
-    lid = lid.cut(cavity, slot, window)
+    lid = lid.cut(cavity, slot, window, pin(METER, DECK-1, CAM+.5, 10))
     for site in HOLES:
         base = base.fuse(pin(site, DECK, CAM+.3, 3.6))
         base = base.cut(pin(site, 36.5, CAM+.4, PILOT_M3))
