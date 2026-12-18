@@ -243,6 +243,23 @@ def timing(parts):
                 gear_samples=121, geneva_samples=len(positions), count_step_degrees=positions[-1])
 
 
+def paddle_sweep(axis, travel):
+    pad = pump.mount(pump.thumb_pad())
+    bounds = pad.BoundingBox()
+    shoulder = profile(drive.shoulder(35, 48), 42)
+    levels = np.linspace(pump.PAD_BOTTOM+.1, pump.PAD_TOP-.1, 11)
+    contour = unary_union([profile(pad, level) for level in levels])
+    motion = [rotate(contour, angle, origin=axis) for angle in range(travel+1)]
+    gap = min(position.distance(shoulder) for position in motion)
+    reach = max(position.bounds[2] for position in motion)-frame.RIGHT
+    overhang = bounds.xmax-frame.RIGHT
+    assert gap > .7 and overhang <= 7 and bounds.ylen > 27 and bounds.zlen >= 11
+    assert bounds.zmin >= 36 and bounds.zmax <= drive.TOP
+    return dict(length_mm=round(bounds.ylen, 2), height_mm=round(bounds.zlen, 2),
+                side_overhang_mm=round(overhang, 2), max_side_reach_mm=round(reach, 2),
+                min_shoulder_clearance_mm=round(gap, 3), sections=len(levels))
+
+
 def lever_sweep(parts):
     axis = frame.TAKEUP.real, frame.TAKEUP.imag
     travel = pump.LIMIT_ANGLE-pump.PARK_ANGLE
@@ -251,7 +268,7 @@ def lever_sweep(parts):
     finger = profile(parts["lever"][0], 41)
     fixed = profile(parts["hold_pawl"][0], 41)
     teeth = profile(parts["wind_knob"][0], 41)
-    levels = (39.12, 39.85, 41, 42.8, 44, 45.3, 45.8, 46.4)
+    levels = (36.4, 37.6, 38.7, 39.12, 39.85, 41, 42.8, 44, 45.3, 45.8, 46.4, 47.3)
     for height in levels:
         section = profile(parts["lever"][0], height)
         barriers = unary_union([profile(parts[name][0], height)
@@ -266,7 +283,8 @@ def lever_sweep(parts):
     for face in (finger, fixed):
         assert rotate(teeth, -.5, origin=axis).intersection(face).area > .01
         assert rotate(teeth, .5, origin=axis).intersection(face).area < .001
-    return dict(stroke_deg=travel, swept_positions=travel+1, section_heights_mm=levels, ratchet_teeth=pump.TEETH,
+    return dict(stroke_deg=travel, swept_positions=travel+1, section_heights_mm=levels,
+                paddle=paddle_sweep(axis, travel), ratchet_teeth=pump.TEETH,
                 full_clicks_per_stroke=math.floor(travel*pump.TEETH/360))
 
 
