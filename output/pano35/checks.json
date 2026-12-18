@@ -1,0 +1,297 @@
+{
+  "timing": {
+    "perfs_per_frame": 36.0,
+    "pitch_mm": 171.0,
+    "gap_mm": 6.0,
+    "gear_clearance_mm": 0.1035,
+    "geneva_clearance_mm": 0.23,
+    "gear_samples": 121,
+    "geneva_samples": 721,
+    "count_step_degrees": 36.0,
+    "parked_to_cam_mm": 1.428
+  },
+  "film": {
+    "tangent_samples": 121,
+    "min_teeth_per_row": 1,
+    "pitch_margin_mm": 0.312,
+    "radius_1650mm_at_160um_mm": 11.095,
+    "gate_diagonal_mm": 168.671
+  },
+  "enclosure": {
+    "door_closed": "isolated with throat and shaft bores capped",
+    "door_lift_0_1mm": "connected",
+    "withdrawal_samples": 6
+  },
+  "meshes": {
+    "housing": {
+      "file": "print/housing.stl",
+      "extents_mm": [
+        94.0,
+        57.95,
+        15.95
+      ],
+      "volume_cm3": 23.246,
+      "volume_error": 1e-05
+    },
+    "latch": {
+      "file": "print/latch.stl",
+      "extents_mm": [
+        41.0,
+        21.702,
+        3.35
+      ],
+      "volume_cm3": 0.934,
+      "volume_error": 7e-06
+    },
+    "frame_54T": {
+      "file": "print/frame_54T.stl",
+      "extents_mm": [
+        44.797,
+        44.751,
+        12.71
+      ],
+      "volume_cm3": 9.036,
+      "volume_error": 9.3e-05
+    },
+    "counter": {
+      "file": "print/counter.stl",
+      "extents_mm": [
+        49.92,
+        50.716,
+        12.71
+      ],
+      "volume_cm3": 6.512,
+      "volume_error": 1.4e-05
+    },
+    "meter_drum": {
+      "file": "print/meter_drum.stl",
+      "extents_mm": [
+        20.324,
+        20.324,
+        39.6
+      ],
+      "volume_cm3": 8.918,
+      "volume_error": 0.000254
+    },
+    "meter_drive": {
+      "file": "print/meter_drive.stl",
+      "extents_mm": [
+        15.825,
+        15.994,
+        26.35
+      ],
+      "volume_cm3": 1.564,
+      "volume_error": 0.000156
+    },
+    "wind_drum": {
+      "file": "print/wind_drum.stl",
+      "extents_mm": [
+        25.2,
+        25.195,
+        39.6
+      ],
+      "volume_cm3": 5.7,
+      "volume_error": 0.000268
+    },
+    "wind_drive": {
+      "file": "print/wind_drive.stl",
+      "extents_mm": [
+        28.0,
+        28.0,
+        27.35
+      ],
+      "volume_cm3": 5.37,
+      "volume_error": 3.6e-05
+    },
+    "rewind": {
+      "file": "print/rewind.stl",
+      "extents_mm": [
+        26.0,
+        26.0,
+        32.4
+      ],
+      "volume_cm3": 5.455,
+      "volume_error": 5e-05
+    },
+    "carrier": {
+      "file": "print/carrier.stl",
+      "extents_mm": [
+        271.0,
+        74.3,
+        102.0
+      ],
+      "volume_cm3": 323.806,
+      "volume_error": 1e-05
+    },
+    "door": {
+      "file": "print/door.stl",
+      "extents_mm": [
+        271.0,
+        13.71,
+        70.0
+      ],
+      "volume_cm3": 87.46,
+      "volume_error": 0.0
+    },
+    "platen": {
+      "file": "print/platen.stl",
+      "extents_mm": [
+        172.6,
+        10.428,
+        41.7
+      ],
+      "volume_cm3": 38.027,
+      "volume_error": 1e-06
+    },
+    "keeper": {
+      "file": "print/keeper.stl",
+      "extents_mm": [
+        10.7,
+        10.698,
+        2.5
+      ],
+      "volume_cm3": 0.202,
+      "volume_error": 0.000264
+    }
+  },
+  "infinity": {
+    "pairs_checked": 132,
+    "register_mm": 70.8,
+    "receiver_sites_xz_mm": [
+      [
+        20,
+        41.42463035441596
+      ],
+      [
+        -20,
+        41.42463035441596
+      ],
+      [
+        -20,
+        -41.42463035441596
+      ],
+      [
+        20,
+        -41.42463035441596
+      ]
+    ],
+    "contact_band_mm": 1.2,
+    "tool_paths": {
+      "mounted": 8,
+      "bench_only": 4
+    }
+  },
+  "close": {
+    "pairs_checked": 132,
+    "register_mm": 84.8,
+    "receiver_sites_xz_mm": [
+      [
+        20,
+        41.42463035441596
+      ],
+      [
+        -20,
+        41.42463035441596
+      ],
+      [
+        -20,
+        -41.42463035441596
+      ],
+      [
+        20,
+        -41.42463035441596
+      ]
+    ],
+    "contact_band_mm": 1.2,
+    "tool_paths": {
+      "mounted": 8,
+      "bench_only": 4
+    }
+  },
+  "step_solids": {
+    "back": 38,
+    "mounted": 177
+  },
+  "pupil": {
+    "extension_0_f16": {
+      "back": {
+        "full_height_unclipped_width_mm": 165.0,
+        "center_fraction": 1.0,
+        "end_midpoint_fraction": 1.0,
+        "corner_fraction": 1.0
+      },
+      "plus_mount": {
+        "full_height_unclipped_width_mm": 145.0,
+        "center_fraction": 1.0,
+        "end_midpoint_fraction": 0.0,
+        "corner_fraction": 0.0
+      },
+      "plus_rear_rim": {
+        "full_height_unclipped_width_mm": 145.0,
+        "center_fraction": 1.0,
+        "end_midpoint_fraction": 0.0,
+        "corner_fraction": 0.0
+      }
+    },
+    "extension_0_f4": {
+      "back": {
+        "full_height_unclipped_width_mm": 153.0,
+        "center_fraction": 1.0,
+        "end_midpoint_fraction": 0.7734375,
+        "corner_fraction": 0.7708333333333334
+      },
+      "plus_mount": {
+        "full_height_unclipped_width_mm": 129.0,
+        "center_fraction": 1.0,
+        "end_midpoint_fraction": 0.203125,
+        "corner_fraction": 0.2604166666666667
+      },
+      "plus_rear_rim": {
+        "full_height_unclipped_width_mm": 126.0,
+        "center_fraction": 1.0,
+        "end_midpoint_fraction": 0.203125,
+        "corner_fraction": 0.2604166666666667
+      }
+    },
+    "extension_14_f16": {
+      "back": {
+        "full_height_unclipped_width_mm": 138.0,
+        "center_fraction": 1.0,
+        "end_midpoint_fraction": 0.0,
+        "corner_fraction": 0.0
+      },
+      "plus_mount": {
+        "full_height_unclipped_width_mm": 114.0,
+        "center_fraction": 1.0,
+        "end_midpoint_fraction": 0.0,
+        "corner_fraction": 0.0
+      },
+      "plus_rear_rim": {
+        "full_height_unclipped_width_mm": 114.0,
+        "center_fraction": 1.0,
+        "end_midpoint_fraction": 0.0,
+        "corner_fraction": 0.0
+      }
+    },
+    "extension_14_f4": {
+      "back": {
+        "full_height_unclipped_width_mm": 128.0,
+        "center_fraction": 1.0,
+        "end_midpoint_fraction": 0.0,
+        "corner_fraction": 0.0
+      },
+      "plus_mount": {
+        "full_height_unclipped_width_mm": 99.0,
+        "center_fraction": 1.0,
+        "end_midpoint_fraction": 0.0,
+        "corner_fraction": 0.0
+      },
+      "plus_rear_rim": {
+        "full_height_unclipped_width_mm": 99.0,
+        "center_fraction": 1.0,
+        "end_midpoint_fraction": 0.0,
+        "corner_fraction": 0.0
+      }
+    }
+  }
+}
