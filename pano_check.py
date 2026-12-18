@@ -81,6 +81,7 @@ def interference(parts, camera):
 
 def fit(parts, camera, extension):
     carrier = parts["carrier"][0]
+    assert (frame.WIDTH, frame.HEIGHT) == (120, 25)
     gate = block(-frame.WIDTH/2, frame.WIDTH/2, -.1, 1, -frame.HEIGHT/2, frame.HEIGHT/2)
     assert abs(gate.intersect(carrier).Volume()) < 1e-6
     for shift in ((.05, 0, 0), (-.05, 0, 0), (0, 0, .05), (0, 0, -.05)):
@@ -224,5 +225,8 @@ def transport(parts):
     for name in ("carrier", "door", "meter_drum"):
         gauge = ring(frame.TAKEUP, -17.5, 17.5, full, frame.CORE)
         assert abs(gauge.intersect(parts[name][0]).Volume()) < 1e-6
+    margin = frame.ROW-1.4-frame.HEIGHT/2
+    assert margin > 0
     return dict(tangent_samples=121, min_teeth_per_row=engaged, pitch_margin_mm=round(worst, 3),
+                gate_mm=[frame.WIDTH, frame.HEIGHT], nominal_perforation_margin_mm=round(margin, 3),
                 radius_1650mm_at_160um_mm=round(full, 3), gate_diagonal_mm=round(math.hypot(frame.WIDTH, frame.HEIGHT), 3))

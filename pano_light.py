@@ -68,28 +68,31 @@ def plot(folder, maps):
     draw = ImageDraw.Draw(image)
     def label(left, top, title, size=24, color="#e9f1f3"):
         draw.text((left, top), title, font=ImageFont.load_default(size), fill=color)
-    label(72, 42, "TOYO / 65     +     PANORAMA  165", 24, "#e3af60")
+    label(72, 42, f"TOYO / 65     +     PANORAMA  {WIDTH:g}", 24, "#e3af60")
     label(70, 83, "How much of the exit pupil reaches the film?", 46)
-    label(72, 158, "Nikkor SW 65 mm     /     f/16     /     165 x 35 mm     /     sleeve, screws, nuts and rear rim", 25)
+    label(72, 158, f"Nikkor SW 65 mm     /     f/16     /     {WIDTH:g} x {HEIGHT:g} mm     /     sleeve, screws, nuts and rear rim", 25)
     colors = np.array([[20, 29, 38], [159, 67, 44], [227, 153, 66], [244, 211, 128], [180, 230, 213]])
     def palette(values):
         return np.stack([np.interp(4*values, np.arange(5), channel) for channel in colors.T], axis=2).astype("uint8")
+    scale = 1320/WIDTH
+    height = round(scale*HEIGHT)
     for index, (title, matrix) in enumerate(maps):
         top = 264+365*index
         label(72, top-49, title, 28)
-        image.paste(Image.fromarray(palette(matrix)).resize((1320, 280)), (155, top))
-        draw.rectangle((154, top-1, 1475, top+280), outline="#658092", width=2)
-        for position in [-80, -60, -40, -20, 0, 20, 40, 60, 80]:
-            left = 815+8*position
-            draw.line((left, top+280, left, top+287), fill="#dce4e9", width=2)
-            label(left-12, top+290, str(position), 18)
-        for height in (17.5, 0, -17.5):
-            label(80, top+125-height*7.1, f"{height:g}", 20)
+        label(1000, top-46, f"End midpoint: {matrix[len(matrix)//2, 0]:.1%}     Corner: {matrix[0, 0]:.1%}", 22)
+        image.paste(Image.fromarray(palette(matrix)).resize((1320, height)), (155, top))
+        draw.rectangle((154, top-1, 1475, top+height), outline="#658092", width=2)
+        for position in np.linspace(-WIDTH/2, WIDTH/2, 7):
+            left = 815+scale*position
+            draw.line((left, top+height, left, top+height+7), fill="#dce4e9", width=2)
+            label(left-12, top+height+10, f"{position:g}", 18)
+        for level in (HEIGHT/2, 0, -HEIGHT/2):
+            label(80, top+height/2-10-level*scale, f"{level:g}", 20)
     gradient = np.linspace(0, 1, 386)[None, :]
     image.paste(Image.fromarray(palette(gradient)).resize((386, 21)), (152, 977))
     label(100, 973, "0%", 22)
     label(555, 973, "100%", 22)
-    label(665, 973, "Geometric estimate only. No falloff, refraction or film holes.", 22, "#b2c5d1")
+    label(665, 973, "Geometric estimate only. No natural falloff or refraction.", 22, "#b2c5d1")
     image.save(folder/"coverage.png")
 
 

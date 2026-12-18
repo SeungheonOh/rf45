@@ -1,10 +1,10 @@
-"""165 x 35 full-bleed 135 back. World axes and mount are shared with Toyo."""
+"""120 x 25 panorama on 135 film. World axes and mount are shared with Toyo."""
 import math
 
 from body import BUY, PRINT, axial, block, layout, pin, ring, rounded, taper
 from fasteners import along_y, button
 
-WIDTH, HEIGHT = 165., 35.
+WIDTH, HEIGHT = 120., 25.
 FUNNEL_END = 71.5
 CUP = 26
 BASE = .14
@@ -47,6 +47,9 @@ def carrier():
     right_bay = block(84.4, 135, BACK - 1, 25.5, -21.5, 21.5)
     cheek = block(-98.7, -88, 5, 23, -21, 21)
     shell = shell.cut(rear, left_bay, right_bay).fuse(*guides, cheek, pin(KEEP, 35, 43.75, 3))
+    land = WIDTH/2 + 1.5
+    shell = shell.cut(*[block(start, end, -1, .3, -HEIGHT/2, HEIGHT/2)
+                        for start, end in ((-89, -land), (land, 85))])
     shell = shell.cut(pin(KEEP, 36, 44, PILOT_M3))
     shell = shell.cut(lap(.23), *[axial(xpos, zpos, BACK - 1, BACK + 8, PILOT_M3)
                                   for xpos, zpos in DOOR_SITES])
