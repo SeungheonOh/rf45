@@ -95,8 +95,8 @@ def platen(free=False):
     return plate.fuse(pair, pair.mirror("YZ")).clean()
 
 
-def frame_parts(add, deck):
-    chassis = carrier().fuse(deck).clean()
+def frame_parts(add, deck, stops):
+    chassis = carrier().fuse(deck, *stops).clean()
     chassis = chassis.cut(pin(METER, 34, DECK+1, 4.16), pin(METER, DECK-2.4, DECK+1, 6.4))
     add("carrier", chassis, PRINT, "body")
     add("door", cover(), PRINT, "graphite")
