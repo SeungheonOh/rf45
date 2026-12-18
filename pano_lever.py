@@ -1,29 +1,26 @@
-"""Thumb pump, independent hold pawl and removable knob-to-spool drive dog."""
+"""Enclosed short-throw side lever with an axially sliding scalloped wheel."""
 import math
 
 from body import BUY, PRINT, block, pin, ring, rounded
 from fasteners import button
-from pano35 import TAKEUP
-from pano_drive import place, prism, shaft, spin
+from pano35 import DECK, TAKEUP
+from pano_drive import TOP, place, prism, shaft, shoulder, spin
 
-PARK_ANGLE = -90
-LIMIT_ANGLE = 12
-PAWL_ANGLE = 45
-HOLD_ANGLE = 115
+PARK_ANGLE = 0
+LIMIT_ANGLE = 62
+PAWL_ANGLE = -85
+HOLD_ANGLE = 155
 TEETH = 18
-ROOT, TIP = 11.9, 13.7
+ROOT, TIP = 9.65, 11.1
 BRAKE_TEETH = 36
-BRAKE_ROOT, BRAKE_TIP = 12.5, 14.7
-DOG_RADIUS = 8.4
-DOGS = (-DOG_RADIUS, DOG_RADIUS)
-CLUTCH_TRAVEL = 4
-PIVOT = 11.25
-LOW, HIGH = 35.32, 39.15
-FOOT = (15.7-23.7j, 15.7-29.1j)
-ANCHOR = (13-19.5j, 18.3-19.5j)
-PAWL_TOP = 43.55
-PILOT_M2 = .8
-STOP_RADIUS = 2.35
+BRAKE_ROOT, BRAKE_TIP = 10.6, 12.6
+DOGS = (-6.05, 6.05)
+CLUTCH_TRAVEL = 3.85
+PIVOT = 8.6
+LOW, HIGH = 42.75, 45.4
+PAWL_LOW, PAWL_HIGH = 39.55, 42.38
+ENTRY, EXIT = -48, -33
+SHAFT_TOP = 55.3
 
 
 def turn(point, degrees):
@@ -31,7 +28,7 @@ def turn(point, degrees):
     return point*complex(math.cos(angle), math.sin(angle))
 
 
-def mount(solid, degrees):
+def mount(solid, degrees=0):
     return place(spin(solid, degrees), TAKEUP)
 
 
@@ -40,94 +37,83 @@ def screw(size, length, site, level):
     return flipped.translate((site.real, site.imag, level))
 
 
+def sector(inner, outer, start, end, bottom, top):
+    steps = math.ceil((end-start)/3)
+    angles = [start+(end-start)*index/steps for index in range(steps+1)]
+    points = [turn(outer, angle) for angle in angles] + [turn(inner, angle) for angle in reversed(angles)]
+    return prism([(point.real, point.imag) for point in points], bottom, top)
+
+
 def drum_drive():
-    spindle = shaft(35).fuse(pin(0, 35.35, 39.45, PIVOT), pin(0, 39.45, 50, 4))
-    return place(spindle.cut(pin(0, 15, 51, 1.68), *[pin(site, 36.25, 40, 2) for site in DOGS]).clean(), TAKEUP)
+    spindle = shaft(DECK).fuse(pin(0, DECK+.35, 35.2, 9.4), pin(0, 35.2, SHAFT_TOP-1.95, 3.45))
+    return place(spindle.cut(pin(0, 15, 56, 1.68), *[pin(site, 32, 36, 1.79) for site in DOGS]).clean(), TAKEUP)
 
 
 def clutch():
-    rim = ring(0, 49.95, 53.25, 11.2, 4.65).fuse(ring(0, 53.25, 62.35, 11.2, 6.95))
-    lip = ring(0, 62.1, 64.8, 13.35, 6.95)
-    lip = rounded(lip, ">Z", .8)
-    return place(rim.fuse(lip, *[pin(site, 36.55, 50, 1.82) for site in DOGS]).clean(), TAKEUP)
+    rim = pin(0, 49.5, 54.7, 14.45).cut(*[
+        pin(turn(16.4, 30*index), 49, 55, 3.15) for index in range(12)])
+    rim = rounded(rim, "|Z", .8)
+    rim = rounded(rounded(rim, ">Z", .7), "<Z", .55)
+    button_ring = rim.fuse(pin(0, TOP+.3, 50, 11.15), *[pin(site, 32.35, 48, 1.6) for site in DOGS])
+    return place(button_ring.cut(pin(0, 47, 56, 3.69), pin(0, 49.5, 56, 5.42)).clean(), TAKEUP)
 
 
 def ratchet():
     rim = []
     for tooth in range(TEETH):
-        top = PARK_ANGLE+PAWL_ANGLE+tooth*360/TEETH
+        top = PAWL_ANGLE+tooth*360/TEETH
         for degree, radius in ((0, TIP), (2, TIP), (360/TEETH, ROOT)):
             point = turn(radius, top+degree)
             rim.append((point.real, point.imag))
-    wheel = prism(rim, 39.45, 44.25)
+    wheel = prism(rim, 39.3, 42.48)
     teeth = []
     for tooth in range(BRAKE_TEETH):
         start = -90+tooth*360/BRAKE_TEETH
         for degree, radius in ((0, BRAKE_ROOT), (8, BRAKE_TIP), (10, BRAKE_TIP)):
             point = turn(radius, start+degree)
             teeth.append((point.real, point.imag))
-    brake = prism(teeth, 53.6, 59.2)
-    grip = pin(0, 44.25, 53.6, 14).cut(*[
-        pin(turn(14.65, 15*index), 44, 54, 1.35) for index in range(24)])
-    hub = wheel.fuse(grip, brake).cut(pin(0, 49.75, 61, 11.6))
-    return place(hub.cut(pin(0, 39, 51, 4.16), *[pin(site, 39, 50, 2) for site in DOGS]), TAKEUP)
+    brake = prism(teeth, 35.42, 39.3)
+    hub = wheel.fuse(brake, pin(0, 42.48, 47.65, PIVOT))
+    return place(hub.cut(pin(0, 35, 48, 3.65), *[pin(site, 35, 48, 1.79) for site in DOGS]), TAKEUP)
 
 
-def foot(bottom, top):
-    return rounded(block(12.25, 19.15, -32, -20.75, bottom, top), "|Z", 1.6)
-
-
-def anchor(bottom, top):
-    return rounded(block(10.6, 20.7, -22, -17, bottom, top), "|Z", 1.6)
-
-
-def pawl(fixed=False):
-    beam = [(14.5, -21), (15.8, -21), (15.8, 0), (12.05, 0), (13.65, -2.3), (14.5, -3)]
-    finger = prism(beam, 39.85, PAWL_TOP)
-    pad = anchor if fixed else foot
-    return pad(HIGH, PAWL_TOP).fuse(finger).cut(
-        *[pin(site, HIGH-1, PAWL_TOP+1, 1.12) for site in (ANCHOR if fixed else FOOT)]).clean()
-
-
-def seat(bottom):
-    pad = anchor(bottom, HIGH)
-    return pad.cut(*[pin(site, 35.15, 40, PILOT_M2) for site in ANCHOR])
-
-
-def carrier_stops():
-    front = turn(complex(16.5, 6+STOP_RADIUS), LIMIT_ANGLE)
-    rear = turn(complex(18, -8-STOP_RADIUS), PARK_ANGLE)
-    shelf = rounded(block(100, 117, 19, 38.5, 29, 35), "|Z", 4)
-    pedestal = mount(seat(30), HOLD_ANGLE)
-    return [shelf, pedestal, *[pin(TAKEUP+site, 32, HIGH, STOP_RADIUS) for site in (rear, front)]]
+def pawl():
+    leaf = sector(11.98, 13.14, -78, 0, PAWL_LOW, PAWL_HIGH)
+    nib = prism([(9.82, 0), (12.7, 0), (12.5, -3.2), (11.54, -3)], PAWL_LOW, PAWL_HIGH)
+    return leaf.fuse(nib).clean()
 
 
 def lever():
-    eye = pin(0, LOW, HIGH, 14.3)
-    arm = block(10, 39, -8, 6, LOW, HIGH)
-    thumb = rounded(block(37, 44, -10, 3, LOW, 50), "|Z", 3)
-    thumb = rounded(thumb, ">Z", 1.2)
-    web = prism([(23, -6), (32, -13), (36, -7), (36, -5), (23, -5)], LOW, HIGH)
-    part = eye.fuse(arm, thumb, web, spin(foot(LOW, HIGH), PAWL_ANGLE))
-    part = part.cut(pin(0, LOW-1, HIGH+1, PIVOT+.2),
-                    *[pin(turn(site, PAWL_ANGLE), LOW-1, HIGH+1, PILOT_M2) for site in FOOT])
-    for level in (41, 44, 47):
-        groove = pin(0, -12, 12, .75).rotate((0, 0, 0), (1, 0, 0), 90)
-        part = part.cut(groove.translate((44.25, 0, level)))
-    return part.clean()
+    eye = ring(0, LOW, HIGH, 14.95, PIVOT+.2)
+    arm = sector(12, 27, ENTRY, EXIT, LOW, HIGH)
+    handle = rounded(block(17.9, 23.25, -26.3, -11.6, 39, 46.6), "|Z", 2.55)
+    handle = rounded(rounded(handle, ">Z", .9), "<Z", .9)
+    for reach in (-22, -19, -16):
+        handle = handle.cut(pin(23.63+reach*1j, 38, 47, .84))
+    root = sector(11.65, 14.55, -86, -70, PAWL_LOW, LOW)
+    spring = spin(root.fuse(pawl()), PAWL_ANGLE)
+    return mount(eye.fuse(arm, handle, spring).clean())
+
+
+def enclose(deck, lid, add):
+    slot = sector(13, 32, ENTRY, EXIT+LIMIT_ANGLE, DECK-1, HIGH+.18)
+    lid = lid.cut(mount(slot), pin(TAKEUP, 45, 49, PIVOT+.28))
+    fence = shoulder(DECK, LOW-.2).cut(shoulder(DECK-1, LOW, 1.9))
+    fence = fence.intersect(mount(sector(13, 32, ENTRY+.6, EXIT+LIMIT_ANGLE-.6, DECK-1, HIGH)))
+    anchor = sector(13.05, 15.35, -91, -70, DECK, PAWL_HIGH)
+    head = sector(11.7, 14, -86, -70, PAWL_LOW, PAWL_HIGH)
+    foot = sector(13.35, 15.05, -89, -72, DECK-3, DECK)
+    upright = mount(anchor.fuse(head, pawl(), foot).clean(), HOLD_ANGLE)
+    add("hold_pawl", upright, PRINT, "rail")
+    socket = mount(sector(13.18, 15.22, -89.7, -71.3, DECK-3.2, DECK+.2), HOLD_ANGLE)
+    return deck.fuse(fence).clean(), lid.clean(), socket
 
 
 def mechanism(add):
     add("wind_drive", drum_drive(), PRINT, "rail")
-    add("wind_knob", ratchet(), PRINT, "ebony")
-    stem = ring(TAKEUP, 50, 57.25, 4.42, 1.7)
-    cap = ring(TAKEUP, 57.25, 60.75, 6.55, 1.7)
-    add("wind_cap", stem.fuse(cap).clean(), PRINT, "slide")
+    add("wind_knob", ratchet(), PRINT, "slide")
+    hat = ring(TAKEUP, SHAFT_TOP-1.95, SHAFT_TOP+1.95, 5.13, 1.7).cut(pin(TAKEUP, SHAFT_TOP, 58, 3.12))
+    add("wind_cap", rounded(hat.clean(), ">Z", .42), PRINT, "ebony")
     add("clutch", clutch(), PRINT, "graphite")
-    add("wind_M3x50", screw(3, 50, TAKEUP, 60.75), BUY, "notch")
-    add("lever", mount(lever(), PARK_ANGLE), PRINT, "graphite")
-    for label, angle, sites in (("pump", PARK_ANGLE+PAWL_ANGLE, FOOT), ("hold", HOLD_ANGLE, ANCHOR)):
-        add(label+"_pawl", mount(pawl(label=="hold"), angle), PRINT, "slide")
-        for index, site in enumerate(sites):
-            position = TAKEUP+turn(site, angle)
-            add(f"{label}_M2x8_{index}", screw(2, 8, position, PAWL_TOP), BUY, "notch")
+    add("wind_M3x45", screw(3, 45, TAKEUP, SHAFT_TOP), BUY, "notch")
+    add("lever", lever(), PRINT, "slide")

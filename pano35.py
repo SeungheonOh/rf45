@@ -17,7 +17,7 @@ RADIUS = PERFS * PITCH / math.tau - BASE / 2
 SUPPLY = -81 + 10.5j
 TAKEUP = 101 + 11.75j
 METER = complex(74, RADIUS)
-DECK = 38
+DECK = 31.25
 LEFT, RIGHT = -99, 118
 BACK = -10
 REAR = BACK-5.4
@@ -44,7 +44,7 @@ def carrier():
     shell = shell.fuse(left, right).intersect(boundary).fuse(wings, flange)
     recess = axial(0, 0, seat, face + 1, layout.retention.rim_radius + layout.baffle.pocket_clearance)
     funnel = taper(1, seat, (WIDTH, HEIGHT), (FUNNEL_END, HEIGHT))
-    chamber = axial(0, 0, CUP, seat, mouth)
+    chamber = axial(0, 0, CUP, seat, mouth).cut(block(8, 50, CUP-1, 32, DECK-2, 50))
     shell = shell.cut(recess, chamber, funnel, block(-WIDTH/2, WIDTH/2, -1, 1, -HEIGHT/2, HEIGHT/2))
     for xpos, zpos in layout.receiver_sites():
         shell = shell.cut(axial(xpos, zpos, face - 7, face + 1, PILOT_M4))
@@ -64,7 +64,7 @@ def carrier():
                           block(-5.5, 5.5, BACK-1, -5, level-2.05, level+2.05),
                           axial(0, level, -6.25, -2.5, 5.6))
     for center in (SUPPLY, METER, TAKEUP):
-        top = DECK if center == METER else 35
+        top = 35 if center == SUPPLY else DECK
         if center != SUPPLY:
             shell = shell.fuse(pin(center, -21.5, -20, 5.6), pin(center, 20, 21.5, 5.6))
             shell = shell.cut(pin(center, -36, -19.9, 2))
@@ -165,9 +165,11 @@ def catch_parts(add):
         add(f"float_M2x10_{index}", along_y(button(2, 10), xpos, -3.55, zpos, -1), BUY, "hardware")
 
 
-def frame_parts(add, deck, stops):
-    chassis = carrier().fuse(deck, *stops).clean()
-    chassis = chassis.cut(pin(METER, 34, DECK+1, 4.16), pin(METER, DECK-2.4, DECK+1, 6.4))
+def frame_parts(add, deck, cuts):
+    shell = carrier().cut(block(10, 120, -11, 30, DECK, 52))
+    chassis = shell.fuse(deck).cut(*cuts).clean()
+    for center in (METER, TAKEUP):
+        chassis = chassis.cut(pin(center, 24, DECK+1, 4.16), pin(center, DECK-2.4, DECK+1, 6.4))
     add("carrier", chassis, PRINT, "ebony")
     add("door", cover(), PRINT, "graphite")
     add("platen", platen(), PRINT, "rail")
