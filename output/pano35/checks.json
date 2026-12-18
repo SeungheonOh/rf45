@@ -1,4 +1,12 @@
 {
+  "size": {
+    "rest_width_height_depth_mm": [
+      217.0,
+      115.8,
+      82.55
+    ],
+    "shell_width_mm": 217
+  },
   "timing": {
     "perfs_per_frame": 27.0,
     "pitch_mm": 128.25,
@@ -42,6 +50,7 @@
   },
   "enclosure": {
     "door_closed": "isolated with throat and shaft bores capped",
+    "platen_support_mm2": 727.99,
     "door_lift_0_1mm": "connected",
     "withdrawal_samples": 6
   },
@@ -50,21 +59,31 @@
       "file": "print/housing.stl",
       "extents_mm": [
         94.0,
-        57.95,
+        57.65,
         18.75
       ],
-      "volume_cm3": 24.158,
-      "volume_error": 1.3e-05
+      "volume_cm3": 23.061,
+      "volume_error": 2.9e-05
     },
     "latch": {
       "file": "print/latch.stl",
       "extents_mm": [
-        62.0,
-        43.0,
+        59.0,
+        45.25,
         15.2
       ],
-      "volume_cm3": 3.624,
-      "volume_error": 1.6e-05
+      "volume_cm3": 3.663,
+      "volume_error": 2e-06
+    },
+    "park_tab": {
+      "file": "print/park_tab.stl",
+      "extents_mm": [
+        14.5,
+        8.0,
+        4.1
+      ],
+      "volume_cm3": 0.36,
+      "volume_error": 4.2e-05
     },
     "return_leaf": {
       "file": "print/return_leaf.stl",
@@ -74,27 +93,27 @@
         4.0
       ],
       "volume_cm3": 0.32,
-      "volume_error": 2.6e-05
+      "volume_error": 2.8e-05
     },
     "slide_guide_0": {
       "file": "print/slide_guide_0.stl",
       "extents_mm": [
         10.0,
         9.998,
-        6.5
+        8.3
       ],
-      "volume_cm3": 0.227,
-      "volume_error": 0.000264
+      "volume_cm3": 0.312,
+      "volume_error": 0.000269
     },
     "slide_guide_1": {
       "file": "print/slide_guide_1.stl",
       "extents_mm": [
         10.0,
         9.998,
-        6.5
+        8.3
       ],
-      "volume_cm3": 0.227,
-      "volume_error": 0.000264
+      "volume_cm3": 0.312,
+      "volume_error": 0.000269
     },
     "frame_54T": {
       "file": "print/frame_54T.stl",
@@ -143,58 +162,98 @@
         25.195,
         39.6
       ],
-      "volume_cm3": 5.7,
-      "volume_error": 0.000268
+      "volume_cm3": 5.727,
+      "volume_error": 0.000267
+    },
+    "fork": {
+      "file": "print/fork.stl",
+      "extents_mm": [
+        11.4,
+        11.398,
+        24.4
+      ],
+      "volume_cm3": 1.066,
+      "volume_error": 0.000265
     },
     "rewind": {
       "file": "print/rewind.stl",
       "extents_mm": [
         26.0,
         26.0,
-        32.4
+        12.65
       ],
-      "volume_cm3": 5.455,
-      "volume_error": 5e-05
+      "volume_cm3": 4.195,
+      "volume_error": 4e-06
     },
     "carrier": {
       "file": "print/carrier.stl",
       "extents_mm": [
-        284.677,
+        217.0,
         74.3,
-        102.0
+        101.996
       ],
-      "volume_cm3": 382.812,
-      "volume_error": 7e-06
+      "volume_cm3": 313.966,
+      "volume_error": 1.5e-05
     },
     "door": {
       "file": "print/door.stl",
       "extents_mm": [
-        271.0,
-        13.71,
+        217.0,
+        17.31,
         70.0
       ],
-      "volume_cm3": 87.46,
-      "volume_error": 0.0
+      "volume_cm3": 94.558,
+      "volume_error": 7e-06
     },
     "platen": {
       "file": "print/platen.stl",
       "extents_mm": [
-        172.6,
+        129.0,
         10.428,
         41.7
       ],
-      "volume_cm3": 38.027,
+      "volume_cm3": 28.892,
       "volume_error": 1e-06
     },
-    "keeper": {
-      "file": "print/keeper.stl",
+    "key_0": {
+      "file": "print/key_0.stl",
       "extents_mm": [
-        10.7,
-        10.698,
-        2.5
+        7.698,
+        14.0,
+        10.5
       ],
-      "volume_cm3": 0.202,
-      "volume_error": 0.000264
+      "volume_cm3": 0.354,
+      "volume_error": 0.000203
+    },
+    "turn_0": {
+      "file": "print/turn_0.stl",
+      "extents_mm": [
+        10.6,
+        4.7,
+        20.6
+      ],
+      "volume_cm3": 0.514,
+      "volume_error": 9.2e-05
+    },
+    "key_1": {
+      "file": "print/key_1.stl",
+      "extents_mm": [
+        7.698,
+        14.0,
+        10.5
+      ],
+      "volume_cm3": 0.354,
+      "volume_error": 0.000203
+    },
+    "turn_1": {
+      "file": "print/turn_1.stl",
+      "extents_mm": [
+        10.6,
+        4.7,
+        20.6
+      ],
+      "volume_cm3": 0.514,
+      "volume_error": 9.4e-05
     },
     "wind_drive": {
       "file": "print/wind_drive.stl",
@@ -203,7 +262,7 @@
         22.496,
         34.0
       ],
-      "volume_cm3": 2.9,
+      "volume_cm3": 2.836,
       "volume_error": 0.000262
     },
     "wind_knob": {
@@ -213,28 +272,38 @@
         29.4,
         19.75
       ],
-      "volume_cm3": 6.592,
-      "volume_error": 0.000161
+      "volume_cm3": 6.485,
+      "volume_error": 0.000168
     },
     "wind_cap": {
       "file": "print/wind_cap.stl",
       "extents_mm": [
-        10.1,
-        10.098,
-        1.25
+        13.1,
+        13.097,
+        10.75
       ],
-      "volume_cm3": 0.089,
+      "volume_cm3": 0.819,
       "volume_error": 0.000264
+    },
+    "clutch": {
+      "file": "print/clutch.stl",
+      "extents_mm": [
+        26.7,
+        26.695,
+        28.25
+      ],
+      "volume_cm3": 4.584,
+      "volume_error": 0.000267
     },
     "lever": {
       "file": "print/lever.stl",
       "extents_mm": [
         28.595,
-        64.3,
+        58.3,
         14.68
       ],
-      "volume_cm3": 4.542,
-      "volume_error": 5.2e-05
+      "volume_cm3": 3.475,
+      "volume_error": 6.2e-05
     },
     "pump_pawl": {
       "file": "print/pump_pawl.stl",
@@ -249,16 +318,16 @@
     "hold_pawl": {
       "file": "print/hold_pawl.stl",
       "extents_mm": [
-        32.054,
-        9.729,
+        21.61,
+        16.611,
         4.4
       ],
-      "volume_cm3": 0.412,
+      "volume_cm3": 0.275,
       "volume_error": 0.0
     }
   },
   "infinity": {
-    "pairs_checked": 184,
+    "pairs_checked": 217,
     "register_mm": 70.8,
     "receiver_sites_xz_mm": [
       [
@@ -280,12 +349,12 @@
     ],
     "contact_band_mm": 1.2,
     "tool_paths": {
-      "mounted": 8,
+      "mounted": 5,
       "bench_only": 4
     }
   },
   "close": {
-    "pairs_checked": 184,
+    "pairs_checked": 216,
     "register_mm": 84.8,
     "receiver_sites_xz_mm": [
       [
@@ -307,15 +376,29 @@
     ],
     "contact_band_mm": 1.2,
     "tool_paths": {
-      "mounted": 8,
+      "mounted": 5,
       "bench_only": 4
     }
   },
-  "rewind_pairs": 178,
+  "reload": {
+    "captive_turns": 2,
+    "turn_degrees": 90,
+    "samples_per_catch": 10,
+    "captive_door_parts": 12,
+    "fork_lift_mm": 7,
+    "cassette_samples": 21
+  },
+  "clutch": {
+    "lift_mm": 4,
+    "clearance_to_spinning_flange_mm": 1.1,
+    "park_samples": 19,
+    "park_lift_mm": 3
+  },
+  "rewind_pairs": 211,
   "step_solids": {
-    "back": 52,
-    "mounted": 191,
-    "rewind": 52
+    "back": 54,
+    "mounted": 193,
+    "rewind": 54
   },
   "pupil": {
     "extension_0_f16": {
