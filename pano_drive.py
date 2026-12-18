@@ -214,7 +214,7 @@ def return_leaf(lift=0):
     end = block(54.5, 57, tip-2.6, tip, TOP+.25, TOP+3.75)
     edge = [(76, -28.6), (74, -28.6), (64, -27.8), (56, tip-2.2)]
     leaf = (cq.Workplane("XY", origin=(0, 0, TOP+.25)).moveTo(*edge[0])
-            .bezier(edge[1:], includeCurrent=True).lineTo(77, tip-.9)
+            .bezier(edge[1:], includeCurrent=True).lineTo(56, tip-.9)
             .bezier([(64,-26.5), (74,-27.3), (76,-27.3)], includeCurrent=True)
             .close().extrude(3.5).val())
     return heel.fuse(leaf, end).cut(pin(HOLES[-1], TOP-1, TOP+5, 1.7)).clean()

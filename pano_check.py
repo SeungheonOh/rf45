@@ -285,10 +285,15 @@ def advance_lock(parts):
     riding = drive.CAM_RADIUS-feeler.distance(Point(center))
     clear = translate(stop, yoff=-riding).distance(Point(axis))-pump.BRAKE_TIP
     assert clear > 1 and drive.LIFT-riding > 1
-    for lift in (riding, drive.LIFT):
+    leaf_volume = parts["return_leaf"][0].Volume()
+    for lift in (-.6, riding, drive.PARK_LIFT, drive.LIFT):
         latch = parts["latch"][0].translate((0, -lift, 0))
         leaf = drive.return_leaf(lift)
+        assert leaf.isValid() and len(leaf.Solids()) == 1
+        assert abs(leaf.Volume()/leaf_volume-1) < .02
         assert abs(leaf.intersect(latch).Volume()) < 1e-5
+        if lift < 0:
+            continue
         for name in ("housing", "wind_knob", "frame_54T", "slide_guide_0", "slide_guide_1"):
             assert abs(latch.intersect(parts[name][0]).Volume()) < 1e-5, name
     assert abs(parts["wind_knob"][0].intersect(pin(frame.TAKEUP, 39.45, 49.75, 4)).Volume()) < 1e-5
