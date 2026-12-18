@@ -19,6 +19,7 @@ TAKEUP = 101 + 11.75j
 METER = complex(74, RADIUS)
 DECK = 31.25
 LEFT, RIGHT = -99, 118
+CORNER = 13
 BACK = -10
 REAR = BACK-5.4
 CATCHES = (-28.6, 28.6)
@@ -31,17 +32,38 @@ PILOT_M3 = 1.25
 PILOT_M4 = 1.65
 
 
+def shoulder_outline(start, end):
+    blank = block(LEFT, RIGHT, start, end, -35, 35)
+    corners = cq.Workplane(obj=blank).edges("|Y")
+    outer = corners.filter(lambda edge: edge.Center().x < 0 or edge.Center().z < 0)
+    profile = outer.fillet(CORNER)
+    seat = profile.edges("|Y").filter(lambda edge: edge.Center().x > RIGHT-.01 and edge.Center().z > 34.99)
+    return seat.fillet(8).val()
+
+
+def chassis_blank():
+    plan = (cq.Workplane("XY", origin=(0, 0, -35))
+            .moveTo(LEFT, BACK).lineTo(LEFT, 7)
+            .bezier([(LEFT, 19), (-95, 27.5), (-81, 27.5)], includeCurrent=True)
+            .bezier([(-57, 27.5), (-60, 9), (-34, 9)], includeCurrent=True)
+            .lineTo(37, 9)
+            .bezier([(60, 9), (51, 29.5), (81, 29.5)], includeCurrent=True)
+            .lineTo(109, 29.5).radiusArc((RIGHT, 20.5), 9)
+            .lineTo(RIGHT, BACK).close().extrude(70).val())
+    boundary = shoulder_outline(BACK-1, 31)
+    body = plan.intersect(boundary).Solids()[0]
+    edges = [edge for edge in body.Edges() if abs(edge.Center().y-9) < 1e-5
+             and abs(edge.Center().z) > 34.9 and edge.geomType() == "LINE"]
+    return body.fillet(3.8, edges)
+
+
 def carrier():
     face = layout.receiver_face
     seat = layout.insert_face
     mouth = layout.retention.chamber_radius
-    flange = axial(0, 0, 23, face, layout.outer.land_radius)
+    flange = rounded(axial(0, 0, 23, face, layout.outer.land_radius), "<Y", 3.2)
     wings = taper(0, 32, (132, 43), (98, 43))
-    boundary = rounded(block(LEFT, RIGHT, BACK, 30, -35, 35), "|Y", 7)
-    shell = block(LEFT, RIGHT, BACK, 6, -35, 35)
-    left = rounded(block(LEFT, -54, BACK, 27, -35, 35), "|Z", 10)
-    right = rounded(block(60, RIGHT, BACK, 28.5, -35, 35), "|Z", 10)
-    shell = shell.fuse(left, right).intersect(boundary).fuse(wings, flange)
+    shell = chassis_blank().fuse(wings, flange)
     recess = axial(0, 0, seat, face + 1, layout.retention.rim_radius + layout.baffle.pocket_clearance)
     funnel = taper(1, seat, (WIDTH, HEIGHT), (FUNNEL_END, HEIGHT))
     chamber = axial(0, 0, CUP, seat, mouth).cut(block(8, 50, CUP-1, 32, DECK-2, 50))
@@ -91,30 +113,37 @@ def stop_track():
     return arc.fuse(axial(SWEEP, 0, start, end, 1.25), axial(0, SWEEP, start, end, 1.25))
 
 
-def grip_pad(center):
-    pad = rounded(block(center-10, center+10, REAR-2.2, REAR+.2, -24, 24), "|Y", 6)
-    pad = rounded(pad, "<Y", 1.55)
-    ribs = [pin(complex(center+index*3.1, REAR-2.85), -26, 26, 1.18) for index in range(-2, 3)]
-    return pad.cut(*ribs)
+def door_skin():
+    crest = REAR-6.1
+    cap = [(0,-15.8), (2,-19), (6,crest), (11,crest), (20,crest)]
+    sweep = [(29,crest), (31,crest), (43,REAR), (48,REAR), (59,REAR)]
+    section = cq.Workplane("XY", origin=(0, 0, -35)).moveTo(LEFT, BACK).lineTo(LEFT, -11.5)
+    for poles in (cap, sweep):
+        section = section.bezier([(LEFT+offset, depth) for offset, depth in poles], includeCurrent=True)
+    section = section.lineTo(RIGHT-59, REAR)
+    for poles in ([cap[-1], *sweep[:-1]], [(0,-11.5), *cap[:-1]]):
+        section = section.bezier([(RIGHT-offset, depth) for offset, depth in reversed(poles)], includeCurrent=True)
+    blank = section.lineTo(RIGHT, BACK).close().extrude(70).val()
+    outline = shoulder_outline(crest-1, BACK+1)
+    skin = blank.intersect(outline).Solids()[0]
+    edges = [edge for edge in skin.Edges() if edge.geomType() == "LINE"
+             and abs(edge.Center().y-REAR) < 1e-5 and abs(edge.Center().z) > 34.9]
+    return skin.fillet(2.8, edges)
 
 
 def format_mark():
     engraving = cq.Workplane("XZ", origin=(0, REAR+.47, 0)).text("120 × 25", 5.4, .65,
                                                                 font="Arial", combine=False)
-    corner = block(53, 60, REAR-.1, REAR+.47, 11.8, 12.5).fuse(
-        block(59.3, 60, REAR-.1, REAR+.47, 6.5, 12.5))
-    pair = corner.fuse(corner.mirror("XY"))
-    return [*engraving.vals(), pair, pair.mirror("YZ")]
+    return engraving.vals()
 
 
 def cover():
-    lid = rounded(block(LEFT, RIGHT, REAR, BACK, -35, 35), "|Y", 7)
-    lid = rounded(lid, "<Y", 2.1)
+    lid = door_skin()
     shoe = rounded(block(68, 79, BACK, -.29, -17.6, 17.6), "|Z", 1.4)
     for row in (-ROW, ROW):
         shoe = shoe.cut(block(67, 80, -2.25, 0, row-1.65, row+1.65))
     cradle = block(-92, -72, BACK, -2.7, -18, 18)
-    lid = lid.fuse(lap(0), shoe, cradle, grip_pad(-80), grip_pad(98)).cut(*format_mark())
+    lid = lid.fuse(lap(0), shoe, cradle).cut(*format_mark())
     for level in CATCHES:
         track = stop_track()
         if level > 0:
@@ -151,9 +180,11 @@ def catch_parts(add):
     cross = axial(0, 0, -6.25, -3, 5.25).intersect(block(-1.8, 1.8, -7, -2, -6, 6))
     rotor = axial(0, 0, -14.45, -3, 2.65).fuse(cross, axial(0, 0, -11.4, -10, 3.85),
                                              catch_key(0)).cut(axial(0, 0, -18, -7.5, PILOT_M3))
-    grip = rounded(block(-4.15, 4.15, -19.2, REAR-.3, -4.7, 15.3), "|Y", 4)
-    grip = rounded(grip, "<Y", .9).fuse(axial(0, SWEEP, -16, REAR+.78, 1.05))
-    grip = grip.cut(*[block(-5, 5, -20, -18.7, mark-.4, mark+.4) for mark in (7, 9, 11)])
+    grip = rounded(block(-4.35, 4.35, -19.2, REAR-.3, -4.7, 15.3), "|Y", 4.3)
+    grip = rounded(grip, "<Y", 1.1).fuse(axial(0, SWEEP, -16, REAR+.78, 1.05))
+    for mark in (7, 9.5, 12):
+        groove = pin(0, -2.55, 2.55, .8).rotate((0, 0, 0), (0, 1, 0), 90)
+        grip = grip.cut(rounded(rounded(groove, ">X", .75), "<X", .75).translate((0, -19.68, mark)))
     for index, level in enumerate(CATCHES):
         wing = grip if level < 0 else grip.mirror("XY")
         dial = axial(0, 0, -16, -14.5, 5.3).fuse(wing)
@@ -170,7 +201,7 @@ def frame_parts(add, deck, cuts):
     chassis = shell.fuse(deck).cut(*cuts).clean()
     for center in (METER, TAKEUP):
         chassis = chassis.cut(pin(center, 24, DECK+1, 4.16), pin(center, DECK-2.4, DECK+1, 6.4))
-    add("carrier", chassis, PRINT, "ebony")
+    add("carrier", chassis, PRINT, "slide")
     add("door", cover(), PRINT, "graphite")
     add("platen", platen(), PRINT, "rail")
     catch_parts(add)
