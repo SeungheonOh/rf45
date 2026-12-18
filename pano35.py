@@ -5,6 +5,8 @@ from body import BUY, PRINT, axial, block, layout, pin, ring, rounded, taper
 from fasteners import along_y, button
 
 WIDTH, HEIGHT = 165., 35.
+FUNNEL_END = 71.5
+CUP = 26
 BASE = .14
 PITCH = 4.75
 PERFS = 12
@@ -34,8 +36,8 @@ def carrier():
     right = rounded(block(82, 139, 2, 28.5, -35, 35), "|Z", 3)
     shell = shell.fuse(left, right, wings, flange)
     recess = axial(0, 0, seat, face + 1, layout.retention.rim_radius + layout.baffle.pocket_clearance)
-    funnel = taper(1, seat, (WIDTH, HEIGHT), (71.5, HEIGHT))
-    chamber = axial(0, 0, 26, seat, mouth)
+    funnel = taper(1, seat, (WIDTH, HEIGHT), (FUNNEL_END, HEIGHT))
+    chamber = axial(0, 0, CUP, seat, mouth)
     shell = shell.cut(recess, chamber, funnel, block(-WIDTH/2, WIDTH/2, -1, 1, -HEIGHT/2, HEIGHT/2))
     for xpos, zpos in layout.receiver_sites():
         shell = shell.cut(axial(xpos, zpos, face - 7, face + 1, PILOT_M4))
