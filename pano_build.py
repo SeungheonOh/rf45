@@ -5,6 +5,7 @@ from pathlib import Path
 
 import cadquery as cq
 import trimesh
+import vtk
 
 from body import COLORS, PRINT
 from mechanism import OUT, lens
@@ -13,7 +14,7 @@ import pano_check
 import pano_drive
 import pano_light
 import pano_lever
-from render import render
+from render import aim, capture_frame, render, stage
 
 FOLDER = OUT/"pano35"
 
@@ -75,19 +76,45 @@ def meshes(parts):
         path = folder/(name+".stl")
         solid.translate(offset).exportStl(str(path), tolerance=.008, angularTolerance=.08, relative=False)
         mesh = trimesh.load_mesh(path)
+        if (mesh.area_faces == 0).any():
+            mesh.update_faces(mesh.area_faces > 0)
+            mesh.export(path)
+            mesh = trimesh.load_mesh(path)
         assert mesh.is_volume and mesh.body_count == 1, name
-        error = abs(mesh.volume/solid.Volume()-1)
+        volume = solid.Volume(1e-6)
+        error = abs(mesh.volume/volume-1)
         assert error < .003, (name, error)
         reports[name] = {"file": str(path.relative_to(FOLDER)), "extents_mm": mesh.extents.round(3).tolist(),
-                         "volume_cm3": round(solid.Volume()/1000, 3), "volume_error": round(float(error), 6)}
+                         "volume_cm3": round(volume/1000, 3), "volume_error": round(float(error), 6)}
     return reports
+
+
+def studio(data, target, view, look, width, size):
+    actors, display, window = stage(data, size)
+    for name, actor in actors.items():
+        if data[name][2] in ("graphite", "ebony", "slide"):
+            finish = actor.GetProperty()
+            finish.SetAmbient(.24)
+            finish.SetSpecular(.23)
+            finish.SetSpecularPower(34)
+    rim = vtk.vtkLight()
+    rim.SetLightTypeToCameraLight()
+    rim.SetPosition(-1, 1.5, -.8)
+    rim.SetColor(.81, .91, 1)
+    rim.SetIntensity(.64)
+    display.AddLight(rim)
+    aim(display, view, look, width)
+    capture_frame(window, size).save(OUT/target)
+    window.Finalize()
 
 
 def drawings(camera, parts, rewind):
     def draw(name, data, view, target, width, size):
-        render(data, Path("pano35")/(name+".png"), view, target, width, size)
+        renderer = studio if name in ("back", "advance", "rewind", "unlocked", "paddle") else render
+        renderer(data, Path("pano35")/(name+".png"), view, target, width, size)
     draw("mounted", camera | parts, (.48, 1, .41), (7, 31, 0), 294, (1750, 1680))
-    draw("back", parts, (.42, -1, .48), (11, 0, 5), 148, (1800, 1050))
+    draw("back", parts, (-.45, -1, .54), (10, 0, 5), 157, (1960, 1180))
+    draw("paddle", parts, (.52, -1, .57), (11, 1, 4), 156, (1960, 1180))
     unlocked = pano_check.door_open(parts)
     draw("unlocked", unlocked, (0, -1, .02), (10, -1, 7), 129, (1800, 980))
     door_group = {name: part for name, part in unlocked.items()
@@ -97,8 +124,8 @@ def drawings(camera, parts, rewind):
     draw("loaded", opened, (.13, -1, .19), (10, 1, 4), 139, (1800, 1010))
     empty = {name: part for name, part in opened.items() if not name.startswith(("film", "roll", "cassette"))}
     draw("gate", empty, (0, -1, .02), (10, 0, 3), 136, (1800, 940))
-    draw("advance", parts, (.66, -.7, .83), (81, -1, 37), 83, (1650, 950))
-    draw("rewind", rewind, (.4, -1, .85), (80, 0, 40), 85, (1650, 950))
+    draw("advance", parts, (.58, -.78, .8), (84, -4, 34), 86, (1650, 1000))
+    draw("rewind", rewind, (.39, -.65, 1.3), (93, -3, 38), 86, (1650, 1000))
     exposed = {name: part for name, part in empty.items()
                if not name.startswith(("housing", "wind_cap", "wind_M3", "clutch"))}
     draw("gears", exposed, (0, -.43, 1), (68, 2, 35), 82, (1600, 1010))
