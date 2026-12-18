@@ -6,13 +6,15 @@
 
 ![Compact back with both catches locked](back.png)
 
-**No tools for a roll change.** The two ribbed paddles turn 90°; the door and pressure plate lift off together. The cassette fork pulls up and stays captive. No screw moves between shooting and rewind. The four M4 screws are only for changing the entire back.
+**No tools for a roll change.** The two rear catches turn 90°; the door and pressure plate lift off together. The cassette fork pulls up and stays captive. No screw moves between shooting and rewind. The four M4 screws are only for changing the entire back.
 
-At rest the complete back is **223.25 wide × 108.25 high × 66.05 deep** including the mount and controls. The ribbed lever projects just 6.25 mm past the 217 mm body. The scalloped wheel doubles as the lift clutch. Only the red release projects behind the door grips. Leave space to swing the lever outward and toward the lens, pull the tab, lift both knobs and withdraw the door.
+At rest the complete back is **223.70 wide × 108.25 high × 66.05 deep** including the mount and controls. The door flows into two broad handholds, with no separate grip pads. The scalloped wheel doubles as the lift clutch.
+
+The [thumb paddle](paddle.png) wraps around the right rear corner. Its front-to-back span is **27.73 mm**, up from 14.7 mm, and its height is 11.2 mm. The five shallow flutes face your thumb. The paddle projects 6.70 mm past the 217 mm body when parked, reaching 21.79 mm beyond it during the stroke. Leave additional room for your thumb, the release, both lift knobs and the door.
 
 ## How the stop works
 
-![Direct take-up stop and lever at rest](advance.png)
+![Scalloped wheel and thumb paddle at rest](advance.png)
 
 The underside of the side lever carries a curved printed pawl. It pushes the **18-tooth upper ratchet** inside the shoulder. A second pawl holds the winding drum during lever return. Turning the scalloped wheel by hand drives the same drum. Two printed pins under the wheel couple both inputs to the take-up shaft. The center screw is a permanent retainer.
 
@@ -78,7 +80,7 @@ Directions refer to looking at the camera from **behind**. Rotation is viewed fr
 
 ![Quarter-turn catches open: top points left, bottom points right](unlocked.png)
 
-1. Support the door. From behind, rotate both paddles 90° clockwise to horizontal. Pull the ribbed grips straight back. The plate and both catches come away with the door. Lift the left knob, remove the cassette and lower the knob. If you are not sure the film is fully rewound, open only in darkness.
+1. Support the door. From behind, rotate both catches 90° clockwise to horizontal. Grip the curved ends and pull straight back. The plate and both catches come away with the door. Lift the left knob, remove the cassette and lower the knob. If you are not sure the film is fully rewound, open only in darkness.
 2. Lower the right wheel, gently turning it until both pins seat. Pull the tab back, rotate it to run left–right and release. Verify that the drive is coupled before loading. Keep both knobs down during shooting.
 
 ## Load and advance
@@ -111,6 +113,7 @@ Film dimensions: [ISO 1007:2000, Table 2](https://previewnorm.com/iso/ISO%201007
 ## Verification before photography
 
 - The [report](checks.json) checks static assembly overlaps, register, gate, screw paths, gear and Geneva sections, sprocket, slide and knob phases, selected lever sections over the stroke and a separate rewind assembly. The ideal closed chamber isolates air with **throat and journals plugged**. A 0.10 mm door lift reconnects it. This is not a physical light test.
+- The lever check covers 63 positions at 12 heights. A separate projection of 11 paddle sections gives 0.94 mm minimum sampled clearance to the shoulder outline. This excludes the connecting arm, which intentionally contacts the slot ends. Check for rubbing, flex and free return on the actual print before loading.
 - The reload check samples both quarter turns, travel stops and locked retention, moves the door clear, lifts the fork and withdraws the cartridge. The raised wheel pins clear the spinning flange by 1.00 mm. Verify by hand that both catches resist accidental rotation, the corners stay flat under spring load and the drive stays coupled in every shooting orientation.
 - First prove the direct stop without film. Then run a sacrificial roll in both directions. Check the brake catches at different spool phases, that the follower has clearance and the lever never drives past a locked knob. Mark successive gate edges and verify average 27-perforation steps. Inspect for buckling, torn holes, scratches, backlash and frame overlap.
 - Centered stock gives only 0.175 mm nominal clearance to each perforation row. Check edge tracking: tolerances or side play can put holes into a 25 mm frame.
