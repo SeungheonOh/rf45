@@ -1,21 +1,44 @@
 {
   "timing": {
-    "perfs_per_frame": 36.0,
-    "pitch_mm": 171.0,
-    "gap_mm": 6.0,
-    "gear_clearance_mm": 0.1035,
+    "perfs_per_frame": 27.0,
+    "pitch_mm": 128.25,
+    "gap_mm": 8.25,
+    "meter_turns": 2.25,
+    "gear_teeth": [
+      24,
+      54
+    ],
+    "gear_clearance_mm": 0.1038,
     "geneva_clearance_mm": 0.23,
     "gear_samples": 121,
     "geneva_samples": 721,
-    "count_step_degrees": 36.0,
-    "parked_to_cam_mm": 1.428
+    "count_step_degrees": 36.0
   },
   "film": {
     "tangent_samples": 121,
     "min_teeth_per_row": 1,
     "pitch_margin_mm": 0.312,
+    "gate_mm": [
+      120.0,
+      25.0
+    ],
+    "nominal_perforation_margin_mm": 0.175,
     "radius_1650mm_at_160um_mm": 11.095,
-    "gate_diagonal_mm": 168.671
+    "gate_diagonal_mm": 122.577
+  },
+  "lever": {
+    "stroke_deg": 102,
+    "swept_positions": 103,
+    "ratchet_teeth": 18,
+    "full_clicks_per_stroke": 5
+  },
+  "stop": {
+    "brake_teeth": 36,
+    "capture_angle_bound_deg": 10.0,
+    "one_tooth_at_full_roll_mm": 1.936,
+    "min_gap_from_tooth_phase_only_mm": 6.314,
+    "cam_clearance_during_capture_mm": 0.401,
+    "brake_running_gap_mm": 1.25
   },
   "enclosure": {
     "door_closed": "isolated with throat and shaft bores capped",
@@ -28,30 +51,60 @@
       "extents_mm": [
         94.0,
         57.95,
-        15.95
+        18.75
       ],
-      "volume_cm3": 23.246,
-      "volume_error": 1e-05
+      "volume_cm3": 24.158,
+      "volume_error": 1.3e-05
     },
     "latch": {
       "file": "print/latch.stl",
       "extents_mm": [
-        41.0,
-        21.702,
-        3.35
+        62.0,
+        43.0,
+        15.2
       ],
-      "volume_cm3": 0.934,
-      "volume_error": 7e-06
+      "volume_cm3": 3.624,
+      "volume_error": 1.6e-05
+    },
+    "return_leaf": {
+      "file": "print/return_leaf.stl",
+      "extents_mm": [
+        29.5,
+        8.6,
+        4.0
+      ],
+      "volume_cm3": 0.32,
+      "volume_error": 2.6e-05
+    },
+    "slide_guide_0": {
+      "file": "print/slide_guide_0.stl",
+      "extents_mm": [
+        10.0,
+        9.998,
+        6.5
+      ],
+      "volume_cm3": 0.227,
+      "volume_error": 0.000264
+    },
+    "slide_guide_1": {
+      "file": "print/slide_guide_1.stl",
+      "extents_mm": [
+        10.0,
+        9.998,
+        6.5
+      ],
+      "volume_cm3": 0.227,
+      "volume_error": 0.000264
     },
     "frame_54T": {
       "file": "print/frame_54T.stl",
       "extents_mm": [
-        44.797,
-        44.751,
+        41.351,
+        41.308,
         12.71
       ],
-      "volume_cm3": 9.036,
-      "volume_error": 9.3e-05
+      "volume_cm3": 8.121,
+      "volume_error": 9.8e-05
     },
     "counter": {
       "file": "print/counter.stl",
@@ -63,6 +116,16 @@
       "volume_cm3": 6.512,
       "volume_error": 1.4e-05
     },
+    "meter_drive": {
+      "file": "print/meter_drive.stl",
+      "extents_mm": [
+        19.196,
+        19.196,
+        26.35
+      ],
+      "volume_cm3": 1.895,
+      "volume_error": 0.000129
+    },
     "meter_drum": {
       "file": "print/meter_drum.stl",
       "extents_mm": [
@@ -73,16 +136,6 @@
       "volume_cm3": 8.918,
       "volume_error": 0.000254
     },
-    "meter_drive": {
-      "file": "print/meter_drive.stl",
-      "extents_mm": [
-        15.825,
-        15.994,
-        26.35
-      ],
-      "volume_cm3": 1.564,
-      "volume_error": 0.000156
-    },
     "wind_drum": {
       "file": "print/wind_drum.stl",
       "extents_mm": [
@@ -92,16 +145,6 @@
       ],
       "volume_cm3": 5.7,
       "volume_error": 0.000268
-    },
-    "wind_drive": {
-      "file": "print/wind_drive.stl",
-      "extents_mm": [
-        28.0,
-        28.0,
-        27.35
-      ],
-      "volume_cm3": 5.37,
-      "volume_error": 3.6e-05
     },
     "rewind": {
       "file": "print/rewind.stl",
@@ -116,12 +159,12 @@
     "carrier": {
       "file": "print/carrier.stl",
       "extents_mm": [
-        271.0,
+        284.677,
         74.3,
         102.0
       ],
-      "volume_cm3": 323.806,
-      "volume_error": 1e-05
+      "volume_cm3": 382.812,
+      "volume_error": 7e-06
     },
     "door": {
       "file": "print/door.stl",
@@ -152,10 +195,70 @@
       ],
       "volume_cm3": 0.202,
       "volume_error": 0.000264
+    },
+    "wind_drive": {
+      "file": "print/wind_drive.stl",
+      "extents_mm": [
+        22.5,
+        22.496,
+        34.0
+      ],
+      "volume_cm3": 2.9,
+      "volume_error": 0.000262
+    },
+    "wind_knob": {
+      "file": "print/wind_knob.stl",
+      "extents_mm": [
+        29.4,
+        29.4,
+        19.75
+      ],
+      "volume_cm3": 6.592,
+      "volume_error": 0.000161
+    },
+    "wind_cap": {
+      "file": "print/wind_cap.stl",
+      "extents_mm": [
+        10.1,
+        10.098,
+        1.25
+      ],
+      "volume_cm3": 0.089,
+      "volume_error": 0.000264
+    },
+    "lever": {
+      "file": "print/lever.stl",
+      "extents_mm": [
+        28.595,
+        64.3,
+        14.68
+      ],
+      "volume_cm3": 4.542,
+      "volume_error": 5.2e-05
+    },
+    "pump_pawl": {
+      "file": "print/pump_pawl.stl",
+      "extents_mm": [
+        24.475,
+        26.985,
+        4.4
+      ],
+      "volume_cm3": 0.412,
+      "volume_error": 0.0
+    },
+    "hold_pawl": {
+      "file": "print/hold_pawl.stl",
+      "extents_mm": [
+        32.054,
+        9.729,
+        4.4
+      ],
+      "volume_cm3": 0.412,
+      "volume_error": 0.0
     }
   },
   "infinity": {
-    "pairs_checked": 132,
+    "pairs_checked": 184,
     "register_mm": 70.8,
     "receiver_sites_xz_mm": [
       [
@@ -182,7 +285,7 @@
     }
   },
   "close": {
-    "pairs_checked": 132,
+    "pairs_checked": 184,
     "register_mm": 84.8,
     "receiver_sites_xz_mm": [
       [
@@ -208,89 +311,91 @@
       "bench_only": 4
     }
   },
+  "rewind_pairs": 178,
   "step_solids": {
-    "back": 38,
-    "mounted": 177
+    "back": 52,
+    "mounted": 191,
+    "rewind": 52
   },
   "pupil": {
     "extension_0_f16": {
       "back": {
-        "full_height_unclipped_width_mm": 165.0,
+        "full_height_unclipped_width_mm": 120.0,
         "center_fraction": 1.0,
         "end_midpoint_fraction": 1.0,
         "corner_fraction": 1.0
       },
       "plus_mount": {
-        "full_height_unclipped_width_mm": 145.0,
+        "full_height_unclipped_width_mm": 120.0,
         "center_fraction": 1.0,
-        "end_midpoint_fraction": 0.0,
-        "corner_fraction": 0.0
+        "end_midpoint_fraction": 1.0,
+        "corner_fraction": 1.0
       },
       "plus_rear_rim": {
-        "full_height_unclipped_width_mm": 145.0,
+        "full_height_unclipped_width_mm": 120.0,
         "center_fraction": 1.0,
-        "end_midpoint_fraction": 0.0,
-        "corner_fraction": 0.0
+        "end_midpoint_fraction": 1.0,
+        "corner_fraction": 1.0
       }
     },
     "extension_0_f4": {
       "back": {
-        "full_height_unclipped_width_mm": 153.0,
+        "full_height_unclipped_width_mm": 120.0,
         "center_fraction": 1.0,
-        "end_midpoint_fraction": 0.7734375,
-        "corner_fraction": 0.7708333333333334
+        "end_midpoint_fraction": 1.0,
+        "corner_fraction": 1.0
       },
       "plus_mount": {
-        "full_height_unclipped_width_mm": 129.0,
+        "full_height_unclipped_width_mm": 120.0,
         "center_fraction": 1.0,
-        "end_midpoint_fraction": 0.203125,
-        "corner_fraction": 0.2604166666666667
+        "end_midpoint_fraction": 1.0,
+        "corner_fraction": 1.0
       },
       "plus_rear_rim": {
-        "full_height_unclipped_width_mm": 126.0,
+        "full_height_unclipped_width_mm": 120.0,
         "center_fraction": 1.0,
-        "end_midpoint_fraction": 0.203125,
-        "corner_fraction": 0.2604166666666667
+        "end_midpoint_fraction": 1.0,
+        "corner_fraction": 1.0
       }
     },
     "extension_14_f16": {
       "back": {
-        "full_height_unclipped_width_mm": 138.0,
+        "full_height_unclipped_width_mm": 120.0,
         "center_fraction": 1.0,
-        "end_midpoint_fraction": 0.0,
-        "corner_fraction": 0.0
+        "end_midpoint_fraction": 1.0,
+        "corner_fraction": 1.0
       },
       "plus_mount": {
-        "full_height_unclipped_width_mm": 114.0,
+        "full_height_unclipped_width_mm": 117.0,
         "center_fraction": 1.0,
-        "end_midpoint_fraction": 0.0,
-        "corner_fraction": 0.0
+        "end_midpoint_fraction": 0.9739583333333334,
+        "corner_fraction": 0.796875
       },
       "plus_rear_rim": {
-        "full_height_unclipped_width_mm": 114.0,
+        "full_height_unclipped_width_mm": 117.0,
         "center_fraction": 1.0,
-        "end_midpoint_fraction": 0.0,
-        "corner_fraction": 0.0
+        "end_midpoint_fraction": 0.9739583333333334,
+        "corner_fraction": 0.796875
       }
     },
     "extension_14_f4": {
       "back": {
-        "full_height_unclipped_width_mm": 128.0,
+        "full_height_unclipped_width_mm": 120.0,
         "center_fraction": 1.0,
-        "end_midpoint_fraction": 0.0,
-        "corner_fraction": 0.0
+        "end_midpoint_fraction": 1.0,
+        "corner_fraction": 1.0
       },
       "plus_mount": {
-        "full_height_unclipped_width_mm": 99.0,
+        "full_height_unclipped_width_mm": 102.0,
         "center_fraction": 1.0,
-        "end_midpoint_fraction": 0.0,
-        "corner_fraction": 0.0
+        "end_midpoint_fraction": 0.6328125,
+        "corner_fraction": 0.5651041666666666
       },
       "plus_rear_rim": {
-        "full_height_unclipped_width_mm": 99.0,
+        "full_height_unclipped_width_mm": 102.0,
         "center_fraction": 1.0,
-        "end_midpoint_fraction": 0.0,
-        "corner_fraction": 0.0
+        "end_midpoint_fraction": 0.6328125,
+        "corner_fraction": 0.5651041666666666
       }
     }
   }
