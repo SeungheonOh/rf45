@@ -17,8 +17,8 @@ import pano_lever as pump
 def film_parts(add):
     center = frame.SUPPLY
     can = pin(center, -21.3, 20.8, 12.65)
-    mouth = block(-105, -96, -2.5, 2.5, -18.8, 18.8)
-    key = block(-113.05, -110.95, 5.6, 15.4, 15, 20)
+    mouth = block(-74, -65, -2.5, 2.5, -18.8, 18.8)
+    key = block(-82.05, -79.95, 5.6, 15.4, 15, 20)
     can = can.fuse(mouth, pin(center, -26.35, -21, 5.5))
     can = can.cut(pin(center, 14, 22, 4.6)).fuse(key)
     add("cassette_135", can, BUY, "ebony")
@@ -29,14 +29,14 @@ def film_parts(add):
     def tangent(center, size, phase=angle):
         return center.real+size*math.sin(phase), center.imag-size*math.cos(phase)
     outer = frame.RADIUS+frame.BASE
-    strip = (cq.Workplane("XY", origin=(0, 0, -17.475)).moveTo(-96, 0).lineTo(frame.METER.real, 0)
+    strip = (cq.Workplane("XY", origin=(0, 0, -17.475)).moveTo(-65, 0).lineTo(frame.METER.real, 0)
              .threePointArc(tangent(frame.METER, frame.RADIUS, angle/2), tangent(frame.METER, frame.RADIUS))
              .lineTo(*tangent(frame.TAKEUP, radius)).lineTo(*tangent(frame.TAKEUP, radius+frame.BASE))
              .lineTo(*tangent(frame.METER, outer))
              .threePointArc(tangent(frame.METER, outer, angle/2), (frame.METER.real, -frame.BASE))
-             .lineTo(-96, -frame.BASE).close().extrude(34.95).val())
+             .lineTo(-65, -frame.BASE).close().extrude(34.95).val())
     holes = []
-    for index in range(-40, 6):
+    for index in range(-29, 6):
         xpos = frame.METER.real+index*frame.PITCH
         for row in (-frame.ROW, frame.ROW):
             holes.append(block(xpos-.99, xpos+.99, -1, 2, row-1.4, row+1.4))
@@ -47,9 +47,7 @@ def installed(prints):
     parts = prints.copy()
     cuts = [axial(xpos, zpos, layout.box_front-7, layout.box_front+1, 2)
             for xpos, zpos in layout.receiver_sites()]
-    cuts += [axial(xpos, zpos, frame.BACK-1, frame.BACK+8, 1.5) for xpos, zpos in frame.DOOR_SITES]
     cuts += [pin(site, 36.5, drive.CAM+.4, 1.5) for site in drive.HOLES]
-    cuts.append(pin(frame.KEEP, 36, 44, 1.5))
     def tap(name, tools):
         solid, role, color = parts[name]
         opened = solid.cut(*tools)
@@ -58,11 +56,15 @@ def installed(prints):
     tap("carrier", cuts)
     for name, site in (("meter", frame.METER), ("wind", frame.TAKEUP)):
         tap(name+"_drum", [pin(site, 10, 17, 1.5)])
-    tap("housing", [pin(site, 47.45, drive.TOP+1, 1.5) for site in drive.GUIDES]
-        + [pin(drive.PARK, 47.5, drive.TOP+1, 1.5)])
-    tap("wind_drive", [pin(pump.DOG, 36.05, 40, 1.5)])
-    for name, angle in (("lever", pump.PARK_ANGLE+pump.PAWL_ANGLE), ("carrier", pump.HOLD_ANGLE)):
-        tap(name, [pin(frame.TAKEUP+pump.turn(site, angle), 35.15, 40, 1) for site in pump.FOOT])
+    tap("door", [axial(xpos, zpos, -14.3, frame.BACK+1, 1) for xpos, zpos in frame.FLOAT])
+    tap("fork", [pin(frame.SUPPLY, 29, 41, 1.5)])
+    tap("latch", [pin(drive.PARK, drive.PARK_HEIGHT-1, drive.SLIDE+3.2, 1.5)])
+    for index, level in enumerate(frame.CATCHES):
+        tap(f"key_{index}", [axial(0, level, -18, -7.5, 1.5)])
+    tap("housing", [pin(site, 47.45, drive.TOP+1, 1.5) for site in drive.GUIDES])
+    for name, angle, sites in (("lever", pump.PARK_ANGLE+pump.PAWL_ANGLE, pump.FOOT),
+                               ("carrier", pump.HOLD_ANGLE, pump.ANCHOR)):
+        tap(name, [pin(frame.TAKEUP+pump.turn(site, angle), 35.15, 40, 1) for site in sites])
     return parts
 
 
@@ -109,11 +111,8 @@ def fit(parts, camera, extension):
 def access(parts, camera):
     tools = [axial(xpos, zpos, layout.fork_front+2.21, 142, 3.8)
              for xpos, zpos in layout.receiver_sites()]
-    tools.append(pin(drive.PARK, drive.SLIDE+4.01, 125, 2))
-    tools.append(pin(pump.DOG, 48.61, 125, 2))
-    tools.append(pin(frame.KEEP, 47.91, 125, 2))
-    tools.append(pin(frame.SUPPLY, 48.01, 72, 13))
-    bench = [pin(center, drive.TOP+1.66+(4 if center == drive.HOLES[-1] else 0), 125, 2)
+    tools.append(pin(frame.SUPPLY, 48.01, 48.01+frame.FORK_TRAVEL, 13))
+    bench = [pin(center, drive.TOP+1.66+(4 if center == drive.HOLES[-1] else -1.8), 125, 2)
              for center in drive.HOLES]
     for probes, assembly in ((tools, camera | parts), (bench, parts)):
         for probe in probes:
@@ -129,7 +128,7 @@ def enclosure(parts):
     volume = block(-140, 150, -20, 42, -55, 60)
     caps = [axial(0, 0, layout.insert_face, 39, 41)]
     for site in (frame.METER, frame.TAKEUP, frame.SUPPLY):
-        caps.append(pin(site, 28, 30, 4.5))
+        caps.append(pin(site, 32, 33, 4.5))
         if site != frame.SUPPLY:
             caps.append(pin(site, -33, -30, 2.1))
     air = volume.cut(carrier, *caps)
@@ -139,14 +138,69 @@ def enclosure(parts):
     assert vented(air.cut(door.translate((0, -.1, 0))))
     plate = parts["platen"][0]
     assert plate.distance(carrier) < 1e-6 and plate.distance(door) < 1e-6
-    assert plate.translate((0, .02, 0)).intersect(carrier).Volume() > 18
+    contact = plate.translate((0, .02, 0)).intersect(carrier).Volume()/.02
+    assert contact > 2*plate.BoundingBox().xlen*2.7
     assert abs(plate.BoundingBox().ymax + frame.BASE) < 1e-5
     for shift in (1, 3, 7, 12, 18, 27):
         moved = door.translate((0, -shift, 0))
         assert abs(carrier.intersect(moved).Volume()) < 1e-5
         assert abs(carrier.intersect(plate.translate((0, -shift, 0))).Volume()) < 1e-5
-    return dict(door_closed="isolated with throat and shaft bores capped",
+    return dict(door_closed="isolated with throat and shaft bores capped", platen_support_mm2=round(contact, 2),
                 door_lift_0_1mm="connected", withdrawal_samples=6)
+
+
+def bundle(parts, names):
+    return cq.Compound.makeCompound([parts[name][0] for name in names])
+
+
+def door_open(parts):
+    opened = parts.copy()
+    for index, level in enumerate(frame.CATCHES):
+        for key in ("key", "turn", "turn_M3x8"):
+            name = f"{key}_{index}"
+            solid, role, color = parts[name]
+            opened[name] = solid.rotate((0, 0, level), (0, 1, level), 90), role, color
+    return opened
+
+
+def reload_check(parts, camera):
+    opened = door_open(parts)
+    shell = parts["carrier"][0]
+    door = parts["door"][0]
+    for index, level in enumerate(frame.CATCHES):
+        def turned(name, angle):
+            return parts[f"{name}_{index}"][0].rotate((0, 0, level), (0, 1, level), angle)
+        zone = block(-18, 18, -21, 1, level-17, level+17)
+        seat, skin = shell.intersect(zone), door.intersect(zone)
+        for angle in range(0, 91, 10):
+            rotor, paddle = turned("key", angle), turned("turn", angle)
+            for first, second in ((rotor, seat), (rotor, skin), (paddle, skin)):
+                assert abs(first.intersect(second).Volume()) < 1e-5, (level, angle)
+        for angle in (-3, 93):
+            assert turned("turn", angle).intersect(skin).Volume() > .01
+        assert turned("key", 0).translate((0, -.2, 0)).intersect(seat).Volume() > 1
+    group = [name for name in opened if name.startswith(("key_", "turn_", "float_", "door", "platen"))]
+    removable = bundle(opened, group)
+    fixed = bundle(parts | camera, [name for name in parts | camera if name not in group])
+    for travel in (.2, 2, 4, 7, 12, 25):
+        shifted = removable.translate((0, -travel, 0))
+        assert abs(shifted.intersect(fixed).Volume()) < 1e-5, travel
+    free = frame.platen(free=True)
+    plate = free.translate((0, frame.BACK-free.BoundingBox().ymin, 0))
+    assert abs(plate.intersect(bundle(parts, [name for name in group if name != "platen"])).Volume()) < 1e-5
+    fork = bundle(parts, ["fork", "rewind", "fork_M3x14"])
+    can = parts["cassette_135"][0]
+    for travel in range(frame.FORK_TRAVEL+1):
+        raised = fork.translate((0, 0, travel))
+        assert abs(raised.intersect(shell).Volume()) < 1e-5
+        assert abs(raised.intersect(can).Volume()) < 1e-5
+    assert raised.translate((0, 0, .2)).intersect(shell).Volume() > 1
+    for travel in range(0, 41, 2):
+        moved = can.translate((0, -travel, 0))
+        assert abs(moved.intersect(shell).Volume()) < 1e-5, travel
+        assert abs(moved.intersect(raised).Volume()) < 1e-5
+    return dict(captive_turns=len(frame.CATCHES), turn_degrees=90, samples_per_catch=10,
+                captive_door_parts=len(group), fork_lift_mm=frame.FORK_TRAVEL, cassette_samples=21)
 
 
 def profile(solid, height):
@@ -248,20 +302,56 @@ def rewind(parts):
     result = parts.copy()
     def move(name, solid):
         result[name] = solid, *parts[name][1:]
-    move("dog_M3x10", pump.screw(3, 10, drive.PARK, drive.SLIDE+4))
-    move("return_leaf", drive.return_leaf(drive.LIFT))
-    move("latch", parts["latch"][0].translate((0, -drive.LIFT, 0)))
+    move("clutch", parts["clutch"][0].translate((0, 0, pump.CLUTCH_TRAVEL)))
+    park = drive.PARK.real, drive.PARK.imag
+    shift = (0, -drive.PARK_LIFT, 0)
+    move("park_tab", parts["park_tab"][0].rotate((*park, 0), (*park, 1), 90).translate(shift))
+    move("park_M3x6", parts["park_M3x6"][0].translate(shift))
+    move("return_leaf", drive.return_leaf(drive.PARK_LIFT))
+    move("latch", parts["latch"][0].translate(shift))
     axis = frame.TAKEUP.real, frame.TAKEUP.imag
     for name in ("lever", "pump_pawl", "pump_M2x8_0", "pump_M2x8_1"):
         move(name, parts[name][0].rotate((*axis, 0), (*axis, 1), 5*360/pump.TEETH))
     return result
 
 
+def clutch_check(parts, parked):
+    axis = frame.TAKEUP.real, frame.TAKEUP.imag
+    shaft = parts["wind_drive"][0]
+    collar = parts["clutch"][0]
+    raised = parked["clutch"][0]
+    for angle in (-2, 2):
+        engaged = shaft.rotate((*axis, 0), (*axis, 1), angle)
+        assert collar.intersect(engaged).Volume() > .01
+    for travel in np.linspace(0, pump.CLUTCH_TRAVEL, 9):
+        moved = collar.translate((0, 0, travel))
+        for name in ("wind_drive", "wind_knob", "wind_cap"):
+            assert abs(moved.intersect(parts[name][0]).Volume()) < 1e-5, (name, travel)
+    assert raised.translate((0, 0, .2)).intersect(parts["wind_cap"][0]).Volume() > 1
+    flange = pin(frame.TAKEUP, 35.35, 39.45, pump.PIVOT)
+    gap = raised.distance(flange)
+    assert gap > .85 and raised.distance(pin(frame.TAKEUP, 39.45, 50, 4)) > .5
+    park = drive.PARK.real, drive.PARK.imag
+    for angle in range(0, 91, 5):
+        tab = parts["park_tab"][0].rotate((*park, 0), (*park, 1), angle).translate((0, -drive.LIFT, 0))
+        assert abs(tab.intersect(parts["housing"][0]).Volume()) < 1e-5
+    assert parked["park_tab"][0].distance(parts["housing"][0]) < 1e-5
+    return dict(lift_mm=pump.CLUTCH_TRAVEL, clearance_to_spinning_flange_mm=round(gap, 3),
+                park_samples=19, park_lift_mm=drive.PARK_LIFT)
+
+
+def package_size(parts):
+    overall = bundle(parts, parts).BoundingBox()
+    dimensions = [round(length, 2) for length in (overall.xlen, overall.zlen, overall.ylen)]
+    assert dimensions[0] <= 217.01 and dimensions[1] <= 116 and dimensions[2] <= 83
+    return dict(rest_width_height_depth_mm=dimensions, shell_width_mm=frame.RIGHT-frame.LEFT)
+
+
 def transport(parts):
     radius = frame.RADIUS
     teeth = profile(parts["meter_drum"][0], frame.ROW)
     axis = frame.METER.real, frame.METER.imag
-    web = box(88, -frame.BASE, 102, -1e-5)
+    web = box(axis[0]-7, -frame.BASE, axis[0]+7, -1e-5)
     worst, engaged = math.inf, 10
     for angle in np.linspace(0, 360/frame.PERFS, 121):
         contact = rotate(teeth, angle, origin=axis).intersection(web)

@@ -86,24 +86,28 @@ def meshes(parts):
 def drawings(camera, parts, rewind):
     def draw(name, data, view, target, width, size):
         render(data, Path("pano35")/(name+".png"), view, target, width, size)
-    draw("mounted", camera | parts, (.48, 1, .41), (4, 30, 0), 294, (1800, 1510))
-    draw("back", parts, (-.27, -1, .58), (9, -2, 6), 164, (1900, 960))
+    draw("mounted", camera | parts, (.48, 1, .41), (7, 31, 0), 294, (1750, 1680))
+    draw("back", parts, (-.32, -1, .42), (10, 0, 11), 148, (1800, 1050))
+    unlocked = pano_check.door_open(parts)
+    draw("unlocked", unlocked, (0, -1, .02), (10, -1, 7), 129, (1800, 980))
+    door_group = {name: part for name, part in unlocked.items()
+                  if name.startswith(("door", "platen", "key_", "turn_", "float_"))}
+    draw("door", door_group, (-.15, 1, .36), (9, -9, 0), 99, (1650, 660))
     opened = {name: part for name, part in parts.items()
-              if not name.startswith(("door", "platen", "housing", "latch", "return_leaf", "guide_", "slide_"))}
-    draw("loaded", opened, (.18, -1, .34), (10, 1, 7), 151, (1900, 940))
+              if name not in door_group and not name.startswith(("housing", "latch", "return_leaf", "guide_", "slide_", "park_"))}
+    draw("loaded", opened, (.18, -1, .34), (10, 1, 7), 149, (1800, 1010))
     exposed = {name: part for name, part in opened.items()
                if not name.startswith(("film", "roll", "cassette"))}
-    draw("gears", exposed, (0, -.38, 1), (85, -5, 40), 98, (1600, 1010))
-    draw("gate", exposed, (0, -1, .02), (10, 0, 6), 141, (1900, 900))
-    draw("advance", parts, (.1, -.36, 1), (100, -4, 38), 88, (1650, 950))
-    draw("rewind", rewind, (0, -.1, 1), (103, -4, 42), 92, (1650, 950))
-    pawls = {name: part for name, part in exposed.items() if name not in ("wind_cap", "wind_M3x40", "dog_M3x10")}
+    draw("gears", exposed, (0, -.38, 1), (57, -5, 40), 96, (1600, 1010))
+    draw("gate", exposed, (0, -1, .02), (10, 0, 6), 136, (1800, 940))
+    draw("advance", parts, (.1, -.48, 1), (58, -4, 38), 95, (1650, 950))
+    draw("rewind", rewind, (-.32, -1, .85), (69, -3, 42), 102, (1650, 950))
+    pawls = {name: part for name, part in exposed.items() if name not in ("wind_cap", "wind_M3x50", "clutch")}
     pawls["wind_knob"] = (pano_lever.ratchet().intersect(pano_lever.pin(pano35.TAKEUP, 38, 44, 16)),
-                           PRINT, "cam")
-    draw("pawls", pawls, (0, -.08, 1), (125, -4, 40), 87, (1100, 1050))
+                           PRINT, "ebony")
+    draw("pawls", pawls, (0, -.08, 1), (97, 0, 40), 87, (1100, 1050))
     draw("platen", {"platen": (pano35.platen(free=True), PRINT, "rail")}, (.32, -1, .45),
-         (0, -3, 0), 67, (1650, 606))
-    draw("door", {"door": parts["door"]}, (-.15, 1, .36), (3, -9, 0), 105, (1650, 606))
+         (0, -3, 0), 56, (1650, 606))
 
 
 def main():
@@ -111,7 +115,7 @@ def main():
     raw = model()
     parts = pano_check.installed(raw)
     print("Checking movement and print meshes", flush=True)
-    report = dict(timing=pano_check.timing(parts), film=pano_check.transport(parts),
+    report = dict(size=pano_check.package_size(parts), timing=pano_check.timing(parts), film=pano_check.transport(parts),
                   lever=pano_check.lever_sweep(parts), stop=pano_check.advance_lock(parts),
                   enclosure=pano_check.enclosure(parts), meshes=meshes(raw))
     camera = reference()
@@ -119,6 +123,9 @@ def main():
     report["infinity"] = pano_check.fit(parts, camera, 0)
     report["close"] = pano_check.fit(parts, reference("_near"), lens.travel)
     rewind = pano_check.rewind(parts)
+    print("Sweeping captive catches, cassette and rewind clutch", flush=True)
+    report["reload"] = pano_check.reload_check(parts, camera)
+    report["clutch"] = pano_check.clutch_check(parts, rewind)
     report["rewind_pairs"] = pano_check.interference(rewind, camera)
     print("Reimporting STEP assemblies", flush=True)
     report["step_solids"] = {"back": export(parts, "Pano35"), "mounted": export(camera | parts, "Mounted"),
