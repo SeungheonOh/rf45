@@ -36,9 +36,9 @@ def model():
     def add(name, solid, role, color):
         assert name not in parts and len(solid.Solids()) == 1 and solid.isValid(), name
         parts[name] = solid.Solids()[0], role, color
-    deck = pano_drive.gearbox(add)
+    deck, cuts = pano_drive.gearbox(add, pano_lever)
     pano_drive.winding(add)
-    pano35.frame_parts(add, deck, pano_lever.carrier_stops())
+    pano35.frame_parts(add, deck, cuts)
     pano_lever.mechanism(add)
     pano_check.film_parts(add)
     return parts
@@ -87,25 +87,30 @@ def drawings(camera, parts, rewind):
     def draw(name, data, view, target, width, size):
         render(data, Path("pano35")/(name+".png"), view, target, width, size)
     draw("mounted", camera | parts, (.48, 1, .41), (7, 31, 0), 294, (1750, 1680))
-    draw("back", parts, (-.32, -1, .42), (10, 0, 11), 148, (1800, 1050))
+    draw("back", parts, (.42, -1, .48), (11, 0, 5), 148, (1800, 1050))
     unlocked = pano_check.door_open(parts)
     draw("unlocked", unlocked, (0, -1, .02), (10, -1, 7), 129, (1800, 980))
     door_group = {name: part for name, part in unlocked.items()
                   if name.startswith(("door", "platen", "key_", "turn_", "float_"))}
     draw("door", door_group, (-.15, 1, .36), (9, -9, 0), 99, (1650, 660))
-    opened = {name: part for name, part in parts.items()
-              if name not in door_group and not name.startswith(("housing", "latch", "return_leaf", "guide_", "slide_", "park_"))}
-    draw("loaded", opened, (.18, -1, .34), (10, 1, 7), 149, (1800, 1010))
-    exposed = {name: part for name, part in opened.items()
-               if not name.startswith(("film", "roll", "cassette"))}
-    draw("gears", exposed, (0, -.38, 1), (57, -5, 40), 96, (1600, 1010))
-    draw("gate", exposed, (0, -1, .02), (10, 0, 6), 136, (1800, 940))
-    draw("advance", parts, (.1, -.48, 1), (58, -4, 38), 95, (1650, 950))
-    draw("rewind", rewind, (-.32, -1, .85), (69, -3, 42), 102, (1650, 950))
-    pawls = {name: part for name, part in exposed.items() if name not in ("wind_cap", "wind_M3x50", "clutch")}
-    pawls["wind_knob"] = (pano_lever.ratchet().intersect(pano_lever.pin(pano35.TAKEUP, 38, 44, 16)),
-                           PRINT, "ebony")
-    draw("pawls", pawls, (0, -.08, 1), (97, 0, 40), 87, (1100, 1050))
+    opened = {name: part for name, part in parts.items() if name not in door_group}
+    draw("loaded", opened, (.13, -1, .19), (10, 1, 4), 139, (1800, 1010))
+    empty = {name: part for name, part in opened.items() if not name.startswith(("film", "roll", "cassette"))}
+    draw("gate", empty, (0, -1, .02), (10, 0, 3), 136, (1800, 940))
+    draw("advance", parts, (.66, -.7, .83), (81, -1, 37), 83, (1650, 950))
+    draw("rewind", rewind, (.4, -1, .85), (80, 0, 40), 85, (1650, 950))
+    exposed = {name: part for name, part in empty.items()
+               if not name.startswith(("housing", "wind_cap", "wind_M3", "clutch"))}
+    draw("gears", exposed, (0, -.43, 1), (68, 2, 35), 82, (1600, 1010))
+    def section(height):
+        cut = pano35.block(10, 130, -40, 40, 30, height)
+        view = exposed.copy()
+        for name in ("lever", "wind_knob", "wind_drive"):
+            solid, role, color = view[name]
+            view[name] = solid.intersect(cut), role, color
+        return view
+    draw("pawls", section(42), (0, -.08, 1), (99, 9, 40), 55, (1100, 1050))
+    draw("stop", section(39.18), (0, -.08, 1), (80, 0, 40), 61, (1600, 1000))
     draw("platen", {"platen": (pano35.platen(free=True), PRINT, "rail")}, (.32, -1, .45),
          (0, -3, 0), 56, (1650, 606))
 

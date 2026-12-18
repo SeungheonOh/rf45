@@ -47,7 +47,7 @@ def installed(prints):
     parts = prints.copy()
     cuts = [axial(xpos, zpos, layout.box_front-7, layout.box_front+1, 2)
             for xpos, zpos in layout.receiver_sites()]
-    cuts += [pin(site, 36.5, drive.CAM+.4, 1.5) for site in drive.HOLES]
+    cuts += [pin(site, 25.55, frame.DECK+1, 1.5) for site in drive.HOLES]
     def tap(name, tools):
         solid, role, color = parts[name]
         opened = solid.cut(*tools)
@@ -58,13 +58,9 @@ def installed(prints):
         tap(name+"_drum", [pin(site, 10, 17, 1.5)])
     tap("door", [axial(xpos, zpos, -14.3, frame.BACK+1, 1) for xpos, zpos in frame.FLOAT])
     tap("fork", [pin(frame.SUPPLY, 29, 41, 1.5)])
-    tap("latch", [pin(drive.PARK, drive.PARK_HEIGHT-1, drive.SLIDE+3.2, 1.5)])
+    tap("latch", [pin(drive.PARK, drive.SLIDE+.6, drive.PARK_HEIGHT+1, 1.5)])
     for index, level in enumerate(frame.CATCHES):
         tap(f"key_{index}", [axial(0, level, -18, -7.5, 1.5)])
-    tap("housing", [pin(site, 47.45, drive.TOP+1, 1.5) for site in drive.GUIDES])
-    for name, angle, sites in (("lever", pump.PARK_ANGLE+pump.PAWL_ANGLE, pump.FOOT),
-                               ("carrier", pump.HOLD_ANGLE, pump.ANCHOR)):
-        tap(name, [pin(frame.TAKEUP+pump.turn(site, angle), 35.15, 40, 1) for site in sites])
     return parts
 
 
@@ -112,7 +108,7 @@ def access(parts, camera):
     tools = [axial(xpos, zpos, layout.fork_front+2.21, 142, 3.8)
              for xpos, zpos in layout.receiver_sites()]
     tools.append(pin(frame.SUPPLY, 48.01, 48.01+frame.FORK_TRAVEL, 13))
-    bench = [pin(center, drive.TOP+1.66+(4 if center == drive.HOLES[-1] else -1.8), 125, 2)
+    bench = [pin(center, drive.TOP-.19, 125, 2)
              for center in drive.HOLES]
     for probes, assembly in ((tools, camera | parts), (bench, parts)):
         for probe in probes:
@@ -128,7 +124,7 @@ def enclosure(parts):
     volume = block(-140, 150, -20, 42, -55, 60)
     caps = [axial(0, 0, layout.insert_face, 39, 41)]
     for site in (frame.METER, frame.TAKEUP, frame.SUPPLY):
-        caps.append(pin(site, 32, 33, 4.5))
+        caps.append(pin(site, 32, 33, 4.5) if site == frame.SUPPLY else pin(site, 26, 28, 4.5))
         if site != frame.SUPPLY:
             caps.append(pin(site, -33, -30, 2.1))
     air = volume.cut(carrier, *caps)
@@ -205,7 +201,9 @@ def reload_check(parts, camera):
 
 def profile(solid, height):
     faces = cq.Workplane(obj=solid).section(height).val().Faces()
-    return unary_union([Polygon([(point.x, point.y) for point in face.outerWire().sample(.001)[0]])
+    def loop(wire):
+        return [(point.x, point.y) for point in wire.sample(.001)[0]]
+    return unary_union([Polygon(loop(face.outerWire()), [loop(wire) for wire in face.innerWires()])
                         for face in faces])
 
 
@@ -214,13 +212,13 @@ def timing(parts):
     dial = drive.DIAL.real, drive.DIAL.imag
     meter = frame.METER.real, frame.METER.imag
     low = drive.GEAR+1
-    large = profile(parts["frame_54T"][0], low)
+    large = profile(parts["frame_45T"][0], low)
     small = profile(parts["meter_drive"][0], low)
     ratio = drive.LARGE/drive.SMALL
     mesh = min(rotate(large, -angle, origin=driver).distance(rotate(small, angle*ratio, origin=meter))
                for angle in np.linspace(0, 360/drive.LARGE, 121))
     star = profile(parts["counter"][0], drive.STAR+1)
-    sector = profile(parts["frame_54T"][0], drive.STAR+1)
+    sector = profile(parts["frame_45T"][0], drive.STAR+1)
     gap = math.inf
     positions = []
     half = 180/drive.STEPS
@@ -248,28 +246,35 @@ def timing(parts):
 def lever_sweep(parts):
     axis = frame.TAKEUP.real, frame.TAKEUP.imag
     travel = pump.LIMIT_ANGLE-pump.PARK_ANGLE
-    arm = profile(parts["lever"][0], 37)
-    base = profile(parts["carrier"][0], 37)
-    finger = profile(parts["pump_pawl"][0], 41)
+    arm = profile(parts["lever"][0], 44)
+    base = profile(parts["housing"][0], 44)
+    finger = profile(parts["lever"][0], 41)
     fixed = profile(parts["hold_pawl"][0], 41)
     teeth = profile(parts["wind_knob"][0], 41)
-    for stroke in range(travel+1):
-        assert rotate(arm, stroke, origin=axis).intersection(base).area < 1e-5, stroke
-        assert rotate(finger, stroke, origin=axis).distance(fixed) > .5
+    levels = (39.12, 39.85, 41, 42.8, 44, 45.3, 45.8, 46.4)
+    for height in levels:
+        section = profile(parts["lever"][0], height)
+        barriers = unary_union([profile(parts[name][0], height)
+                                for name in ("housing", "carrier", "hold_pawl", "latch")])
+        for stroke in range(travel+1):
+            swept = rotate(section, stroke, origin=axis)
+            assert swept.intersection(barriers).area < 1e-5, (height, stroke)
+            if height == 41:
+                assert swept.distance(fixed) > .5
     for limit in (-1, travel+1):
         assert rotate(arm, limit, origin=axis).intersects(base)
     for face in (finger, fixed):
         assert rotate(teeth, -.5, origin=axis).intersection(face).area > .01
         assert rotate(teeth, .5, origin=axis).intersection(face).area < .001
-    return dict(stroke_deg=travel, swept_positions=travel+1, ratchet_teeth=pump.TEETH,
+    return dict(stroke_deg=travel, swept_positions=travel+1, section_heights_mm=levels, ratchet_teeth=pump.TEETH,
                 full_clicks_per_stroke=math.floor(travel*pump.TEETH/360))
 
 
 def advance_lock(parts):
     axis = frame.TAKEUP.real, frame.TAKEUP.imag
     center = drive.DRIVER.real, drive.DRIVER.imag
-    cam = profile(parts["frame_54T"][0], drive.CAM+1)
-    feeler = profile(parts["latch"][0], drive.CAM+1)
+    cam = profile(parts["frame_45T"][0], drive.SLIDE+1)
+    feeler = profile(parts["latch"][0], drive.SLIDE+1)
     brake = profile(parts["wind_knob"][0], drive.SLIDE+2)
     stop = profile(parts["latch"][0], drive.SLIDE+2)
     pitch = 360/pump.BRAKE_TEETH
@@ -294,9 +299,9 @@ def advance_lock(parts):
         assert abs(leaf.intersect(latch).Volume()) < 1e-5
         if lift < 0:
             continue
-        for name in ("housing", "wind_knob", "frame_54T", "slide_guide_0", "slide_guide_1"):
+        for name in ("housing", "wind_knob", "frame_45T", "carrier", "meter_drive"):
             assert abs(latch.intersect(parts[name][0]).Volume()) < 1e-5, name
-    assert abs(parts["wind_knob"][0].intersect(pin(frame.TAKEUP, 39.45, 49.75, 4)).Volume()) < 1e-5
+    assert abs(parts["wind_knob"][0].intersect(pin(frame.TAKEUP, 35.2, 48, 3.45)).Volume()) < 1e-5
     return dict(brake_teeth=pump.BRAKE_TEETH, capture_angle_bound_deg=pitch,
                 one_tooth_at_full_roll_mm=round(max_run, 3),
                 min_gap_from_tooth_phase_only_mm=round(frame_step-frame.WIDTH-max_run, 3),
@@ -315,8 +320,7 @@ def rewind(parts):
     move("return_leaf", drive.return_leaf(drive.PARK_LIFT))
     move("latch", parts["latch"][0].translate(shift))
     axis = frame.TAKEUP.real, frame.TAKEUP.imag
-    for name in ("lever", "pump_pawl", "pump_M2x8_0", "pump_M2x8_1"):
-        move(name, parts[name][0].rotate((*axis, 0), (*axis, 1), 5*360/pump.TEETH))
+    move("lever", parts["lever"][0].rotate((*axis, 0), (*axis, 1), 3*360/pump.TEETH))
     return result
 
 
@@ -333,9 +337,9 @@ def clutch_check(parts, parked):
         for name in ("wind_drive", "wind_knob", "wind_cap"):
             assert abs(moved.intersect(parts[name][0]).Volume()) < 1e-5, (name, travel)
     assert raised.translate((0, 0, .2)).intersect(parts["wind_cap"][0]).Volume() > 1
-    flange = pin(frame.TAKEUP, 35.35, 39.45, pump.PIVOT)
+    flange = pin(frame.TAKEUP, frame.DECK+.35, 35.2, 9.4)
     gap = raised.distance(flange)
-    assert gap > .85 and raised.distance(pin(frame.TAKEUP, 39.45, 50, 4)) > .5
+    assert gap > .85 and raised.distance(pin(frame.TAKEUP, 35.2, 53.35, 3.45)) > .2
     park = drive.PARK.real, drive.PARK.imag
     for angle in range(0, 91, 5):
         tab = parts["park_tab"][0].rotate((*park, 0), (*park, 1), angle).translate((0, -drive.LIFT, 0))
@@ -348,7 +352,7 @@ def clutch_check(parts, parked):
 def package_size(parts):
     overall = bundle(parts, parts).BoundingBox()
     dimensions = [round(length, 2) for length in (overall.xlen, overall.zlen, overall.ylen)]
-    assert dimensions[0] <= 217.01 and dimensions[1] <= 116 and dimensions[2] <= 83
+    assert dimensions[0] <= 224 and dimensions[1] <= 109 and dimensions[2] <= 67
     return dict(rest_width_height_depth_mm=dimensions, shell_width_mm=frame.RIGHT-frame.LEFT)
 
 
