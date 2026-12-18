@@ -3,7 +3,7 @@ import math
 
 import cadquery as cq
 
-from body import BUY, PRINT, block, pin, rounded
+from body import BUY, PRINT, block, pin, rounded, smooth_shell
 from fasteners import button
 from pano35 import (CORE, DECK, JOURNAL, METER, PERFS, PILOT_M3, RADIUS, ROW,
                     SUPPLY, TAKEUP)
@@ -116,9 +116,28 @@ def spool():
     return rotor(barrel.fuse(*flanges).cut(slit, mouth).clean())
 
 
-def knob(radius):
-    points = [polar(radius - (index%4 in (1, 2))*.85, math.tau*index/96) for index in range(96)]
-    return prism(points, 35.35, 43.35)
+def scallop(radius, low, high, count):
+    def rim(inset):
+        points = []
+        for index in range(count*8):
+            angle = math.tau*index/(count*8)
+            reach = radius-inset-1.48*math.cos(angle*count/2)**4
+            points.append(complex(*polar(reach, angle)))
+        return points
+    edge, face = rim(0), rim(1.5)
+    rows = [(low, face), (low, edge), (low+1.45, edge),
+            (high-1.45, edge), (high, edge), (high, face)]
+    return smooth_shell(rows, [0, .3, .7, 1]).rotate((0, 0, 0), (1, 0, 0), 90)
+
+
+def rewind_grip():
+    bar = rounded(block(-11, 11, -4.15, 4.15, 42, 48), "|Z", 4)
+    bar = rounded(bar, ">Z", 2.15)
+    wheel = scallop(13, 35.35, 43.35, 12)
+    knob = wheel.fuse(bar).Solids()[0]
+    heel = [edge for edge in knob.Edges() if abs(edge.Center().z-43.35) < 1e-5
+            and edge.geomType() == "LINE"]
+    return knob.fillet(.55, heel).cut(arrow(True))
 
 
 def arrow(reverse=False):
@@ -141,8 +160,7 @@ def winding(add):
         add(name+"_pin_4x20", pin(center, -35, -15, 2), BUY, "metal")
     fork = pin(0, 15.6, 35.35, JOURNAL).cut(block(-1.37, 1.37, -5, 5, 14, 21.8))
     fork = fork.fuse(pin(0, 22.3, 24.5, 5.7), key(35.35, 40)).cut(pin(0, 29, 41, PILOT_M3))
-    grip = rounded(block(-11, 11, -2.5, 2.5, 42, 48), "|Z", 2.3)
-    rewind = knob(13).cut(arrow(True)).fuse(grip, pin(0, 42, 48, 4))
+    rewind = rewind_grip()
     rewind = rewind.cut(key(35, 40.2, .15), pin(0, 39, 49, 1.7), pin(0, 45, 49, 3.15))
     screw = button(3, 14).rotate((0, 0, 0), (1, 0, 0), 180)
     add("fork", place(fork.clean(), SUPPLY), PRINT, "notch")
@@ -204,8 +222,8 @@ def release():
 
 
 def park_switch():
-    tab = rounded(block(-7.25, 7.25, -4, 4, HIGH+.2, PARK_HEIGHT+1.95), "|Z", 1.7)
-    tab = rounded(tab, ">Z", .65)
+    tab = rounded(block(-7.25, 7.25, -4, 4, HIGH+.2, PARK_HEIGHT+1.95), "|Z", 3.3)
+    tab = rounded(rounded(tab, ">Z", .8), "<Z", .65)
     return place(tab.cut(pin(0, HIGH, PARK_HEIGHT, 2.4), pin(0, PARK_HEIGHT-.2, 46, 3.1)), PARK)
 
 
@@ -225,22 +243,54 @@ def shoulder(low, high, inset=0):
     return rounded(block(11+inset, 118-inset, -18.5+inset, 29.5-inset, low, high), "|Z", 9-inset)
 
 
+def mantle():
+    plan = (cq.Workplane("XY", origin=(0, 0, 35.32))
+            .moveTo(-23, -2)
+            .radiusArc((-15, -10), -8)
+            .bezier([(-4, -10), (-1, -18.5), (20, -18.5)], includeCurrent=True)
+            .lineTo(109, -18.5).radiusArc((118, -9.5), -9)
+            .lineTo(118, 20.5).radiusArc((109, 29.5), -9)
+            .lineTo(20, 29.5)
+            .bezier([(15.6, 29.5), (15.6, 22.4), (10, 22.4)], includeCurrent=True)
+            .lineTo(-15, 22.4).radiusArc((-23, 14.4), -8)
+            .close().extrude(14).val())
+    rise = (cq.Workplane("XZ", origin=(0, 32, 0))
+            .moveTo(-25, 34).lineTo(-25, 39.3).lineTo(-20, 39.3)
+            .bezier([(-9, 39.3), (-9, 39.3), (0, TOP), (3, TOP), (12, TOP)], includeCurrent=True)
+            .lineTo(120, TOP).lineTo(120, 34).close().extrude(55).val())
+    skin = plan.intersect(rise).Solids()[0]
+    edge = [line for line in skin.Edges() if line.Center().x > 117.99 and line.Center().z > TOP-.01]
+    return skin.fillet(3.15, edge)
+
+
+def dial_window():
+    def contour(center, depth, width, length, radius):
+        blank = rounded(block(-width/2, width/2, -length/2, length/2, depth-1, depth), "|Z", radius)
+        loop = cq.Workplane(obj=blank).faces(">Z").wires().val()
+        return loop.translate((DIAL.real, DIAL.imag-DIGITS-center, 0))
+    throat = contour(.5, CEILING-.1, 5.6, 7.2, 1.2)
+    cheek = contour(1.65, TOP-1.55, 6.6, 9.6, 1.85)
+    rim = contour(2.7, TOP-.25, 8.7, 12, 2.85)
+    opening = contour(3.2, TOP+.12, 10.5, 13.5, 3.6)
+    return cq.Solid.makeLoft([throat, cheek, rim, opening])
+
+
 def casing():
     floor = shoulder(25.75, DECK).cut(block(9, 120, -20, -9.95, 25, 32))
     lip = shoulder(35.32, 36.35).intersect(block(9, 120, -20, -8.78, 35, 37))
     rib = shoulder(31, 36).intersect(block(9, 120, -9.95, -8.78, 30, 37))
     base = floor.fuse(lip, rib, block(92.17, 95.83, -15.33, -12.97, 36.35, HIGH+.05))
-    lid = rounded(shoulder(DECK, TOP), ">Z", 2.1)
+    lid = mantle().fuse(shoulder(DECK, 35.32)).clean()
     cavity = shoulder(DECK-1, 45.65, 1.9)
+    relief = rounded(block(-19, 7, -7, 19.5, 34, 36.8), "|Z", 6)
+    lid = lid.cut(rounded(relief, ">Z", 1.25))
     lid = lid.cut(cavity, block(9, 120, -21, -9.95, 30, 36.35),
                   block(49.65, 58.35, -20, -15, 36, 39.55))
     lid = lid.fuse(block(61, 98, -16.6, -12, HIGH+.3, 46))
     for site in (DIAL, DRIVER):
         lid = lid.fuse(pin(site, CEILING, 46, 3.8)).cut(pin(site, CEILING-1, 45.2, 1.62))
     center = DIAL.imag-DIGITS
-    window = (cq.Workplane("XY", origin=(DIAL.real, center-.5, CEILING-.1)).rect(5.2, 7)
-              .workplane(offset=TOP-CEILING+.2).center(0, -2).rect(7.4, 11).loft(ruled=True).val())
-    lid = lid.fuse(pin(complex(DIAL.real, center), CEILING, 46, 6.25)).cut(window)
+    lid = lid.fuse(pin(complex(DIAL.real, center), CEILING, 46, 6.25)).cut(dial_window())
     for site in GUIDES:
         base = base.fuse(pin(site, DECK, 36.35, 2.85), pin(site, 36.35, HIGH+.2, 1.9))
         lid = lid.fuse(pin(site, HIGH+.3, 46, 3.6))
