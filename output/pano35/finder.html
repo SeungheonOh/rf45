@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toyo / 65 — Finder vs. film</title>
+<style>
+:root { color-scheme:dark; --night:#10181b; --ink:#f7f4e9; --muted:#aebfc0; --rule:#354245; --sun:#ffb580 }
+* { box-sizing:border-box }
+body { margin:0; background:var(--night); color:var(--ink); font:16px/1.45 "Helvetica Neue",Arial,sans-serif; font-variant-numeric:tabular-nums }
+main { max-width:1440px; padding:42px 4.3%; margin:auto }
+header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap }
+.eyebrow, h2, th, .tag { color:var(--muted); font:bold 12px/1.4 "Helvetica Neue",Arial,sans-serif; letter-spacing:.14em; text-transform:uppercase }
+.eyebrow { color:var(--sun) }
+h1 { font:normal clamp(34px,4vw,60px)/1.1 Georgia,serif; letter-spacing:-.035em; margin:15px 0 10px }
+h2 { margin:0 }
+h2 span { float:right; font-weight:400; letter-spacing:.04em }
+p { margin:0; color:var(--muted); max-width:82ch }
+strong { color:var(--ink); font-weight:500 }
+a { color:var(--sun); text-decoration:underline; text-underline-offset:.3em }
+nav { display:flex; gap:24px; align-items:center; font-size:14px }
+.views { display:grid; grid-template-columns:24% 1fr; gap:3%; margin-top:34px; border-top:1px solid var(--rule); padding:20px 0 25px }
+figure { margin:0; display:flex; flex-direction:column; gap:15px }
+.mount { margin:auto 0; position:relative }
+canvas { display:block; width:100%; height:auto }
+canvas.rf { border-radius:50%; background:#070b0c; box-shadow:0 0 0 4px #091011,0 0 0 5px #354245 }
+canvas.film { box-shadow:0 0 0 5px #070e10 }
+.controls { display:flex; gap:20px; align-items:center; flex-wrap:wrap; padding:20px 0; border-block:1px solid var(--rule) }
+.buttons { display:flex; flex-wrap:wrap; gap:5px }
+button { color:var(--ink); background:none; border:1px solid #47565b; font:inherit; font-size:14px; border-radius:5px; cursor:pointer; padding:7px 13px }
+button[aria-pressed=true] { color:var(--night); background:var(--sun); border-color:var(--sun) }
+button:hover { border-color:var(--ink) }
+.slider { flex:1; display:flex; align-items:center; gap:15px; min-width:200px }
+output { min-width:81px; font-size:21px; color:var(--sun) }
+input { accent-color:var(--sun); cursor:pointer }
+input[type=range] { width:100%; flex:1; margin:0 }
+input[type=checkbox] { width:17px; height:17px; margin:0 8px 0 0 }
+label { display:flex; align-items:center; cursor:pointer; font-size:14px }
+.readout { margin:22px 0 7px; font-size:clamp(19px,2vw,27px); letter-spacing:-.02em }
+summary { cursor:pointer; color:var(--muted); width:fit-content }
+details { border-top:1px solid var(--rule); margin-top:26px; padding-top:16px; font-size:14px }
+details p { margin:8px 0 }
+.sheet { padding:31px 50px 24px; width:1500px; max-width:none }
+.sheet h1 { font-size:46px; margin:9px 0 }
+.sheet .intro { font-size:19px; max-width:none }
+.sheet .eyebrow, .sheet .tag, th { font-size:14px }
+table { width:100%; border-collapse:collapse; margin:19px 0 }
+th { text-align:left; padding:11px 0 }
+td { padding:17px 0; border-block:1px solid var(--rule) }
+td:first-child { width:184px }
+td:nth-child(2) { width:261px }
+td .rf { width:208px }
+td .film { width:955px }
+td b { display:block; font:normal 38px Georgia,serif; letter-spacing:-.025em; margin-bottom:8px }
+td span { display:block; color:var(--muted); font-size:17px; margin-bottom:2px }
+td .verdict { font-weight:500; font-size:16px; margin-top:12px; color:var(--sun) }
+footer { font-size:16px; color:var(--muted); display:flex; justify-content:space-between }
+@media(max-width:1499px) {
+  .sheet { width:100%; padding:26px 4% }
+  td:first-child { width:16% }
+  td:nth-child(2) { width:19% }
+  td .rf { width:82% }
+  td .film { width:100% }
+  td b { font-size:30px }
+  td span, td .verdict { font-size:14px }
+  footer { display:block }
+  footer span { display:block }
+}
+@media(max-width:800px) {
+  main:not(.sheet) { padding:23px 5% }
+  .views { grid-template-columns:1fr; gap:27px; margin-top:18px }
+  .views .rf { max-width:min(48vw,28vh); margin:auto }
+  .views h2 { font-size:11px }
+  .controls { gap:13px; padding:14px 0 }
+  .slider { flex-basis:100% }
+  .buttons { gap:4px }
+  button { padding:6px 9px }
+  .sheet { padding:23px 5% }
+  .sheet h1 { font-size:34px }
+  .sheet .intro, footer { font-size:15px }
+  thead { display:none }
+  table, tbody, td { display:block }
+  tr { display:grid; grid-template-columns:1fr 1fr; align-items:center; border-top:1px solid var(--rule); padding:20px 0; gap:14px }
+  td:first-child, td:nth-child(2), td:last-child { padding:0; border:none; width:100% }
+  td:nth-child(2) { text-align:center }
+  td .rf { margin:auto; max-width:145px }
+  td:last-child { grid-column:1 / -1 }
+  td[data-view]::before { content:attr(data-view); display:block; text-transform:uppercase; font-size:11px; letter-spacing:.12em; margin-bottom:10px; color:var(--muted) }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="eyebrow">Toyo / 65 &nbsp; · &nbsp; 135 panorama</span>
+  <nav><a href="?sheet">Compare three distances</a></nav>
+</header>
+<h1>Finder vs. film</h1>
+<p class="intro">The bullseye stays centered in the stock finder. The camera stays level. Only the target distance and lens focus change.</p>
+<section id="live">
+  <div class="views">
+    <figure>
+      <h2>Stock finder <span>~44.5°</span></h2>
+      <div class="mount"><canvas class="rf" width="800" height="800" aria-label="Approximate full-pupil field centered on the bullseye"></canvas></div>
+    </figure>
+    <figure>
+      <h2>On film · 120 × 25 mm <span id="field"></span></h2>
+      <div class="mount"><canvas class="film" width="2160" height="450" aria-label="Simulated upright panoramic exposure"></canvas></div>
+    </figure>
+  </div>
+  <div class="controls">
+    <div class="slider">
+      <output for="distance" id="focus"></output>
+      <input type="range" id="distance" aria-label="Focus distance from film plane in meters" step="any" max="10" value="1">
+    </div>
+    <div class="buttons" aria-label="Focus distance presets"></div>
+    <label><input id="guide" type="checkbox">Show overlap</label>
+  </div>
+  <div aria-live="polite">
+    <div class="readout" id="shift"></div>
+    <p id="explain"></p>
+  </div>
+  <details>
+    <summary>How to read the simulation</summary>
+    <p>The pictures are fitted separately, not at the same scale. Orange guides, when enabled, are for comparison only: the lines in the finder mark the film edges, and the arc on the film marks the finder. They coincide only at the target plane. No framelines are added to the camera.</p>
+    <p>The target is 144 mm across. The stock sightline is 62 mm left and 90.5 mm above the lens. The round view approximates the project's 44.46° full-pupil field, not a measured eyepiece boundary. The coast represents distant scenery, and the near posts are 14 m away.</p>
+    <p>Ideal rectilinear projection, 65 mm lens, focus measured from the film plane. The film view is upright as on a scan. This models framing, not the RF coincidence patch, blur, lens obstruction, distortion, or light falloff.</p>
+  </details>
+</section>
+</main>
+<script>
+"use strict";
+const optics = {
+  focal:65, front:91.5, travel:14, width:120, height:25,
+  finderX:-62, finderZ:90.5, finderY:-13.1564723, fullField:44.46211505
+};
+const tangent = Math.tan(optics.fullField * Math.PI / 360);
+const minimum = (optics.front + optics.travel + optics.focal + optics.focal ** 2 / optics.travel) / 1000;
+const presets = [.5, 1, 2, 3, 5, 10];
+
+function framing(meters) {
+  const distance = meters * 1000;
+  const gap = distance - optics.front - optics.focal;
+  const extension = 2 * optics.focal ** 2 / (gap + Math.sqrt(gap ** 2 - 4 * optics.focal ** 2));
+  const scale = extension / optics.focal;
+  const left = -optics.finderX * scale;
+  const up = optics.finderZ * scale;
+  const margin = optics.height / 2 - up;
+  const film = {right:0, high:0, forward:optics.front + extension, zoom:optics.focal + extension};
+  const stock = {right:optics.finderX, high:optics.finderZ, forward:optics.finderY, zoom:optics.width / (2 * tangent)};
+  const radius = tangent * (distance - stock.forward) * scale;
+  return {distance, left, up, margin, scale, radius, film, stock};
+}
+
+function project(camera, width, right, high, depth) {
+  const scale = width * camera.zoom / (optics.width * (depth - camera.forward));
+  return [(right - camera.right) * scale, (camera.high - high) * scale, scale];
+}
+
+function coast() {
+  const scene = document.createElement("canvas");
+  scene.width = 4200;
+  scene.height = 2040;
+  const brush = scene.getContext("2d");
+  brush.translate(scene.width / 2, scene.height / 2);
+  brush.scale(2, 2);
+  let seed = 66;
+  function random() {
+    seed = (1664525 * seed + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  function gradient(top, bottom, colors) {
+    const wash = brush.createLinearGradient(0, top, 0, bottom);
+    colors.forEach(([position, color]) => wash.addColorStop(position, color));
+    return wash;
+  }
+  function path(color, shape) {
+    brush.fillStyle = color;
+    brush.fill(new Path2D(shape));
+  }
+  function box(color, left, top, width, height) {
+    brush.fillStyle = color;
+    brush.fillRect(left, top, width, height);
+  }
+  function disc(color, left, top, radius) {
+    brush.fillStyle = color;
+    brush.beginPath();
+    brush.arc(left, top, radius, 0, 2 * Math.PI);
+    brush.fill();
+  }
+  function ridge(color, anchors, jitter) {
+    brush.beginPath();
+    brush.moveTo(-1050, 1);
+    for (let index = 1; index < anchors.length; index++) {
+      const [start, high] = anchors[index - 1];
+      const [end, low] = anchors[index];
+      for (let pos = start; pos < end; pos += 3) {
+        const level = high + (low - high) * (pos - start) / (end - start);
+        brush.lineTo(pos, level - random() * jitter);
+      }
+    }
+    brush.lineTo(1050, 1);
+    brush.fillStyle = color;
+    brush.fill();
+  }
+  box(gradient(-500, 0, [[0,"#285878"],[.49,"#66a5bc"],[.72,"#b4d2cf"],[.89,"#ffe2b8"],[1,"#ffad72"]]), -1050,-510,2100,515);
+  disc("#fffbd8", 237,-82,39);
+  for (let index=0; index<30; index++) {
+    const left = random()*2000-1000;
+    const top = -25-random()*300;
+    const width = 30+random()*150;
+    for(let part=0; part<8; part++) {
+      box("#fffad431",left+random()*width,top+random()*14,width*random(),.8+random()*2.5);
+    }
+  }
+  ridge("#b09fa2", [[-1050,-40],[-780,-90],[-655,-54],[-536,-73],[-448,-35],[-252,-55],[-25,-33],[105,-54],[216,-8],[329,-47],[380,-40],[492,-83],[610,-45],[816,-73],[970,-48],[1050,-62]],5);
+  path("#728499","M-576 0 Q-324 -64 -252 -100 L-187 -141 L-167 -139 L-161 -144 L-128 -141 Q-47 -62 146 -24 L221 0Z");
+  path("#536f84","M-187 -141 L-180 -126 L-148 -110 L-158 -92 L-53 -65 L-75 -58 L40 -23 L-165 -36 L-263 -21 L-340 -28 L-405 -43Z");
+  path("#f9d9b9","M-305 -79 L-252 -100 L-187 -141 L-167 -139 L-161 -144 L-128 -141 Q-87 -99 -21 -72 L-94 -93 L-80 -82 L-136 -113 L-95 -71 L-155 -111 L-153 -96 L-181 -127 L-218 -96 L-202 -117 L-248 -87 L-237 -101Z");
+  path("#dae4db","M-187 -141 L-170 -125 L-180 -126 L-218 -96 L-202 -117 L-248 -87 L-237 -101 L-305 -79 L-252 -100Z");
+  ridge("#475f72", [[-1050,-10],[-835,-53],[-730,-52],[-568,-24],[-460,-59],[-375,-35],[-254,-40],[-210,-25],[-117,-34],[45,-12],[165,-16],[243,4],[360,-28],[450,-23],[569,-63],[638,-32],[811,-40],[1050,-80]],4);
+  ridge("#26495c",[[-1050,-39],[-855,-56],[-697,-21],[-595,-4],[-410,-24],[-301,-18],[-203,-11],[-138,-14],[-55,5],[245,4],[512,-23],[663,-32],[765,-63],[956,-41],[1050,-57]],4);
+  for(let index=0; index<285; index++) {
+    const left = random()*1820-910;
+    if(left > 4 && left < 288) continue;
+    const high = 3+random()*9;
+    box(["#eeac73","#d8c5a8","#7694a1","#b36e51"][index%4],left,-high,8,high);
+    box("#283d4a",left-1,-high-2,10,2);
+    box("#344652",left+1,-high+2,2,2);
+  }
+  box(gradient(0,500,[[0,"#94c7cc"],[.20,"#528fa2"],[.45,"#306579"],[1,"#14384b"]]),-1050,0,2100,510);
+  for (let index=0; index<5000; index++) {
+    const top = random()**2*502;
+    box(index%2 ? "#eff8e131" : "#183d5733",random()*2100-1050,top,3+random()*(8+top*.14),.5+top*.006);
+  }
+  for (let index=0; index<370; index++) {
+    const top = random()**2*360;
+    const left = 237+(random()+random()-1)*(54+top*.4);
+    box(index%3 ? "#ffe7aa9e" : "#fffcd4da",left-7,top,3+random()*(18+top*.06),.8+top*.006);
+  }
+  function sail(left, top, scale) {
+    brush.save();
+    brush.translate(left,top);
+    brush.scale(scale,scale);
+    box("#313e47",-1,-53,2,52);
+    path("#fff6d9","M-4 -50L-28 -5L-3 -8Z");
+    path("#ea8857","M2 -42L22 -6L2 -8Z");
+    path("#243e4e","M-27 -4L29 -4L22 2H-19Z");
+    box("#cad8cb",-47,2,80,1.2);
+    brush.restore();
+  }
+  sail(323,37,1.1);
+  sail(103,13,.45);
+  sail(-328,52,.78);
+  sail(-468,19,.5);
+  path("#213d45","M-1050 -89L-911 -49L-867 -35L-820 -39L-764 -12L-728 5L-634 20L-544 35L-481 48L-528 53L-693 51L-866 66L-1050 78Z");
+  path("#172f3b","M470 67L521 40L598 27L646 26L717 12L766 -22L866 -33L1050 -66V87L921 95L775 83L720 87L614 67Z");
+  for(let index=0;index<94;index++) {
+    const side = index%2 ? -1 : 1;
+    const left = 765+random()*295;
+    const top = 28-(left-765)*.19;
+    const size = random()*71+19;
+    path(index%3 ? "#18373f" : "#274754", "M"+(left*side-16)+" "+top+"l16 -"+size+"l16 "+size+"Z");
+  }
+  for(let index=0;index<240;index++) {
+    const left = random()*550+481;
+    const top = (left-481)*random()*.09;
+    box(index%2 ? "#183d53a1" : "#17374781",left,66+top,6+random()*28,2);
+    box("#172f3b77",-left,50+top,8+random()*37,1.5);
+  }
+  path("#f3e9cc","M599 38L610 -75H639L650 38Z");
+  path("#afbfbb","M599 38L610 -75H622L619 38Z");
+  path("#cf5037","M604 -9L607 -39H642L645 -9Z");
+  box("#283741",598,-82,53,9);
+  box("#253847",609,-110,31,29);
+  box("#ffc66d",613,-106,23,17);
+  box("#293944",622,-108,4,21);
+  path("#ae422e","M600 -109L624 -125L649 -109Z");
+  box("#283741",623,-136,2,15);
+  box("#283741",620,13,10,25);
+  box("#ebca97",650,7,55,30);
+  path("#b55035","M642 9L662 -7H699L711 9Z");
+  box("#2b4148",670,15,10,18);
+  path("#253d42","M483 65L530 47L541 34L671 32L736 22L713 62Z");
+  path("#b74526","M-700 40L-688 -85H-673L-681 40ZM-593 40L-601 -85H-586L-574 40Z");
+  box("#df5c32",-721,-88,166,14);
+  box("#ce522c",-705,-57,140,9);
+  box("#ce522c",-645,-77,15,23);
+  path("#20323a","M-733 -104Q-641 -84 -545 -104L-555 -89Q-640 -76 -723 -89Z");
+  for (let index=0;index<12;index++) {
+    const left = index < 7 ? 35 + index*22 : -640 + index*29;
+    const top = -140+Math.sin(index*.8)*20;
+    const size = 4 + random()*5;
+    brush.save();
+    brush.translate(left, top);
+    brush.scale(size,size);
+    path("#243c4a","M-1 0Q-.46 -.32 0 .12Q.34 -.62 1 -.4Q.27 -.35 0 .48Q-.36 .03 -1 0");
+    brush.restore();
+  }
+  return scene;
+}
+
+const scenery = coast();
+
+function paint(canvas, data, stock, overlay) {
+  const brush = canvas.getContext("2d");
+  const width = canvas.width;
+  const height = canvas.height;
+  const camera = stock ? data.stock : data.film;
+  const focal = width * camera.zoom / optics.width;
+  brush.save();
+  brush.translate(width/2,height/2);
+  brush.drawImage(scenery,-1.05*focal,-.51*focal,2.1*focal,1.02*focal);
+  function panel(right, high, depth, draw) {
+    const [left,top,scale] = project(camera, width, right, high, depth);
+    brush.save();
+    brush.translate(left,top);
+    brush.scale(scale,scale);
+    draw();
+    brush.restore();
+  }
+  panel(0,0,14000,() => {
+    brush.lineWidth=44;
+    brush.strokeStyle="#202e34";
+    brush.stroke(new Path2D("M-16000 1350 Q-11200 2200 -7420 1150 Q0 3800 7420 1150 Q11200 2200 16000 1350"));
+    for (const position of [-7420,7420]) {
+      brush.fillStyle="#293941";
+      brush.fillRect(position-182,755,364,6400);
+      brush.fillStyle="#eac999";
+      brush.fillRect(position-190,730,380,124);
+      brush.fillStyle="#a85833";
+      brush.fillRect(position-110,860,34,6400);
+      brush.fillStyle="#d09b70";
+      brush.fillRect(position-53,860,10,6400);
+    }
+  });
+  panel(optics.finderX,optics.finderZ,data.distance,() => {
+    brush.fillStyle="#202d36";
+    brush.fillRect(-11,0,22,6000);
+    brush.fillStyle="#66797a";
+    brush.fillRect(4,0,4,6000);
+    brush.fillStyle="#ffce79";
+    for(let level=85;level<200;level+=23) brush.fillRect(-11,level,22,10);
+    for (const [radius, color] of [[72,"#17242c"],[68,"#fff9df"],[64,"#e73c1b"],[47,"#fff9df"],[33,"#e73c1b"],[19,"#fff9df"],[10,"#d62c18"]]) {
+      brush.fillStyle=color;
+      brush.beginPath();
+      brush.arc(0,0,radius,0,2*Math.PI);
+      brush.fill();
+    }
+  });
+  if (overlay) {
+    const unit = stock ? width/(2*data.radius) : width/optics.width;
+    brush.beginPath();
+    if (stock) {
+      brush.rect((data.left-optics.width/2)*unit,(data.up-optics.height/2)*unit,optics.width*unit,optics.height*unit);
+    } else {
+      brush.arc(-data.left*unit,-data.up*unit,data.radius*unit,0,2*Math.PI);
+    }
+    brush.lineWidth = width / (stock ? 62 : 235);
+    brush.strokeStyle = "#0f1419c9";
+    brush.stroke();
+    brush.lineWidth *= .5;
+    brush.strokeStyle = "#ffad54";
+    brush.stroke();
+  }
+  brush.restore();
+}
+
+function showSheet() {
+  const main = document.querySelector("main");
+  main.className="sheet";
+  document.querySelector("nav").innerHTML='<span class="tag">65 mm lens &nbsp; / &nbsp; 120 × 25 mm gate</span>';
+  if (!new URLSearchParams(location.search).has("print")) {
+    document.querySelector("nav").innerHTML='<a href="?">Explore distances</a>';
+  }
+  document.querySelector("h1").textContent = "What the finder misses";
+  document.querySelector(".intro").textContent = "The red bullseye stays centered in the stock finder. On film, it moves up and left as it gets closer.";
+  document.querySelector("#live").remove();
+  const table = document.createElement("table");
+  table.innerHTML = "<thead><tr><th>Focus</th><th>Stock finder</th><th>On film &nbsp; / &nbsp; upright panorama</th></tr></thead>";
+  const body = table.createTBody();
+  for (const meters of [.5, 1, 5]) {
+    const data=framing(meters);
+    const row=body.insertRow();
+    const verdict=data.margin<0 ? "Center clipped" : data.margin<7 ? "Near the top" : "Near center";
+    row.innerHTML = '<td><b>'+meters+' m</b><span>'+data.up.toFixed(1)+' mm up</span><span>'+data.left.toFixed(1)+' mm left</span><span class="verdict">'+verdict+'</span></td>'+
+      '<td data-view="Stock finder"><canvas class="rf" width="650" height="650"></canvas></td><td data-view="On film · 120 × 25 mm"><canvas class="film" width="2160" height="450"></canvas></td>';
+    paint(row.querySelector(".rf"),data,true,false);
+    paint(row.querySelector(".film"),data,false,false);
+  }
+  main.append(table);
+  main.insertAdjacentHTML("beforeend",'<footer><span>Framing simulation · Finder shown as an estimated 44.5° full-pupil circle. Views scaled separately.</span><span>Offsets refer to the target center on film.</span></footer>');
+}
+
+function live() {
+  const slider = document.querySelector("#distance");
+  const guide = document.querySelector("#guide");
+  slider.min=minimum;
+  for (const meters of presets) {
+    const button=document.createElement("button");
+    button.textContent=meters+" m";
+    button.value=meters;
+    button.onclick=() => {slider.value=meters; update()};
+    document.querySelector(".buttons").append(button);
+  }
+  function update() {
+    const meters=slider.valueAsNumber;
+    const data=framing(meters);
+    const angle=2*Math.atan2(optics.width/2,data.film.zoom)*180/Math.PI;
+    const amount = Math.abs(data.margin).toFixed(1);
+    const status = data.margin < 0 ? amount+" mm above the top edge" : amount+" mm below the top edge";
+    document.querySelector("#focus").value=meters.toFixed(2)+" m";
+    document.querySelector("#field").textContent=angle.toFixed(1)+"° wide";
+    document.querySelector("#shift").textContent="Target center: "+data.up.toFixed(1)+" mm up, "+data.left.toFixed(1)+" mm left.";
+    document.querySelector("#explain").textContent="That puts it "+status+" of the upright frame. "+
+      (guide.checked ? "Orange shows the other view at the target distance, not physical framelines." : "The finder circle is an estimate. Views are scaled separately.");
+    document.querySelectorAll(".buttons button").forEach(button => button.setAttribute("aria-pressed", Number(button.value)===meters));
+    paint(document.querySelector(".rf"),data,true,guide.checked);
+    paint(document.querySelector(".film"),data,false,guide.checked);
+  }
+  slider.oninput=guide.onchange=update;
+  update();
+}
+if(new URLSearchParams(location.search).has("sheet")) showSheet();
+else live();
+</script>
+</body>
+</html>
